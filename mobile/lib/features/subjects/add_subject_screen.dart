@@ -9,6 +9,7 @@ import '../../data/models/models.dart';
 import '../../state/providers.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/brand_button.dart';
+import '../../widgets/count_stepper.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/masark_chip.dart';
 import '../../widgets/weekday_picker.dart';
@@ -29,6 +30,8 @@ class _AddSubjectScreenState extends ConsumerState<AddSubjectScreen> {
   late Set<int> _upload = {...?widget.editing?.uploadDays};
   late Set<int> _offline = {...?widget.editing?.offlineDays};
   DateTime? _exam;
+  int _existing = 0; // lectures already given before adding the subject
+  int _finished = 0; // of those, fully done
   bool _saving = false;
 
   bool get _editing => widget.editing != null;
@@ -78,6 +81,8 @@ class _AddSubjectScreenState extends ConsumerState<AddSubjectScreen> {
           uploadDays: _upload.toList()..sort(),
           offlineDays: _offline.toList()..sort(),
           examDateIso: _exam == null ? null : toIso(_exam!),
+          existingLectures: _existing,
+          finishedLectures: _finished,
         );
       }
       if (!mounted) return;
@@ -180,6 +185,43 @@ class _AddSubjectScreenState extends ConsumerState<AddSubjectScreen> {
                         ],
                       ),
                     ),
+                    if (!_editing) ...[
+                      const SizedBox(height: Sp.s4),
+                      GlassCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(s('subj.progress_so_far'), style: T.h3(context)),
+                            const SizedBox(height: Sp.s3),
+                            CountStepper(
+                              label: s('subj.existing'),
+                              hint: s('subj.existing_hint'),
+                              value: _existing,
+                              onChanged: (v) => setState(() {
+                                _existing = v;
+                                if (_finished > v) _finished = v;
+                              }),
+                            ),
+                            AnimatedSize(
+                              duration: Motion.base,
+                              curve: Motion.easeOut,
+                              child: _existing == 0
+                                  ? const SizedBox(width: double.infinity)
+                                  : Padding(
+                                      padding: const EdgeInsets.only(top: Sp.s4),
+                                      child: CountStepper(
+                                        label: s('subj.finished'),
+                                        hint: s('subj.finished_hint'),
+                                        value: _finished,
+                                        max: _existing,
+                                        onChanged: (v) => setState(() => _finished = v),
+                                      ),
+                                    ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: Sp.s4),
                     GlassCard(
                       child: Column(

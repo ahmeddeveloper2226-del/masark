@@ -88,6 +88,10 @@ def add_subject(payload: SubjectCreate, request: Request, user: CurrentUser = De
         "schema_version": 2,
     }
     eid = db.create_enrollment(user.uid, doc)
+    if payload.existing_lectures:
+        # lectures the student already had: oldest `finished_lectures` are done, the rest are backlog
+        lecture_service.seed_existing_lectures(
+            user.uid, eid, doc, today, payload.existing_lectures, payload.finished_lectures)
     return _subject_out(db.get_enrollment(user.uid, eid))
 
 

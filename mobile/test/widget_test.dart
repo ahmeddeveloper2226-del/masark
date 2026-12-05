@@ -6,6 +6,7 @@ import 'package:masark/core/utils/calc_engine.dart';
 import 'package:masark/core/utils/dates.dart';
 import 'package:masark/core/utils/version.dart';
 import 'package:masark/data/models/models.dart';
+import 'package:masark/features/home/insights.dart';
 
 void main() {
   group('translations', () {
@@ -27,7 +28,7 @@ void main() {
         expect(ar, en, reason: k);
       }
       const en = S('en'), ar = S('ar');
-      expect(en('home.greeting', {'name': 'Ali'}), 'Hi Ali 👋');
+      expect(en('home.greeting', {'name': 'Ali'}), 'Hi Ali');
       expect(ar('onb.step', {'current': '2', 'total': '4'}), 'خطوة 2 من 4');
     });
 
@@ -186,6 +187,43 @@ void main() {
       expect(solveQuadratic(1, -3, 2), ['2', '1']);
       expect(solveQuadratic(1, 2, 1), ['-1']);
       expect(solveQuadratic(1, 0, 1), ['1i', '-1i']);
+    });
+  });
+
+  group('home insights', () {
+    // Wednesday 2 Dec 2026, 18:00; the week (Saturday-first) started Sat 28 Nov
+    final now = DateTime(2026, 12, 2, 18);
+    Lecture done(String day, {String? due}) => Lecture(
+          id: day,
+          enrollmentId: 'e',
+          title: 'L',
+          isCompleted: true,
+          homeworkDue: due,
+          completedAt: DateTime.parse('${day}T10:00:00'),
+        );
+
+    test('streak, this week vs last week, on-time rate', () {
+      final ins = StudyInsights.compute([
+        done('2026-12-02', due: '2026-12-03'), // today, on time
+        done('2026-12-01', due: '2026-11-30'), // yesterday, late
+        done('2026-11-30'),
+        done('2026-11-28'), // Saturday: this week, but the streak broke on Sunday 29
+        done('2026-11-25', due: '2026-11-26'), // last week, on time
+        const Lecture(id: 'x', enrollmentId: 'e', title: 'open'), // not done: ignored
+      ], now);
+      expect(ins.streak, 3); // Mon 30, Tue 1, Wed 2
+      expect(ins.thisWeek, 4);
+      expect(ins.lastWeek, 1);
+      expect(ins.onTimeRate, closeTo(2 / 3, 1e-9));
+      expect(ins.daily.length, StudyInsights.window);
+      expect(ins.daily.last, 1);
+      expect(ins.total, 5);
+    });
+
+    test('a day without study yet today keeps yesterday\'s streak; nothing judged -> null', () {
+      final ins = StudyInsights.compute([done('2026-12-01'), done('2026-11-30')], now);
+      expect(ins.streak, 2);
+      expect(ins.onTimeRate, isNull);
     });
   });
 

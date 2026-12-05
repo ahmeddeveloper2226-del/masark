@@ -2,9 +2,10 @@
 Per-lecture study tools, one pair of buttons on every lecture card:
 
   - Notes & rules          GET/PUT  /subjects/{enrollment}/lectures/{lecture}/notes
-  - "If you understood,    GET      .../explain          (saved chat + summary)
-     then explain" AI      POST     .../explain          (one chat turn)
-                           POST     .../explain/summary  (finish & summarize)
+  - "Test your             GET      .../explain          (saved chat + summary + quiz state)
+     understanding" AI     POST     .../explain          (one chat turn; during the quiz: an answer)
+                           POST     .../explain/quiz     (finished explaining: questions from the explanation)
+                           POST     .../explain/summary  (lecture summary)
                            DELETE   .../explain          (start over)
 
 Everything is saved per lecture, so the student can reopen it any time.
@@ -16,10 +17,12 @@ from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
 from app.models.ai import (
     LectureExplainRequest, LectureExplainResponse, LectureExplainState,
-    LectureExplainSummaryResponse, LectureNotesResponse, LectureNotesUpdate,
+    LectureExplainSummaryResponse, LectureNotesResponse, LectureNotesUpdate, QuizResult, QuizState,
 )
 from app.services import firestore_service as db
-from app.services.groq_service import lecture_explain_chat, lecture_explain_summary
+from app.services.groq_service import (
+    lecture_explain_chat, lecture_explain_summary, lecture_quiz_grade, lecture_quiz_questions,
+)
 
 router = APIRouter(prefix="/subjects/{enrollment_id}/lectures/{lecture_id}", tags=["lecture-study"])
 
@@ -69,6 +72,87 @@ def get_explain(
     return db.get_lecture_explain(user.uid, enrollment_id, lecture_id)
 
 
+def _fmt_score(x: float) -> str:
+    return str(int(x)) if float(x).is_integer() else f"{x:.1f}"
+
+
+def _question_text(q: QuizState, lang: str) -> str:
+    n, i = q.total, q.index + 1
+    return (f"**Question {i}/{n}:** " if lang == "en" else f"**سؤال {i}/{n}:** ") + q.questions[q.index]
+
+
+def _final_text(q: QuizState, lang: str) -> str:
+    pct = q.score / max(1, q.total)
+    score = f"{_fmt_score(q.score)}/{q.total}"
+    if lang == "en":
+        head = f"🎯 **Quiz finished: {score}**"
+        body = ("You really understood this lecture. Great work!" if pct >= 0.8 else
+                "You understood most of it. Review the points above and try again." if pct >= 0.5 else
+                "Go over the lecture again, then explain it and test yourself once more.")
+        return f"{head}\n{body} You can get the lecture summary now."
+    head = f"🎯 **خلصت الاختبار: {score}**"
+    body = ("فاهم المحاضرة كويس جداً، برافو عليك!" if pct >= 0.8 else
+            "فاهم أغلبها. راجع النقط اللي فوق وجرّب تاني." if pct >= 0.5 else
+            "محتاج تراجع المحاضرة تاني، وبعدين اشرحها واختبر نفسك من الأول.")
+    return f"{head}\n{body} تقدر تطلب ملخص المحاضرة دلوقتي."
+
+
+_VERDICT_ICON = {"correct": "✅", "partial": "🟡", "wrong": "❌"}
+
+
+@router.post("/explain/quiz", response_model=LectureExplainResponse)
+@limiter.limit("6/minute")
+def explain_quiz_start(
+    enrollment_id: str, lecture_id: str, request: Request,
+    user: CurrentUser = Depends(get_current_user),
+):
+    """'I finished explaining': build questions from the student's own explanation and ask the first."""
+    enrollment, lecture, lang = _load_context(user.uid, enrollment_id, lecture_id)
+    state = db.get_lecture_explain(user.uid, enrollment_id, lecture_id)
+    history = state["messages"]
+    old = state.get("quiz")
+    if old:  # a new round: questions come from the explanation part only, not from old quiz answers
+        history = history[: int(old.get("explain_messages") or len(history))]
+    if not any(m["role"] == "user" for m in history):
+        raise MasarkError("Explain the lecture to the AI first, then start the test.", status_code=422)
+
+    questions = lecture_quiz_questions(
+        subject_name=enrollment.get("subject_name") or enrollment.get("subject_slug", ""),
+        lecture_title=lecture.get("title", ""), history=history, lang_hint=lang,
+    )
+    quiz = QuizState(questions=questions, explain_messages=len(history))
+    intro = (f"Great! Now I'll ask you {quiz.total} questions from your own explanation to make sure you got it. "
+             "Answer in your own words 👇" if lang == "en" else
+             f"تمام! دلوقتي هسألك {quiz.total} أسئلة من شرحك عشان نتأكد إنك فهمت. جاوب بأسلوبك 👇")
+    reply = f"{intro}\n\n{_question_text(quiz, lang)}"
+    db.append_lecture_explain_message(user.uid, enrollment_id, lecture_id, "model", reply)
+    db.save_lecture_explain_quiz(user.uid, enrollment_id, lecture_id, quiz.model_dump())
+    return LectureExplainResponse(reply=reply, quiz=quiz)
+
+
+def _quiz_answer(enrollment: dict, lecture: dict, lang: str, uid: str, enrollment_id: str, lecture_id: str,
+                 history: list[dict], quiz: QuizState, answer: str) -> LectureExplainResponse:
+    question = quiz.questions[quiz.index]
+    verdict, feedback = lecture_quiz_grade(
+        subject_name=enrollment.get("subject_name") or enrollment.get("subject_slug", ""),
+        lecture_title=lecture.get("title", ""), history=history[: quiz.explain_messages or len(history)],
+        question=question, answer=answer, lang_hint=lang,
+    )
+    quiz.results.append(QuizResult(question=question, answer=answer, verdict=verdict, feedback=feedback))
+    quiz.score += 1 if verdict == "correct" else 0.5 if verdict == "partial" else 0
+    quiz.index += 1
+    reply = f"{_VERDICT_ICON[verdict]} {feedback}".strip()
+    if quiz.index < quiz.total:
+        reply += "\n\n" + _question_text(quiz, lang)
+    else:
+        quiz.phase = "done"
+        reply += "\n\n" + _final_text(quiz, lang)
+    db.append_lecture_explain_message(uid, enrollment_id, lecture_id, "user", answer)
+    db.append_lecture_explain_message(uid, enrollment_id, lecture_id, "model", reply)
+    db.save_lecture_explain_quiz(uid, enrollment_id, lecture_id, quiz.model_dump())
+    return LectureExplainResponse(reply=reply, quiz=quiz)
+
+
 @router.post("/explain", response_model=LectureExplainResponse)
 @limiter.limit("15/minute")
 def explain_turn(
@@ -76,9 +160,16 @@ def explain_turn(
     user: CurrentUser = Depends(get_current_user),
 ):
     enrollment, lecture, lang = _load_context(user.uid, enrollment_id, lecture_id)
-    history = db.get_lecture_explain(user.uid, enrollment_id, lecture_id)["messages"]
+    state = db.get_lecture_explain(user.uid, enrollment_id, lecture_id)
+    history = state["messages"]
     if sum(1 for m in history if m["role"] == "user") >= _MAX_USER_MESSAGES:
         raise MasarkError("This chat is full. Start a new one to keep going.", status_code=429)
+
+    # during the test, a message is the answer to the current question
+    quiz = QuizState(**state["quiz"]) if state.get("quiz") else None
+    if quiz and quiz.phase == "quiz" and quiz.index < quiz.total:
+        return _quiz_answer(enrollment, lecture, lang, user.uid, enrollment_id, lecture_id, history, quiz,
+                            payload.message)
 
     reply = lecture_explain_chat(
         subject_name=enrollment.get("subject_name") or enrollment.get("subject_slug", ""),

@@ -2,7 +2,7 @@
 counters consistent no matter which field the client changed."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from app.models.subject import LectureType
 from app.services import firestore_service as db
@@ -36,6 +36,50 @@ def new_lecture_doc(payload, today, existing: list[dict]) -> dict:
         "completed_at": None,
         "schema_version": 2,
     }
+
+
+def past_lecture_dates(upload_days: list[int], offline_days: list[int], today: date, count: int) -> list[tuple[date, str]]:
+    """Dates (oldest first) and types of `count` lectures that already happened, ending today:
+    the subject's own scheduled weekdays walked backwards, or one a week if it has no schedule.
+    A day that is only an offline day gives an offline lecture; otherwise online."""
+    if count <= 0:
+        return []
+    upload, offline = set(upload_days or []), set(offline_days or [])
+    days = upload | offline
+    out: list[tuple[date, str]] = []
+    d = today
+    if days:
+        while len(out) < count:
+            if d.weekday() in days:
+                out.append((d, "offline" if d.weekday() in offline and d.weekday() not in upload else "online"))
+            d -= timedelta(days=1)
+    else:
+        for i in range(count):
+            out.append((today - timedelta(days=7 * i), "online"))
+    return list(reversed(out))
+
+
+def seed_existing_lectures(uid: str, enrollment_id: str, subject: dict, today: date,
+                           existing: int, finished: int) -> None:
+    """Create the lectures a student already had when adding the subject. The oldest `finished`
+    ones are fully done (watched + homework); the rest are open, so they show up as backlog."""
+    for i, (d, kind) in enumerate(past_lecture_dates(subject.get("upload_days") or [], subject.get("offline_days") or [],
+                                                     today, existing)):
+        done = i < finished
+        db.create_lecture(uid, enrollment_id, {
+            "type": kind,
+            "number": i + 1,
+            "title": None,
+            "lecture_date": d.isoformat(),
+            "url": None,
+            "duration_min": None,
+            "homework_min": None,
+            "watch_done": (done if kind == "online" else None),
+            "homework_done": done,
+            "completed_at": datetime.combine(d, datetime.min.time(), tzinfo=timezone.utc) if done else None,
+            "schema_version": 2,
+        })
+    recount_subject(uid, enrollment_id)
 
 
 def apply_update(current: dict, changes: dict) -> dict:

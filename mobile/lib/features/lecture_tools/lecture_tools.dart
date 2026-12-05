@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/l10n/strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/models/models.dart';
@@ -170,6 +172,7 @@ class _ExplainSheetState extends ConsumerState<_ExplainSheet> {
   final _scroll = ScrollController();
   List<ChatMsg>? _messages;
   String _summary = '';
+  QuizInfo? _quiz; // the "test your understanding" quiz, once started
   bool _busy = false;
 
   String get _e => widget.enrollmentId;
@@ -195,6 +198,7 @@ class _ExplainSheetState extends ConsumerState<_ExplainSheet> {
       setState(() {
         _messages = st.messages;
         _summary = st.summary;
+        _quiz = st.quiz;
       });
     } catch (_) {
       if (mounted) setState(() => _messages = []);
@@ -225,12 +229,44 @@ class _ExplainSheetState extends ConsumerState<_ExplainSheet> {
     });
     _toBottom();
     try {
-      final reply = await ref.read(actionsProvider).explainSend(_e, _l, text);
-      if (mounted) setState(() => _messages = [...?_messages, ChatMsg('model', reply)]);
-      ref.invalidate(subjectLecturesProvider(_e)); // the "has explain" dot on the card
+      final r = await ref.read(actionsProvider).explainSend(_e, _l, text);
+      if (mounted) {
+        setState(() {
+          _messages = [...?_messages, ChatMsg('model', r.reply)];
+          if (r.quiz != null) _quiz = r.quiz;
+        });
+        if (r.quiz?.done == true) HapticFeedback.mediumImpact();
+      }
     } catch (e) {
       if (mounted) setState(() => _messages = [...?_messages]..removeLast());
       _input.text = text;
+      _error(e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      _toBottom();
+    }
+  }
+
+  /// "I finished explaining": questions from the student's own explanation, one at a time.
+  Future<void> _startQuiz() async {
+    final s = ref.read(stringsProvider);
+    if (_busy) return;
+    if (!(_messages ?? const []).any((m) => m.fromUser)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s('lt.need_chat'))));
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() => _busy = true);
+    _toBottom();
+    try {
+      final r = await ref.read(actionsProvider).explainStartQuiz(_e, _l);
+      if (mounted) {
+        setState(() {
+          _messages = [...?_messages, ChatMsg('model', r.reply)];
+          _quiz = r.quiz;
+        });
+      }
+    } catch (e) {
       _error(e);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -278,6 +314,7 @@ class _ExplainSheetState extends ConsumerState<_ExplainSheet> {
         setState(() {
           _messages = [];
           _summary = '';
+          _quiz = null;
         });
       }
     } catch (e) {
@@ -291,6 +328,8 @@ class _ExplainSheetState extends ConsumerState<_ExplainSheet> {
     final c = context.c;
     final msgs = _messages;
     final hasUser = (msgs ?? const []).any((m) => m.fromUser);
+    final quiz = _quiz;
+    final quizRunning = quiz?.running ?? false;
 
     return SheetShell(
       scroll: false,
@@ -309,6 +348,17 @@ class _ExplainSheetState extends ConsumerState<_ExplainSheet> {
           ],
         ),
         const SizedBox(height: Sp.s2),
+        // the test's progress: "Question 2 of 4" + a bar
+        AnimatedSize(
+          duration: Motion.base,
+          curve: Motion.easeOut,
+          child: quiz == null
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.only(bottom: Sp.s2),
+                  child: _QuizProgress(quiz: quiz, s: s),
+                ),
+        ),
         Expanded(
           child: msgs == null
               ? const Column(children: [SkeletonBox(height: 90, radius: 18)])
@@ -316,7 +366,11 @@ class _ExplainSheetState extends ConsumerState<_ExplainSheet> {
                   controller: _scroll,
                   children: [
                     ChatBubble(text: s('lt.explain_intro'), fromUser: false),
-                    for (final m in msgs) ChatBubble(text: m.content, fromUser: m.fromUser),
+                    for (int i = 0; i < msgs.length; i++)
+                      _AppearOnce(
+                        key: ValueKey('m$i'),
+                        child: ChatBubble(text: msgs[i].content, fromUser: msgs[i].fromUser),
+                      ),
                     if (_summary.isNotEmpty)
                       Container(
                         margin: const EdgeInsets.only(bottom: Sp.s3),
@@ -341,20 +395,122 @@ class _ExplainSheetState extends ConsumerState<_ExplainSheet> {
                 ),
         ),
         const SizedBox(height: Sp.s2),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: BrandButton(
-            label: s('lt.finish'),
-            icon: Icons.summarize_outlined,
-            kind: BrandButtonKind.outline,
-            small: true,
-            block: false,
-            onPressed: _busy || !hasUser ? null : _finish,
+        // phase buttons: explaining -> "I finished, test me"; test done -> summary / test again
+        if (!quizRunning)
+          Wrap(spacing: Sp.s2, runSpacing: Sp.s2, children: [
+            if (quiz == null)
+              BrandButton(
+                label: s('lt.start_quiz'),
+                icon: Icons.quiz_outlined,
+                small: true,
+                block: false,
+                onPressed: _busy || !hasUser ? null : _startQuiz,
+              )
+            else ...[
+              BrandButton(
+                label: s('lt.finish'),
+                icon: Icons.summarize_outlined,
+                small: true,
+                block: false,
+                onPressed: _busy ? null : _finish,
+              ),
+              BrandButton(
+                label: s('lt.quiz_again'),
+                icon: Icons.replay_rounded,
+                kind: BrandButtonKind.outline,
+                small: true,
+                block: false,
+                onPressed: _busy ? null : _startQuiz,
+              ),
+            ],
+          ]),
+        const SizedBox(height: Sp.s2),
+        ChatInput(
+          controller: _input,
+          hint: quizRunning ? s('lt.answer_ph') : s('lt.explain_ph'),
+          busy: _busy,
+          onSend: _send,
+          maxLength: 4000,
+        ),
+      ]),
+    );
+  }
+}
+
+class _QuizProgress extends StatelessWidget {
+  final QuizInfo quiz;
+  final S s;
+  const _QuizProgress({required this.quiz, required this.s});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final done = quiz.done;
+    final current = done ? quiz.total : (quiz.index + 1).clamp(1, quiz.total);
+    final scoreText = quiz.score % 1 == 0 ? quiz.score.toInt().toString() : quiz.score.toStringAsFixed(1);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(Sp.s3, Sp.s2, Sp.s3, Sp.s3),
+      decoration: BoxDecoration(
+        color: done ? c.goodBg : c.recessed,
+        borderRadius: BorderRadius.circular(Rd.md),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Icon(done ? Icons.emoji_events_rounded : Icons.quiz_outlined, size: 18, color: done ? c.good : c.accentStrong),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              done
+                  ? s('lt.quiz_score', {'score': scoreText, 'total': '${quiz.total}'})
+                  : s('lt.quiz_progress', {'n': '$current', 'total': '${quiz.total}'}),
+              style: T.small(context).copyWith(color: done ? c.good : c.ink700, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Rd.pill),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: quiz.total == 0 ? 0 : (done ? quiz.score / quiz.total : quiz.index / quiz.total)),
+            duration: Motion.slow,
+            curve: Motion.easeOut,
+            builder: (_, v, __) => LinearProgressIndicator(
+              value: v.clamp(0.0, 1.0),
+              minHeight: 6,
+              backgroundColor: c.card,
+              valueColor: AlwaysStoppedAnimation(done ? c.good : c.accent),
+            ),
           ),
         ),
-        const SizedBox(height: Sp.s2),
-        ChatInput(controller: _input, hint: s('lt.explain_ph'), busy: _busy, onSend: _send, maxLength: 4000),
       ]),
+    );
+  }
+}
+
+/// New chat bubbles slide up and fade in once (old ones are already in place).
+class _AppearOnce extends StatefulWidget {
+  final Widget child;
+  const _AppearOnce({super.key, required this.child});
+
+  @override
+  State<_AppearOnce> createState() => _AppearOnceState();
+}
+
+class _AppearOnceState extends State<_AppearOnce> with SingleTickerProviderStateMixin {
+  late final AnimationController _a = AnimationController(vsync: this, duration: Motion.base)..forward();
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = CurvedAnimation(parent: _a, curve: Motion.easeOut);
+    return FadeTransition(
+      opacity: t,
+      child: SlideTransition(position: Tween(begin: const Offset(0, 0.15), end: Offset.zero).animate(t), child: widget.child),
     );
   }
 }

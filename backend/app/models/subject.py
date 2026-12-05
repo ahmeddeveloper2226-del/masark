@@ -35,11 +35,15 @@ class SubjectCreate(BaseModel):
     color_accent: str | None = Field(None, pattern=r"^#[0-9A-Fa-f]{6}$")
     exam_date: date | None = Field(None, description="Optional: makes the AI planner prioritise this subject as the exam nears")
     difficulty: int | None = Field(None, ge=1, le=5, description="Optional: how hard the student finds it (1 easy .. 5 hard)")
+    existing_lectures: int = Field(0, ge=0, le=200, description="Lectures already given before the student joined")
+    finished_lectures: int = Field(0, ge=0, le=200, description="How many of those are fully done (watched + homework)")
 
     @model_validator(mode="after")
     def _name_or_slug(self):
         if not (self.subject_name or "").strip() and not self.subject_slug:
             raise ValueError("send a subject_slug from the catalog, or a subject_name")
+        if self.finished_lectures > self.existing_lectures:
+            raise ValueError("finished_lectures cannot be more than existing_lectures")
         return self
 
     _v_upload = field_validator("upload_days")(_clean_days)

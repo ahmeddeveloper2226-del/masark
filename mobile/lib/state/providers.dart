@@ -204,6 +204,8 @@ class AppActions {
     required List<int> uploadDays,
     required List<int> offlineDays,
     String? examDateIso,
+    int existingLectures = 0,
+    int finishedLectures = 0,
   }) async {
     await _api.post('/subjects', body: {
       if (slug != null) 'subject_slug': slug,
@@ -211,6 +213,9 @@ class AppActions {
       'upload_days': uploadDays,
       'offline_days': offlineDays,
       if (examDateIso != null) 'exam_date': examDateIso,
+      // lectures given before the student joined, and how many of them are fully done
+      if (existingLectures > 0) 'existing_lectures': existingLectures,
+      if (existingLectures > 0) 'finished_lectures': finishedLectures.clamp(0, existingLectures),
     });
     refreshHome();
   }
@@ -293,10 +298,20 @@ class AppActions {
 
   Future<ExplainState> getExplain(String e, String l) async => ExplainState.fromJson(_map(await _api.get('${_lec(e, l)}/explain')));
 
-  Future<String> explainSend(String e, String l, String message) async {
-    final j = _map(await _api.post('${_lec(e, l)}/explain', body: {'message': message}));
-    return (j['reply'] as String?) ?? '';
+  /// One message: an explanation turn, or (while the test runs) the answer to the current question.
+  Future<ExplainReply> explainSend(String e, String l, String message) async {
+    final r = ExplainReply.fromJson(_map(await _api.post('${_lec(e, l)}/explain', body: {'message': message})));
+    ref.invalidate(subjectLecturesProvider(e)); // the dot on the card
+    return r;
   }
+
+  /// "I finished explaining": the AI builds questions from the explanation and asks the first one.
+  Future<ExplainReply> explainStartQuiz(String e, String l) async =>
+      ExplainReply.fromJson(_map(await _api.post('${_lec(e, l)}/explain/quiz', body: <String, dynamic>{})));
+
+  /// Marks the whole lecture done: watched (online lectures) AND homework.
+  Future<void> setLectureDone(String enrollmentId, Lecture lec, bool done) =>
+      setLectureFlag(enrollmentId, lec.id, watch: lec.offline ? null : done, homework: done);
 
   Future<String> explainSummary(String e, String l) async {
     final j = _map(await _api.post('${_lec(e, l)}/explain/summary', body: <String, dynamic>{}));

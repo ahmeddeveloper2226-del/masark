@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -22,6 +23,11 @@ ThemeData buildTheme(Brightness brightness) {
     dividerColor: c.border,
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
+    // opening a page: the new one fades in and rises while the old one slides back a little
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+    }),
   );
 
   final text = GoogleFonts.cairoTextTheme(base.textTheme).apply(

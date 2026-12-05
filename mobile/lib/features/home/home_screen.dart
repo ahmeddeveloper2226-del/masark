@@ -11,6 +11,8 @@ import '../../data/models/models.dart';
 import '../../state/providers.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/brand_logo.dart';
+import '../../widgets/check_circle.dart';
+import '../../widgets/entrance.dart';
 import '../../widgets/common.dart';
 import '../../widgets/donut_progress.dart';
 import '../../widgets/glass_card.dart';
@@ -23,6 +25,7 @@ import '../tools/motivate_screen.dart';
 import '../tools/quotes.dart';
 import '../tools/web_tool_screen.dart';
 import 'add_lecture_sheet.dart';
+import 'insights.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -116,7 +119,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   : (left == 0 ? s('home.subtitle_done') : s('home.subtitle_left', {'n': '$left'})),
             ),
             const SizedBox(height: Sp.s4),
-            ..._body(s, today, progress, slots, subjects),
+            // cards cascade in once the data arrives (and again only if it had to reload from scratch)
+            ...() {
+              final items = _body(s, today, progress, slots, subjects);
+              final phase = today.hasValue ? 'data' : 'wait';
+              return [
+                for (int i = 0; i < items.length; i++)
+                  Entrance(key: ValueKey('$phase-$i'), index: i, child: items[i]),
+              ];
+            }(),
           ],
         ),
       ),
@@ -173,6 +184,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (progress != null) _ProgressCard(progress: progress, data: data, s: s),
       const SizedBox(height: Sp.s3),
       if (!plan.isLoading || plan.hasValue) _PlanTodayCard(plan: plan.valueOrNull, s: s),
+      const InsightsSection(),
       SectionTitle(s('home.tools')),
       _ToolsGrid(s: s),
       if (slots.isNotEmpty) ...[
@@ -353,10 +365,11 @@ class _SubjectBars extends StatelessWidget {
                     tween: Tween(begin: 0, end: (p.percent / 100).clamp(0.0, 1.0)),
                     duration: Motion.slow,
                     curve: Motion.easeOut,
+                    // meter: the track is a lighter step of the subject's own colour
                     builder: (_, v, __) => LinearProgressIndicator(
                       value: v,
                       minHeight: 10,
-                      backgroundColor: c.recessed,
+                      backgroundColor: Color(hexToArgb(p.color)).withValues(alpha: 0.16),
                       valueColor: AlwaysStoppedAnimation(Color(hexToArgb(p.color))),
                     ),
                   ),
@@ -548,18 +561,7 @@ class _TaskTile extends StatelessWidget {
             onTap: done ? null : onComplete,
             child: Padding(
               padding: const EdgeInsets.all(4),
-              child: AnimatedContainer(
-                duration: Motion.base,
-                curve: Motion.spring,
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  gradient: done ? c.gradientBrand : null,
-                  shape: BoxShape.circle,
-                  border: done ? null : Border.all(color: c.border, width: 2),
-                ),
-                child: done ? const Icon(Icons.check_rounded, size: 20, color: Colors.white) : null,
-              ),
+              child: CheckCircle(done: done),
             ),
           ),
           const SizedBox(width: Sp.s3),

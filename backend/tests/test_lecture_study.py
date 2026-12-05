@@ -43,3 +43,60 @@ def test_summary_transcript_labels_roles(monkeypatch):
         history=[{"role": "user", "content": "A is B"}, {"role": "model", "content": "Not quite"}],
     )
     assert "STUDENT: A is B" in seen["p"] and "CLASSMATE: Not quite" in seen["p"]
+
+# ------------------------------------------------------------------ "test your understanding" quiz
+import json as _json  # noqa: E402
+
+from app.api.routes import lecture_study as ls  # noqa: E402
+from app.models.ai import QuizState  # noqa: E402
+
+CONVO = [{"role": "user", "content": "Ohm's law: V = I R"}, {"role": "model", "content": "Nice, why does I drop?"}]
+
+
+def test_quiz_questions_come_from_the_conversation_and_are_validated(monkeypatch):
+    seen = {}
+
+    def fake_complete(prompt, **kw):
+        seen["p"] = prompt
+        return _json.dumps({"questions": ["What is V?", " ", "Why does I drop?", "q3", "q4", "q5", "q6"]}), "m"
+
+    monkeypatch.setattr(g, "complete", fake_complete)
+    qs = g.lecture_quiz_questions(subject_name="Physics", lecture_title="L1", history=CONVO)
+    assert qs == ["What is V?", "Why does I drop?", "q3", "q4", "q5"]          # blanks dropped, max 5
+    assert "STUDENT: Ohm's law: V = I R" in seen["p"] and "Never ask about anything that did not come up" in seen["p"]
+
+
+def test_quiz_with_too_few_questions_is_an_error(monkeypatch):
+    monkeypatch.setattr(g, "complete", lambda p, **k: (_json.dumps({"questions": ["only one"]}), "m"))
+    try:
+        g.lecture_quiz_questions(subject_name="P", lecture_title="L", history=CONVO)
+    except ValueError:
+        return
+    raise AssertionError("expected ValueError")
+
+
+def test_grade_normalises_unknown_verdicts(monkeypatch):
+    monkeypatch.setattr(g, "complete", lambda p, **k: (_json.dumps({"verdict": "Maybe", "feedback": "close"}), "m"))
+    assert g.lecture_quiz_grade(subject_name="P", lecture_title="L", history=CONVO, question="q", answer="a") \
+        == ("partial", "close")
+
+
+def test_quiz_flow_scores_in_code(monkeypatch):
+    saved, msgs = {}, []
+    monkeypatch.setattr(ls.db, "append_lecture_explain_message", lambda *a: msgs.append(a[3:]))
+    monkeypatch.setattr(ls.db, "save_lecture_explain_quiz", lambda *a: saved.update(a[3]))
+    verdicts = iter([("correct", "Yes!"), ("partial", "Almost: I drops because R grows.")])
+    monkeypatch.setattr(ls, "lecture_quiz_grade", lambda **kw: next(verdicts))
+
+    quiz = QuizState(questions=["What is V?", "Why does I drop?"], explain_messages=2)
+    r1 = ls._quiz_answer({"subject_name": "P"}, {"title": "L"}, "en", "u", "e", "l", CONVO, quiz, "V = I R")
+    assert r1.quiz.index == 1 and r1.quiz.phase == "quiz" and "**Question 2/2:** Why does I drop?" in r1.reply
+    r2 = ls._quiz_answer({"subject_name": "P"}, {"title": "L"}, "en", "u", "e", "l", CONVO, r1.quiz, "R?")
+    assert r2.quiz.phase == "done" and r2.quiz.score == 1.5
+    assert "Quiz finished: 1.5/2" in r2.reply and saved["phase"] == "done"
+    assert msgs[0] == ("user", "V = I R")
+
+
+def test_final_text_arabic():
+    q = QuizState(questions=["a", "b", "c", "d"], index=4, score=4, phase="done")
+    assert "4/4" in ls._final_text(q, "ar") and "برافو" in ls._final_text(q, "ar")

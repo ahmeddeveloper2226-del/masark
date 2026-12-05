@@ -457,3 +457,31 @@ def test_session_returns_provider_profile_for_prefilling_onboarding(api):
     r = api.post("/api/v1/auth/session").json()
     assert r["onboarding_completed"] is False and r["provider"] == "apple.com"
     assert r["name"] == "Sara Ali" and r["photo_url"] == "https://x/p.jpg" and r["email"] is None
+
+
+# ---------------------------------------------------------------------------------------------
+# Adding a subject mid-term: lectures that already happened, some of them already finished
+# ---------------------------------------------------------------------------------------------
+def test_add_subject_with_existing_and_finished_lectures(api):
+    r = api.post("/api/v1/subjects", json={"subject_name": "Physics", "subject_slug": "physics",
+                                           "upload_days": [0, 3], "offline_days": [5],
+                                           "existing_lectures": 4, "finished_lectures": 2})
+    assert r.status_code == 201, r.text
+    subj = r.json()
+    assert subj["total_lectures"] == 4 and subj["completed_lectures"] == 2
+    lecs = api.get(f"/api/v1/subjects/{subj['id']}/lectures").json()
+    # walked back on the schedule from Wed Dec 2: Mon 30 (online), Sat 28 (offline), Thu 26, Mon 23
+    assert [(l["number"], l["lecture_date"], l["type"]) for l in lecs] == [
+        (1, "2026-11-23", "online"), (2, "2026-11-26", "online"), (3, "2026-11-28", "offline"), (4, "2026-11-30", "online")]
+    assert [l["is_completed"] for l in lecs] == [True, True, False, False]
+    assert lecs[0]["watch_done"] is True and lecs[0]["homework_done"] is True
+    assert lecs[2]["watch_done"] is None  # offline: nothing to watch
+    # the open ones are real work: they show up on the home list
+    kinds = {(t["lecture_id"], t["kind"]) for t in api.get("/api/v1/home/today").json()["tasks"]}
+    assert (lecs[3]["id"], "watch") in kinds and (lecs[2]["id"], "homework") in kinds
+    assert lecs[0]["id"] not in {lid for lid, _ in kinds}
+
+
+def test_finished_cannot_exceed_existing(api):
+    r = api.post("/api/v1/subjects", json={"subject_slug": "math", "existing_lectures": 2, "finished_lectures": 3})
+    assert r.status_code == 422

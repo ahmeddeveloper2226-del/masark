@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/notifications/push_service.dart';
 import '../../core/ui_keys.dart';
 import '../../state/providers.dart';
+import '../../widgets/fade_indexed_stack.dart';
 import '../../widgets/glass_dock.dart';
 import '../coach/coach_screen.dart';
 import '../home/home_screen.dart';
@@ -79,7 +80,7 @@ class _MainShellState extends ConsumerState<MainShell> {
 
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(
+      body: FadeIndexedStack(
         index: _index,
         children: const [
           HomeScreen(),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/theme/app_theme.dart';
 import '../core/theme/tokens.dart';
@@ -12,7 +13,9 @@ class DockItem {
   const DockItem(this.icon, this.activeIcon, this.label);
 }
 
-/// The website's floating glass tab bar (.tab-bar): rounded 30, blurred, selected = brand gradient.
+/// The website's floating glass tab bar (.tab-bar). One brand-gradient pill slides between the
+/// tabs with a spring; the active icon pops. (The pill only MOVES with the spring: animating a
+/// shadow with an overshooting curve gives a negative blur and crashes in debug builds.)
 class GlassDock extends StatelessWidget {
   final List<DockItem> items;
   final int index;
@@ -22,6 +25,7 @@ class GlassDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return SafeArea(
       top: false,
       child: Align(
@@ -34,48 +38,85 @@ class GlassDock extends StatelessWidget {
             child: GlassCard(
               radius: 30,
               padding: const EdgeInsets.all(6),
-              child: Row(
-                children: [
-                  for (int i = 0; i < items.length; i++)
-                    Expanded(
-                      child: PressableScale(
-                        onTap: () => onTap(i),
-                        scale: 0.92,
-                        child: AnimatedContainer(
-                          duration: Motion.base,
-                          curve: Motion.spring,
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          decoration: BoxDecoration(
-                            gradient: i == index ? c.gradientBrand : null,
-                            borderRadius: BorderRadius.circular(24),
-                            boxShadow: i == index ? c.shadowBrand : null,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(i == index ? items[i].activeIcon : items[i].icon,
-                                  size: 22, color: i == index ? Colors.white : c.ink500),
-                              const SizedBox(height: 2),
-                              Text(
-                                items[i].label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: T.tiny(context).copyWith(
-                                  color: i == index ? Colors.white : c.ink500,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ],
-                          ),
+              child: LayoutBuilder(builder: (context, box) {
+                final w = box.maxWidth / items.length;
+                final slot = rtl ? items.length - 1 - index : index;
+                return SizedBox(
+                  height: 56,
+                  child: Stack(children: [
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 420),
+                      curve: Motion.spring,
+                      left: slot * w,
+                      top: 0,
+                      bottom: 0,
+                      width: w,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: c.gradientBrand,
+                          borderRadius: BorderRadius.circular(24),
+                          boxShadow: c.shadowBrand,
                         ),
                       ),
                     ),
-                ],
-              ),
+                    Row(children: [
+                      for (int i = 0; i < items.length; i++)
+                        Expanded(
+                          child: PressableScale(
+                            onTap: () {
+                              if (i != index) HapticFeedback.selectionClick();
+                              onTap(i);
+                            },
+                            scale: 0.9,
+                            child: _DockButton(item: items[i], active: i == index),
+                          ),
+                        ),
+                    ]),
+                  ]),
+                );
+              }),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _DockButton extends StatelessWidget {
+  final DockItem item;
+  final bool active;
+  const _DockButton({required this.item, required this.active});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: active ? 1 : 0),
+      duration: const Duration(milliseconds: 260),
+      curve: Motion.easeOut,
+      builder: (context, v, _) {
+        final color = Color.lerp(c.ink500, Colors.white, v)!;
+        return Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // the active icon pops a little (scale only: safe with an overshooting curve)
+            AnimatedScale(
+              scale: active ? 1.12 : 1,
+              duration: const Duration(milliseconds: 380),
+              curve: Motion.spring,
+              child: Icon(active ? item.activeIcon : item.icon, size: 22, color: color),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              item.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: T.tiny(context).copyWith(color: color, fontWeight: FontWeight.w800),
+            ),
+          ],
+        );
+      },
     );
   }
 }

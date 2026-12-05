@@ -9,6 +9,7 @@ import '../../data/models/models.dart';
 import '../../state/providers.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/common.dart';
+import '../../widgets/entrance.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/skeleton_box.dart';
 import 'add_subject_screen.dart';
@@ -62,10 +63,14 @@ class SubjectsScreen extends ConsumerWidget {
               data: (list) => list.isEmpty
                   ? [StateCard(icon: Icons.menu_book_rounded, title: s('subj.empty'), actionLabel: s('subj.add'), onAction: add)]
                   : [
-                      for (final subj in list)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: Sp.s3),
-                          child: _SubjectCard(subject: subj, s: s),
+                      for (int i = 0; i < list.length; i++)
+                        Entrance(
+                          key: ValueKey('subj-${list[i].id}'),
+                          index: i,
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: Sp.s3),
+                            child: _SubjectCard(subject: list[i], s: s),
+                          ),
                         ),
                     ],
             ),
@@ -109,11 +114,17 @@ class _SubjectCard extends StatelessWidget {
                   Expanded(
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(Rd.pill),
-                      child: LinearProgressIndicator(
-                        value: pct,
-                        minHeight: 8,
-                        backgroundColor: c.recessed,
-                        valueColor: AlwaysStoppedAnimation(color),
+                      // the bar fills up when the card appears, and glides when progress changes
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: pct),
+                        duration: const Duration(milliseconds: 900),
+                        curve: Motion.easeOut,
+                        builder: (_, v, __) => LinearProgressIndicator(
+                          value: v,
+                          minHeight: 8,
+                          backgroundColor: c.recessed,
+                          valueColor: AlwaysStoppedAnimation(color),
+                        ),
                       ),
                     ),
                   ),

@@ -10,6 +10,7 @@ import '../../state/providers.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/brand_logo.dart';
+import '../../widgets/count_stepper.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/masark_chip.dart';
 import '../../widgets/weekday_picker.dart';
@@ -35,8 +36,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   double _weekdayHours = 3;
   double _weekendHours = 5;
   Set<int> _offDays = {};
-  // slug -> chosen upload weekdays
-  final Map<String, Set<int>> _subjects = {};
+  // slug -> chosen upload weekdays + lectures already given / already finished
+  final Map<String, _SubjectDraft> _subjects = {};
   bool _saving = false;
   String? _error;
 
@@ -82,7 +83,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         await actions.updateProfile({'language': lang});
       } catch (_) {}
       for (final e in _subjects.entries) {
-        await actions.addSubject(slug: e.key, uploadDays: e.value.toList()..sort(), offlineDays: const []);
+        await actions.addSubject(
+          slug: e.key,
+          uploadDays: e.value.days.toList()..sort(),
+          offlineDays: const [],
+          existingLectures: e.value.existing,
+          finishedLectures: e.value.finished,
+        );
       }
       actions.finishOnboarding(); // the gate now opens the app
     } on ApiException catch (e) {
@@ -349,7 +356,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       if (_subjects.containsKey(it.slug)) {
                         _subjects.remove(it.slug);
                       } else {
-                        _subjects[it.slug] = {};
+                        _subjects[it.slug] = _SubjectDraft();
                       }
                     }),
                   ),
@@ -368,9 +375,36 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       Text(s('subj.upload_days'), style: T.small(context)),
                       const SizedBox(height: Sp.s3),
                       WeekdayPicker(
-                        selected: _subjects[it.slug] ?? {},
+                        selected: _subjects[it.slug]?.days ?? {},
                         s: s,
-                        onChanged: (v) => setState(() => _subjects[it.slug] = v),
+                        onChanged: (v) => setState(() => _subjects[it.slug]?.days = v),
+                      ),
+                      const SizedBox(height: Sp.s4),
+                      CountStepper(
+                        label: s('subj.existing'),
+                        hint: s('subj.existing_hint'),
+                        value: _subjects[it.slug]?.existing ?? 0,
+                        onChanged: (v) => setState(() {
+                          final d = _subjects[it.slug]!;
+                          d.existing = v;
+                          if (d.finished > v) d.finished = v;
+                        }),
+                      ),
+                      AnimatedSize(
+                        duration: Motion.base,
+                        curve: Motion.easeOut,
+                        child: (_subjects[it.slug]?.existing ?? 0) == 0
+                            ? const SizedBox(width: double.infinity)
+                            : Padding(
+                                padding: const EdgeInsets.only(top: Sp.s3),
+                                child: CountStepper(
+                                  label: s('subj.finished'),
+                                  hint: s('subj.finished_hint'),
+                                  value: _subjects[it.slug]!.finished,
+                                  max: _subjects[it.slug]!.existing,
+                                  onChanged: (v) => setState(() => _subjects[it.slug]!.finished = v),
+                                ),
+                              ),
                       ),
                     ],
                   ),
@@ -381,4 +415,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ],
     );
   }
+}
+
+/// One subject picked during onboarding.
+class _SubjectDraft {
+  Set<int> days = {};
+  int existing = 0; // lectures already given
+  int finished = 0; // of those, fully done (watched + homework)
 }

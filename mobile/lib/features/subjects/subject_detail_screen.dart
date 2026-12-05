@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -12,6 +13,7 @@ import '../../widgets/brand_button.dart';
 import '../../widgets/common.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/masark_chip.dart';
+import '../../widgets/pressable.dart';
 import '../../widgets/skeleton_box.dart';
 import '../home/add_lecture_sheet.dart';
 import '../lecture_tools/lecture_tools.dart';
@@ -253,6 +255,27 @@ class _LectureCard extends ConsumerWidget {
             IconButton(icon: Icon(Icons.delete_outline_rounded, color: c.ink300), onPressed: () => _delete(context, ref)),
           ]),
           const SizedBox(height: Sp.s3),
+          // the whole lecture: done = watched (online) + homework, in one tap
+          _LectureDoneButton(
+            done: lecture.isCompleted,
+            label: lecture.isCompleted ? s('lec.done') : s('lec.mark_done'),
+            onTap: () async {
+              HapticFeedback.mediumImpact();
+              try {
+                await ref.read(actionsProvider).setLectureDone(subject.id, lecture, !lecture.isCompleted);
+                if (!lecture.isCompleted && context.mounted) {
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(SnackBar(content: Text(s('home.done_toast')), duration: const Duration(seconds: 2)));
+                }
+              } catch (_) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s('common.error'))));
+                }
+              }
+            },
+          ),
+          const SizedBox(height: Sp.s3),
           Wrap(spacing: 8, runSpacing: 8, children: [
             if (!lecture.offline)
               MasarkChip(
@@ -276,6 +299,47 @@ class _LectureCard extends ConsumerWidget {
             explainLabel: s('lt.explain_btn'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Big "Mark lecture done" button; when done it turns into a green "Lecture done ✓" pill (tap to undo).
+class _LectureDoneButton extends StatelessWidget {
+  final bool done;
+  final String label;
+  final VoidCallback onTap;
+  const _LectureDoneButton({required this.done, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return PressableScale(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: Motion.base,
+        curve: Motion.easeOut,
+        height: 44,
+        decoration: BoxDecoration(
+          gradient: done ? null : c.gradientBrand,
+          color: done ? c.goodBg : null,
+          borderRadius: BorderRadius.circular(Rd.pill),
+          border: Border.all(color: done ? c.good.withAlpha(110) : Colors.transparent, width: 1.5),
+        ),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          AnimatedSwitcher(
+            duration: Motion.base,
+            transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
+            child: Icon(
+              done ? Icons.check_circle_rounded : Icons.task_alt_rounded,
+              key: ValueKey(done),
+              size: 20,
+              color: done ? c.good : Colors.white,
+            ),
+          ),
+          const SizedBox(width: Sp.s2),
+          Text(label, style: T.small(context).copyWith(color: done ? c.good : Colors.white, fontWeight: FontWeight.w800)),
+        ]),
       ),
     );
   }

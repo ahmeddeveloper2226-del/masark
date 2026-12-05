@@ -58,14 +58,38 @@ class LectureExplainRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=4000)
 
 
+class QuizResult(BaseModel):
+    question: str
+    answer: str
+    verdict: str  # "correct" | "partial" | "wrong"
+    feedback: str = ""
+
+
+class QuizState(BaseModel):
+    """'Test your understanding': after explaining, the student answers questions built from
+    their own explanation. Counting and scoring are done in code, never by the AI."""
+    phase: str = "quiz"  # "quiz" (answering) | "done"
+    questions: list[str] = Field(default_factory=list)
+    index: int = 0  # the question being answered now
+    results: list[QuizResult] = Field(default_factory=list)
+    score: float = 0  # correct = 1, partial = 0.5
+    explain_messages: int = 0  # how many chat messages were the explanation (the quiz is built from those)
+
+    @property
+    def total(self) -> int:
+        return len(self.questions)
+
+
 class LectureExplainResponse(BaseModel):
     reply: str
+    quiz: QuizState | None = None
 
 
 class LectureExplainState(BaseModel):
     messages: list[ChatMessage] = Field(default_factory=list)
     summary: str = ""
     summary_at: datetime | None = None
+    quiz: QuizState | None = None
 
 
 class LectureExplainSummaryResponse(BaseModel):

@@ -11,6 +11,8 @@ import '../../data/models/models.dart';
 import '../../state/providers.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/brand_button.dart';
+import '../../widgets/check_circle.dart';
+import '../../widgets/entrance.dart';
 import '../../widgets/common.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/masark_chip.dart';
@@ -336,10 +338,15 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
             padding: const EdgeInsets.only(bottom: Sp.s3),
             child: Text(s('plan.day_done'), style: T.h3(context).copyWith(color: c.good), textAlign: TextAlign.center),
           ),
-        for (final t in dayTasks)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Sp.s3),
-            child: _PlanTaskTile(task: t, s: s, onToggle: () => _toggle(t)),
+        // picking another day cascades that day's tasks in
+        for (int i = 0; i < dayTasks.length; i++)
+          Entrance(
+            key: ValueKey('$selected-${dayTasks[i].id}'),
+            index: i,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: Sp.s3),
+              child: _PlanTaskTile(task: dayTasks[i], s: s, onToggle: () => _toggle(dayTasks[i])),
+            ),
           ),
       ],
       if (plan.warnings.isNotEmpty) ...[
@@ -417,18 +424,7 @@ class _PlanTaskTile extends StatelessWidget {
       radius: 24,
       onTap: onToggle,
       child: Row(children: [
-        AnimatedContainer(
-          duration: Motion.base,
-          curve: Motion.spring,
-          width: 30,
-          height: 30,
-          decoration: BoxDecoration(
-            gradient: done ? c.gradientBrand : null,
-            shape: BoxShape.circle,
-            border: done ? null : Border.all(color: c.border, width: 2),
-          ),
-          child: done ? const Icon(Icons.check_rounded, size: 20, color: Colors.white) : null,
-        ),
+        CheckCircle(done: done),
         const SizedBox(width: Sp.s3),
         Expanded(
           child: Opacity(

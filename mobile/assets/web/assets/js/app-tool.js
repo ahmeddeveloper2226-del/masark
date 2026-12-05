@@ -44,6 +44,18 @@ window.masarkBack = () => {
   return false;
 };
 
+// Phones report a 2.5-3.5x pixel ratio and both viewers draw at up to 2x. At 1.5x a phone screen
+// still looks sharp and there are ~44% fewer pixels to draw on every frame: smoother turning,
+// panning and zooming. (Both viewers read window.devicePixelRatio, so this is the only change.)
+const MAX_PIXEL_RATIO = 1.5;
+try {
+  const real = window.devicePixelRatio || 1;
+  Object.defineProperty(window, "devicePixelRatio", {
+    configurable: true,
+    get: () => Math.min(real, MAX_PIXEL_RATIO),
+  });
+} catch { /* keep the real ratio */ }
+
 const tool = document.body.dataset.tool;
 const host = document.getElementById("host");
 try {

@@ -392,7 +392,14 @@ def get_lecture_explain(uid: str, enrollment_id: str, lecture_id: str) -> dict:
         "messages": msgs,
         "summary": meta.get("summary", ""),
         "summary_at": meta.get("summary_at"),
+        "quiz": meta.get("quiz"),
     }
+
+
+def save_lecture_explain_quiz(uid: str, enrollment_id: str, lecture_id: str, quiz: dict) -> None:
+    """The "test your understanding" quiz state: questions, which one is next, results, score."""
+    ref = _user(uid).collection("lecture_explain").document(_study_key(enrollment_id, lecture_id))
+    ref.set({"enrollment_id": enrollment_id, "lecture_id": lecture_id, "quiz": quiz, "updated_at": _now()}, merge=True)
 
 
 def append_lecture_explain_message(uid: str, enrollment_id: str, lecture_id: str, role: str, content: str) -> None:

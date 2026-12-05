@@ -181,6 +181,7 @@ class Lecture {
   final bool? watchDone; // null for offline lectures
   final bool homeworkDone, isCompleted, isOverdue;
   final bool hasNotes, hasExplain;
+  final DateTime? completedAt; // local time the lecture became fully done (for the Home insights)
 
   const Lecture({
     required this.id,
@@ -200,6 +201,7 @@ class Lecture {
     this.isOverdue = false,
     this.hasNotes = false,
     this.hasExplain = false,
+    this.completedAt,
   });
 
   factory Lecture.fromJson(Map<String, dynamic> j) => Lecture(
@@ -220,6 +222,7 @@ class Lecture {
         isOverdue: _b(j['is_overdue']),
         hasNotes: _b(j['has_notes']),
         hasExplain: _b(j['has_explain']),
+        completedAt: j['completed_at'] is String ? DateTime.tryParse(j['completed_at'] as String)?.toLocal() : null,
       );
 }
 
@@ -528,13 +531,44 @@ class LectureNotes {
   factory LectureNotes.fromJson(Map<String, dynamic> j) => LectureNotes(notes: _s(j['notes']), rules: _s(j['rules']));
 }
 
+/// "Test your understanding": the quiz built from the student's own explanation.
+class QuizInfo {
+  final String phase; // "quiz" | "done"
+  final int total, index;
+  final double score;
+  const QuizInfo({this.phase = 'quiz', this.total = 0, this.index = 0, this.score = 0});
+
+  factory QuizInfo.fromJson(Map<String, dynamic> j) => QuizInfo(
+        phase: _s(j['phase'], 'quiz'),
+        total: (j['questions'] is List) ? (j['questions'] as List).length : 0,
+        index: _i(j['index']),
+        score: _d(j['score']),
+      );
+
+  bool get running => phase == 'quiz' && index < total;
+  bool get done => phase == 'done';
+}
+
 class ExplainState {
   final List<ChatMsg> messages;
   final String summary;
-  const ExplainState({this.messages = const [], this.summary = ''});
+  final QuizInfo? quiz;
+  const ExplainState({this.messages = const [], this.summary = '', this.quiz});
   factory ExplainState.fromJson(Map<String, dynamic> j) => ExplainState(
         messages: _maps(j['messages']).map(ChatMsg.fromJson).toList(),
         summary: _s(j['summary']),
+        quiz: j['quiz'] is Map ? QuizInfo.fromJson(Map<String, dynamic>.from(j['quiz'] as Map)) : null,
+      );
+}
+
+/// One reply in the explain chat (+ the quiz state when the test is running).
+class ExplainReply {
+  final String reply;
+  final QuizInfo? quiz;
+  const ExplainReply(this.reply, this.quiz);
+  factory ExplainReply.fromJson(Map<String, dynamic> j) => ExplainReply(
+        _s(j['reply']),
+        j['quiz'] is Map ? QuizInfo.fromJson(Map<String, dynamic>.from(j['quiz'] as Map)) : null,
       );
 }
 
