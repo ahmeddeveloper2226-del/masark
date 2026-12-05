@@ -1,0 +1,369 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/api/api_client.dart';
+import '../../core/notifications/push_service.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/tokens.dart';
+import '../../data/models/models.dart';
+import '../../state/providers.dart';
+import '../../widgets/brand_button.dart';
+import '../../widgets/common.dart';
+import '../../widgets/glass_card.dart';
+import '../../widgets/masark_chip.dart';
+import '../../widgets/sheet.dart';
+import '../../widgets/weekday_picker.dart';
+import '../auth/auth_service.dart';
+
+class ProfileScreen extends ConsumerStatefulWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  bool _busy = false;
+
+  void _toast(String text) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _setLanguage(String lang) async {
+    await ref.read(localeProvider.notifier).set(lang);
+    try {
+      await ref.read(actionsProvider).updateProfile({'language': lang});
+    } catch (_) {
+      // the phone keeps the choice; the account is updated next time
+    }
+  }
+
+  Future<void> _pickTime(Profile p) async {
+    final s = ref.read(stringsProvider);
+    final parts = p.reminderTime.split(':');
+    final initial = TimeOfDay(hour: int.tryParse(parts.first) ?? 18, minute: int.tryParse(parts.last) ?? 0);
+    final picked = await showTimePicker(context: context, initialTime: initial);
+    if (picked == null) return;
+    final hhmm = '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+    try {
+      await ref.read(actionsProvider).updateProfile({'reminder_time': hhmm});
+      _toast(s('profile.saved'));
+    } catch (_) {
+      _toast(s('common.error'));
+    }
+  }
+
+  Future<void> _pickMorning(Profile p) async {
+    final s = ref.read(stringsProvider);
+    final parts = (p.planMorningTime ?? '07:30').split(':');
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: int.tryParse(parts.first) ?? 7, minute: int.tryParse(parts.last) ?? 30),
+    );
+    if (picked == null) return;
+    final hhmm = '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+    try {
+      await ref.read(actionsProvider).updateProfile({'plan_morning_time': hhmm});
+      _toast(s('profile.saved'));
+    } catch (_) {
+      _toast(s('common.error'));
+    }
+  }
+
+  Future<void> _morningOff() async {
+    final s = ref.read(stringsProvider);
+    try {
+      await ref.read(actionsProvider).updateProfile({'plan_morning_time': null});
+    } catch (_) {
+      _toast(s('common.error'));
+    }
+  }
+
+  Future<void> _editStudyTime(Profile p) async {
+    final s = ref.read(stringsProvider);
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _StudyTimeSheet(profile: p),
+    );
+    if (saved == true) _toast(s('profile.saved'));
+  }
+
+  Future<void> _toggleNotifications(bool v) async {
+    final s = ref.read(stringsProvider);
+    try {
+      await ref.read(actionsProvider).updateProfile({'notifications_enabled': v});
+    } catch (_) {
+      _toast(s('common.error'));
+    }
+  }
+
+  Future<void> _test() async {
+    final s = ref.read(stringsProvider);
+    setState(() => _busy = true);
+    try {
+      final r = await ref.read(actionsProvider).testNotification();
+      final delivered = (r['delivered'] as num?)?.toInt() ?? 0;
+      _toast(delivered > 0 ? s('profile.test_sent') : s('profile.test_none'));
+    } catch (_) {
+      _toast(s('common.error'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _logout() async {
+    await PushService.stop(ref.read(apiProvider));
+    await AuthService.signOut();
+    // the root gate shows the login screen as soon as Firebase reports no user
+  }
+
+  Future<void> _deleteAccount() async {
+    final s = ref.read(stringsProvider);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(s('profile.delete_title')),
+        content: Text(s('profile.delete_text')),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(s('common.cancel'))),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(s('common.delete'))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(actionsProvider).deleteAccount();
+      await PushService.stop(ref.read(apiProvider));
+      await AuthService.signOut();
+    } on ApiException {
+      _toast(s('profile.delete_failed'));
+    } catch (_) {
+      _toast(s('profile.delete_failed'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(stringsProvider);
+    final c = context.c;
+    final lang = ref.watch(localeProvider);
+    final mode = ref.watch(themeModeProvider);
+    final profile = ref.watch(profileProvider).valueOrNull;
+    final name = (profile?.fullName ?? '').isEmpty ? s('app.name') : profile!.fullName;
+
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(Sp.s4, Sp.s4, Sp.s4, 120),
+        children: [
+          Text(s('profile.title'), style: T.h1(context)),
+          const SizedBox(height: Sp.s4),
+          GlassCard(
+            child: Row(children: [
+              Container(
+                width: 56,
+                height: 56,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(gradient: c.gradientBrand, shape: BoxShape.circle),
+                child: Text(name.isEmpty ? '?' : name.substring(0, 1).toUpperCase(),
+                    style: T.h2(context).copyWith(color: Colors.white)),
+              ),
+              const SizedBox(width: Sp.s4),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(name, style: T.h3(context)),
+                  if ((profile?.email ?? '').isNotEmpty) Text(profile!.email!, style: T.small(context)),
+                ]),
+              ),
+            ]),
+          ),
+          SectionTitle(s('profile.language')),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            MasarkChip(label: 'العربية', selected: lang == 'ar', onTap: () => _setLanguage('ar')),
+            MasarkChip(label: 'English', selected: lang == 'en', onTap: () => _setLanguage('en')),
+          ]),
+          SectionTitle(s('profile.theme')),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            MasarkChip(
+                label: s('profile.theme_system'),
+                selected: mode == ThemeMode.system,
+                onTap: () => ref.read(themeModeProvider.notifier).set(ThemeMode.system)),
+            MasarkChip(
+                label: s('profile.theme_light'),
+                selected: mode == ThemeMode.light,
+                onTap: () => ref.read(themeModeProvider.notifier).set(ThemeMode.light)),
+            MasarkChip(
+                label: s('profile.theme_dark'),
+                selected: mode == ThemeMode.dark,
+                onTap: () => ref.read(themeModeProvider.notifier).set(ThemeMode.dark)),
+          ]),
+          SectionTitle(s('profile.study_time')),
+          GlassCard(
+            onTap: profile == null ? null : () => _editStudyTime(profile),
+            child: Row(children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(color: c.recessed, shape: BoxShape.circle),
+                child: Icon(Icons.schedule_rounded, color: c.accentStrong),
+              ),
+              const SizedBox(width: Sp.s3),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(
+                    profile == null
+                        ? '—'
+                        : '${s('onb.weekday_hours')}: ${_h(profile.weekdayHours)}  ·  ${s('onb.weekend_hours')}: ${_h(profile.weekendHours)}',
+                    style: T.body(context),
+                  ),
+                  if (profile != null && profile.offDays.isNotEmpty)
+                    Text('${s('onb.off_days')}: ${profile.offDays.map(s.dayShort).join('، ')}', style: T.small(context)),
+                  Text(s('profile.study_time_hint'), style: T.tiny(context)),
+                ]),
+              ),
+              Icon(Icons.edit_rounded, color: c.ink300, size: 20),
+            ]),
+          ),
+          SectionTitle(s('profile.reminders')),
+          GlassCard(
+            child: Column(children: [
+              Row(children: [
+                Expanded(child: Text(s('profile.notifications'), style: T.body(context))),
+                Switch(value: profile?.notificationsEnabled ?? true, onChanged: profile == null ? null : _toggleNotifications),
+              ]),
+              Divider(color: c.border),
+              InkWell(
+                onTap: profile == null ? null : () => _pickTime(profile),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Sp.s2),
+                  child: Row(children: [
+                    Expanded(child: Text(s('profile.reminder_time'), style: T.body(context))),
+                    Text(profile?.reminderTime ?? '--:--', style: T.h3(context).copyWith(color: c.accentStrong)),
+                    const SizedBox(width: Sp.s2),
+                    Icon(Icons.schedule_rounded, color: c.ink500, size: 20),
+                  ]),
+                ),
+              ),
+              Divider(color: c.border),
+              InkWell(
+                onTap: profile == null ? null : () => _pickMorning(profile),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Sp.s2),
+                  child: Row(children: [
+                    Expanded(child: Text(s('profile.plan_morning'), style: T.body(context))),
+                    Text(profile?.planMorningTime ?? s('profile.plan_morning_off'),
+                        style: T.h3(context).copyWith(color: profile?.planMorningTime == null ? c.ink500 : c.accentStrong)),
+                    if (profile?.planMorningTime != null)
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(Icons.close_rounded, color: c.ink500, size: 18),
+                        onPressed: _morningOff,
+                      )
+                    else ...[
+                      const SizedBox(width: Sp.s2),
+                      Icon(Icons.wb_sunny_outlined, color: c.ink500, size: 20),
+                    ],
+                  ]),
+                ),
+              ),
+              const SizedBox(height: Sp.s3),
+              BrandButton(
+                label: s('profile.test_notification'),
+                icon: Icons.notifications_active_outlined,
+                kind: BrandButtonKind.ghost,
+                loading: _busy,
+                onPressed: _busy ? null : _test,
+              ),
+            ]),
+          ),
+          const SizedBox(height: Sp.s5),
+          BrandButton(label: s('profile.logout'), icon: Icons.logout_rounded, kind: BrandButtonKind.outline, onPressed: _busy ? null : _logout),
+          const SizedBox(height: Sp.s3),
+          BrandButton(
+              label: s('profile.delete'),
+              icon: Icons.delete_forever_rounded,
+              kind: BrandButtonKind.danger,
+              onPressed: _busy ? null : _deleteAccount),
+        ],
+      ),
+    );
+  }
+
+  String _h(double v) => v % 1 == 0 ? v.toInt().toString() : v.toStringAsFixed(1);
+}
+
+/// Edit the study hours the planner uses (same controls as onboarding step 3).
+class _StudyTimeSheet extends ConsumerStatefulWidget {
+  final Profile profile;
+  const _StudyTimeSheet({required this.profile});
+
+  @override
+  ConsumerState<_StudyTimeSheet> createState() => _StudyTimeSheetState();
+}
+
+class _StudyTimeSheetState extends ConsumerState<_StudyTimeSheet> {
+  late double _weekday = widget.profile.weekdayHours.clamp(0, 12).toDouble();
+  late double _weekend = widget.profile.weekendHours.clamp(0, 12).toDouble();
+  late Set<int> _off = widget.profile.offDays.toSet();
+  bool _saving = false;
+
+  String _hours(double v) {
+    final s = ref.read(stringsProvider);
+    return s('onb.hours_value', {'n': v % 1 == 0 ? v.toInt().toString() : v.toStringAsFixed(1)});
+  }
+
+  Future<void> _save() async {
+    final s = ref.read(stringsProvider);
+    setState(() => _saving = true);
+    try {
+      await ref.read(actionsProvider).updateProfile({
+        'availability': {'weekday_hours': _weekday, 'weekend_hours': _weekend, 'off_days': _off.toList()..sort()},
+      });
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s('common.error'))));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(stringsProvider);
+    final c = context.c;
+    Widget slider(String label, double value, ValueChanged<double> onChanged) => Column(children: [
+          Row(children: [
+            Expanded(child: Text(label, style: T.small(context))),
+            Text(_hours(value), style: T.h3(context)),
+          ]),
+          Slider(
+            value: value,
+            min: 0,
+            max: 12,
+            divisions: 24,
+            activeColor: c.accent,
+            onChanged: onChanged,
+          ),
+        ]);
+    return SheetShell(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        Text(s('profile.study_time'), style: T.h2(context)),
+        Text(s('profile.study_time_hint'), style: T.muted(context)),
+        const SizedBox(height: Sp.s4),
+        slider(s('onb.weekday_hours'), _weekday, (v) => setState(() => _weekday = v)),
+        slider(s('onb.weekend_hours'), _weekend, (v) => setState(() => _weekend = v)),
+        const SizedBox(height: Sp.s2),
+        Text(s('onb.off_days'), style: T.small(context)),
+        const SizedBox(height: Sp.s2),
+        WeekdayPicker(selected: _off, onChanged: (v) => setState(() => _off = v), s: s),
+        const SizedBox(height: Sp.s5),
+        BrandButton(label: s('common.save'), loading: _saving, onPressed: _saving ? null : _save),
+      ]),
+    );
+  }
+}

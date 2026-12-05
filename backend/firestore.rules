@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Masark Firestore rules (v2).
+//
+// The FastAPI backend uses the Admin SDK, which bypasses these rules, and EVERY write goes
+// through it (it keeps counters, completion state and validation consistent). The apps may
+// only READ their own data directly (e.g. for live updates), plus patch a tiny allow-list on
+// their own profile. Nothing is ever readable or writable across users.
+
+function isSignedIn() { return request.auth != null; }
+function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, delete: if false;
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['theme', 'language', 'fcm_tokens']);
+
+      // subjects, lectures, study_plans, chats, notes, notifications_log: read-only for the owner
+      match /{document=**} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

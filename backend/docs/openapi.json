@@ -1,0 +1,3739 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Masark",
+  "version": "2.0.0"
+ },
+ "paths": {
+  "/health": {
+   "get": {
+    "tags": [
+     "ops"
+    ],
+    "summary": "Health",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/app/config": {
+   "get": {
+    "tags": [
+     "app"
+    ],
+    "summary": "Get App Config",
+    "description": "The app compares its own version with `min_app_version[platform]`: lower -> block with an\n\"update required\" screen that opens `store_url[platform]`; lower than `latest_app_version` ->\noptional \"update available\". `maintenance: true` -> show `maintenance_message` instead of the app.",
+    "operationId": "get_app_config_api_v1_app_config_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/session": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Bootstrap Session",
+    "operationId": "bootstrap_session_api_v1_auth_session_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/auth/logout": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Logout",
+    "operationId": "logout_api_v1_auth_logout_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/users/me": {
+   "get": {
+    "tags": [
+     "users"
+    ],
+    "summary": "Get Me",
+    "operationId": "get_me_api_v1_users_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserProfile"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "users"
+    ],
+    "summary": "Delete Account",
+    "description": "Permanently delete the account and all its data (required by the App Store and\nGoogle Play: in-app account deletion).",
+    "operationId": "delete_account_api_v1_users_me_delete",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "patch": {
+    "tags": [
+     "users"
+    ],
+    "summary": "Update Profile",
+    "operationId": "update_profile_api_v1_users_me_patch",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserProfileUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/users/me/onboarding": {
+   "post": {
+    "tags": [
+     "users"
+    ],
+    "summary": "Complete Onboarding",
+    "operationId": "complete_onboarding_api_v1_users_me_onboarding_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OnboardingRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/users/me/fcm-token": {
+   "post": {
+    "tags": [
+     "users"
+    ],
+    "summary": "Register Fcm Token",
+    "operationId": "register_fcm_token_api_v1_users_me_fcm_token_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "token",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "users"
+    ],
+    "summary": "Unregister Fcm Token",
+    "description": "Call on sign-out so this phone stops receiving the previous account's reminders.",
+    "operationId": "unregister_fcm_token_api_v1_users_me_fcm_token_delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "token",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/users/me/test-notification": {
+   "post": {
+    "tags": [
+     "users"
+    ],
+    "summary": "Send Test Notification",
+    "description": "Settings screen button: \"send me a test notification\" so the student can check push works.",
+    "operationId": "send_test_notification_api_v1_users_me_test_notification_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/subjects/catalog": {
+   "get": {
+    "tags": [
+     "subjects"
+    ],
+    "summary": "Get Catalog",
+    "description": "Public, static: the apps show this as the \"pick a subject\" list.",
+    "operationId": "get_catalog_api_v1_subjects_catalog_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CatalogSubject"
+         },
+         "type": "array",
+         "title": "Response Get Catalog Api V1 Subjects Catalog Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/subjects": {
+   "get": {
+    "tags": [
+     "subjects"
+    ],
+    "summary": "List My Subjects",
+    "operationId": "list_my_subjects_api_v1_subjects_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SubjectOut"
+         },
+         "type": "array",
+         "title": "Response List My Subjects Api V1 Subjects Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "subjects"
+    ],
+    "summary": "Add Subject",
+    "operationId": "add_subject_api_v1_subjects_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubjectCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubjectOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/subjects/{enrollment_id}": {
+   "patch": {
+    "tags": [
+     "subjects"
+    ],
+    "summary": "Update Subject",
+    "operationId": "update_subject_api_v1_subjects__enrollment_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Enrollment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubjectUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubjectOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "subjects"
+    ],
+    "summary": "Remove Subject",
+    "operationId": "remove_subject_api_v1_subjects__enrollment_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Enrollment Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/subjects/{enrollment_id}/lectures": {
+   "get": {
+    "tags": [
+     "subjects"
+    ],
+    "summary": "List Subject Lectures",
+    "operationId": "list_subject_lectures_api_v1_subjects__enrollment_id__lectures_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Enrollment Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LectureOut"
+         },
+         "title": "Response List Subject Lectures Api V1 Subjects  Enrollment Id  Lectures Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "subjects"
+    ],
+    "summary": "Add Lecture",
+    "operationId": "add_lecture_api_v1_subjects__enrollment_id__lectures_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Enrollment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LectureCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LectureOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/subjects/{enrollment_id}/slots/dismiss": {
+   "post": {
+    "tags": [
+     "subjects"
+    ],
+    "summary": "Dismiss Slot",
+    "operationId": "dismiss_slot_api_v1_subjects__enrollment_id__slots_dismiss_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Enrollment Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SlotDismiss"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/home/calendar": {
+   "get": {
+    "tags": [
+     "lectures"
+    ],
+    "summary": "Get Home Calendar",
+    "operationId": "get_home_calendar_api_v1_home_calendar_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/MonthBucket"
+         },
+         "type": "array",
+         "title": "Response Get Home Calendar Api V1 Home Calendar Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/home/progress": {
+   "get": {
+    "tags": [
+     "lectures"
+    ],
+    "summary": "Get Overall Progress",
+    "operationId": "get_overall_progress_api_v1_home_progress_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OverallProgress"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/home/today": {
+   "get": {
+    "tags": [
+     "lectures"
+    ],
+    "summary": "Get Today",
+    "description": "What the student still has to do: unwatched lectures, undone homework (overdue first)\nand how many scheduled lectures have not been added yet.",
+    "operationId": "get_today_api_v1_home_today_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TodayOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/slots/pending": {
+   "get": {
+    "tags": [
+     "lectures"
+    ],
+    "summary": "Get Pending Slots",
+    "description": "Scheduled lecture days with no lecture yet (\"has it been uploaded?\"), newest first.",
+    "operationId": "get_pending_slots_api_v1_slots_pending_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PendingSlot"
+         },
+         "type": "array",
+         "title": "Response Get Pending Slots Api V1 Slots Pending Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/subjects/{enrollment_id}/lectures/{lecture_id}": {
+   "patch": {
+    "tags": [
+     "lectures"
+    ],
+    "summary": "Update Lecture",
+    "operationId": "update_lecture_api_v1_subjects__enrollment_id__lectures__lecture_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Enrollment Id"
+      }
+     },
+     {
+      "name": "lecture_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Lecture Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LectureUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LectureOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "lectures"
+    ],
+    "summary": "Delete Lecture",
+    "operationId": "delete_lecture_api_v1_subjects__enrollment_id__lectures__lecture_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Enrollment Id"
+      }
+     },
+     {
+      "name": "lecture_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Lecture Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/subjects/{enrollment_id}/lectures/{lecture_id}/notes": {
+   "get": {
+    "tags": [
+     "lecture-study"
+    ],
+    "summary": "Get Notes",
+    "operationId": "get_notes_api_v1_subjects__enrollment_id__lectures__lecture_id__notes_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Enrollment Id"
+      }
+     },
+     {
+      "name": "lecture_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Lecture Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LectureNotesResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "lecture-study"
+    ],
+    "summary": "Save Notes",
+    "operationId": "save_notes_api_v1_subjects__enrollment_id__lectures__lecture_id__notes_put",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Enrollment Id"
+      }
+     },
+     {
+      "name": "lecture_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Lecture Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LectureNotesUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LectureNotesResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/subjects/{enrollment_id}/lectures/{lecture_id}/explain": {
+   "get": {
+    "tags": [
+     "lecture-study"
+    ],
+    "summary": "Get Explain",
+    "operationId": "get_explain_api_v1_subjects__enrollment_id__lectures__lecture_id__explain_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Enrollment Id"
+      }
+     },
+     {
+      "name": "lecture_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Lecture Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LectureExplainState"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "lecture-study"
+    ],
+    "summary": "Explain Turn",
+    "operationId": "explain_turn_api_v1_subjects__enrollment_id__lectures__lecture_id__explain_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Enrollment Id"
+      }
+     },
+     {
+      "name": "lecture_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Lecture Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LectureExplainRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LectureExplainResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "lecture-study"
+    ],
+    "summary": "Reset Explain",
+    "operationId": "reset_explain_api_v1_subjects__enrollment_id__lectures__lecture_id__explain_delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Enrollment Id"
+      }
+     },
+     {
+      "name": "lecture_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Lecture Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/subjects/{enrollment_id}/lectures/{lecture_id}/explain/summary": {
+   "post": {
+    "tags": [
+     "lecture-study"
+    ],
+    "summary": "Explain Summary",
+    "operationId": "explain_summary_api_v1_subjects__enrollment_id__lectures__lecture_id__explain_summary_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "enrollment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Enrollment Id"
+      }
+     },
+     {
+      "name": "lecture_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Lecture Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LectureExplainSummaryResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/study-plan/current": {
+   "get": {
+    "tags": [
+     "study-plan"
+    ],
+    "summary": "Get Current Plan",
+    "operationId": "get_current_plan_api_v1_study_plan_current_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/WeeklyStudyPlan"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Get Current Plan Api V1 Study Plan Current Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/study-plan/generate": {
+   "post": {
+    "tags": [
+     "study-plan"
+    ],
+    "summary": "Generate Plan",
+    "operationId": "generate_plan_api_v1_study_plan_generate_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/StudyPlanRegenerateRequest"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Payload"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WeeklyStudyPlan"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/study-plan/tasks/{task_id}": {
+   "patch": {
+    "tags": [
+     "study-plan"
+    ],
+    "summary": "Toggle Task",
+    "operationId": "toggle_task_api_v1_study_plan_tasks__task_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "task_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Task Id"
+      }
+     },
+     {
+      "name": "is_done",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean",
+       "title": "Is Done"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/ai/procrastination": {
+   "get": {
+    "tags": [
+     "ai"
+    ],
+    "summary": "Procrastination History",
+    "description": "The saved coach chat (last 40 messages) plus quick-reply suggestions.",
+    "operationId": "procrastination_history_api_v1_ai_procrastination_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatHistoryResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "ai"
+    ],
+    "summary": "Procrastination Endpoint",
+    "operationId": "procrastination_endpoint_api_v1_ai_procrastination_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProcrastinationSessionRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProcrastinationSessionResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "ai"
+    ],
+    "summary": "Procrastination Reset",
+    "operationId": "procrastination_reset_api_v1_ai_procrastination_delete",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/ai/subject-qa/{subject_slug}": {
+   "get": {
+    "tags": [
+     "ai"
+    ],
+    "summary": "Subject Qa History",
+    "operationId": "subject_qa_history_api_v1_ai_subject_qa__subject_slug__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "subject_slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Subject Slug"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatHistoryResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "ai"
+    ],
+    "summary": "Subject Qa Reset",
+    "operationId": "subject_qa_reset_api_v1_ai_subject_qa__subject_slug__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "subject_slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Subject Slug"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/ai/subject-qa": {
+   "post": {
+    "tags": [
+     "ai"
+    ],
+    "summary": "Subject Qa Endpoint",
+    "operationId": "subject_qa_endpoint_api_v1_ai_subject_qa_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubjectQARequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubjectQAResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/admin/jobs/run-reminders": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Trigger Reminders",
+    "description": "Header `X-Admin-Key: <SECRET_KEY>`. (A header, not a query parameter: URLs end up in logs.)",
+    "operationId": "trigger_reminders_api_v1_admin_jobs_run_reminders_post",
+    "parameters": [
+     {
+      "name": "x-admin-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "X-Admin-Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AcademicLevel": {
+    "type": "string",
+    "enum": [
+     "prep",
+     "secondary"
+    ],
+    "title": "AcademicLevel"
+   },
+   "AcademicYear": {
+    "type": "string",
+    "enum": [
+     "year_1",
+     "year_2",
+     "year_3"
+    ],
+    "title": "AcademicYear"
+   },
+   "CatalogSubject": {
+    "properties": {
+     "subject_slug": {
+      "type": "string",
+      "title": "Subject Slug"
+     },
+     "name_ar": {
+      "type": "string",
+      "title": "Name Ar"
+     },
+     "name_en": {
+      "type": "string",
+      "title": "Name En"
+     },
+     "color_accent": {
+      "type": "string",
+      "title": "Color Accent"
+     },
+     "icon": {
+      "type": "string",
+      "title": "Icon"
+     },
+     "tool": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tool"
+     }
+    },
+    "type": "object",
+    "required": [
+     "subject_slug",
+     "name_ar",
+     "name_en",
+     "color_accent",
+     "icon"
+    ],
+    "title": "CatalogSubject"
+   },
+   "ChatHistoryResponse": {
+    "properties": {
+     "messages": {
+      "items": {
+       "$ref": "#/components/schemas/ChatMessage"
+      },
+      "type": "array",
+      "title": "Messages"
+     },
+     "suggestions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Suggestions"
+     }
+    },
+    "type": "object",
+    "title": "ChatHistoryResponse"
+   },
+   "ChatMessage": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "title": "Role"
+     },
+     "content": {
+      "type": "string",
+      "title": "Content"
+     },
+     "created_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "role",
+     "content"
+    ],
+    "title": "ChatMessage"
+   },
+   "DayNote": {
+    "properties": {
+     "ar": {
+      "type": "string",
+      "title": "Ar",
+      "default": ""
+     },
+     "en": {
+      "type": "string",
+      "title": "En",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "title": "DayNote"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "LectureCreate": {
+    "properties": {
+     "type": {
+      "$ref": "#/components/schemas/LectureType",
+      "default": "online"
+     },
+     "lecture_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lecture Date",
+      "description": "Default: today"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "number": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 999.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Number",
+      "description": "Default: next number in the subject"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     },
+     "duration_min": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 600.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration Min",
+      "description": "Length of the recorded lecture"
+     },
+     "homework_min": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 600.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Homework Min",
+      "description": "Estimated homework time"
+     }
+    },
+    "type": "object",
+    "title": "LectureCreate",
+    "description": "Add a lecture. Used both when the student fills a pending slot and when\nthey add one manually with any date."
+   },
+   "LectureExplainRequest": {
+    "properties": {
+     "message": {
+      "type": "string",
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Message"
+     }
+    },
+    "type": "object",
+    "required": [
+     "message"
+    ],
+    "title": "LectureExplainRequest"
+   },
+   "LectureExplainResponse": {
+    "properties": {
+     "reply": {
+      "type": "string",
+      "title": "Reply"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reply"
+    ],
+    "title": "LectureExplainResponse"
+   },
+   "LectureExplainState": {
+    "properties": {
+     "messages": {
+      "items": {
+       "$ref": "#/components/schemas/ChatMessage"
+      },
+      "type": "array",
+      "title": "Messages"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary",
+      "default": ""
+     },
+     "summary_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Summary At"
+     }
+    },
+    "type": "object",
+    "title": "LectureExplainState"
+   },
+   "LectureExplainSummaryResponse": {
+    "properties": {
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     }
+    },
+    "type": "object",
+    "required": [
+     "summary"
+    ],
+    "title": "LectureExplainSummaryResponse"
+   },
+   "LectureNotesResponse": {
+    "properties": {
+     "notes": {
+      "type": "string",
+      "title": "Notes",
+      "default": ""
+     },
+     "rules": {
+      "type": "string",
+      "title": "Rules",
+      "default": ""
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
+     }
+    },
+    "type": "object",
+    "title": "LectureNotesResponse"
+   },
+   "LectureNotesUpdate": {
+    "properties": {
+     "notes": {
+      "type": "string",
+      "maxLength": 20000,
+      "title": "Notes",
+      "default": ""
+     },
+     "rules": {
+      "type": "string",
+      "maxLength": 20000,
+      "title": "Rules",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "title": "LectureNotesUpdate"
+   },
+   "LectureOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "enrollment_id": {
+      "type": "string",
+      "title": "Enrollment Id"
+     },
+     "subject_slug": {
+      "type": "string",
+      "title": "Subject Slug",
+      "default": ""
+     },
+     "type": {
+      "$ref": "#/components/schemas/LectureType",
+      "default": "online"
+     },
+     "number": {
+      "type": "integer",
+      "title": "Number",
+      "default": 0
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "default": ""
+     },
+     "lecture_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lecture Date"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     },
+     "duration_min": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration Min"
+     },
+     "homework_min": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Homework Min"
+     },
+     "watch_done": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Watch Done"
+     },
+     "homework_done": {
+      "type": "boolean",
+      "title": "Homework Done",
+      "default": false
+     },
+     "homework_due": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Homework Due"
+     },
+     "is_completed": {
+      "type": "boolean",
+      "title": "Is Completed",
+      "default": false
+     },
+     "is_overdue": {
+      "type": "boolean",
+      "title": "Is Overdue",
+      "default": false
+     },
+     "completed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Completed At"
+     },
+     "has_notes": {
+      "type": "boolean",
+      "title": "Has Notes",
+      "default": false
+     },
+     "has_explain": {
+      "type": "boolean",
+      "title": "Has Explain",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "enrollment_id"
+    ],
+    "title": "LectureOut"
+   },
+   "LectureType": {
+    "type": "string",
+    "enum": [
+     "online",
+     "offline"
+    ],
+    "title": "LectureType"
+   },
+   "LectureUpdate": {
+    "properties": {
+     "title": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "number": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 999.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Number"
+     },
+     "lecture_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lecture Date"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     },
+     "duration_min": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 600.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration Min"
+     },
+     "homework_min": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 600.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Homework Min"
+     },
+     "watch_done": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Watch Done"
+     },
+     "homework_done": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Homework Done"
+     }
+    },
+    "type": "object",
+    "title": "LectureUpdate"
+   },
+   "MonthBucket": {
+    "properties": {
+     "month_key": {
+      "type": "string",
+      "title": "Month Key"
+     },
+     "label_ar": {
+      "type": "string",
+      "title": "Label Ar"
+     },
+     "label_en": {
+      "type": "string",
+      "title": "Label En"
+     },
+     "weeks": {
+      "items": {
+       "$ref": "#/components/schemas/WeekBucket"
+      },
+      "type": "array",
+      "title": "Weeks"
+     },
+     "total_lectures": {
+      "type": "integer",
+      "title": "Total Lectures"
+     },
+     "completed_lectures": {
+      "type": "integer",
+      "title": "Completed Lectures"
+     }
+    },
+    "type": "object",
+    "required": [
+     "month_key",
+     "label_ar",
+     "label_en",
+     "weeks",
+     "total_lectures",
+     "completed_lectures"
+    ],
+    "title": "MonthBucket"
+   },
+   "OnboardingRequest": {
+    "properties": {
+     "full_name": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 2,
+      "title": "Full Name"
+     },
+     "age": {
+      "type": "integer",
+      "maximum": 25.0,
+      "minimum": 8.0,
+      "title": "Age"
+     },
+     "phone_number": {
+      "type": "string",
+      "maxLength": 20,
+      "minLength": 8,
+      "title": "Phone Number"
+     },
+     "academic_level": {
+      "$ref": "#/components/schemas/AcademicLevel"
+     },
+     "academic_year": {
+      "$ref": "#/components/schemas/AcademicYear"
+     },
+     "availability": {
+      "$ref": "#/components/schemas/WeeklyAvailability",
+      "default": {
+       "weekday_hours": 3.0,
+       "weekend_hours": 5.0,
+       "off_days": []
+      }
+     }
+    },
+    "type": "object",
+    "required": [
+     "full_name",
+     "age",
+     "phone_number",
+     "academic_level",
+     "academic_year"
+    ],
+    "title": "OnboardingRequest"
+   },
+   "OverallProgress": {
+    "properties": {
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "completed": {
+      "type": "integer",
+      "title": "Completed"
+     },
+     "remaining": {
+      "type": "integer",
+      "title": "Remaining"
+     },
+     "percent": {
+      "type": "number",
+      "title": "Percent"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "subjects": {
+      "items": {
+       "$ref": "#/components/schemas/SubjectProgress"
+      },
+      "type": "array",
+      "title": "Subjects"
+     }
+    },
+    "type": "object",
+    "required": [
+     "total",
+     "completed",
+     "remaining",
+     "percent",
+     "status",
+     "subjects"
+    ],
+    "title": "OverallProgress"
+   },
+   "PendingSlot": {
+    "properties": {
+     "enrollment_id": {
+      "type": "string",
+      "title": "Enrollment Id"
+     },
+     "subject_name": {
+      "type": "string",
+      "title": "Subject Name"
+     },
+     "subject_slug": {
+      "type": "string",
+      "title": "Subject Slug"
+     },
+     "color_accent": {
+      "type": "string",
+      "title": "Color Accent"
+     },
+     "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date"
+     },
+     "type": {
+      "$ref": "#/components/schemas/LectureType"
+     },
+     "is_today": {
+      "type": "boolean",
+      "title": "Is Today",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "enrollment_id",
+     "subject_name",
+     "subject_slug",
+     "color_accent",
+     "date",
+     "type"
+    ],
+    "title": "PendingSlot",
+    "description": "A scheduled lecture day that has no lecture yet (\"has it been uploaded?\")."
+   },
+   "PlanWarning": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "ar": {
+      "type": "string",
+      "title": "Ar"
+     },
+     "en": {
+      "type": "string",
+      "title": "En"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "ar",
+     "en"
+    ],
+    "title": "PlanWarning"
+   },
+   "ProcrastinationSessionRequest": {
+    "properties": {
+     "message": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Message"
+     }
+    },
+    "type": "object",
+    "required": [
+     "message"
+    ],
+    "title": "ProcrastinationSessionRequest"
+   },
+   "ProcrastinationSessionResponse": {
+    "properties": {
+     "reply": {
+      "type": "string",
+      "title": "Reply"
+     },
+     "session_id": {
+      "type": "string",
+      "title": "Session Id"
+     },
+     "suggested_actions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Suggested Actions"
+     },
+     "action": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Action"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reply",
+     "session_id"
+    ],
+    "title": "ProcrastinationSessionResponse"
+   },
+   "SlotDismiss": {
+    "properties": {
+     "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date"
+     },
+     "type": {
+      "$ref": "#/components/schemas/LectureType"
+     }
+    },
+    "type": "object",
+    "required": [
+     "date",
+     "type"
+    ],
+    "title": "SlotDismiss"
+   },
+   "StudyPlanRegenerateRequest": {
+    "properties": {
+     "force": {
+      "type": "boolean",
+      "title": "Force",
+      "default": false
+     },
+     "extra_notes": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Extra Notes"
+     }
+    },
+    "type": "object",
+    "title": "StudyPlanRegenerateRequest"
+   },
+   "StudyPlanTask": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "subject_slug": {
+      "type": "string",
+      "title": "Subject Slug"
+     },
+     "subject_name": {
+      "type": "string",
+      "title": "Subject Name"
+     },
+     "enrollment_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Enrollment Id"
+     },
+     "lecture_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lecture Id"
+     },
+     "lecture_title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lecture Title"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "watch",
+         "homework"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kind"
+     },
+     "estimated_minutes": {
+      "type": "integer",
+      "title": "Estimated Minutes"
+     },
+     "is_done": {
+      "type": "boolean",
+      "title": "Is Done",
+      "default": false
+     },
+     "late": {
+      "type": "boolean",
+      "title": "Late",
+      "default": false
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "overdue",
+         "due_soon",
+         "exam",
+         "late"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "day",
+     "subject_slug",
+     "subject_name",
+     "estimated_minutes"
+    ],
+    "title": "StudyPlanTask",
+    "description": "One thing to do on one day: watch a lecture OR do its homework."
+   },
+   "SubjectCreate": {
+    "properties": {
+     "subject_name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Name"
+     },
+     "subject_slug": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40,
+        "minLength": 1,
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Slug"
+     },
+     "upload_days": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Upload Days",
+      "description": "Weekdays a new online lecture is uploaded"
+     },
+     "offline_days": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Offline Days",
+      "description": "Weekdays of recurring offline lectures"
+     },
+     "start_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start Date",
+      "description": "Slots are generated from this date (default: today)"
+     },
+     "color_accent": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^#[0-9A-Fa-f]{6}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color Accent"
+     },
+     "exam_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exam Date",
+      "description": "Optional: makes the AI planner prioritise this subject as the exam nears"
+     },
+     "difficulty": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 5.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Difficulty",
+      "description": "Optional: how hard the student finds it (1 easy .. 5 hard)"
+     }
+    },
+    "type": "object",
+    "title": "SubjectCreate",
+    "description": "Add a subject. Either pick one from GET /subjects/catalog (send its `subject_slug`; the name and\ncolour are filled in), or add a custom one (send `subject_name` only; the slug is generated)."
+   },
+   "SubjectOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "subject_name": {
+      "type": "string",
+      "title": "Subject Name"
+     },
+     "subject_slug": {
+      "type": "string",
+      "title": "Subject Slug"
+     },
+     "upload_days": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Upload Days"
+     },
+     "offline_days": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Offline Days"
+     },
+     "start_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start Date"
+     },
+     "color_accent": {
+      "type": "string",
+      "title": "Color Accent",
+      "default": "#14B8A2"
+     },
+     "exam_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exam Date"
+     },
+     "difficulty": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Difficulty"
+     },
+     "total_lectures": {
+      "type": "integer",
+      "title": "Total Lectures",
+      "default": 0
+     },
+     "completed_lectures": {
+      "type": "integer",
+      "title": "Completed Lectures",
+      "default": 0
+     },
+     "created_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created At"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "subject_name",
+     "subject_slug"
+    ],
+    "title": "SubjectOut"
+   },
+   "SubjectProgress": {
+    "properties": {
+     "subject_slug": {
+      "type": "string",
+      "title": "Subject Slug"
+     },
+     "subject_name": {
+      "type": "string",
+      "title": "Subject Name"
+     },
+     "color_accent": {
+      "type": "string",
+      "title": "Color Accent"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "completed": {
+      "type": "integer",
+      "title": "Completed"
+     },
+     "remaining": {
+      "type": "integer",
+      "title": "Remaining"
+     },
+     "percent": {
+      "type": "number",
+      "title": "Percent"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "subject_slug",
+     "subject_name",
+     "color_accent",
+     "total",
+     "completed",
+     "remaining",
+     "percent",
+     "status"
+    ],
+    "title": "SubjectProgress"
+   },
+   "SubjectQARequest": {
+    "properties": {
+     "subject_slug": {
+      "type": "string",
+      "title": "Subject Slug"
+     },
+     "question": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Question"
+     }
+    },
+    "type": "object",
+    "required": [
+     "subject_slug",
+     "question"
+    ],
+    "title": "SubjectQARequest"
+   },
+   "SubjectQAResponse": {
+    "properties": {
+     "answer": {
+      "type": "string",
+      "title": "Answer"
+     },
+     "subject_slug": {
+      "type": "string",
+      "title": "Subject Slug"
+     }
+    },
+    "type": "object",
+    "required": [
+     "answer",
+     "subject_slug"
+    ],
+    "title": "SubjectQAResponse"
+   },
+   "SubjectUpdate": {
+    "properties": {
+     "subject_name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Name"
+     },
+     "upload_days": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Upload Days"
+     },
+     "offline_days": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Offline Days"
+     },
+     "color_accent": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^#[0-9A-Fa-f]{6}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color Accent"
+     },
+     "exam_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exam Date"
+     },
+     "difficulty": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 5.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Difficulty"
+     }
+    },
+    "type": "object",
+    "title": "SubjectUpdate"
+   },
+   "TodayOut": {
+    "properties": {
+     "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date"
+     },
+     "tasks": {
+      "items": {
+       "$ref": "#/components/schemas/TodayTask"
+      },
+      "type": "array",
+      "title": "Tasks"
+     },
+     "pending_slots": {
+      "type": "integer",
+      "title": "Pending Slots"
+     },
+     "watch_left": {
+      "type": "integer",
+      "title": "Watch Left"
+     },
+     "homework_left": {
+      "type": "integer",
+      "title": "Homework Left"
+     },
+     "overdue": {
+      "type": "integer",
+      "title": "Overdue"
+     }
+    },
+    "type": "object",
+    "required": [
+     "date",
+     "tasks",
+     "pending_slots",
+     "watch_left",
+     "homework_left",
+     "overdue"
+    ],
+    "title": "TodayOut"
+   },
+   "TodayTask": {
+    "properties": {
+     "enrollment_id": {
+      "type": "string",
+      "title": "Enrollment Id"
+     },
+     "lecture_id": {
+      "type": "string",
+      "title": "Lecture Id"
+     },
+     "subject_name": {
+      "type": "string",
+      "title": "Subject Name"
+     },
+     "subject_slug": {
+      "type": "string",
+      "title": "Subject Slug"
+     },
+     "color_accent": {
+      "type": "string",
+      "title": "Color Accent"
+     },
+     "lecture_title": {
+      "type": "string",
+      "title": "Lecture Title"
+     },
+     "lecture_number": {
+      "type": "integer",
+      "title": "Lecture Number"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "due": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due"
+     },
+     "overdue": {
+      "type": "boolean",
+      "title": "Overdue",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "enrollment_id",
+     "lecture_id",
+     "subject_name",
+     "subject_slug",
+     "color_accent",
+     "lecture_title",
+     "lecture_number",
+     "kind"
+    ],
+    "title": "TodayTask",
+    "description": "One thing the student still has to do (a watch or a homework item)."
+   },
+   "UnscheduledItem": {
+    "properties": {
+     "enrollment_id": {
+      "type": "string",
+      "title": "Enrollment Id"
+     },
+     "lecture_id": {
+      "type": "string",
+      "title": "Lecture Id"
+     },
+     "subject_slug": {
+      "type": "string",
+      "title": "Subject Slug"
+     },
+     "subject_name": {
+      "type": "string",
+      "title": "Subject Name"
+     },
+     "lecture_title": {
+      "type": "string",
+      "title": "Lecture Title"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "watch",
+       "homework"
+      ],
+      "title": "Kind"
+     },
+     "estimated_minutes": {
+      "type": "integer",
+      "title": "Estimated Minutes"
+     },
+     "due": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due"
+     }
+    },
+    "type": "object",
+    "required": [
+     "enrollment_id",
+     "lecture_id",
+     "subject_slug",
+     "subject_name",
+     "lecture_title",
+     "kind",
+     "estimated_minutes"
+    ],
+    "title": "UnscheduledItem",
+    "description": "Work that did not fit this week; it stays pending and is planned next week."
+   },
+   "UserProfile": {
+    "properties": {
+     "uid": {
+      "type": "string",
+      "title": "Uid"
+     },
+     "full_name": {
+      "type": "string",
+      "title": "Full Name"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "email"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "photo_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo Url"
+     },
+     "age": {
+      "type": "integer",
+      "title": "Age"
+     },
+     "phone_number": {
+      "type": "string",
+      "title": "Phone Number"
+     },
+     "academic_level": {
+      "$ref": "#/components/schemas/AcademicLevel"
+     },
+     "academic_year": {
+      "$ref": "#/components/schemas/AcademicYear"
+     },
+     "availability": {
+      "$ref": "#/components/schemas/WeeklyAvailability"
+     },
+     "theme": {
+      "type": "string",
+      "title": "Theme",
+      "default": "light"
+     },
+     "language": {
+      "type": "string",
+      "title": "Language",
+      "default": "ar"
+     },
+     "fcm_tokens": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Fcm Tokens"
+     },
+     "reminder_time": {
+      "type": "string",
+      "title": "Reminder Time",
+      "default": "18:00"
+     },
+     "timezone": {
+      "type": "string",
+      "title": "Timezone",
+      "default": "Africa/Cairo"
+     },
+     "notifications_enabled": {
+      "type": "boolean",
+      "title": "Notifications Enabled",
+      "default": true
+     },
+     "plan_morning_time": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plan Morning Time"
+     },
+     "onboarding_completed": {
+      "type": "boolean",
+      "title": "Onboarding Completed",
+      "default": false
+     },
+     "created_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created At"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "uid",
+     "full_name",
+     "age",
+     "phone_number",
+     "academic_level",
+     "academic_year",
+     "availability"
+    ],
+    "title": "UserProfile"
+   },
+   "UserProfileUpdate": {
+    "properties": {
+     "full_name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 80,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Full Name"
+     },
+     "age": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 25.0,
+        "minimum": 8.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Age"
+     },
+     "phone_number": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone Number"
+     },
+     "academic_level": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AcademicLevel"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "academic_year": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AcademicYear"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "availability": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/WeeklyAvailability"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "theme": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^(light|dark)$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Theme"
+     },
+     "language": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^(ar|en)$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language"
+     },
+     "reminder_time": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reminder Time"
+     },
+     "timezone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Timezone"
+     },
+     "notifications_enabled": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notifications Enabled"
+     },
+     "plan_morning_time": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plan Morning Time"
+     }
+    },
+    "type": "object",
+    "title": "UserProfileUpdate",
+    "description": "Every field optional — students can edit their profile later."
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "WeekBucket": {
+    "properties": {
+     "week_index": {
+      "type": "integer",
+      "title": "Week Index"
+     },
+     "start_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Start Date"
+     },
+     "end_date": {
+      "type": "string",
+      "format": "date",
+      "title": "End Date"
+     },
+     "subjects": {
+      "additionalProperties": {
+       "items": {
+        "$ref": "#/components/schemas/LectureOut"
+       },
+       "type": "array"
+      },
+      "type": "object",
+      "title": "Subjects"
+     }
+    },
+    "type": "object",
+    "required": [
+     "week_index",
+     "start_date",
+     "end_date"
+    ],
+    "title": "WeekBucket"
+   },
+   "WeeklyAvailability": {
+    "properties": {
+     "weekday_hours": {
+      "type": "number",
+      "maximum": 16.0,
+      "minimum": 0.0,
+      "title": "Weekday Hours",
+      "default": 3
+     },
+     "weekend_hours": {
+      "type": "number",
+      "maximum": 16.0,
+      "minimum": 0.0,
+      "title": "Weekend Hours",
+      "default": 5
+     },
+     "off_days": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Off Days",
+      "description": "0=Mon .. 6=Sun (same as every weekday in the API)"
+     }
+    },
+    "type": "object",
+    "title": "WeeklyAvailability",
+    "description": "Hours the student says they can study, per day of week (0=Mon..6=Sun),\nplus which days are completely off. Feeds the Groq study-plan prompt."
+   },
+   "WeeklyStudyPlan": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "uid": {
+      "type": "string",
+      "title": "Uid"
+     },
+     "week_start": {
+      "type": "string",
+      "format": "date",
+      "title": "Week Start"
+     },
+     "week_end": {
+      "type": "string",
+      "format": "date",
+      "title": "Week End"
+     },
+     "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Generated At"
+     },
+     "model_used": {
+      "type": "string",
+      "title": "Model Used"
+     },
+     "generated_by": {
+      "type": "string",
+      "title": "Generated By",
+      "default": "code"
+     },
+     "tasks": {
+      "items": {
+       "$ref": "#/components/schemas/StudyPlanTask"
+      },
+      "type": "array",
+      "title": "Tasks"
+     },
+     "summary_ar": {
+      "type": "string",
+      "title": "Summary Ar"
+     },
+     "summary_en": {
+      "type": "string",
+      "title": "Summary En"
+     },
+     "day_notes": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/DayNote"
+      },
+      "type": "object",
+      "title": "Day Notes"
+     },
+     "warnings": {
+      "items": {
+       "$ref": "#/components/schemas/PlanWarning"
+      },
+      "type": "array",
+      "title": "Warnings"
+     },
+     "unscheduled": {
+      "items": {
+       "$ref": "#/components/schemas/UnscheduledItem"
+      },
+      "type": "array",
+      "title": "Unscheduled"
+     },
+     "overload_minutes": {
+      "type": "integer",
+      "title": "Overload Minutes",
+      "default": 0
+     },
+     "reserved_minutes": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Reserved Minutes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "uid",
+     "week_start",
+     "week_end",
+     "generated_at",
+     "model_used",
+     "tasks",
+     "summary_ar",
+     "summary_en"
+    ],
+    "title": "WeeklyStudyPlan"
+   }
+  },
+  "securitySchemes": {
+   "HTTPBearer": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  }
+ }
+}

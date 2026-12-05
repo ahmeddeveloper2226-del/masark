@@ -1,0 +1,67 @@
+name: masark
+description: "Masark (مسارك) - study organiser for Egyptian students."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # state + networking
+  flutter_riverpod: ^2.5.1
+  dio: ^5.4.3
+  shared_preferences: ^2.3.2
+
+  # firebase (auth + push). Initialised from code, see lib/firebase_options.dart
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  firebase_messaging: ^15.1.3
+  google_sign_in: ^6.2.1
+  sign_in_with_apple: ^6.1.2
+  crypto: ^3.0.3
+
+  # ui + utils
+  google_fonts: ^6.2.1
+  intl: any
+  url_launcher: ^6.3.0
+  package_info_plus: ^8.0.2
+
+  # the website's 3D skeleton + world map run in a WebView (see lib/core/web/)
+  webview_flutter: ^4.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    # website tools served to the WebView. Sub-folders are not included automatically: list each one.
+    # Filled by tools/sync_web_tools.ps1 (which warns if a folder is missing here).
+    - assets/web/
+    - assets/web/assets/css/
+    - assets/web/assets/js/
+    - assets/web/assets/js/skeleton/
+    - assets/web/assets/js/geo/
+    - assets/web/assets/vendor/three/
+    - assets/web/assets/vendor/three/addons/controls/
+    - assets/web/assets/vendor/three/addons/environments/
+    - assets/web/assets/vendor/three/addons/utils/
+    - assets/web/assets/vendor/geo/
+    - assets/web/assets/data/
+
+# Generate the launcher icons from your logo:  dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false   # switch to true when the iPhone build is set up
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#073E47"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"

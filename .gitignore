@@ -1,0 +1,43 @@
+# ---------------------------------------------------------------- secrets (never commit)
+.env
+.env.*
+!.env.example
+**/secrets/
+*firebase-adminsdk*.json
+*service-account*.json
+google-services.json
+GoogleService-Info.plist
+*.keystore
+*.jks
+key.properties
+
+# ---------------------------------------------------------------- python (backend)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---------------------------------------------------------------- flutter / android (mobile)
+mobile/build/
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/android/local.properties
+mobile/android/.gradle/
+mobile/android/.kotlin/
+mobile/android/app/.cxx/
+mobile/android/captures/
+mobile/.web_sync_tmp_*/
+*.bak
+hs_err_pid*.log
+replay_pid*.log
+
+# ---------------------------------------------------------------- editors / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

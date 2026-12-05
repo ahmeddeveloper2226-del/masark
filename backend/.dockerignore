@@ -1,0 +1,12 @@
+# Keep secrets and local junk out of the image: .env and secrets/ are given to the
+# container at run time by docker-compose.yml, never baked into the image.
+.env
+.env.*
+secrets/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+docs/
