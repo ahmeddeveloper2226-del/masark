@@ -3,7 +3,17 @@
 FastAPI + Firestore + Firebase Auth (Google / Apple / email) + FCM push + Groq AI.
 No scraping: the student defines the weekly schedule and adds lectures themselves.
 
-## Run
+## Run in Docker (recommended)
+From the repository root (needs `backend/.env` and `backend/secrets/firebase-service-account.json`):
+```
+docker compose up -d --build     # build + start (also after code changes)
+docker compose logs -f api       # logs
+docker compose down              # stop
+```
+The API is at `http://<PC IP>:8001/api/v1` (`/health` for a quick check). `.env` and `secrets/` are mounted
+read-only at run time and are never copied into the image or committed.
+
+## Run without Docker
 ```
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt

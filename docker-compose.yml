@@ -1,0 +1,23 @@
+# Masark backend in Docker.
+#   Start / update:  docker compose up -d --build
+#   Logs:            docker compose logs -f api
+#   Stop:            docker compose down
+#
+# The API is on http://<this PC's IP>:8001/api/v1 (port 8000 is used by another project here).
+# backend/.env and backend/secrets/ stay on this PC: they are mounted read-only at run time and
+# are never copied into the image (see backend/.dockerignore) or committed (see .gitignore).
+name: masark
+
+services:
+  api:
+    build: ./backend
+    image: masark-api:latest
+    container_name: masark-api
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./backend/.env:/app/.env:ro
+      - ./backend/secrets:/app/secrets:ro
+    environment:
+      TZ: Africa/Cairo
+    restart: unless-stopped

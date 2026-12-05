@@ -56,12 +56,12 @@ flutter test                           # unit tests
 ```
 
 ## Run
-1. Start the backend on your PC so a phone/emulator can reach it:
-   `uvicorn app.main:app --host 0.0.0.0 --port 8000` (inside backend\, with its .env filled in).
+1. Start the backend in Docker, from the repository root: `docker compose up -d --build`
+   (it keeps running in Docker Desktop; port 8001).
 2. Run the app:
-   - Android emulator: `flutter run`  (uses http://10.0.2.2:8000/api/v1)
-   - Real phone on the same Wi-Fi: `flutter run --dart-define=API_BASE_URL=http://<your-PC-IP>:8000/api/v1`
-     (find the IP with `ipconfig`; allow port 8000 in Windows Firewall)
+   - Real phone on the same Wi-Fi: `flutter run` (default API: http://192.168.1.7:8001/api/v1)
+   - If the PC's IP changed (`ipconfig`): `flutter run --dart-define=API_BASE_URL=http://<PC IP>:8001/api/v1`
+   - Android emulator: `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8001/api/v1`
 
 ## Google sign-in checklist (the usual reasons it fails)
 - Firebase console -> Authentication -> Sign-in method: **Google** and **Email/Password** enabled.
