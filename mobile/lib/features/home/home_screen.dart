@@ -18,6 +18,7 @@ import '../../widgets/donut_progress.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/masark_chip.dart';
 import '../../widgets/skeleton_box.dart';
+import '../../widgets/subject_group.dart';
 import '../subjects/add_subject_screen.dart';
 import '../tools/calculator_screen.dart';
 import '../tools/calendar_screen.dart';
@@ -114,9 +115,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             _Header(
               greeting: name.isEmpty ? s('app.name') : s('home.greeting', {'name': name}),
-              subtitle: left == null
-                  ? ''
-                  : (left == 0 ? s('home.subtitle_done') : s('home.subtitle_left', {'n': '$left'})),
+              subtitle:
+                  left == null ? '' : (left == 0 ? s('home.subtitle_done') : s('home.subtitle_left', {'n': '$left'})),
             ),
             const SizedBox(height: Sp.s4),
             // cards cascade in once the data arrives (and again only if it had to reload from scratch)
@@ -124,8 +124,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               final items = _body(s, today, progress, slots, subjects);
               final phase = today.hasValue ? 'data' : 'wait';
               return [
-                for (int i = 0; i < items.length; i++)
-                  Entrance(key: ValueKey('$phase-$i'), index: i, child: items[i]),
+                for (int i = 0; i < items.length; i++) Entrance(key: ValueKey('$phase-$i'), index: i, child: items[i]),
               ];
             }(),
           ],
@@ -193,20 +192,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           padding: const EdgeInsets.only(bottom: Sp.s3, left: 4, right: 4),
           child: Text(s('home.slots_sub'), style: T.muted(context)),
         ),
-        for (final slot in slots.take(6))
+        for (final group in groupBySubject(slots.take(8), (PendingSlot x) => x.enrollmentId))
           Padding(
             padding: const EdgeInsets.only(bottom: Sp.s3),
-            child: _SlotCard(slot: slot, s: s, onAdd: () => _addFromSlot(slot), onDismiss: () => _dismiss(slot)),
+            child: SubjectGroupCard(
+              key: ValueKey('slots-${group.first.enrollmentId}'),
+              name: group.first.subjectName,
+              color: Color(hexToArgb(group.first.color)),
+              count: group.length > 1 ? '${group.length}' : null,
+              children: [
+                for (final slot in group)
+                  _SlotRow(slot: slot, s: s, onAdd: () => _addFromSlot(slot), onDismiss: () => _dismiss(slot)),
+              ],
+            ),
           ),
       ],
       SectionTitle(s('home.today_title')),
       if (tasks.isEmpty)
         StateCard(icon: Icons.celebration_rounded, title: s('home.all_done_title'), text: s('home.all_done_text'))
       else
-        for (final t in tasks)
+        // one card per subject, its lectures inside
+        for (final group in groupBySubject(tasks, (TodayTask x) => x.enrollmentId))
           Padding(
             padding: const EdgeInsets.only(bottom: Sp.s3),
-            child: _TaskTile(task: t, s: s, done: _justDone.contains(t.key), onComplete: () => _complete(t)),
+            child: SubjectGroupCard(
+              key: ValueKey('tasks-${group.first.enrollmentId}'),
+              name: group.first.subjectName,
+              color: Color(hexToArgb(group.first.color)),
+              count: s('group.left', {'n': '${group.where((t) => !_justDone.contains(t.key)).length}'}),
+              children: [
+                for (final t in group)
+                  _TaskTile(task: t, s: s, done: _justDone.contains(t.key), onComplete: () => _complete(t)),
+              ],
+            ),
           ),
       if (progress != null && progress.subjects.length > 1) ...[
         SectionTitle(s('home.by_subject')),
@@ -250,7 +268,8 @@ class _PlanTodayCard extends ConsumerWidget {
         Container(
           width: 48,
           height: 48,
-          decoration: BoxDecoration(gradient: c.gradientBrand, borderRadius: BorderRadius.circular(16), boxShadow: c.shadowBrand),
+          decoration: BoxDecoration(
+              gradient: c.gradientBrand, borderRadius: BorderRadius.circular(16), boxShadow: c.shadowBrand),
           child: Icon(plan == null ? Icons.auto_awesome : Icons.event_note_rounded, color: Colors.white),
         ),
         const SizedBox(width: Sp.s3),
@@ -261,7 +280,10 @@ class _PlanTodayCard extends ConsumerWidget {
             if (left.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
-                left.take(2).map((t) => '${t.subjectName} · ${s(t.isWatch ? 'plan.task_watch' : 'plan.task_homework')}').join('  •  '),
+                left
+                    .take(2)
+                    .map((t) => '${t.subjectName} · ${s(t.isWatch ? 'plan.task_watch' : 'plan.task_homework')}')
+                    .join('  •  '),
                 style: T.tiny(context).copyWith(color: c.accentStrong),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -289,9 +311,13 @@ class _ToolsGrid extends ConsumerWidget {
       (Icons.calculate_rounded, s('tools.calculator'), () => push(const CalculatorScreen())),
       (Icons.accessibility_new_rounded, s('tools.skeleton'), () => push(const WebToolScreen(tool: WebTool.skeleton))),
       (Icons.public_rounded, s('tools.map'), () => push(const WebToolScreen(tool: WebTool.geomap))),
-      (Icons.auto_awesome, s('tools.ask'), () {
-        ref.read(tabRequestProvider.notifier).state = 3;
-      }),
+      (
+        Icons.auto_awesome,
+        s('tools.ask'),
+        () {
+          ref.read(tabRequestProvider.notifier).state = 3;
+        }
+      ),
     ];
     const perRow = 3;
     return Column(children: [
@@ -355,7 +381,8 @@ class _SubjectBars extends StatelessWidget {
             child: Row(children: [
               SizedBox(
                 width: 96,
-                child: Text(p.name, style: T.small(context).copyWith(color: c.ink900), maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: Text(p.name,
+                    style: T.small(context).copyWith(color: c.ink900), maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
               const SizedBox(width: Sp.s2),
               Expanded(
@@ -376,7 +403,8 @@ class _SubjectBars extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: Sp.s2),
-              SizedBox(width: 40, child: Text('${p.percent.round()}%', style: T.tiny(context), textAlign: TextAlign.end)),
+              SizedBox(
+                  width: 40, child: Text('${p.percent.round()}%', style: T.tiny(context), textAlign: TextAlign.end)),
             ]),
           ),
       ]),
@@ -398,7 +426,9 @@ class _QuoteCard extends StatelessWidget {
       child: Column(children: [
         Icon(q.verse ? Icons.menu_book_rounded : Icons.format_quote_rounded, color: c.accent),
         const SizedBox(height: Sp.s2),
-        Text(q.text, style: T.body(context).copyWith(fontWeight: FontWeight.w700, height: 1.8), textAlign: TextAlign.center,
+        Text(q.text,
+            style: T.body(context).copyWith(fontWeight: FontWeight.w700, height: 1.8),
+            textAlign: TextAlign.center,
             textDirection: TextDirection.rtl),
         if (q.source != null) Text(q.source!, style: T.tiny(context)),
       ]),
@@ -454,7 +484,8 @@ class _ProgressCard extends StatelessWidget {
                 const SizedBox(height: Sp.s3),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   _Stat(value: data.watchLeft, label: s('home.watch_left'), color: c.accentStrong, bg: c.recessed),
-                  _Stat(value: data.homeworkLeft, label: s('home.homework_left'), color: c.accentStrong, bg: c.recessed),
+                  _Stat(
+                      value: data.homeworkLeft, label: s('home.homework_left'), color: c.accentStrong, bg: c.recessed),
                   if (data.overdue > 0) _Stat(value: data.overdue, label: s('home.overdue'), color: c.bad, bg: c.badBg),
                 ]),
               ],
@@ -486,50 +517,41 @@ class _Stat extends StatelessWidget {
   }
 }
 
-class _SlotCard extends StatelessWidget {
+class _SlotRow extends StatelessWidget {
   final PendingSlot slot;
   final S s;
   final VoidCallback onAdd, onDismiss;
-  const _SlotCard({required this.slot, required this.s, required this.onAdd, required this.onDismiss});
+  const _SlotRow({required this.slot, required this.s, required this.onAdd, required this.onDismiss});
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    final color = Color(hexToArgb(slot.color));
-    return GlassCard(
+    return Padding(
       padding: const EdgeInsets.all(Sp.s4),
-      radius: Rd.lg,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(children: [
-            Container(
-              width: 6,
-              height: 40,
-              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(Rd.pill)),
-            ),
-            const SizedBox(width: Sp.s3),
+            Icon(slot.offline ? Icons.school_outlined : Icons.play_circle_outline_rounded, color: c.ink500, size: 20),
+            const SizedBox(width: Sp.s2),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(slot.subjectName, style: T.h3(context)),
-                  Text(
-                    '${relativeDay(slot.date, s)} · ${slot.offline ? s('home.slot_offline') : s('home.slot_online')}',
-                    style: T.small(context),
-                  ),
-                ],
+              child: Text(
+                '${relativeDay(slot.date, s)} · ${slot.offline ? s('home.slot_offline') : s('home.slot_online')}',
+                style: T.body(context).copyWith(fontWeight: FontWeight.w700),
               ),
             ),
-            Icon(slot.offline ? Icons.school_outlined : Icons.play_circle_outline_rounded, color: c.ink500),
           ]),
           const SizedBox(height: Sp.s3),
           Row(children: [
-            Expanded(flex: 3, child: BrandButton(label: s('home.add_lecture'), small: true, icon: Icons.add_rounded, onPressed: onAdd)),
+            Expanded(
+                flex: 3,
+                child:
+                    BrandButton(label: s('home.add_lecture'), small: true, icon: Icons.add_rounded, onPressed: onAdd)),
             const SizedBox(width: Sp.s2),
             Expanded(
               flex: 2,
-              child: BrandButton(label: s('home.no_lecture'), small: true, kind: BrandButtonKind.ghost, onPressed: onDismiss),
+              child: BrandButton(
+                  label: s('home.no_lecture'), small: true, kind: BrandButtonKind.ghost, onPressed: onDismiss),
             ),
           ]),
         ],
@@ -551,9 +573,8 @@ class _TaskTile extends StatelessWidget {
     final color = Color(hexToArgb(task.color));
     final due = dueText(task.due, task.overdue, s);
 
-    return GlassCard(
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Sp.s4, vertical: Sp.s3),
-      radius: 24,
       child: Row(
         children: [
           GestureDetector(
@@ -571,22 +592,24 @@ class _TaskTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Wrap(spacing: 6, runSpacing: 4, children: [
-                    TagPill(text: task.subjectName, color: color, background: color.withAlpha(34)),
-                    TagPill(text: s(task.isWatch ? 'home.kind.watch' : 'home.kind.homework')),
-                  ]),
-                  const SizedBox(height: 6),
                   Text(
                     task.lectureTitle,
                     style: T.body(context).copyWith(
-                      fontWeight: FontWeight.w700,
-                      decoration: done ? TextDecoration.lineThrough : null,
-                    ),
+                          fontWeight: FontWeight.w700,
+                          decoration: done ? TextDecoration.lineThrough : null,
+                        ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (due.isNotEmpty)
-                    Text(due, style: T.tiny(context).copyWith(color: task.overdue ? c.bad : c.ink500)),
+                  const SizedBox(height: 4),
+                  Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    TagPill(
+                        text: s(task.isWatch ? 'home.kind.watch' : 'home.kind.homework'),
+                        color: color,
+                        background: color.withAlpha(30)),
+                    if (due.isNotEmpty)
+                      Text(due, style: T.tiny(context).copyWith(color: task.overdue ? c.bad : c.ink500)),
+                  ]),
                 ],
               ),
             ),

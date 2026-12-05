@@ -175,7 +175,31 @@ export async function mountGeoMap(host, opts = {}) {
     return pal[it.p.ct] ?? pal[0];
   }
 
+  /* Smooth dragging on phones: while a finger pans or pinches the flat map, the last drawn frame is
+     moved/scaled as a picture instead of re-projecting every border (~40k points) each frame. The
+     real map is redrawn as soon as the finger rests, or sooner when the picture drifted too far. */
+  const snap = document.createElement("canvas"), snapCtx = snap.getContext("2d");
+  let snapAt = null;
   function render() {
+    const now = performance.now();
+    if (now < lite && !anim && S.mode === "flat" && snapAt && snapAt.w === canvas.width && snapAt.h === canvas.height) {
+      const r = S.k / snapAt.k;
+      const fresh = now - snapAt.t < 450 && r > 0.7 && r < 1.45 &&
+        Math.abs(S.tx - snapAt.tx) < W * 0.35 && Math.abs(S.ty - snapAt.ty) < H * 0.35;
+      if (fresh) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const ox = dpr * (baseT[0] + S.tx) - r * dpr * (baseT[0] + snapAt.tx), oy = dpr * (baseT[1] + S.ty) - r * dpr * (baseT[1] + snapAt.ty);
+        ctx.setTransform(r, 0, 0, r, ox, oy); ctx.drawImage(snap, 0, 0); ctx.setTransform(1, 0, 0, 1, 0, 0);
+        return;
+      }
+    }
+    renderMap();
+    if (snap.width !== canvas.width || snap.height !== canvas.height) { snap.width = canvas.width; snap.height = canvas.height; }
+    snapCtx.clearRect(0, 0, snap.width, snap.height); snapCtx.drawImage(canvas, 0, 0);
+    snapAt = { k: S.k, tx: S.tx, ty: S.ty, t: now, w: canvas.width, h: canvas.height };
+  }
+
+  function renderMap() {
     const t = th(), P = proj(), path = G.geoPath(P, ctx), fast = performance.now() < lite;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     const pal = palette(isDark(), S.colorMode);
@@ -212,7 +236,7 @@ export async function mountGeoMap(host, opts = {}) {
         ctx.lineWidth = layerOn("borders") ? 0.7 : 0.3; ctx.strokeStyle = layerOn("borders") ? t.border : t.coast; ctx.stroke();
       }
       ctx.globalAlpha = 1;
-      if (layerOn("borders")) { ctx.lineWidth = 0.55; ctx.strokeStyle = t.coast; ctx.globalAlpha = 0.55; ctx.beginPath(); path(borders); ctx.stroke(); ctx.globalAlpha = 1; }
+      if (layerOn("borders") && !fast) { ctx.lineWidth = 0.55; ctx.strokeStyle = t.coast; ctx.globalAlpha = 0.55; ctx.beginPath(); path(borders); ctx.stroke(); ctx.globalAlpha = 1; }
     }
     /* highlights */
     const drawHL = (it, a, w) => {
@@ -239,6 +263,7 @@ export async function mountGeoMap(host, opts = {}) {
       const kk = Math.max(S.k, 0.5), widen = 1 + 0.22 * Math.log2(kk);
       for (const it of riverItems) {
         const r = rank(it), minK = r <= 2 ? 0 : r === 3 ? 1.35 : 2.4; if (S.k < minK && it !== S.sel && it !== S.hover) continue;
+        if (fast && r > 2 && it !== S.sel) continue; // small rivers come back when the finger rests
         const isSel = it === S.sel || it === S.hover, canal = it.type === "canal";
         ctx.strokeStyle = isSel ? ACCENT : canal ? "#e0883a" : t.river; ctx.lineWidth = (isSel ? 3 : (r <= 1 ? 1.7 : r === 2 ? 1.3 : 1) * widen) * (canal ? 1.15 : 1);
         ctx.setLineDash(canal ? [5, 3] : []); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); path(it.f); ctx.stroke();

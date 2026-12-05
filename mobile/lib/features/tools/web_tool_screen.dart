@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
@@ -145,7 +146,7 @@ class _WebToolScreenState extends ConsumerState<WebToolScreen> {
         break;
       default:
         body = Stack(children: [
-          if (_ctl != null) Positioned.fill(child: WebViewWidget(controller: _ctl!)),
+          if (_ctl != null) Positioned.fill(child: _webView(_ctl!)),
           // keep the loader above the page until the tool says it is ready
           IgnorePointer(
             ignoring: _status == _Status.ready,
@@ -199,6 +200,18 @@ class _WebToolScreenState extends ConsumerState<WebToolScreen> {
         ),
       ),
     );
+  }
+
+  /// Android: hybrid composition. The WebView then draws straight to the screen and gets the
+  /// finger directly, instead of being copied into a Flutter texture every frame: the 3D skeleton
+  /// and the map turn and pan noticeably smoother. (Nothing Flutter draws overlaps it once loaded.)
+  Widget _webView(WebViewController ctl) {
+    if (ctl.platform is AndroidWebViewController) {
+      return WebViewWidget.fromPlatformCreationParams(
+        params: AndroidWebViewWidgetCreationParams(controller: ctl.platform, displayWithHybridComposition: true),
+      );
+    }
+    return WebViewWidget(controller: ctl);
   }
 
   Widget _message(Widget child) => Center(

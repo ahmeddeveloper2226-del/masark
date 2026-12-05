@@ -83,6 +83,14 @@ foreach ($d in $folders) {
     Get-ChildItem -Path $from -Recurse -File | Where-Object { $_.Extension -ne '.mjs' } | ForEach-Object {
         $rel = $_.FullName.Substring($front.Length).TrimStart('\')
         $to = Join-Path $dest $rel
+        # The app's map has a phone speed-up (marked "Smooth dragging on phones"). Keep it until the
+        # website has it too, so a sync never makes the map heavy again.
+        $marker = 'Smooth dragging on phones'
+        if ((Test-Path $to) -and (Select-String -Path $to -SimpleMatch $marker -Quiet) -and
+            -not (Select-String -Path $_.FullName -SimpleMatch $marker -Quiet)) {
+            Write-Warning "Kept the app's $rel (it has the phone speed-up; copy it to the website too)"
+            return
+        }
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent $to) | Out-Null
         Copy-Item $_.FullName $to -Force
         $copied++

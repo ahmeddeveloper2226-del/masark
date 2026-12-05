@@ -1,4 +1,5 @@
 """Tests for the per-lecture notes + explain-to-AI features (no network/Firestore)."""
+import pytest
 from app.models.ai import LectureNotesUpdate
 from app.services import groq_service as g
 
@@ -87,6 +88,9 @@ def test_quiz_flow_scores_in_code(monkeypatch):
     monkeypatch.setattr(ls.db, "save_lecture_explain_quiz", lambda *a: saved.update(a[3]))
     verdicts = iter([("correct", "Yes!"), ("partial", "Almost: I drops because R grows.")])
     monkeypatch.setattr(ls, "lecture_quiz_grade", lambda **kw: next(verdicts))
+    monkeypatch.setattr(ls.db, "get_user", lambda uid: {"timezone": "Africa/Cairo"})
+    completed = []
+    monkeypatch.setattr(ls.plan_sync, "complete_lecture", lambda *a, **k: completed.append(a) or True)
 
     quiz = QuizState(questions=["What is V?", "Why does I drop?"], explain_messages=2)
     r1 = ls._quiz_answer({"subject_name": "P"}, {"title": "L"}, "en", "u", "e", "l", CONVO, quiz, "V = I R")
@@ -95,6 +99,39 @@ def test_quiz_flow_scores_in_code(monkeypatch):
     assert r2.quiz.phase == "done" and r2.quiz.score == 1.5
     assert "Quiz finished: 1.5/2" in r2.reply and saved["phase"] == "done"
     assert msgs[0] == ("user", "V = I R")
+    # passed (1.5/2 >= 50%): the lecture itself is marked done, and the reply says so
+    assert r2.lecture_completed and len(completed) == 1 and "marked done" in r2.reply
+    assert not r1.lecture_completed
+
+
+def test_failed_quiz_does_not_complete_the_lecture(monkeypatch):
+    monkeypatch.setattr(ls.db, "append_lecture_explain_message", lambda *a: None)
+    monkeypatch.setattr(ls.db, "save_lecture_explain_quiz", lambda *a: None)
+    monkeypatch.setattr(ls, "lecture_quiz_grade", lambda **kw: ("wrong", "No."))
+    monkeypatch.setattr(ls.plan_sync, "complete_lecture", lambda *a, **k: pytest.fail("must not complete"))
+    quiz = QuizState(questions=["q1", "q2"], explain_messages=2, index=1, score=0.5)
+    r = ls._quiz_answer({"subject_name": "P"}, {"title": "L"}, "en", "u", "e", "l", CONVO, quiz, "dunno")
+    assert r.quiz.phase == "done" and not r.lecture_completed and "marked done" not in r.reply
+
+
+def test_complete_lecture_sets_both_flags_and_ticks_the_plan(monkeypatch):
+    from app.services import plan_sync
+    updates, ticks, recounts = [], [], []
+    monkeypatch.setattr(plan_sync.db, "update_lecture", lambda uid, e, l, upd: updates.append(upd))
+    monkeypatch.setattr(plan_sync.lecture_service, "recount_subject", lambda uid, e: recounts.append(e))
+    monkeypatch.setattr(plan_sync, "mark_plan_tasks", lambda *a: ticks.append(a[4]))
+    online = {"id": "l1", "type": "online", "watch_done": False, "homework_done": False}
+    assert plan_sync.complete_lecture("u", None, "e", online)
+    assert updates[0]["watch_done"] and updates[0]["homework_done"] and updates[0]["completed_at"]
+    assert sorted(ticks) == ["homework", "watch"] and recounts == ["e"]
+
+    updates.clear(); ticks.clear()
+    offline = {"id": "l2", "type": "offline", "watch_done": None, "homework_done": False}
+    assert plan_sync.complete_lecture("u", None, "e", offline)
+    assert "watch_done" not in updates[0] and ticks == ["homework"]
+
+    done = {"id": "l3", "type": "online", "watch_done": True, "homework_done": True}
+    assert not plan_sync.complete_lecture("u", None, "e", done)
 
 
 def test_final_text_arabic():

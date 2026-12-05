@@ -15,6 +15,7 @@ import '../../widgets/check_circle.dart';
 import '../../widgets/entrance.dart';
 import '../../widgets/common.dart';
 import '../../widgets/glass_card.dart';
+import '../../widgets/subject_group.dart';
 import '../../widgets/masark_chip.dart';
 import '../../widgets/sheet.dart';
 import '../../widgets/skeleton_box.dart';
@@ -84,8 +85,10 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
           const SizedBox(height: Sp.s2),
           Text(s('plan.regenerate_text'), style: T.muted(ctx)),
           const SizedBox(height: Sp.s4),
-          AppTextField(controller: note, label: s('plan.note_label'), hint: s('plan.note_hint'), maxLines: 3, maxLength: 500),
-          BrandButton(label: s('plan.regenerate'), icon: Icons.auto_awesome, onPressed: () => Navigator.of(ctx).pop(true)),
+          AppTextField(
+              controller: note, label: s('plan.note_label'), hint: s('plan.note_hint'), maxLines: 3, maxLength: 500),
+          BrandButton(
+              label: s('plan.regenerate'), icon: Icons.auto_awesome, onPressed: () => Navigator.of(ctx).pop(true)),
         ]),
       ),
     );
@@ -113,6 +116,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
     final planAsync = ref.watch(planProvider);
+    ref.watch(subjectsProvider); // subject colours for the group cards
 
     ref.listen<AsyncValue<StudyPlan?>>(planProvider, (prev, next) {
       final p = next.valueOrNull;
@@ -190,7 +194,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
           Text(s('plan.title'), style: T.h1(context)),
           if (p != null && p.tasks.isNotEmpty)
             Text(
-              s('plan.subtitle', {'done': '${p.doneCount}', 'total': '${p.tasks.length}', 'time': fmtMinutes(p.minutesLeft, s)}),
+              s('plan.subtitle',
+                  {'done': '${p.doneCount}', 'total': '${p.tasks.length}', 'time': fmtMinutes(p.minutesLeft, s)}),
               style: T.muted(context),
             ),
         ]),
@@ -224,7 +229,12 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
           const SizedBox(height: Sp.s2),
           Text(s('plan.empty_text'), style: T.muted(context), textAlign: TextAlign.center),
           const SizedBox(height: Sp.s5),
-          AppTextField(controller: _note, label: '${s('plan.note_label')} (${s('common.optional')})', hint: s('plan.note_hint'), maxLines: 3, maxLength: 500),
+          AppTextField(
+              controller: _note,
+              label: '${s('plan.note_label')} (${s('common.optional')})',
+              hint: s('plan.note_hint'),
+              maxLines: 3,
+              maxLength: 500),
           BrandButton(
             label: s('plan.generate'),
             icon: Icons.auto_awesome,
@@ -264,7 +274,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
             ),
           ]),
           const SizedBox(height: Sp.s2),
-          Text(plan.summary.of(lang), style: T.body(context).copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+          Text(plan.summary.of(lang),
+              style: T.body(context).copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
           const SizedBox(height: Sp.s3),
           ClipRRect(
             borderRadius: BorderRadius.circular(Rd.pill),
@@ -301,11 +312,13 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
                   gradient: isSel ? c.gradientBrand : null,
                   color: isSel ? null : c.card,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: isSel ? Colors.transparent : (iso == todayIso ? c.accent : c.border), width: 1.5),
+                  border: Border.all(
+                      color: isSel ? Colors.transparent : (iso == todayIso ? c.accent : c.border), width: 1.5),
                   boxShadow: isSel ? c.shadowBrand : null,
                 ),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(s.dayShort(d.weekday - 1), style: T.tiny(context).copyWith(color: isSel ? Colors.white : c.ink500)),
+                  Text(s.dayShort(d.weekday - 1),
+                      style: T.tiny(context).copyWith(color: isSel ? Colors.white : c.ink500)),
                   Text('${d.day}', style: T.h2(context).copyWith(color: isSel ? Colors.white : c.ink900, height: 1.2)),
                   const SizedBox(height: 2),
                   allDone
@@ -338,16 +351,31 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
             padding: const EdgeInsets.only(bottom: Sp.s3),
             child: Text(s('plan.day_done'), style: T.h3(context).copyWith(color: c.good), textAlign: TextAlign.center),
           ),
-        // picking another day cascades that day's tasks in
-        for (int i = 0; i < dayTasks.length; i++)
-          Entrance(
-            key: ValueKey('$selected-${dayTasks[i].id}'),
-            index: i,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: Sp.s3),
-              child: _PlanTaskTile(task: dayTasks[i], s: s, onToggle: () => _toggle(dayTasks[i])),
-            ),
-          ),
+        // one card per subject; picking another day cascades that day's subjects in
+        ...() {
+          final groups = groupBySubject(dayTasks, (PlanTask t) => t.subjectSlug);
+          return [
+            for (int i = 0; i < groups.length; i++)
+              Entrance(
+                key: ValueKey('$selected-${groups[i].first.subjectSlug}'),
+                index: i,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: Sp.s3),
+                  child: SubjectGroupCard(
+                    name: groups[i].first.subjectName,
+                    color: _subjectColor(groups[i].first.subjectSlug),
+                    count: s('group.done_of', {
+                      'done': '${groups[i].where((t) => t.isDone).length}',
+                      'total': '${groups[i].length}',
+                    }),
+                    children: [
+                      for (final t in groups[i]) _PlanTaskTile(task: t, s: s, onToggle: () => _toggle(t)),
+                    ],
+                  ),
+                ),
+              ),
+          ];
+        }(),
       ],
       if (plan.warnings.isNotEmpty) ...[
         SectionTitle(s('plan.warnings')),
@@ -374,19 +402,38 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(s('plan.unscheduled_text'), style: T.small(context)),
             const SizedBox(height: Sp.s2),
-            for (final u in plan.unscheduled.take(12))
+            for (final group in groupBySubject(plan.unscheduled.take(12), (UnscheduledItem u) => u.subjectName)) ...[
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
+                padding: const EdgeInsets.only(top: Sp.s2, bottom: 2),
                 child: Row(children: [
-                  Icon(u.kind == 'watch' ? Icons.play_circle_outline_rounded : Icons.edit_note_rounded, size: 18, color: c.ink500),
-                  const SizedBox(width: Sp.s2),
-                  Expanded(
-                    child: Text('${u.subjectName} · ${u.lectureTitle}',
-                        style: T.small(context).copyWith(color: c.ink700), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration:
+                        BoxDecoration(color: _subjectColorByName(group.first.subjectName), shape: BoxShape.circle),
                   ),
-                  Text(fmtMinutes(u.minutes, s), style: T.tiny(context)),
+                  const SizedBox(width: 6),
+                  Text(group.first.subjectName,
+                      style: T.small(context).copyWith(color: c.ink900, fontWeight: FontWeight.w800)),
                 ]),
               ),
+              for (final u in group)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 16, top: 4, bottom: 4),
+                  child: Row(children: [
+                    Icon(u.kind == 'watch' ? Icons.play_circle_outline_rounded : Icons.edit_note_rounded,
+                        size: 18, color: c.ink500),
+                    const SizedBox(width: Sp.s2),
+                    Expanded(
+                      child: Text(u.lectureTitle,
+                          style: T.small(context).copyWith(color: c.ink700),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis),
+                    ),
+                    Text(fmtMinutes(u.minutes, s), style: T.tiny(context)),
+                  ]),
+                ),
+            ],
           ]),
         ),
       ],
@@ -395,10 +442,28 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     ]);
   }
 
+  Color _subjectColor(String slug) {
+    final list = ref.read(subjectsProvider).valueOrNull ?? const <Subject>[];
+    for (final x in list) {
+      if (x.slug == slug) return Color(hexToArgb(x.color));
+    }
+    return context.c.accent;
+  }
+
+  Color _subjectColorByName(String name) {
+    final list = ref.read(subjectsProvider).valueOrNull ?? const <Subject>[];
+    for (final x in list) {
+      if (x.name == name) return Color(hexToArgb(x.color));
+    }
+    return context.c.accent;
+  }
+
   /// Every date of the planned week (week_start..week_end), so empty days show too.
   List<String> _weekDays(StudyPlan plan) {
     final start = parseDay(plan.weekStart), end = parseDay(plan.weekEnd);
-    if (start == null || end == null || end.isBefore(start)) return plan.days.isEmpty ? [toIso(DateTime.now())] : plan.days;
+    if (start == null || end == null || end.isBefore(start)) {
+      return plan.days.isEmpty ? [toIso(DateTime.now())] : plan.days;
+    }
     final out = <String>[];
     for (var d = start; !d.isAfter(end); d = DateTime(d.year, d.month, d.day + 1)) {
       out.add(toIso(d));
@@ -419,43 +484,45 @@ class _PlanTaskTile extends StatelessWidget {
     final done = task.isDone;
     final reason = task.reason;
     final bad = reason == 'overdue' || reason == 'late';
-    return GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: Sp.s4, vertical: Sp.s3),
-      radius: 24,
+    return InkWell(
       onTap: onToggle,
-      child: Row(children: [
-        CheckCircle(done: done),
-        const SizedBox(width: Sp.s3),
-        Expanded(
-          child: Opacity(
-            opacity: done ? 0.55 : 1,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Wrap(spacing: 6, runSpacing: 4, children: [
-                TagPill(text: task.subjectName),
-                TagPill(text: s(task.isWatch ? 'plan.task_watch' : 'plan.task_homework')),
-                if (reason != null)
-                  TagPill(
-                    text: s('plan.reason.$reason'),
-                    color: bad ? c.bad : c.accentStrong,
-                    background: bad ? c.badBg : c.recessed,
-                  ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Sp.s4, vertical: Sp.s3),
+        child: Row(children: [
+          CheckCircle(done: done),
+          const SizedBox(width: Sp.s3),
+          Expanded(
+            child: Opacity(
+              opacity: done ? 0.55 : 1,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Wrap(spacing: 6, runSpacing: 4, children: [
+                  TagPill(text: s(task.isWatch ? 'plan.task_watch' : 'plan.task_homework')),
+                  if (reason != null)
+                    TagPill(
+                      text: s('plan.reason.$reason'),
+                      color: bad ? c.bad : c.accentStrong,
+                      background: bad ? c.badBg : c.recessed,
+                    ),
+                ]),
+                const SizedBox(height: 6),
+                Text(
+                  (task.lectureTitle ?? '').isEmpty ? task.subjectName : task.lectureTitle!,
+                  style: T
+                      .body(context)
+                      .copyWith(fontWeight: FontWeight.w700, decoration: done ? TextDecoration.lineThrough : null),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ]),
-              const SizedBox(height: 6),
-              Text(
-                (task.lectureTitle ?? '').isEmpty ? task.subjectName : task.lectureTitle!,
-                style: T.body(context).copyWith(fontWeight: FontWeight.w700, decoration: done ? TextDecoration.lineThrough : null),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ]),
+            ),
           ),
-        ),
-        const SizedBox(width: Sp.s2),
-        Column(children: [
-          Icon(Icons.timer_outlined, size: 18, color: c.ink300),
-          Text(fmtMinutes(task.minutes, s), style: T.tiny(context)),
+          const SizedBox(width: Sp.s2),
+          Column(children: [
+            Icon(Icons.timer_outlined, size: 18, color: c.ink300),
+            Text(fmtMinutes(task.minutes, s), style: T.tiny(context)),
+          ]),
         ]),
-      ]),
+      ),
     );
   }
 }

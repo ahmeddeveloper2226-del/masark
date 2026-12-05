@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import '../../firebase_options.dart';
 import '../api/api_client.dart';
@@ -17,6 +19,61 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
 class PushService {
   static final List<StreamSubscription<dynamic>> _subs = [];
   static String? _token;
+  static const _native = MethodChannel('masark/notifications'); // android MainActivity.kt
+
+  /// Registered with the backend on this run (false = permission denied or no token yet).
+  static bool get registered => _token != null;
+
+  /// Can this phone show our notifications? (permission granted and channel not blocked)
+  static Future<bool> enabled() async {
+    try {
+      final native = await _native.invokeMethod<bool>('enabled');
+      if (native != null) return native;
+    } on MissingPluginException {
+      // not Android: ask Firebase
+    } catch (_) {}
+    try {
+      final st = await FirebaseMessaging.instance.getNotificationSettings();
+      return st.authorizationStatus == AuthorizationStatus.authorized ||
+          st.authorizationStatus == AuthorizationStatus.provisional;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// Opens the system notification settings of this app.
+  static Future<void> openSettings() async {
+    try {
+      await _native.invokeMethod<void>('openSettings');
+    } catch (_) {}
+  }
+
+  /// A real system notification (FCM shows nothing by itself while the app is open).
+  static Future<bool> showLocal(String title, String body) async {
+    try {
+      await _native.invokeMethod<void>('show', {'title': title, 'body': body});
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Asks for permission (if needed) and registers this phone's token with the backend now.
+  /// Returns false when notifications are not allowed or no token could be obtained.
+  static Future<bool> registerNow(ApiClient api) async {
+    try {
+      final fm = FirebaseMessaging.instance;
+      final settings = await fm.requestPermission(alert: true, badge: true, sound: true);
+      if (settings.authorizationStatus == AuthorizationStatus.denied) return false;
+      final token = await fm.getToken();
+      if (token == null) return false;
+      await api.post('/users/me/fcm-token', query: {'token': token});
+      _token = token;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   static Future<void> start({
     required ApiClient api,
@@ -29,6 +86,8 @@ class PushService {
       // On Android 13+ this shows the system "allow notifications" prompt.
       final settings = await fm.requestPermission(alert: true, badge: true, sound: true);
       if (settings.authorizationStatus == AuthorizationStatus.denied) return;
+      // iOS: show banners for pushes that arrive while the app is open
+      await fm.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
 
       Future<void> register(String token) async {
         _token = token;
@@ -43,9 +102,12 @@ class PushService {
       if (token != null) await register(token);
       _subs.add(fm.onTokenRefresh.listen(register));
 
-      _subs.add(FirebaseMessaging.onMessage.listen((m) {
+      _subs.add(FirebaseMessaging.onMessage.listen((m) async {
         final n = m.notification;
-        if (n != null) onForeground(n.title ?? '', n.body ?? '');
+        if (n == null) return;
+        // Android: a real notification in the tray; elsewhere (or if that failed) an in-app banner
+        if (defaultTargetPlatform == TargetPlatform.iOS) return; // iOS shows the banner itself (options above)
+        if (!await showLocal(n.title ?? '', n.body ?? '')) onForeground(n.title ?? '', n.body ?? '');
       }));
       _subs.add(FirebaseMessaging.onMessageOpenedApp.listen((m) => _route(m, onRoute)));
 

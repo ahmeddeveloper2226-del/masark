@@ -22,8 +22,34 @@ class ProfileScreen extends ConsumerStatefulWidget {
   ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+class _ProfileScreenState extends ConsumerState<ProfileScreen> with WidgetsBindingObserver {
   bool _busy = false;
+  bool _osAllowed = true; // can this phone show our notifications?
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _checkOs();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // back from the system settings: re-check, and register this phone if it was just allowed
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkOs();
+  }
+
+  Future<void> _checkOs() async {
+    final ok = await PushService.enabled();
+    if (ok && !PushService.registered) await PushService.registerNow(ref.read(apiProvider));
+    if (mounted && ok != _osAllowed) setState(() => _osAllowed = ok);
+  }
 
   void _toast(String text) {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -103,6 +129,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final s = ref.read(stringsProvider);
     setState(() => _busy = true);
     try {
+      if (!await PushService.enabled()) {
+        if (mounted) setState(() => _osAllowed = false);
+        _toast(s('profile.notif_blocked'));
+        return;
+      }
+      // this phone may never have been registered (e.g. permission given later): do it now
+      if (!PushService.registered) await PushService.registerNow(ref.read(apiProvider));
       final r = await ref.read(actionsProvider).testNotification();
       final delivered = (r['delivered'] as num?)?.toInt() ?? 0;
       _toast(delivered > 0 ? s('profile.test_sent') : s('profile.test_none'));
@@ -232,6 +265,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           SectionTitle(s('profile.reminders')),
           GlassCard(
             child: Column(children: [
+              if (!_osAllowed) ...[
+                Container(
+                  padding: const EdgeInsets.all(Sp.s3),
+                  decoration: BoxDecoration(color: c.badBg, borderRadius: BorderRadius.circular(Rd.md)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Icon(Icons.notifications_off_rounded, color: c.bad, size: 20),
+                      const SizedBox(width: Sp.s2),
+                      Expanded(child: Text(s('profile.notif_blocked'), style: T.small(context).copyWith(color: c.ink900))),
+                    ]),
+                    const SizedBox(height: Sp.s2),
+                    BrandButton(
+                      label: s('profile.notif_open_settings'),
+                      icon: Icons.settings_rounded,
+                      small: true,
+                      onPressed: PushService.openSettings,
+                    ),
+                  ]),
+                ),
+                const SizedBox(height: Sp.s3),
+              ],
               Row(children: [
                 Expanded(child: Text(s('profile.notifications'), style: T.body(context))),
                 Switch(value: profile?.notificationsEnabled ?? true, onChanged: profile == null ? null : _toggleNotifications),

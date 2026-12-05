@@ -20,6 +20,7 @@ from app.models.ai import (
     LectureExplainSummaryResponse, LectureNotesResponse, LectureNotesUpdate, QuizResult, QuizState,
 )
 from app.services import firestore_service as db
+from app.services import plan_sync
 from app.services.groq_service import (
     lecture_explain_chat, lecture_explain_summary, lecture_quiz_grade, lecture_quiz_questions,
 )
@@ -28,6 +29,9 @@ router = APIRouter(prefix="/subjects/{enrollment_id}/lectures/{lecture_id}", tag
 
 # A runaway chat would otherwise grow forever and cost tokens on every turn.
 _MAX_USER_MESSAGES = 80
+
+# Passing the test (at least half the points) means the lecture is understood: it is marked done.
+PASS_RATIO = 0.5
 
 
 def _load_context(uid: str, enrollment_id: str, lecture_id: str) -> tuple[dict, dict, str]:
@@ -81,20 +85,26 @@ def _question_text(q: QuizState, lang: str) -> str:
     return (f"**Question {i}/{n}:** " if lang == "en" else f"**سؤال {i}/{n}:** ") + q.questions[q.index]
 
 
-def _final_text(q: QuizState, lang: str) -> str:
+def _passed(q: QuizState) -> bool:
+    return q.total > 0 and q.score / q.total >= PASS_RATIO
+
+
+def _final_text(q: QuizState, lang: str, completed: bool = False) -> str:
     pct = q.score / max(1, q.total)
     score = f"{_fmt_score(q.score)}/{q.total}"
     if lang == "en":
         head = f"🎯 **Quiz finished: {score}**"
         body = ("You really understood this lecture. Great work!" if pct >= 0.8 else
-                "You understood most of it. Review the points above and try again." if pct >= 0.5 else
+                "You understood most of it. Review the points above and try again." if pct >= PASS_RATIO else
                 "Go over the lecture again, then explain it and test yourself once more.")
-        return f"{head}\n{body} You can get the lecture summary now."
+        done = "\n✅ The lecture is now marked done (watched + homework)." if completed else ""
+        return f"{head}\n{body}{done}\nYou can get the lecture summary now."
     head = f"🎯 **خلصت الاختبار: {score}**"
     body = ("فاهم المحاضرة كويس جداً، برافو عليك!" if pct >= 0.8 else
-            "فاهم أغلبها. راجع النقط اللي فوق وجرّب تاني." if pct >= 0.5 else
+            "فاهم أغلبها. راجع النقط اللي فوق وجرّب تاني." if pct >= PASS_RATIO else
             "محتاج تراجع المحاضرة تاني، وبعدين اشرحها واختبر نفسك من الأول.")
-    return f"{head}\n{body} تقدر تطلب ملخص المحاضرة دلوقتي."
+    done = "\n✅ المحاضرة اتعلّمت إنها خلصت (مشاهدة + واجب)." if completed else ""
+    return f"{head}\n{body}{done}\nتقدر تطلب ملخص المحاضرة دلوقتي."
 
 
 _VERDICT_ICON = {"correct": "✅", "partial": "🟡", "wrong": "❌"}
@@ -142,15 +152,19 @@ def _quiz_answer(enrollment: dict, lecture: dict, lang: str, uid: str, enrollmen
     quiz.score += 1 if verdict == "correct" else 0.5 if verdict == "partial" else 0
     quiz.index += 1
     reply = f"{_VERDICT_ICON[verdict]} {feedback}".strip()
+    completed = False
     if quiz.index < quiz.total:
         reply += "\n\n" + _question_text(quiz, lang)
     else:
         quiz.phase = "done"
-        reply += "\n\n" + _final_text(quiz, lang)
+        if _passed(quiz):  # one source of truth: the lecture, its subject counts and the plan all update
+            profile = db.get_user(uid) or {}
+            completed = plan_sync.complete_lecture(uid, profile.get("timezone"), enrollment_id, lecture)
+        reply += "\n\n" + _final_text(quiz, lang, completed)
     db.append_lecture_explain_message(uid, enrollment_id, lecture_id, "user", answer)
     db.append_lecture_explain_message(uid, enrollment_id, lecture_id, "model", reply)
     db.save_lecture_explain_quiz(uid, enrollment_id, lecture_id, quiz.model_dump())
-    return LectureExplainResponse(reply=reply, quiz=quiz)
+    return LectureExplainResponse(reply=reply, quiz=quiz, lecture_completed=completed)
 
 
 @router.post("/explain", response_model=LectureExplainResponse)

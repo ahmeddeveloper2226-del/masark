@@ -565,10 +565,13 @@ class ExplainState {
 class ExplainReply {
   final String reply;
   final QuizInfo? quiz;
-  const ExplainReply(this.reply, this.quiz);
+  /// The answer finished a passed test and the backend marked the lecture done.
+  final bool lectureCompleted;
+  const ExplainReply(this.reply, this.quiz, {this.lectureCompleted = false});
   factory ExplainReply.fromJson(Map<String, dynamic> j) => ExplainReply(
         _s(j['reply']),
         j['quiz'] is Map ? QuizInfo.fromJson(Map<String, dynamic>.from(j['quiz'] as Map)) : null,
+        lectureCompleted: j['lecture_completed'] == true,
       );
 }
 

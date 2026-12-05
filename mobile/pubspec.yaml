@@ -33,6 +33,7 @@ dependencies:
 
   # the website's 3D skeleton + world map run in a WebView (see lib/core/web/)
   webview_flutter: ^4.10.0
+  webview_flutter_android: ^4.14.1 # hybrid composition for the 3D skeleton / map (smoother)
 
 dev_dependencies:
   flutter_test:

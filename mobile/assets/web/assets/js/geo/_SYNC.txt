@@ -1,1 +1,2 @@
 Filled by tools\sync_web_tools.ps1 (copies the website's files here). Do not edit the copied files in the app: change them on the website and sync again.
+Exception: geo-viewer.js has a phone speed-up (search "Smooth dragging on phones"); the sync keeps it until the website has it too.

@@ -7,6 +7,7 @@ import 'package:masark/core/utils/dates.dart';
 import 'package:masark/core/utils/version.dart';
 import 'package:masark/data/models/models.dart';
 import 'package:masark/features/home/insights.dart';
+import 'package:masark/widgets/subject_group.dart';
 
 void main() {
   group('translations', () {
@@ -232,5 +233,38 @@ void main() {
     expect(fmtMinutes(135, const S('en')), '2h 15m');
     expect(fmtMinutes(120, const S('en')), '2h');
     expect(fmtMinutes(90, const S('ar')), '1 س 30 د');
+  });
+
+  group('grouping by subject', () {
+    test('one group per subject, in first-seen (urgency) order, items keep their order', () {
+      final tasks = [
+        ('math', 'L3 watch'), ('physics', 'L1 hw'), ('math', 'L3 hw'), ('bio', 'L2'), ('physics', 'L2 watch'),
+      ];
+      final groups = groupBySubject(tasks, (t) => t.$1);
+      expect(groups.map((g) => g.first.$1).toList(), ['math', 'physics', 'bio']);
+      expect(groups[0].map((t) => t.$2).toList(), ['L3 watch', 'L3 hw']);
+      expect(groups[1].map((t) => t.$2).toList(), ['L1 hw', 'L2 watch']);
+      expect(groupBySubject(const <String>[], (s) => s), isEmpty);
+    });
+
+    test('Today tasks group by enrollment', () {
+      final d = TodayData.fromJson({
+        'tasks': [
+          for (final (e, l, k) in [('e1', 'l1', 'watch'), ('e2', 'l7', 'homework'), ('e1', 'l1', 'homework')])
+            {'enrollment_id': e, 'lecture_id': l, 'subject_name': e, 'subject_slug': e, 'color_accent': '#0EA5E9',
+             'lecture_title': l, 'lecture_number': 1, 'kind': k, 'due': null, 'overdue': false},
+        ],
+      });
+      final groups = groupBySubject(d.tasks, (t) => t.enrollmentId);
+      expect(groups.length, 2);
+      expect(groups.first.map((t) => t.key).toList(), ['l1:watch', 'l1:homework']);
+    });
+  });
+
+  test('ExplainReply: a passed test reports the lecture as completed', () {
+    final r = ExplainReply.fromJson({'reply': 'done', 'lecture_completed': true,
+      'quiz': {'phase': 'done', 'questions': ['a', 'b'], 'index': 2, 'score': 2, 'results': []}});
+    expect(r.lectureCompleted, true);
+    expect(ExplainReply.fromJson({'reply': 'x'}).lectureCompleted, false);
   });
 }

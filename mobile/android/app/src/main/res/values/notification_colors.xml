@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Accent of the notification icon (brand teal). -->
+    <color name="masark_notification">#0D9488</color>
+</resources>

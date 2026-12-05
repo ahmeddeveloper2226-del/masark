@@ -141,7 +141,10 @@ class AppActions {
   AppActions(this.ref);
   ApiClient get _api => ref.read(apiProvider);
 
+  /// Every list that shows lecture state. Any tick (home, plan, subject page, the
+  /// understanding test) changes all of them, so they are always refreshed together.
   void refreshHome() {
+    ref.invalidate(subjectLecturesProvider); // the whole family: every subject page
     ref.invalidate(todayProvider);
     ref.invalidate(progressProvider);
     ref.invalidate(pendingSlotsProvider);
@@ -244,6 +247,7 @@ class AppActions {
   Future<void> updateProfile(Map<String, dynamic> body) async {
     await _api.patch('/users/me', body: body);
     ref.invalidate(profileProvider);
+    refreshHome(); // language / timezone change the texts and "today" of every list
   }
 
   Future<Map<String, dynamic>> testNotification() async =>
@@ -301,7 +305,11 @@ class AppActions {
   /// One message: an explanation turn, or (while the test runs) the answer to the current question.
   Future<ExplainReply> explainSend(String e, String l, String message) async {
     final r = ExplainReply.fromJson(_map(await _api.post('${_lec(e, l)}/explain', body: {'message': message})));
-    ref.invalidate(subjectLecturesProvider(e)); // the dot on the card
+    if (r.lectureCompleted) {
+      refreshHome(); // a passed test marked the lecture done: every tab must show it
+    } else {
+      ref.invalidate(subjectLecturesProvider(e)); // the dot on the card
+    }
     return r;
   }
 

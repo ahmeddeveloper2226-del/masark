@@ -83,6 +83,8 @@ class QuizState(BaseModel):
 class LectureExplainResponse(BaseModel):
     reply: str
     quiz: QuizState | None = None
+    # True when this answer finished a passed test and the lecture was marked done (watched + homework)
+    lecture_completed: bool = False
 
 
 class LectureExplainState(BaseModel):
