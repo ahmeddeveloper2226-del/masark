@@ -11,7 +11,7 @@ from app.models.lecture import (
 )
 from app.models.subject import PendingSlot
 from app.services import firestore_service as db
-from app.services import lecture_service, plan_sync
+from app.services import lecture_service, plan_sync, points, reviews
 from app.services.progress_service import build_home_calendar, compute_overall_progress
 from app.services.schedule_service import build_today, pending_slots, to_lecture_out, today_in_tz
 
@@ -87,6 +87,7 @@ def update_lecture(
         db.update_lecture(user.uid, enrollment_id, lecture_id, update)
     lecture_service.recount_subject(user.uid, enrollment_id)
     profile, today = _profile_today(user.uid)
+    reviews.after_update(user.uid, enrollment_id, current, update, today)  # points + spaced review
     # ticking a lecture also ticks the matching task of this week's AI plan
     for field, kind in (("watch_done", "watch"), ("homework_done", "homework")):
         if field in update and field in changes:
@@ -109,4 +110,5 @@ def delete_lecture(
         raise NotFoundError("Lecture not found")
     db.delete_lecture(user.uid, enrollment_id, lecture_id)
     lecture_service.recount_subject(user.uid, enrollment_id)
+    points.revoke(user.uid, f"lecture:{lecture_id}")
     return {"detail": "deleted"}

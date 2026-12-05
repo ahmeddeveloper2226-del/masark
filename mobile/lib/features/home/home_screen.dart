@@ -10,15 +10,14 @@ import '../../core/utils/dates.dart';
 import '../../data/models/models.dart';
 import '../../state/providers.dart';
 import '../../widgets/brand_button.dart';
-import '../../widgets/brand_logo.dart';
 import '../../widgets/check_circle.dart';
 import '../../widgets/entrance.dart';
 import '../../widgets/common.dart';
 import '../../widgets/donut_progress.dart';
 import '../../widgets/glass_card.dart';
-import '../../widgets/masark_chip.dart';
 import '../../widgets/skeleton_box.dart';
 import '../../widgets/subject_group.dart';
+import '../lecture_tools/lecture_tools.dart';
 import '../subjects/add_subject_screen.dart';
 import '../tools/calculator_screen.dart';
 import '../tools/calendar_screen.dart';
@@ -27,6 +26,8 @@ import '../tools/quotes.dart';
 import '../tools/web_tool_screen.dart';
 import 'add_lecture_sheet.dart';
 import 'insights.dart';
+import 'learning_cards.dart';
+import '../weak_spots/weak_spots_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -182,6 +183,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return [
       if (progress != null) _ProgressCard(progress: progress, data: data, s: s),
       const SizedBox(height: Sp.s3),
+      // today's motivating phrase (opens "حفّزني"): near the top, visible without scrolling
+      _QuoteCard(s: s),
+      const SizedBox(height: Sp.s3),
+      const LearningCards(), // catch-up plan, today's spaced reviews, points & rank
       if (!plan.isLoading || plan.hasValue) _PlanTodayCard(plan: plan.valueOrNull, s: s),
       const InsightsSection(),
       SectionTitle(s('home.tools')),
@@ -221,8 +226,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               color: Color(hexToArgb(group.first.color)),
               count: s('group.left', {'n': '${group.where((t) => !_justDone.contains(t.key)).length}'}),
               children: [
-                for (final t in group)
-                  _TaskTile(task: t, s: s, done: _justDone.contains(t.key), onComplete: () => _complete(t)),
+                // one block per lecture: its watch / homework ticks + notes and the understanding test
+                for (final lecTasks in groupBySubject(group, (TodayTask x) => x.lectureId))
+                  _LectureBlock(
+                    tasks: lecTasks,
+                    s: s,
+                    isDone: (t) => _justDone.contains(t.key),
+                    onComplete: _complete,
+                  ),
               ],
             ),
           ),
@@ -230,8 +241,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         SectionTitle(s('home.by_subject')),
         _SubjectBars(subjects: progress.subjects),
       ],
-      const SizedBox(height: Sp.s5),
-      _QuoteCard(s: s),
     ];
   }
 }
@@ -311,6 +320,7 @@ class _ToolsGrid extends ConsumerWidget {
       (Icons.calculate_rounded, s('tools.calculator'), () => push(const CalculatorScreen())),
       (Icons.accessibility_new_rounded, s('tools.skeleton'), () => push(const WebToolScreen(tool: WebTool.skeleton))),
       (Icons.public_rounded, s('tools.map'), () => push(const WebToolScreen(tool: WebTool.geomap))),
+      (Icons.track_changes_rounded, s('weak.tool'), () => push(const WeakSpotsScreen())),
       (
         Icons.auto_awesome,
         s('tools.ask'),
@@ -453,7 +463,7 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
-        const BrandLogo(size: BrandLogoSize.md),
+        const AccountButton(),
       ],
     );
   }
@@ -560,62 +570,85 @@ class _SlotRow extends StatelessWidget {
   }
 }
 
-class _TaskTile extends StatelessWidget {
+/// One lecture on Home: title + due date, a tick row per thing left (watch / homework), and the
+/// same Notes / "Test your understanding" buttons as the subject page.
+class _LectureBlock extends ConsumerWidget {
+  final List<TodayTask> tasks; // same lecture
+  final S s;
+  final bool Function(TodayTask) isDone;
+  final void Function(TodayTask) onComplete;
+  const _LectureBlock({required this.tasks, required this.s, required this.isDone, required this.onComplete});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.c;
+    final first = tasks.first;
+    final color = Color(hexToArgb(first.color));
+    final overdue = tasks.any((t) => t.overdue);
+    final due = dueText(first.due, overdue, s);
+    // the full lecture (for the saved-notes / saved-chat dots); a minimal one until it loads
+    final lectures = ref.watch(subjectLecturesProvider(first.enrollmentId)).valueOrNull;
+    final lecture = lectures?.where((l) => l.id == first.lectureId).firstOrNull ??
+        Lecture(id: first.lectureId, enrollmentId: first.enrollmentId, subjectSlug: first.subjectSlug, title: first.lectureTitle);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Sp.s4, Sp.s3, Sp.s4, Sp.s3),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(
+            child: Text(first.lectureTitle,
+                style: T.body(context).copyWith(fontWeight: FontWeight.w800), maxLines: 2, overflow: TextOverflow.ellipsis),
+          ),
+          if (due.isNotEmpty) ...[
+            const SizedBox(width: Sp.s2),
+            Text(due, style: T.tiny(context).copyWith(color: overdue ? c.bad : c.ink500, fontWeight: FontWeight.w700)),
+          ],
+        ]),
+        const SizedBox(height: Sp.s2),
+        for (final t in tasks) _TaskTick(task: t, s: s, color: color, done: isDone(t), onComplete: () => onComplete(t)),
+        const SizedBox(height: Sp.s2),
+        LectureToolButtons(
+          enrollmentId: first.enrollmentId,
+          lecture: lecture,
+          notesLabel: s('lt.notes_btn'),
+          explainLabel: s('lt.explain_btn'),
+        ),
+      ]),
+    );
+  }
+}
+
+class _TaskTick extends StatelessWidget {
   final TodayTask task;
   final S s;
+  final Color color;
   final bool done;
   final VoidCallback onComplete;
-  const _TaskTile({required this.task, required this.s, required this.done, required this.onComplete});
+  const _TaskTick({required this.task, required this.s, required this.color, required this.done, required this.onComplete});
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    final color = Color(hexToArgb(task.color));
-    final due = dueText(task.due, task.overdue, s);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Sp.s4, vertical: Sp.s3),
-      child: Row(
-        children: [
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: done ? null : onComplete,
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: CheckCircle(done: done),
-            ),
-          ),
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: done ? null : onComplete,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(children: [
+          CheckCircle(done: done),
           const SizedBox(width: Sp.s3),
+          Icon(task.isWatch ? Icons.play_circle_outline_rounded : Icons.edit_note_rounded, size: 20, color: color),
+          const SizedBox(width: 6),
           Expanded(
-            child: Opacity(
-              opacity: done ? 0.55 : 1,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    task.lectureTitle,
-                    style: T.body(context).copyWith(
-                          fontWeight: FontWeight.w700,
-                          decoration: done ? TextDecoration.lineThrough : null,
-                        ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    TagPill(
-                        text: s(task.isWatch ? 'home.kind.watch' : 'home.kind.homework'),
-                        color: color,
-                        background: color.withAlpha(30)),
-                    if (due.isNotEmpty)
-                      Text(due, style: T.tiny(context).copyWith(color: task.overdue ? c.bad : c.ink500)),
-                  ]),
-                ],
+            child: Text(
+              s(task.isWatch ? 'home.kind.watch' : 'home.kind.homework'),
+              style: T.body(context).copyWith(
+                color: done ? c.ink500 : c.ink900,
+                decoration: done ? TextDecoration.lineThrough : null,
               ),
             ),
           ),
-          Icon(task.isWatch ? Icons.play_circle_outline_rounded : Icons.edit_note_rounded, color: c.ink300),
-        ],
+        ]),
       ),
     );
   }

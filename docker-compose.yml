@@ -18,6 +18,11 @@ services:
     volumes:
       - ./backend/.env:/app/.env:ro
       - ./backend/secrets:/app/secrets:ro
+      - uploads:/app/uploads          # community photos / PDFs, kept across rebuilds
     environment:
       TZ: Africa/Cairo
+      UPLOAD_DIR: /app/uploads
     restart: unless-stopped
+
+volumes:
+  uploads:

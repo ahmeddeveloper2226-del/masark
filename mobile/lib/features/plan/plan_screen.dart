@@ -302,81 +302,133 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
             final ts = plan.tasksOn(iso);
             final allDone = ts.isNotEmpty && ts.every((t) => t.isDone);
             final isSel = iso == selected;
+            final remaining = ts.isEmpty ? '–' : '${ts.where((t) => !t.isDone).length}';
             return GestureDetector(
-              onTap: () => setState(() => _day = iso),
-              child: AnimatedContainer(
+              onTap: () {
+                if (iso != selected) HapticFeedback.selectionClick();
+                setState(() => _day = iso);
+              },
+              // v: 0 = normal day, 1 = selected. The brand gradient fades in OVER the plain card
+              // (a colour can't be blended into a gradient smoothly), the text fades to white and
+              // the pill gives a small pop.
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: isSel ? 1 : 0),
                 duration: Motion.base,
                 curve: Motion.easeOut,
-                width: 58,
-                decoration: BoxDecoration(
-                  gradient: isSel ? c.gradientBrand : null,
-                  color: isSel ? null : c.card,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                      color: isSel ? Colors.transparent : (iso == todayIso ? c.accent : c.border), width: 1.5),
-                  boxShadow: isSel ? c.shadowBrand : null,
-                ),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(s.dayShort(d.weekday - 1),
-                      style: T.tiny(context).copyWith(color: isSel ? Colors.white : c.ink500)),
-                  Text('${d.day}', style: T.h2(context).copyWith(color: isSel ? Colors.white : c.ink900, height: 1.2)),
-                  const SizedBox(height: 2),
-                  allDone
-                      ? Icon(Icons.check_circle_rounded, size: 14, color: isSel ? Colors.white : c.good)
-                      : Text(ts.isEmpty ? '–' : '${ts.where((t) => !t.isDone).length}',
-                          style: T.tiny(context).copyWith(color: isSel ? Colors.white : c.accentStrong)),
-                ]),
+                builder: (context, v, _) {
+                  final ink = Color.lerp(c.ink900, Colors.white, v)!;
+                  final muted = Color.lerp(c.ink500, Colors.white, v)!;
+                  return Transform.scale(
+                    scale: 1 + 0.04 * v,
+                    child: SizedBox(
+                      width: 58,
+                      child: Stack(fit: StackFit.expand, children: [
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: c.card,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: iso == todayIso ? c.accent : c.border, width: 1.5),
+                          ),
+                        ),
+                        Opacity(
+                          opacity: v,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: c.gradientBrand,
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: c.shadowBrand,
+                            ),
+                          ),
+                        ),
+                        Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Text(s.dayShort(d.weekday - 1), style: T.tiny(context).copyWith(color: muted)),
+                          Text('${d.day}', style: T.h2(context).copyWith(color: ink, height: 1.2)),
+                          const SizedBox(height: 2),
+                          allDone
+                              ? Icon(Icons.check_circle_rounded, size: 14, color: Color.lerp(c.good, Colors.white, v))
+                              : Text(remaining,
+                                  style: T.tiny(context).copyWith(color: Color.lerp(c.accentStrong, Colors.white, v))),
+                        ]),
+                      ]),
+                    ),
+                  );
+                },
               ),
             );
           },
         ),
       ),
       const SizedBox(height: Sp.s4),
-      if (note.isNotEmpty && dayTasks.isNotEmpty)
-        Container(
-          margin: const EdgeInsets.only(bottom: Sp.s3),
-          padding: const EdgeInsets.all(Sp.s3),
-          decoration: BoxDecoration(color: c.recessed, borderRadius: BorderRadius.circular(Rd.md)),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(Icons.lightbulb_outline_rounded, color: c.accentStrong, size: 20),
-            const SizedBox(width: Sp.s2),
-            Expanded(child: Text(note, style: T.small(context).copyWith(color: c.ink700))),
-          ]),
-        ),
-      if (dayTasks.isEmpty)
-        StateCard(icon: Icons.weekend_rounded, title: s('plan.no_tasks_day'))
-      else ...[
-        if (dayTasks.every((t) => t.isDone))
-          Padding(
-            padding: const EdgeInsets.only(bottom: Sp.s3),
-            child: Text(s('plan.day_done'), style: T.h3(context).copyWith(color: c.good), textAlign: TextAlign.center),
+      // the chosen day's note + tasks: the old day fades out while the new one fades in, and the
+      // height glides, so nothing below jumps
+      AnimatedSize(
+        duration: Motion.base,
+        curve: Motion.easeOut,
+        alignment: Alignment.topCenter,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          switchInCurve: Curves.easeOut,
+          switchOutCurve: Curves.easeIn,
+          layoutBuilder: (current, previous) => Stack(
+            alignment: Alignment.topCenter,
+            children: [...previous, if (current != null) current],
           ),
-        // one card per subject; picking another day cascades that day's subjects in
-        ...() {
-          final groups = groupBySubject(dayTasks, (PlanTask t) => t.subjectSlug);
-          return [
-            for (int i = 0; i < groups.length; i++)
-              Entrance(
-                key: ValueKey('$selected-${groups[i].first.subjectSlug}'),
-                index: i,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: Sp.s3),
-                  child: SubjectGroupCard(
-                    name: groups[i].first.subjectName,
-                    color: _subjectColor(groups[i].first.subjectSlug),
-                    count: s('group.done_of', {
-                      'done': '${groups[i].where((t) => t.isDone).length}',
-                      'total': '${groups[i].length}',
-                    }),
-                    children: [
-                      for (final t in groups[i]) _PlanTaskTile(task: t, s: s, onToggle: () => _toggle(t)),
-                    ],
-                  ),
+          child: Column(
+            key: ValueKey('day-$selected'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (note.isNotEmpty && dayTasks.isNotEmpty)
+                Container(
+                  margin: const EdgeInsets.only(bottom: Sp.s3),
+                  padding: const EdgeInsets.all(Sp.s3),
+                  decoration: BoxDecoration(color: c.recessed, borderRadius: BorderRadius.circular(Rd.md)),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Icon(Icons.lightbulb_outline_rounded, color: c.accentStrong, size: 20),
+                    const SizedBox(width: Sp.s2),
+                    Expanded(child: Text(note, style: T.small(context).copyWith(color: c.ink700))),
+                  ]),
                 ),
-              ),
-          ];
-        }(),
-      ],
+              if (dayTasks.isEmpty)
+                StateCard(icon: Icons.weekend_rounded, title: s('plan.no_tasks_day'))
+              else ...[
+                if (dayTasks.every((t) => t.isDone))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Sp.s3),
+                    child: Text(s('plan.day_done'),
+                        style: T.h3(context).copyWith(color: c.good), textAlign: TextAlign.center),
+                  ),
+                // one card per subject; picking another day cascades that day's subjects in
+                ...() {
+                  final groups = groupBySubject(dayTasks, (PlanTask t) => t.subjectSlug);
+                  return [
+                    for (int i = 0; i < groups.length; i++)
+                      Entrance(
+                        key: ValueKey('$selected-${groups[i].first.subjectSlug}'),
+                        index: i,
+                        offset: 10,
+                        step: const Duration(milliseconds: 40),
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: Sp.s3),
+                          child: SubjectGroupCard(
+                            name: groups[i].first.subjectName,
+                            color: _subjectColor(groups[i].first.subjectSlug),
+                            count: s('group.done_of', {
+                              'done': '${groups[i].where((t) => t.isDone).length}',
+                              'total': '${groups[i].length}',
+                            }),
+                            children: [
+                              for (final t in groups[i]) _PlanTaskTile(task: t, s: s, onToggle: () => _toggle(t)),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ];
+                }(),
+              ],
+            ],
+          ),
+        ),
+      ),
       if (plan.warnings.isNotEmpty) ...[
         SectionTitle(s('plan.warnings')),
         for (final w in plan.warnings)

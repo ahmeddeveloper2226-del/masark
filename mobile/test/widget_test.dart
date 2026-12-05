@@ -1,5 +1,8 @@
 // Pure-Dart unit tests (no Firebase, no emulator). Run:  flutter test
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masark/core/api/offline_store.dart';
+import 'package:masark/data/models/social.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:masark/core/l10n/string_data.dart';
 import 'package:masark/core/l10n/strings.dart';
 import 'package:masark/core/utils/calc_engine.dart';
@@ -266,5 +269,128 @@ void main() {
       'quiz': {'phase': 'done', 'questions': ['a', 'b'], 'index': 2, 'score': 2, 'results': []}});
     expect(r.lectureCompleted, true);
     expect(ExplainReply.fromJson({'reply': 'x'}).lectureCompleted, false);
+  });
+
+  group('offline mode', () {
+    Future<OfflineStore> store() async {
+      SharedPreferences.setMockInitialValues({});
+      return OfflineStore(await SharedPreferences.getInstance(), () => 'u1');
+    }
+
+    test('a tick made offline is queued and shown at once in every saved list', () async {
+      final box = await store();
+      box.save('/home/today', {
+        'tasks': [
+          {'lecture_id': 'l1', 'kind': 'watch', 'overdue': true},
+          {'lecture_id': 'l1', 'kind': 'homework', 'overdue': false},
+          {'lecture_id': 'l2', 'kind': 'homework', 'overdue': true},
+        ],
+        'watch_left': 1, 'homework_left': 2, 'overdue': 2,
+      });
+      box.save('/subjects/e1/lectures', [
+        {'id': 'l1', 'watch_done': false, 'homework_done': false, 'is_completed': false},
+      ]);
+      box.save('/study-plan/current', {
+        'tasks': [
+          {'id': 't1', 'enrollment_id': 'e1', 'lecture_id': 'l1', 'kind': 'watch', 'is_done': false},
+        ],
+      });
+      expect(OfflineStore.canQueue('PATCH', '/subjects/e1/lectures/l1'), true);
+      expect(OfflineStore.canQueue('POST', '/community/posts'), false);
+
+      box.enqueue('PATCH', '/subjects/e1/lectures/l1', body: {'watch_done': true});
+      final today = box.read('/home/today') as Map;
+      expect((today['tasks'] as List).length, 2);
+      expect(today['watch_left'], 0);
+      expect(today['overdue'], 1);
+      expect((box.read('/subjects/e1/lectures') as List).first['watch_done'], true);
+      expect(((box.read('/study-plan/current') as Map)['tasks'] as List).first['is_done'], true);
+
+      // ticking the plan task for homework marks the lecture done everywhere
+      box.save('/study-plan/current', {
+        'tasks': [
+          {'id': 't2', 'enrollment_id': 'e1', 'lecture_id': 'l1', 'kind': 'homework', 'is_done': false},
+        ],
+      });
+      box.enqueue('PATCH', '/study-plan/tasks/t2', query: {'is_done': true});
+      expect((box.read('/subjects/e1/lectures') as List).first['is_completed'], true);
+      expect(box.outbox.length, 2);
+      box.dropFirst();
+      expect(box.outbox.single['path'], '/study-plan/tasks/t2');
+    });
+
+    test('saved answers are per account', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      OfflineStore(prefs, () => 'a').save('/subjects', [1]);
+      expect(OfflineStore(prefs, () => 'b').read('/subjects'), isNull);
+      expect(OfflineStore.keyFor('/x', {'b': 2, 'a': 1}), '/x?a=1&b=2');
+    });
+  });
+
+  group('learning & community models', () {
+    test('catch-up plan', () {
+      final cu = CatchUp.fromJson({
+        'behind': true, 'overdue_items': 4, 'overdue_minutes': 200,
+        'plan': {
+          'start': '2026-12-02', 'done_items': 1, 'total_items': 4, 'fits': false,
+          'days': [
+            {'date': '2026-12-02', 'minutes': 60, 'items': [
+              {'enrollment_id': 'e', 'lecture_id': 'l', 'kind': 'watch', 'minutes': 40, 'done': true},
+            ]},
+          ],
+        },
+      });
+      expect(cu.behind, true);
+      expect(cu.plan!.progress, 0.25);
+      expect(cu.plan!.fits, false);
+      expect(cu.plan!.days.single.items.single.isWatch, true);
+    });
+
+    test('post, badges and optimistic copies', () {
+      final p = CommunityPost.fromJson({
+        'id': 'p1', 'kind': 'explanation', 'lesson': 'Ohm',
+        'attachments': [
+          {'id': 'a', 'type': 'image', 'url': '/api/v1/community/files/a'},
+          {'id': 'b', 'type': 'pdf', 'name': 'x.pdf', 'size': 2048},
+        ],
+        'author': {'uid': 'u', 'name': 'Ali M.', 'tier': 'star'},
+        'helpful_count': 2, 'badges': [{'type': 'weekly_winner', 'week': '2026-11-28'}],
+        'created_at': '2026-12-02T10:00:00Z',
+      });
+      expect(p.isSummary, false);
+      expect(p.images.single.id, 'a');
+      expect(p.pdfs.single.name, 'x.pdf');
+      expect(p.weeklyWinner, true);
+      expect(p.author.tier, 'star');
+      final liked = p.copyWith(iFoundHelpful: true, helpfulCount: 3);
+      expect(liked.helpfulCount, 3);
+      expect(liked.lesson, 'Ohm');
+    });
+
+    test('points & tiers', () {
+      final ps = PointsSummary.fromJson({
+        'total': 150, 'week_points': 20, 'rank_in_grade': 3,
+        'tier': {'key': 'explorer', 'index': 1, 'min': 100, 'next_min': 300, 'progress': 0.25},
+      });
+      expect(ps.tier.key, 'explorer');
+      expect(ps.tier.nextMin, 300);
+      expect(ps.rankInGrade, 3);
+      expect(kTierKeys.length, 7);
+      expect(GradeResult.fromJson({'verdict': 'partial'}).score, 0.5);
+    });
+  });
+
+  test('reviews today: due list + lectures waiting for notes; lesson names', () {
+    final t = ReviewsToday.fromJson({
+      'due': [{'enrollment_id': 'e', 'lecture_id': 'l', 'lecture_title': 'Lecture 3 · Ohm'}],
+      'needs_material': 2,
+    });
+    expect(t.due.single.lectureTitle, 'Lecture 3 · Ohm');
+    expect(t.needsMaterial, 2);
+    expect(ReviewsToday.fromJson(const []).due, isEmpty); // older server answered a plain list
+    final lec = Lecture.fromJson({'id': 'l', 'title': 'Lecture 3 · Ohm', 'lesson_name': 'Ohm', 'number': 3});
+    expect(lec.lessonName, 'Ohm');
+    expect(Lecture.fromJson({'id': 'l', 'title': 'Lecture 3'}).lessonName, isNull);
   });
 }

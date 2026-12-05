@@ -4,7 +4,7 @@ from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
 from app.models.user import OnboardingRequest, UserProfile, UserProfileUpdate
 from app.services import firestore_service as db
-from app.services import notification_service, reminders
+from app.services import notification_service, points, reminders
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -75,6 +75,8 @@ def update_profile(
         updates.update(reminders.schedule_fields(merged))  # recompute when the next reminder is due
     if updates:
         db.create_or_update_user(user.uid, updates)
+        if any(k in updates for k in ("full_name", "academic_level", "academic_year", "photo_url")):
+            points.refresh_card(user.uid)  # the public leaderboard card shows name + grade
     return {"detail": "profile updated"}
 
 

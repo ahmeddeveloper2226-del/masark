@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
@@ -10,9 +11,10 @@ import '../../core/theme/tokens.dart';
 import '../../core/utils/version.dart';
 import '../../data/models/models.dart';
 import '../../state/providers.dart';
-import '../../widgets/brand_logo.dart';
+import '../../widgets/path_stage.dart';
 import '../../widgets/common.dart';
 import '../auth/login_screen.dart';
+import '../auth/opening_screen.dart' show OpeningGridPainter;
 import '../onboarding/onboarding_screen.dart';
 import '../shell/main_shell.dart';
 
@@ -45,13 +47,44 @@ class RootGate extends ConsumerWidget {
   }
 }
 
-class _SignedIn extends ConsumerWidget {
+class _SignedIn extends ConsumerStatefulWidget {
   const _SignedIn();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_SignedIn> createState() => _SignedInState();
+}
+
+class _SignedInState extends ConsumerState<_SignedIn> {
+  // Opening the app signed in: the splash plays the opening animation through once (logo + paths,
+  // ~2 s from launch) before the app appears, even when everything loaded faster.
+  bool _introShown = false;
+  Timer? _wait;
+
+  @override
+  void initState() {
+    super.initState();
+    final left = PathStage.introSeconds + 0.35 - PathStage.appSeconds;
+    if (left <= 0) {
+      _introShown = true;
+    } else {
+      _wait = Timer(Duration(milliseconds: (left * 1000).round()), () {
+        if (mounted) setState(() => _introShown = true);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
-    return ref.watch(sessionProvider).when(
+    final session = ref.watch(sessionProvider);
+    if (!_introShown && !session.hasError) return const _Splash();
+    return session.when(
           loading: () => const _Splash(),
           error: (e, _) => Scaffold(
             body: SafeArea(
@@ -74,7 +107,9 @@ class _SignedIn extends ConsumerWidget {
   }
 }
 
-/// Loading screen in the opening page's colours, so start-up flows straight into it.
+/// Start-up / loading screen: the opening page's background and its animation. Instead of a
+/// spinner, the routes keep drawing towards the logo and coming back while the app loads. All
+/// splashes share one clock, so moving between loading steps never restarts the animation.
 class _Splash extends StatelessWidget {
   const _Splash();
 
@@ -84,29 +119,32 @@ class _Splash extends StatelessWidget {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Color(0xFF073E47),
-        body: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF04242A), Color(0xFF073E47), Color(0xFF08384A)],
-            ),
-          ),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                BrandLogo(size: BrandLogoSize.lg),
-                SizedBox(height: Sp.s5),
-                SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(strokeWidth: 2.4, color: Color(0xFF2CE6CE)),
+        body: Stack(children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF04242A), Color(0xFF073E47), Color(0xFF08384A)],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+          Positioned.fill(child: Opacity(opacity: 0.06, child: CustomPaint(painter: OpeningGridPainter()))),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(0, -0.15),
+                  radius: 0.9,
+                  colors: [Color.fromRGBO(44, 230, 206, 0.14), Color.fromRGBO(44, 230, 206, 0)],
+                ),
+              ),
+            ),
+          ),
+          Center(child: PathStage(loop: true, appClock: true, width: 330, height: 231)),
+        ]),
       ),
     );
   }

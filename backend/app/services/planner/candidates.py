@@ -7,7 +7,7 @@ from app.models.subject import LectureType
 from app.services.planner.capacity import DEFAULT_HOMEWORK_MIN, DEFAULT_WATCH_MIN, avg_minutes
 from app.services.planner.types import SubjectCtx, WorkItem
 from app.services.schedule_service import (
-    default_title, homework_due, lecture_type, to_date,
+    display_title, homework_due, lecture_type, to_date,
 )
 
 
@@ -40,7 +40,7 @@ def build_items(
             base = dict(
                 enrollment_id=subj["id"], lecture_id=raw["id"],
                 subject_slug=subj["subject_slug"], subject_name=subj.get("subject_name") or subj["subject_slug"],
-                lecture_title=raw.get("title") or default_title(raw), number=int(raw.get("number") or 0),
+                lecture_title=display_title(raw), number=int(raw.get("number") or 0),
                 available_from=d, due=due,
             )
             if online and not watch_done:

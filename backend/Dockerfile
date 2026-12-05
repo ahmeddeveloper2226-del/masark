@@ -16,7 +16,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY scripts ./scripts
 
-RUN useradd --create-home --shell /bin/bash masark && chown -R masark:masark /app
+# /app/uploads holds the community's photos and PDFs (a named volume, so they survive rebuilds)
+RUN useradd --create-home --shell /bin/bash masark && mkdir -p /app/uploads && chown -R masark:masark /app
 USER masark
 
 EXPOSE 8000

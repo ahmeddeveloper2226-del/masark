@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 
 from app.services import firestore_service as db
-from app.services import lecture_service
+from app.services import lecture_service, reviews
 from app.services.progress_service import _week_bounds
 from app.services.schedule_service import today_in_tz
 
@@ -40,6 +40,7 @@ def complete_lecture(uid: str, tz_name: str | None, enrollment_id: str, lecture:
     update = lecture_service.apply_update(lecture, changes)
     db.update_lecture(uid, enrollment_id, lecture["id"], update)
     lecture_service.recount_subject(uid, enrollment_id)
+    reviews.after_update(uid, enrollment_id, lecture, update, today or today_in_tz(tz_name))
     for field, kind in (("watch_done", "watch"), ("homework_done", "homework")):
         if field in update:
             mark_plan_tasks(uid, tz_name, enrollment_id, lecture["id"], kind, True, today)

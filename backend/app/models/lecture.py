@@ -42,7 +42,8 @@ class LectureOut(BaseModel):
     subject_slug: str = ""
     type: LectureType = LectureType.ONLINE
     number: int = 0
-    title: str = ""
+    title: str = ""  # display: "Lecture 3 · <lesson name>"
+    lesson_name: str | None = None  # what the student typed (None = just the number)
     lecture_date: date | None = None
     url: str | None = None
     duration_min: int | None = None

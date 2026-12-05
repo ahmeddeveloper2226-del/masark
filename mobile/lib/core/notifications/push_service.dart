@@ -58,21 +58,37 @@ class PushService {
     }
   }
 
-  /// Asks for permission (if needed) and registers this phone's token with the backend now.
-  /// Returns false when notifications are not allowed or no token could be obtained.
-  static Future<bool> registerNow(ApiClient api) async {
+  static Future<bool>? _registering;
+
+  /// Asks for permission (if needed), gets this phone's push token and saves it on the backend.
+  /// On a slow connection Google often answers the first token request with SERVICE_NOT_AVAILABLE
+  /// and Firebase never retries by itself, so this retries with growing waits (about 2 minutes
+  /// in all). Calls made while one is running share it. False = not allowed / still no token.
+  static Future<bool> registerNow(ApiClient api, {bool quick = false}) =>
+      _registering ??= _register(api, quick).whenComplete(() => _registering = null);
+
+  static Future<bool> _register(ApiClient api, bool quick) async {
+    final fm = FirebaseMessaging.instance;
     try {
-      final fm = FirebaseMessaging.instance;
       final settings = await fm.requestPermission(alert: true, badge: true, sound: true);
       if (settings.authorizationStatus == AuthorizationStatus.denied) return false;
-      final token = await fm.getToken();
-      if (token == null) return false;
-      await api.post('/users/me/fcm-token', query: {'token': token});
-      _token = token;
-      return true;
-    } catch (_) {
-      return false;
+    } catch (e) {
+      debugPrint('push: permission check failed: $e');
     }
+    final waits = quick ? const [0, 2, 5] : const [0, 3, 8, 20, 45, 60];
+    for (final w in waits) {
+      if (w > 0) await Future<void>.delayed(Duration(seconds: w));
+      try {
+        final token = await fm.getToken();
+        if (token == null) continue;
+        await api.post('/users/me/fcm-token', query: {'token': token});
+        _token = token; // only once the backend really has it
+        return true;
+      } catch (e) {
+        debugPrint('push: registration attempt failed: $e');
+      }
+    }
+    return false;
   }
 
   static Future<void> start({
@@ -89,18 +105,16 @@ class PushService {
       // iOS: show banners for pushes that arrive while the app is open
       await fm.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
 
-      Future<void> register(String token) async {
-        _token = token;
+      // token: retried in the background (never blocks startup); refreshed tokens are saved too
+      unawaited(registerNow(api));
+      _subs.add(fm.onTokenRefresh.listen((token) async {
         try {
           await api.post('/users/me/fcm-token', query: {'token': token});
+          _token = token;
         } catch (_) {
-          // retried on the next app start / token refresh
+          _token = null; // the next resume retries
         }
-      }
-
-      final token = await fm.getToken();
-      if (token != null) await register(token);
-      _subs.add(fm.onTokenRefresh.listen(register));
+      }));
 
       _subs.add(FirebaseMessaging.onMessage.listen((m) async {
         final n = m.notification;

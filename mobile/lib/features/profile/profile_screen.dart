@@ -135,7 +135,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with WidgetsBindi
         return;
       }
       // this phone may never have been registered (e.g. permission given later): do it now
-      if (!PushService.registered) await PushService.registerNow(ref.read(apiProvider));
+      if (!PushService.registered && !await PushService.registerNow(ref.read(apiProvider), quick: true)
+              .timeout(const Duration(seconds: 25), onTimeout: () => false)) {
+        _toast(s('profile.test_no_token'));
+        return;
+      }
       final r = await ref.read(actionsProvider).testNotification();
       final delivered = (r['delivered'] as num?)?.toInt() ?? 0;
       _toast(delivered > 0 ? s('profile.test_sent') : s('profile.test_none'));

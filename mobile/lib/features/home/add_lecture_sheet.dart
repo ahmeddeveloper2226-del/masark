@@ -166,7 +166,11 @@ class _AddLectureSheetState extends ConsumerState<_AddLectureSheet> {
                   ),
                 ),
                 const SizedBox(height: Sp.s4),
-                AppTextField(controller: _title, label: '${s('lec.title')} (${s('common.optional')})', maxLength: 120),
+                AppTextField(
+                    controller: _title,
+                    label: '${s('lec.title')} (${s('common.optional')})',
+                    hint: s('lec.lesson_hint'),
+                    maxLength: 120),
                 if (!_offline) ...[
                   AppTextField(
                     controller: _url,

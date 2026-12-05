@@ -6,12 +6,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/api/api_client.dart';
+import '../core/api/offline_store.dart';
 import '../core/l10n/strings.dart';
 import '../data/models/models.dart';
+import 'social_providers.dart';
 
 // --------------------------------------------------------------------------- basics
 final sharedPrefsProvider = Provider<SharedPreferences>((ref) => throw UnimplementedError('overridden in main'));
-final apiProvider = Provider<ApiClient>((ref) => ApiClient());
+final apiProvider = Provider<ApiClient>((ref) => ApiClient(
+      offline: OfflineStore(ref.watch(sharedPrefsProvider), () => FirebaseAuth.instance.currentUser?.uid ?? ''),
+    ));
 
 /// Language: 'ar' | 'en'. Saved on the phone; also sent to the backend (push texts follow it).
 class LocaleNotifier extends StateNotifier<String> {
@@ -151,6 +155,11 @@ class AppActions {
     ref.invalidate(subjectsProvider);
     ref.invalidate(calendarProvider);
     ref.invalidate(planProvider); // ticking a lecture also ticks its plan task (and vice versa)
+    // finishing a lecture earns points, schedules its spaced review and moves the catch-up plan
+    ref.invalidate(pointsProvider);
+    ref.invalidate(reviewsDueProvider);
+    ref.invalidate(catchUpProvider);
+    ref.invalidate(weakSpotsProvider);
   }
 
   Future<void> completeTask(TodayTask t) async {
@@ -187,6 +196,12 @@ class AppActions {
       if (homeworkMin != null) 'homework_min': homeworkMin,
     });
     ref.invalidate(subjectLecturesProvider(enrollmentId));
+    refreshHome();
+  }
+
+  /// Name the lesson of a lecture (empty = just "Lecture N"). The number always stays.
+  Future<void> setLessonName(String enrollmentId, String lectureId, String name) async {
+    await _api.patch('/subjects/$enrollmentId/lectures/$lectureId', body: {'title': name.trim()});
     refreshHome();
   }
 
@@ -298,6 +313,7 @@ class AppActions {
   Future<void> saveNotes(String e, String l, String notes, String rules) async {
     await _api.put('${_lec(e, l)}/notes', body: {'notes': notes, 'rules': rules});
     ref.invalidate(subjectLecturesProvider(e));
+    ref.invalidate(reviewsDueProvider); // notes make a finished lecture reviewable
   }
 
   Future<ExplainState> getExplain(String e, String l) async => ExplainState.fromJson(_map(await _api.get('${_lec(e, l)}/explain')));
@@ -309,6 +325,11 @@ class AppActions {
       refreshHome(); // a passed test marked the lecture done: every tab must show it
     } else {
       ref.invalidate(subjectLecturesProvider(e)); // the dot on the card
+    }
+    ref.invalidate(reviewsDueProvider); // an explanation makes a finished lecture reviewable
+    if (r.quiz != null) {
+      ref.invalidate(weakSpotsProvider); // a missed answer becomes a weak spot
+      ref.invalidate(pointsProvider); // a finished test earns points
     }
     return r;
   }

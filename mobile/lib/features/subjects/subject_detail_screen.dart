@@ -9,6 +9,9 @@ import '../../core/theme/tokens.dart';
 import '../../core/utils/dates.dart';
 import '../../data/models/models.dart';
 import '../../state/providers.dart';
+import '../../state/social_providers.dart';
+import '../../data/models/social.dart';
+import '../weak_spots/weak_spots_screen.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/common.dart';
 import '../../widgets/glass_card.dart';
@@ -108,6 +111,24 @@ class SubjectDetailScreen extends ConsumerWidget {
               onPressed: () => showAddLectureSheet(context, enrollmentId: subject.id, subjectName: subject.name),
             ),
             const SizedBox(height: Sp.s3),
+            // this subject's weak spots (questions missed in tests / reviews), when there are any
+            Builder(builder: (context) {
+              final n = (ref.watch(weakSpotsProvider).valueOrNull?.subjects ?? const <WeakSubject>[])
+                  .where((w) => w.enrollmentId == subject.id)
+                  .fold<int>(0, (a, w) => a + w.count);
+              if (n == 0) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(bottom: Sp.s3),
+                child: BrandButton(
+                  label: s('weak.count', {'n': '$n'}),
+                  icon: Icons.track_changes_rounded,
+                  kind: BrandButtonKind.outline,
+                  small: true,
+                  onPressed: () => Navigator.of(context)
+                      .push(MaterialPageRoute(builder: (_) => WeakSpotsScreen(enrollmentId: subject.id))),
+                ),
+              );
+            }),
             Row(children: [
               Expanded(
                 child: BrandButton(
@@ -215,6 +236,36 @@ class _LectureCard extends ConsumerWidget {
     }
   }
 
+  Future<void> _editLesson(BuildContext context, WidgetRef ref) async {
+    final s = ref.read(stringsProvider);
+    final ctl = TextEditingController(text: lecture.lessonName ?? '');
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(s('lec.edit_lesson')),
+        content: TextField(
+          controller: ctl,
+          autofocus: true,
+          maxLength: 120,
+          decoration: InputDecoration(hintText: s('lec.lesson_hint')),
+          onSubmitted: (v) => Navigator.of(ctx).pop(v),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(s('common.cancel'))),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(ctl.text), child: Text(s('common.save'))),
+        ],
+      ),
+    );
+    if (name == null || name.trim() == (lecture.lessonName ?? '')) return;
+    try {
+      await ref.read(actionsProvider).setLessonName(subject.id, lecture.id, name);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s('common.error'))));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
@@ -236,7 +287,22 @@ class _LectureCard extends ConsumerWidget {
                   if (lecture.isCompleted) TagPill(text: s('common.done'), color: c.good, background: c.goodBg),
                 ]),
                 const SizedBox(height: 6),
-                Text(lecture.title, style: T.h3(context)),
+                // "Lecture 3 · lesson name": tap to add / change the lesson name (the number stays)
+                InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => _editLesson(context, ref),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Flexible(child: Text(lecture.title, style: T.h3(context))),
+                    const SizedBox(width: 6),
+                    Icon(Icons.edit_rounded, size: 16, color: c.ink300),
+                  ]),
+                ),
+                if ((lecture.lessonName ?? '').isEmpty)
+                  GestureDetector(
+                    onTap: () => _editLesson(context, ref),
+                    child: Text('+ ${s('lec.add_lesson')}',
+                        style: T.tiny(context).copyWith(color: c.accentStrong, fontWeight: FontWeight.w800)),
+                  ),
                 if (due.isNotEmpty) Text(due, style: T.tiny(context).copyWith(color: lecture.isOverdue ? c.bad : c.ink500)),
               ]),
             ),
@@ -292,6 +358,15 @@ class _LectureCard extends ConsumerWidget {
             ),
           ]),
           const SizedBox(height: Sp.s3),
+          // a finished lecture with nothing of the student's own cannot be reviewed: say how to fix it
+          if (lecture.isCompleted && !lecture.hasNotes && !lecture.hasExplain) ...[
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Icons.info_outline_rounded, size: 16, color: c.accentStrong),
+              const SizedBox(width: 6),
+              Expanded(child: Text(s('lec.review_hint'), style: T.tiny(context).copyWith(height: 1.5))),
+            ]),
+            const SizedBox(height: Sp.s2),
+          ],
           LectureToolButtons(
             enrollmentId: subject.id,
             lecture: lecture,

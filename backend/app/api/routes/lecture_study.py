@@ -20,7 +20,8 @@ from app.models.ai import (
     LectureExplainSummaryResponse, LectureNotesResponse, LectureNotesUpdate, QuizResult, QuizState,
 )
 from app.services import firestore_service as db
-from app.services import plan_sync
+from app.services import plan_sync, points, weak_spots
+from app.services.schedule_service import display_title
 from app.services.groq_service import (
     lecture_explain_chat, lecture_explain_summary, lecture_quiz_grade, lecture_quiz_questions,
 )
@@ -128,7 +129,7 @@ def explain_quiz_start(
 
     questions = lecture_quiz_questions(
         subject_name=enrollment.get("subject_name") or enrollment.get("subject_slug", ""),
-        lecture_title=lecture.get("title", ""), history=history, lang_hint=lang,
+        lecture_title=display_title(lecture, lang), history=history, lang_hint=lang,
     )
     quiz = QuizState(questions=questions, explain_messages=len(history))
     intro = (f"Great! Now I'll ask you {quiz.total} questions from your own explanation to make sure you got it. "
@@ -145,10 +146,13 @@ def _quiz_answer(enrollment: dict, lecture: dict, lang: str, uid: str, enrollmen
     question = quiz.questions[quiz.index]
     verdict, feedback = lecture_quiz_grade(
         subject_name=enrollment.get("subject_name") or enrollment.get("subject_slug", ""),
-        lecture_title=lecture.get("title", ""), history=history[: quiz.explain_messages or len(history)],
+        lecture_title=display_title(lecture, lang), history=history[: quiz.explain_messages or len(history)],
         question=question, answer=answer, lang_hint=lang,
     )
     quiz.results.append(QuizResult(question=question, answer=answer, verdict=verdict, feedback=feedback))
+    # a missed point becomes a weak spot to practise later
+    weak_spots.record(uid, enrollment={**enrollment, "id": enrollment_id}, lecture={**lecture, "id": lecture_id},
+                      question=question, answer=answer, verdict=verdict, feedback=feedback)
     quiz.score += 1 if verdict == "correct" else 0.5 if verdict == "partial" else 0
     quiz.index += 1
     reply = f"{_VERDICT_ICON[verdict]} {feedback}".strip()
@@ -161,6 +165,8 @@ def _quiz_answer(enrollment: dict, lecture: dict, lang: str, uid: str, enrollmen
             profile = db.get_user(uid) or {}
             completed = plan_sync.complete_lecture(uid, profile.get("timezone"), enrollment_id, lecture)
         reply += "\n\n" + _final_text(quiz, lang, completed)
+        # points for the first finished test of this lecture (correct = full, partial = half)
+        points.award(uid, f"quiz:{lecture_id}", quiz.score * points.POINTS["quiz_correct"], "quiz")
     db.append_lecture_explain_message(uid, enrollment_id, lecture_id, "user", answer)
     db.append_lecture_explain_message(uid, enrollment_id, lecture_id, "model", reply)
     db.save_lecture_explain_quiz(uid, enrollment_id, lecture_id, quiz.model_dump())
@@ -187,7 +193,7 @@ def explain_turn(
 
     reply = lecture_explain_chat(
         subject_name=enrollment.get("subject_name") or enrollment.get("subject_slug", ""),
-        lecture_title=lecture.get("title", ""),
+        lecture_title=display_title(lecture, lang),
         history=history,
         message=payload.message,
         lang_hint=lang,
@@ -212,7 +218,7 @@ def explain_summary(
 
     summary = lecture_explain_summary(
         subject_name=enrollment.get("subject_name") or enrollment.get("subject_slug", ""),
-        lecture_title=lecture.get("title", ""),
+        lecture_title=display_title(lecture, lang),
         history=history,
         lang_hint=lang,
     )

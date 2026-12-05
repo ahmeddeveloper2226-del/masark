@@ -10,6 +10,10 @@ Rules (all guaranteed):
   * within a subject, earlier lectures come before later ones
   * tasks nearest to (or past) their deadline are chosen first; overdue work comes first of all
   * a single subject does not take over a day while others wait (soft penalty)
+  * the work is SPREAD over the week: each study day takes only its fair share of what is left
+    (left work x its share of the left study time), so the student gets a few tasks every day
+    instead of a packed first few days and an empty rest of the week. Only work due that same day
+    may go above the share (never above the day's budget).
 What does not fit is returned as `unscheduled` (never silently dropped).
 """
 from __future__ import annotations
@@ -19,8 +23,11 @@ from datetime import date, timedelta
 
 from app.services.planner.types import EngineResult, Placement, PlanInputs, SubjectCtx, WorkItem
 
-MAX_TASKS_PER_DAY = 10
+import math
+
+MAX_TASKS_PER_DAY = 8
 SAME_SUBJECT_SOFT_LIMIT_MIN = 60
+SHARE_SLACK_MIN = 10          # a day may go this much over its fair share to fit a task
 
 
 def priority(item: WorkItem, day: date, ctx: SubjectCtx, used_today: int) -> float:
@@ -62,12 +69,23 @@ def schedule(inp: PlanInputs) -> EngineResult:
     placements: list[Placement] = []
     used = Counter()
 
-    for day in days:
+    def left_work() -> tuple[int, int]:
+        items = [i for q in (watch_q, hw_q) for its in q.values() for i in its]
+        return sum(i.minutes for i in items), len(items)
+
+    for k, day in enumerate(days):
         if inp.budgets.get(day, 0) <= 0:
             continue
+        # this day's fair share of what is left, by its part of the study time left in the week
+        work_left, tasks_left = left_work()
+        free_left = sum(free[d] for d in days[k:])
+        part = free[day] / free_left if free_left else 1.0
+        share = min(free[day], math.ceil(work_left * part) + SHARE_SLACK_MIN)
+        task_share = min(MAX_TASKS_PER_DAY, max(1, math.ceil(tasks_left * part)))
+        share_left = share
         today_subject = Counter()
         placed_today = 0
-        while placed_today < MAX_TASKS_PER_DAY:
+        while True:
             cands: list[WorkItem] = []
             for slug in inp.subjects:
                 w = next((i for i in watch_q.get(slug, []) if i.available_from <= day), None)
@@ -77,9 +95,23 @@ def schedule(inp: PlanInputs) -> EngineResult:
                           if i.available_from <= day and (not i.needs_watch or (i.lecture_id, "watch") in watched)), None)
                 if h:
                     cands.append(h)
-            # fits in the remaining time, or is the first task of an otherwise empty day
+            # fits the day's share (or, when due that day, the day's free time), or is the
+            # first task of an otherwise empty day
             first_on_open_day = placed_today == 0 and inp.locked_minutes.get(day, 0) == 0
-            fitting = [c for c in cands if c.minutes <= free[day] or first_on_open_day]
+
+            def urgent(c: WorkItem) -> bool:  # due today: it cannot wait for tomorrow's share
+                return c.due is not None and c.due == day
+
+            def fits(c: WorkItem) -> bool:
+                if first_on_open_day:
+                    return True
+                if c.minutes > free[day]:
+                    return False
+                within_share = c.minutes <= share_left and placed_today < task_share
+                # a study day always gets at least one task when one fits its free time
+                return within_share or placed_today == 0 or (urgent(c) and placed_today < MAX_TASKS_PER_DAY)
+
+            fitting = [c for c in cands if fits(c)]
             if not fitting:
                 break
             best = max(fitting, key=lambda c: priority(c, day, inp.subjects[c.subject_slug], today_subject[c.subject_slug]))
@@ -87,6 +119,7 @@ def schedule(inp: PlanInputs) -> EngineResult:
             if best.kind == "watch":
                 watched.add((best.lecture_id, "watch"))
             free[day] = max(0, free[day] - best.minutes)
+            share_left -= best.minutes
             used[day] += best.minutes
             today_subject[best.subject_slug] += best.minutes
             placed_today += 1

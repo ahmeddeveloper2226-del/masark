@@ -141,7 +141,7 @@ def test_full_student_flow(api):
     # manual lecture on a non-scheduled day + a future one + a dismissed slot
     manual = api.post(f"/api/v1/subjects/{eid}/lectures",
                       json={"type": "online", "lecture_date": "2026-12-01", "title": "Extra", "duration_min": 40}).json()
-    assert manual["title"] == "Extra" and manual["homework_due"] == "2026-12-03"
+    assert manual["title"] == "Lecture 3 · Extra" and manual["homework_due"] == "2026-12-03"  # the number stays
     api.post(f"/api/v1/subjects/{eid}/lectures", json={"type": "online", "lecture_date": "2026-12-07"})
     api.post(f"/api/v1/subjects/{eid}/slots/dismiss", json={"date": "2026-11-23", "type": "online"})
     left = {(s["date"], s["type"]) for s in api.get("/api/v1/slots/pending").json()}

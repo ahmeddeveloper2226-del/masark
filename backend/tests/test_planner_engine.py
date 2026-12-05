@@ -165,3 +165,24 @@ def test_reason_badges():
     missed = item("a", 3, "homework", due=today + timedelta(days=2))
     assert _reason(missed, today + timedelta(days=3), ctx, True, today) == "late"
     assert _reason(item("a", 4, "homework"), today, ctx, False, today) is None
+
+
+def test_work_is_spread_over_the_whole_week_not_packed_into_the_first_days():
+    # 6 lectures (12 tasks, 450 min) and 5 h every day: the old engine filled Sat + Sun and left the rest empty
+    items = [x for n in range(1, 4) for x in lecture("phy", n)] + [x for n in range(1, 4) for x in lecture("math", n)]
+    inp = inputs(items, week(300, off=(6,)))
+    res = engine.schedule(inp)
+    check_invariants(inp, res)
+    per_day = {}
+    for p in res.placements:
+        per_day.setdefault(p.day, []).append(p)
+    assert not res.unscheduled
+    assert len(per_day) == 6, "every study day gets some work"
+    assert max(len(v) for v in per_day.values()) <= 3
+    assert max(sum(p.item.minutes for p in v) for v in per_day.values()) <= 120
+
+
+def test_work_due_today_may_go_over_the_share():
+    items = [item("a", 1, "homework", 60, D0, D0), item("b", 1, "homework", 60, D0, D0)]
+    res = engine.schedule(inputs(items, week(180)))
+    assert [p.day for p in res.placements] == [D0, D0]

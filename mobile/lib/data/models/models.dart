@@ -173,7 +173,8 @@ class CatalogSubject {
 }
 
 class Lecture {
-  final String id, enrollmentId, subjectSlug, title;
+  final String id, enrollmentId, subjectSlug, title; // title: "Lecture 3 · lesson"
+  final String? lessonName; // what the student typed (null = just the number)
   final bool offline;
   final int number;
   final String? lectureDate, url, homeworkDue;
@@ -188,6 +189,7 @@ class Lecture {
     required this.enrollmentId,
     this.subjectSlug = '',
     required this.title,
+    this.lessonName,
     this.offline = false,
     this.number = 0,
     this.lectureDate,
@@ -209,6 +211,7 @@ class Lecture {
         enrollmentId: _s(j['enrollment_id']),
         subjectSlug: _s(j['subject_slug']),
         title: _s(j['title']),
+        lessonName: j['lesson_name'] as String?,
         offline: _s(j['type']) == 'offline',
         number: _i(j['number']),
         lectureDate: j['lecture_date'] as String?,

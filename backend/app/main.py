@@ -12,7 +12,9 @@ from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from app.api.routes import ai, app_config, auth, lecture_study, lectures, notifications, study_plan, subjects, users
+from app.api.routes import (
+    ai, app_config, auth, community, learning, lecture_study, lectures, notifications, study_plan, subjects, users,
+)
 from app.core.config import get_settings
 from app.core.exceptions import MasarkError, masark_error_handler
 from app.core.firebase import init_firebase
@@ -106,3 +108,5 @@ app.include_router(lecture_study.router, prefix=prefix)
 app.include_router(study_plan.router, prefix=prefix)
 app.include_router(ai.router, prefix=prefix)
 app.include_router(notifications.router, prefix=prefix)
+app.include_router(learning.router, prefix=prefix)
+app.include_router(community.router, prefix=prefix)

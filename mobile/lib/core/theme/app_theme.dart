@@ -25,7 +25,9 @@ ThemeData buildTheme(Brightness brightness) {
     highlightColor: Colors.transparent,
     // opening a page: the new one fades in and rises while the old one slides back a little
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+      // transparent: by default this transition paints a solid surface colour while it runs, which
+      // hid the aurora background (it "closed then opened") when entering / leaving a page
+      TargetPlatform.android: FadeForwardsPageTransitionsBuilder(backgroundColor: Colors.transparent),
       TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
     }),
   );

@@ -120,6 +120,14 @@ def default_title(raw: dict, language: str = "ar") -> str:
     return f"{'محاضرة حضورية' if kind is LectureType.OFFLINE else 'محاضرة'} {n}"
 
 
+def display_title(raw: dict, language: str = "ar") -> str:
+    """Always the lecture's number, plus the lesson name when the student gave one:
+    "Lecture 3 · Ohm's law" / "محاضرة 3 · قانون أوم". (The stored `title` is the lesson name.)"""
+    base = default_title(raw, language)
+    lesson = str(raw.get("title") or "").strip()
+    return f"{base} · {lesson}" if lesson else base
+
+
 def to_lecture_out(
     raw: dict, subject: dict, subject_lectures: list[dict], today: date,
     *, has_notes: bool = False, has_explain: bool = False, language: str = "ar",
@@ -133,7 +141,8 @@ def to_lecture_out(
         subject_slug=subject.get("subject_slug", ""),
         type=kind,
         number=raw.get("number", 0),
-        title=raw.get("title") or default_title(raw, language),
+        title=display_title(raw, language),
+        lesson_name=(str(raw.get("title") or "").strip() or None),
         lecture_date=to_date(raw.get("lecture_date")),
         url=raw.get("url"),
         duration_min=raw.get("duration_min"),
@@ -169,7 +178,8 @@ def build_today(
                 enrollment_id=subj["id"], lecture_id=raw["id"],
                 subject_name=subj.get("subject_name", ""), subject_slug=subj.get("subject_slug", ""),
                 color_accent=subj.get("color_accent", "#14B8A2"),
-                lecture_title=raw.get("title") or default_title(raw, language),
+                lecture_title=display_title(raw, language),
+        lesson_name=(str(raw.get("title") or "").strip() or None),
                 lecture_number=raw.get("number", 0), due=due,
                 overdue=bool(due) and due < today,
             )

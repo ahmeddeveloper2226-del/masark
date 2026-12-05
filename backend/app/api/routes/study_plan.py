@@ -18,7 +18,7 @@ from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
 from app.models.study_plan import StudyPlanRegenerateRequest, WeeklyStudyPlan
 from app.services import firestore_service as db
-from app.services import lecture_service
+from app.services import lecture_service, reviews
 from app.services.planner.service import build_plan
 from app.services.progress_service import _week_bounds
 from app.services.schedule_service import today_in_tz
@@ -92,4 +92,6 @@ def toggle_task(
                 update = lecture_service.apply_update(lecture, {field: is_done})
                 db.update_lecture(user.uid, eid, lid, update)
                 lecture_service.recount_subject(user.uid, eid)
+                profile = db.get_user(user.uid) or {}
+                reviews.after_update(user.uid, eid, lecture, update, today_in_tz(profile.get("timezone")))
     return {"id": task_id, "is_done": is_done}

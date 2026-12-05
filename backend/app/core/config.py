@@ -87,6 +87,7 @@ class Settings(BaseSettings):
     # --- Timezone ---
     # Default for users who have not chosen a timezone/reminder time yet.
     APP_TIMEZONE: str = "Africa/Cairo"
+    UPLOAD_DIR: str = "./uploads"  # community photos / PDFs (a Docker volume in production)
     SCHEDULER_ENABLED: bool = True  # in-process reminder job (turn off if Cloud Scheduler drives it)
 
     @field_validator("SECRET_KEY", "GROQ_API_KEY")

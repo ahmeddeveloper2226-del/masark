@@ -2,19 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
-import '../../core/l10n/strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
-import '../../data/models/models.dart';
 import '../../state/providers.dart';
-import '../../widgets/brand_button.dart';
 import '../../widgets/common.dart';
-import '../../widgets/entrance.dart';
-import '../../widgets/glass_card.dart';
 import '../../widgets/skeleton_box.dart';
 import 'add_subject_screen.dart';
 import 'subject_detail_screen.dart';
-import 'subject_utils.dart';
+import 'subject_tile.dart';
 
 class SubjectsScreen extends ConsumerWidget {
   const SubjectsScreen({super.key});
@@ -40,16 +35,25 @@ class SubjectsScreen extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(Sp.s4, Sp.s4, Sp.s4, 120),
           children: [
+            // website ".sj-head": title + a glass chip with the count
             Row(children: [
               Expanded(child: Text(s('subj.title'), style: T.h1(context))),
-              BrandButton(label: s('subj.add'), icon: Icons.add_rounded, small: true, block: false, onPressed: add),
+              if (subjects.valueOrNull?.isNotEmpty ?? false)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: context.c.glass,
+                    borderRadius: BorderRadius.circular(Rd.pill),
+                    border: Border.all(color: context.c.glassBorder),
+                  ),
+                  child: Text(s('subj.count', {'n': '${subjects.value!.length}'}),
+                      style: T.small(context).copyWith(color: context.c.ink900, fontWeight: FontWeight.w800)),
+                ),
             ]),
             const SizedBox(height: Sp.s4),
             ...subjects.when(
-              loading: () => const [
-                SkeletonBox(height: 96, radius: Rd.lg),
-                SizedBox(height: Sp.s3),
-                SkeletonBox(height: 96, radius: Rd.lg),
+              loading: () => [
+                _grid([for (int i = 0; i < 4; i++) const SkeletonBox(height: _tileHeight, radius: 28)]),
               ],
               error: (e, _) => [
                 StateCard(
@@ -63,15 +67,18 @@ class SubjectsScreen extends ConsumerWidget {
               data: (list) => list.isEmpty
                   ? [StateCard(icon: Icons.menu_book_rounded, title: s('subj.empty'), actionLabel: s('subj.add'), onAction: add)]
                   : [
-                      for (int i = 0; i < list.length; i++)
-                        Entrance(
-                          key: ValueKey('subj-${list[i].id}'),
-                          index: i,
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: Sp.s3),
-                            child: _SubjectCard(subject: list[i], s: s),
+                      _grid([
+                        for (int i = 0; i < list.length; i++)
+                          SubjectTile(
+                            key: ValueKey('subj-${list[i].id}'),
+                            subject: list[i],
+                            s: s,
+                            index: i,
+                            onTap: () => Navigator.of(context)
+                                .push(MaterialPageRoute(builder: (_) => SubjectDetailScreen(subjectId: list[i].id))),
                           ),
-                        ),
+                        AddSubjectTile(label: s('subj.add'), index: list.length, onTap: add),
+                      ]),
                     ],
             ),
           ],
@@ -81,63 +88,18 @@ class SubjectsScreen extends ConsumerWidget {
   }
 }
 
-class _SubjectCard extends StatelessWidget {
-  final Subject subject;
-  final S s;
-  const _SubjectCard({required this.subject, required this.s});
+const double _tileHeight = 232;
 
-  @override
-  Widget build(BuildContext context) {
-    final c = context.c;
-    final color = Color(hexToArgb(subject.color));
-    final pct = subject.total == 0 ? 0.0 : subject.completed / subject.total;
-    return GlassCard(
-      padding: const EdgeInsets.all(Sp.s4),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SubjectDetailScreen(subjectId: subject.id))),
-      child: Row(
-        children: [
-          Container(
-            width: 8,
-            height: 62,
-            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(Rd.pill)),
-          ),
-          const SizedBox(width: Sp.s4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(subject.name, style: T.h3(context)),
-                const SizedBox(height: 2),
-                Text(scheduleSummary(subject, s), style: T.small(context), maxLines: 2, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: Sp.s3),
-                Row(children: [
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(Rd.pill),
-                      // the bar fills up when the card appears, and glides when progress changes
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: pct),
-                        duration: const Duration(milliseconds: 900),
-                        curve: Motion.easeOut,
-                        builder: (_, v, __) => LinearProgressIndicator(
-                          value: v,
-                          minHeight: 8,
-                          backgroundColor: c.recessed,
-                          valueColor: AlwaysStoppedAnimation(color),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: Sp.s3),
-                  Text('${subject.completed}/${subject.total}', style: T.tiny(context)),
-                ]),
-              ],
-            ),
-          ),
-          const SizedBox(width: Sp.s2),
-          Icon(Icons.chevron_right_rounded, color: c.ink300),
-        ],
+/// Two tiles per row, like the website's grid on a phone.
+Widget _grid(List<Widget> tiles) => GridView(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.zero,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 14,
+        crossAxisSpacing: 14,
+        mainAxisExtent: _tileHeight,
       ),
+      children: tiles,
     );
-  }
-}

@@ -8,7 +8,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.provider.Settings
+import java.io.File
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -24,15 +26,54 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     companion object {
         const val CHANNEL_ID = "masark_reminders"
+        private const val PICK_PDF = 4711
     }
+
+    private var pdfResult: MethodChannel.Result? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ensureChannel(this)
+        useHighestRefreshRate()
+    }
+
+    /**
+     * Many phones (Xiaomi, Samsung...) run apps at 60 Hz unless the app asks for more. Ask for the
+     * fastest mode the screen has at its current resolution (e.g. 90 / 120 Hz): scrolling and
+     * animations then get 1.5-2x as many frames. Android still lowers it in battery saver.
+     */
+    private fun useHighestRefreshRate() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        @Suppress("DEPRECATION")
+        val display = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display else windowManager.defaultDisplay) ?: return
+        val current = display.mode
+        val best = display.supportedModes
+            .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+            .maxByOrNull { it.refreshRate } ?: return
+        window.attributes = window.attributes.apply {
+            preferredDisplayModeId = best.modeId
+            preferredRefreshRate = best.refreshRate
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // "Add a PDF" in the community: the system document picker, the file copied into the app's cache
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "masark/files").setMethodCallHandler { call, result ->
+            if (call.method != "pickPdf") return@setMethodCallHandler result.notImplemented()
+            pdfResult?.success(null)
+            pdfResult = result
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/pdf")
+            try {
+                @Suppress("DEPRECATION")
+                startActivityForResult(intent, PICK_PDF)
+            } catch (e: Exception) {
+                pdfResult = null
+                result.error("no_picker", e.message, null)
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "masark/notifications").setMethodCallHandler { call, result ->
             when (call.method) {
                 "enabled" -> result.success(notificationsEnabled())
@@ -107,5 +148,31 @@ class MainActivity : FlutterActivity() {
             .setContentIntent(pi)
             .build()
         nm.notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), n)
+    }
+
+    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != PICK_PDF) return
+        val result = pdfResult ?: return
+        pdfResult = null
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) return result.success(null)
+        Thread {
+            try {
+                var name = "document.pdf"
+                contentResolver.query(uri, null, null, null, null)?.use { c ->
+                    val i = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (i >= 0 && c.moveToFirst()) name = c.getString(i) ?: name
+                }
+                val dir = File(cacheDir, "picked").apply { mkdirs() }
+                val out = File(dir, "${System.currentTimeMillis()}.pdf")
+                contentResolver.openInputStream(uri)?.use { input -> out.outputStream().use { input.copyTo(it) } }
+                runOnUiThread { result.success(mapOf("path" to out.absolutePath, "name" to name)) }
+            } catch (e: Exception) {
+                runOnUiThread { result.error("read_failed", e.message, null) }
+            }
+        }.start()
     }
 }

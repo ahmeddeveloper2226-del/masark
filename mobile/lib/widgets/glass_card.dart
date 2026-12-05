@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../core/theme/tokens.dart';
@@ -12,7 +10,7 @@ class GlassCard extends StatelessWidget {
   final double radius;
   final VoidCallback? onTap;
   final Gradient? gradient; // e.g. brand gradient for the "verse card" style
-  final bool blur;
+  final bool blur; // kept for callers; cards are never live-blurred any more
   final EdgeInsetsGeometry? margin;
 
   const GlassCard({
@@ -46,12 +44,10 @@ class GlassCard extends StatelessWidget {
         borderRadius: br,
         boxShadow: gradient == null ? c.shadowMd : c.shadowBrand,
       ),
-      child: ClipRRect(
-        borderRadius: br,
-        child: (blur && gradient == null)
-            ? BackdropFilter(filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: inner)
-            : inner,
-      ),
+      // No BackdropFilter: a live blur under every card made each card re-blur the screen behind it
+      // on every frame (the background is animated), which was the main cause of slow scrolling.
+      // A slightly denser glass fill gives the same look for a fraction of the cost.
+      child: ClipRRect(borderRadius: br, child: inner),
     );
 
     if (margin != null) card = Padding(padding: margin!, child: card);

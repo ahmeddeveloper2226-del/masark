@@ -41,3 +41,6 @@ replay_pid*.log
 *.iml
 .DS_Store
 Thumbs.db
+
+# community files when running the backend outside Docker
+backend/uploads/
