@@ -2,20 +2,19 @@
   One-time Android setup for Masark (Windows PowerShell).
 
   Run from the project folder:
-      powershell -ExecutionPolicy Bypass -File tools\setup_android.ps1 -AllowHttp
+      powershell -ExecutionPolicy Bypass -File tools\setup_android.ps1
 
   What it does
     1. Creates the android/ folder with the package name com.masark.app
        (flutter create would otherwise name it com.masark.masark).
     2. Adds the INTERNET and POST_NOTIFICATIONS permissions, sets the app name to مسارك.
     3. Makes sure minSdk is at least 23 (needed by Firebase).
-    4. -AllowHttp: lets the debug app talk to your PC over plain http (development only;
-       leave it out for a release build that talks to your https server).
-    5. Always: a network security config that allows http to 127.0.0.1 only, for the WebView tools
-       (3D skeleton, world map) served from inside the app.
+    4. Points the manifest at the network security config chosen by app/build.gradle.kts:
+       http is allowed while the backend is http (development); a build for an https backend
+       (--dart-define=API_BASE_URL=https://...) allows http only to the app's own 127.0.0.1 server.
   Every file it edits is first copied to <file>.bak. Safe to run again.
 #>
-param([switch]$AllowHttp)
+param([switch]$AllowHttp)  # kept for old commands; no longer needed
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -74,28 +73,12 @@ if ($perms -ne '') {
     $manifestRx = New-Object System.Text.RegularExpressions.Regex('(<manifest[^>]*>)')
     $m = $manifestRx.Replace($m, ('$1' + $perms), 1)
 }
-if ($AllowHttp -and $m -notmatch 'usesCleartextTraffic') {
-    $m = $m.Replace('<application', '<application android:usesCleartextTraffic="true"')
-}
-
-# The 3D skeleton / world map WebView loads the bundled website files from the app's own server on
-# http://127.0.0.1 (lib/core/web/local_asset_server.dart). Android blocks plain http by default, so allow
-# it for localhost only. (-AllowHttp additionally allows it everywhere, for talking to your PC in development.)
-$xmlDir = 'android\app\src\main\res\xml'
-New-Item -ItemType Directory -Force -Path $xmlDir | Out-Null
-$base = if ($AllowHttp) { "`n    <base-config cleartextTrafficPermitted=`"true`" />" } else { '' }
-$nsc = @"
-<?xml version="1.0" encoding="utf-8"?>
-<network-security-config>$base
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">127.0.0.1</domain>
-        <domain includeSubdomains="false">localhost</domain>
-    </domain-config>
-</network-security-config>
-"@
-Write-Utf8NoBom (Join-Path $xmlDir 'network_security_config.xml') $nsc
+# Network security: android/app/build.gradle.kts picks the file by the backend address
+#   https backend (store builds)  -> res/xml/network_security_config.xml      (http only for 127.0.0.1)
+#   http backend (development)    -> res/xml/network_security_config_dev.xml  (http allowed)
+# Both files live in the repository; this script only makes sure the manifest points at the placeholder.
 if ($m -notmatch 'networkSecurityConfig') {
-    $m = $m.Replace('<application', '<application android:networkSecurityConfig="@xml/network_security_config"')
+    $m = $m.Replace('<application', '<application android:networkSecurityConfig="${networkConfig}"')
 }
 Write-Utf8NoBom $manifestPath $m
 

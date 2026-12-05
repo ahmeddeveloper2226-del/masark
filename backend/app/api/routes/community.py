@@ -14,6 +14,7 @@ The students' community (one per grade): summaries and explanations, photos, PDF
   POST   /community/posts/{id}/comments          {text}
   DELETE /community/posts/{id}/comments/{cid}
   GET    /community/best?subject=                this week's race + last week's winners + hall of fame
+  POST   /community/users/{uid}/block        hide a student's posts and comments (DELETE = unblock)
   POST   /community/files                        multipart "file": a photo or a PDF
   GET    /community/files/{id}                   the file (random 128-bit id)
 """
@@ -28,7 +29,7 @@ from pydantic import BaseModel, Field
 from app.core.exceptions import NotFoundError
 from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
-from app.services import community, file_store, points, subject_catalog
+from app.services import community, file_store, moderation, points, subject_catalog
 from app.services import firestore_service as db
 from app.services.schedule_service import today_in_tz
 
@@ -145,6 +146,21 @@ def add_comment(post_id: str, body: TextBody, request: Request, user: CurrentUse
 def delete_comment(post_id: str, comment_id: str, request: Request, user: CurrentUser = Depends(get_current_user)):
     _, grade, _, _ = _ctx(user.uid)
     return community.delete_comment(user.uid, grade, post_id, comment_id)
+
+
+@router.post("/users/{other_uid}/block")
+@limiter.limit("20/minute")
+def block_user(other_uid: str, request: Request, user: CurrentUser = Depends(get_current_user)):
+    """Hide everything from (and to) this student. Also part of the App Store rules for user content."""
+    moderation.block(user.uid, other_uid)
+    return {"blocked": True}
+
+
+@router.delete("/users/{other_uid}/block")
+@limiter.limit("20/minute")
+def unblock_user(other_uid: str, request: Request, user: CurrentUser = Depends(get_current_user)):
+    moderation.unblock(user.uid, other_uid)
+    return {"blocked": False}
 
 
 @router.get("/best")

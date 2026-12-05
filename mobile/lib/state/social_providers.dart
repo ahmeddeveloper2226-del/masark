@@ -259,6 +259,13 @@ class SocialActions {
     return list;
   }
 
+  /// Hide everything from (and to) this student.
+  Future<void> block(String otherUid) async {
+    await _api.post('/community/users/$otherUid/block', body: <String, dynamic>{});
+    ref.invalidate(bestOfWeekProvider);
+    await ref.read(feedProvider.notifier).reload();
+  }
+
   Future<void> deleteComment(String id, String cid) async {
     await _api.delete('/community/posts/$id/comments/$cid');
     ref.invalidate(postCommentsProvider(id));

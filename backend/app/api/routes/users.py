@@ -4,7 +4,7 @@ from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
 from app.models.user import OnboardingRequest, UserProfile, UserProfileUpdate
 from app.services import firestore_service as db
-from app.services import notification_service, points, reminders
+from app.services import community, moderation, notification_service, points, reminders
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -123,6 +123,11 @@ def delete_account(request: Request, user: CurrentUser = Depends(get_current_use
     Google Play: in-app account deletion)."""
     from firebase_admin import auth as fb_auth
 
+    # community posts / files / comments / votes, leaderboard cards and blocks live outside users/{uid}
+    profile = db.get_user(user.uid) or {}
+    community.erase_user(user.uid, points.grade_key(profile))
+    points.erase(user.uid)
+    moderation.erase(user.uid)
     db.delete_user_data(user.uid)
     try:
         fb_auth.delete_user(user.uid)

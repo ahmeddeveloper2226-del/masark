@@ -19,6 +19,7 @@ import '../../widgets/pill_tabs.dart';
 import '../../widgets/skeleton_box.dart';
 import '../../widgets/subject_icon.dart';
 import '../../widgets/tier_badge.dart';
+import 'community_rules.dart';
 import 'new_post_screen.dart';
 import 'post_card.dart';
 import 'post_detail_screen.dart';
@@ -121,6 +122,7 @@ class _ShareButton extends ConsumerWidget {
       onTap: () async {
         HapticFeedback.mediumImpact();
         final s = ref.read(stringsProvider);
+        if (!await ensureCommunityRules(context, ref) || !context.mounted) return;
         final post = await Navigator.of(context)
             .push<CommunityPost>(MaterialPageRoute(builder: (_) => const NewPostScreen()));
         if (post != null) {

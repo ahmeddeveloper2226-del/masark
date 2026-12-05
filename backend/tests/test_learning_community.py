@@ -350,3 +350,52 @@ def test_lesson_name_keeps_the_lecture_number(world):
     assert r["title"] == "Lecture 1" and r["lesson_name"] is None
     task = world.get("/api/v1/home/today").json()["tasks"][0]
     assert task["lecture_title"] == "Lecture 1"
+
+
+def test_word_filter_and_blocking(world):
+    assert _post(world, text="This summary is total shit, but here are the main ideas of the lesson").status_code == 422
+    assert _post(world, lesson="درس كسمك").status_code == 422
+    from app.services.moderation import contains_blocked
+    assert contains_blocked("انت شرموطة") and not contains_blocked("الكستناء مفيدة") and not contains_blocked("Dickens")
+    p = _post(world).json()
+    as_user(world, "u2")
+    world.post(f"/api/v1/community/posts/{p['id']}/comments", json={"text": "nice"})
+    assert world.post(f"/api/v1/community/posts/{p['id']}/comments", json={"text": "you bitch"}).status_code == 422
+    # u2 blocks u1: u1's posts disappear for u2 ...
+    assert world.post("/api/v1/community/users/u1/block").json() == {"blocked": True}
+    assert world.get("/api/v1/community/posts").json()["posts"] == []
+    assert world.get(f"/api/v1/community/posts/{p['id']}").status_code == 404
+    # ... and u2's comments disappear for u1 (both ways)
+    as_user(world, "u1")
+    assert world.get(f"/api/v1/community/posts/{p['id']}/comments").json() == []
+    assert world.post("/api/v1/community/users/u1/block").status_code == 422  # not yourself
+    as_user(world, "u2")
+    world.delete("/api/v1/community/users/u1/block")
+    assert len(world.get("/api/v1/community/posts").json()["posts"]) == 1
+
+
+def test_account_deletion_removes_community_data_too(world, monkeypatch):
+    up = world.post("/api/v1/community/files", files={"file": ("p.png", PNG, "image/png")}).json()
+    mine = _post(world, attachment_ids=[up["id"]]).json()
+    eid = add_physics(world)
+    finish_lecture(world, eid)
+    as_user(world, "u2")
+    other = _post(world, lesson="Mona's").json()
+    as_user(world, "u1")
+    world.post(f"/api/v1/community/posts/{other['id']}/comments", json={"text": "thanks!"})
+    world.post(f"/api/v1/community/posts/{other['id']}/helpful")
+    world.post(f"/api/v1/community/posts/{other['id']}/vote")
+    world.post("/api/v1/community/users/u2/block")
+    import firebase_admin.auth as fb_auth
+    monkeypatch.setattr(fb_auth, "delete_user", lambda uid: None)
+    assert world.delete("/api/v1/users/me").status_code == 200
+
+    as_user(world, "u2")
+    posts = world.get("/api/v1/community/posts").json()["posts"]
+    assert [p["id"] for p in posts] == [other["id"]]          # u1's post is gone, u2 sees again
+    assert posts[0]["helpful_count"] == 0 and posts[0]["comment_count"] == 0 and posts[0]["votes_this_week"] == 0
+    assert world.get(f"/api/v1/community/files/{up['id']}").status_code == 404
+    board = world.get("/api/v1/leaderboard?scope=all&period=all").json()
+    assert all(e["uid"] != "u1" for e in board["entries"])
+    mem = world.fake  # FakeDB removed u1's own data
+    assert "u1" in mem.deleted_users

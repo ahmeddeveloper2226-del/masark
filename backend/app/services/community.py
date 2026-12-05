@@ -18,7 +18,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 from app.core.exceptions import MasarkError, NotFoundError
-from app.services import file_store, points, subject_catalog
+from app.services import file_store, moderation, points, subject_catalog
 from app.services.docstore import new_id, now_utc, store
 
 KINDS = ("summary", "explanation")
@@ -104,6 +104,8 @@ def feed(uid: str, grade: str, lang: str, today: date, subject: str | None = Non
     if mine:
         rows = [r for r in rows if r.get("author_uid") == uid]
     rows = [r for r in rows if not r.get("hidden") or r.get("author_uid") == uid]
+    blocked = moderation.blocked_by(uid)
+    rows = [r for r in rows if r.get("author_uid") not in blocked]
     if q and q.strip():
         words = [w for w in q.lower().split() if w]
         rows = [r for r in rows if all(w in f"{r.get('lesson', '')} {r.get('text', '')}".lower() for w in words)]
@@ -120,7 +122,7 @@ def feed(uid: str, grade: str, lang: str, today: date, subject: str | None = Non
 def get_post(uid: str, grade: str, lang: str, today: date, pid: str) -> dict:
     _totals_cache.clear()
     post = store.get(f"{_posts(grade)}/{pid}")
-    if not post or (post.get("hidden") and post.get("author_uid") != uid):
+    if not post or (post.get("hidden") and post.get("author_uid") != uid)             or post.get("author_uid") in moderation.blocked_by(uid):
         raise NotFoundError("Post not found")
     week = _week_of(today)
     voted = set(_my_votes(grade, uid, week).values())
@@ -139,6 +141,7 @@ def create_post(uid: str, profile: dict, grade: str, lang: str, today: date, *, 
         raise MasarkError("Choose a subject.", status_code=422)
     if len(lesson) < 2:
         raise MasarkError("Write the lesson's name.", status_code=422)
+    moderation.check_text(lesson, text)
     ids = list(dict.fromkeys(attachment_ids or []))[:MAX_ATTACHMENTS]
     if len(text) < 30 and not ids:
         raise MasarkError("Write at least a few lines, or add a photo / PDF.", status_code=422)
@@ -256,14 +259,17 @@ def report(uid: str, grade: str, pid: str, reason: str) -> dict:
 # ----------------------------------------------------------------------------- comments
 def comments(uid: str, grade: str, pid: str) -> list[dict]:
     rows = store.list(f"{_posts(grade)}/{pid}/comments", order_by="created_at")
+    blocked = moderation.blocked_by(uid)
     return [{"id": c["id"], "text": c.get("text", ""), "author_name": c.get("author_name"),
-             "is_mine": c.get("author_uid") == uid, "created_at": c.get("created_at")} for c in rows]
+             "author_uid": c.get("author_uid"), "is_mine": c.get("author_uid") == uid,
+             "created_at": c.get("created_at")} for c in rows if c.get("author_uid") not in blocked]
 
 
 def add_comment(uid: str, profile: dict, grade: str, pid: str, text: str) -> list[dict]:
     text = (text or "").strip()
     if not text:
         raise MasarkError("Write something first.", status_code=422)
+    moderation.check_text(text)
     post = store.get(f"{_posts(grade)}/{pid}")
     if not post or post.get("hidden"):
         raise NotFoundError("Post not found")
@@ -318,8 +324,9 @@ def best_of_week(uid: str, grade: str, lang: str, today: date, subject: str | No
     voted = _my_votes(grade, uid, week)
     voted_ids = set(voted.values())
     race: dict[str, list] = {}
+    blocked = moderation.blocked_by(uid)
     for p in store.list(_posts(grade)):
-        if p.get("hidden"):
+        if p.get("hidden") or p.get("author_uid") in blocked:
             continue
         if subject and p.get("subject_slug") != subject:
             continue
@@ -342,3 +349,32 @@ def best_of_week(uid: str, grade: str, lang: str, today: date, subject: str | No
     week_end = date.fromisoformat(week) + timedelta(days=6)
     return {"week": week, "ends_on": week_end.isoformat(), "days_left": (week_end - today).days,
             "race": out_race, "last_week": [h for h in hall if h["week"] == last_week], "hall_of_fame": hall}
+
+
+# ----------------------------------------------------------------------------- account deletion
+def erase_user(uid: str, grade: str) -> None:
+    """Remove everything a deleted account left in the community: its posts (with their files and
+    comments), its comments and "helpful" marks on other posts, its votes, and stray uploads."""
+    for p in store.list(_posts(grade)):
+        pid = p["id"]
+        if p.get("author_uid") == uid:
+            for a in p.get("attachments", []):
+                file_store.remove(a["id"])
+            for c in store.list(f"{_posts(grade)}/{pid}/comments"):
+                store.delete(f"{_posts(grade)}/{pid}/comments/{c['id']}")
+            for h in store.list(f"{_posts(grade)}/{pid}/helpful"):
+                store.delete(f"{_posts(grade)}/{pid}/helpful/{h['id']}")
+            store.delete(f"{_posts(grade)}/{pid}")
+            continue
+        for c in store.list(f"{_posts(grade)}/{pid}/comments"):
+            if c.get("author_uid") == uid:
+                store.delete(f"{_posts(grade)}/{pid}/comments/{c['id']}")
+                store.increment(f"{_posts(grade)}/{pid}", {"comment_count": -1})
+        if store.get(f"{_posts(grade)}/{pid}/helpful/{uid}"):
+            store.delete(f"{_posts(grade)}/{pid}/helpful/{uid}")
+            store.increment(f"{_posts(grade)}/{pid}", {"helpful_count": -1})
+    for v in store.list(f"community/{grade}/votes", where=("voter", uid)):
+        store.increment(f"{_posts(grade)}/{v.get('post_id')}", {f"votes.{v.get('week')}": -1})
+        store.delete(f"community/{grade}/votes/{v['id']}")
+    for u in store.list("uploads", where=("owner", uid)):
+        file_store.remove(u["id"])

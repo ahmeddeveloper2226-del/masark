@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Push notifications (study reminders via Firebase Cloud Messaging / APNs).
+	     Xcode switches this to "production" automatically when the app is archived for the App Store. -->
+	<key>aps-environment</key>
+	<string>development</string>
+	<!-- Sign in with Apple (required by the App Store because the app also offers Google sign-in) -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
+</dict>
+</plist>

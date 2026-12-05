@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/notifications/push_service.dart';
@@ -340,6 +341,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with WidgetsBindi
             ]),
           ),
           const SizedBox(height: Sp.s5),
+          // the store pages (privacy policy, how to delete the account), served by the backend
+          Row(children: [
+            Expanded(
+              child: TextButton.icon(
+                icon: const Icon(Icons.privacy_tip_outlined, size: 18),
+                label: Text(s('profile.privacy')),
+                onPressed: () => launchUrl(Uri.parse(ApiClient.fileUrl('/privacy')), mode: LaunchMode.externalApplication),
+              ),
+            ),
+            Expanded(
+              child: TextButton.icon(
+                icon: const Icon(Icons.help_outline_rounded, size: 18),
+                label: Text(s('profile.delete_help')),
+                onPressed: () =>
+                    launchUrl(Uri.parse(ApiClient.fileUrl('/delete-account')), mode: LaunchMode.externalApplication),
+              ),
+            ),
+          ]),
+          const SizedBox(height: Sp.s2),
           BrandButton(label: s('profile.logout'), icon: Icons.logout_rounded, kind: BrandButtonKind.outline, onPressed: _busy ? null : _logout),
           const SizedBox(height: Sp.s3),
           BrandButton(

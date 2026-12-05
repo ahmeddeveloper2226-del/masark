@@ -1,0 +1,128 @@
+"""
+Public pages the app stores require (no login):
+
+  GET /privacy          privacy policy (Arabic + English)       -> Google Play + App Store "Privacy policy URL"
+  GET /delete-account   how to delete the account and its data  -> Google Play "Delete account URL"
+
+The contact address comes from SUPPORT_EMAIL in .env (set it before publishing).
+"""
+from html import escape
+
+from fastapi import APIRouter
+from fastapi.responses import HTMLResponse
+
+from app.core.config import get_settings
+
+router = APIRouter(tags=["legal"], include_in_schema=False)
+
+_STYLE = """
+<style>
+  :root { color-scheme: light dark; --ink:#0f2a2e; --muted:#4b6366; --accent:#0d9488; --bg:#f5fbfa; --card:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#e6f4f2; --muted:#a3bcbb; --accent:#2dd4bf; --bg:#08161a; --card:#0e2226; } }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.75 system-ui, "Segoe UI", Tahoma, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 64px; }
+  section { background:var(--card); border-radius:18px; padding:20px 22px; margin:18px 0; }
+  h1 { color:var(--accent); font-size:1.7rem; margin:.2em 0; } h2 { font-size:1.15rem; margin:1.2em 0 .3em; }
+  p, li { color:var(--muted); } a { color:var(--accent); } .en { direction:ltr; text-align:left; }
+  .ar { direction:rtl; text-align:right; } small { color:var(--muted); }
+</style>
+"""
+
+
+def _contact() -> str:
+    email = get_settings().SUPPORT_EMAIL.strip()
+    return f'<a href="mailto:{escape(email)}">{escape(email)}</a>' if email else "(SUPPORT_EMAIL not set)"
+
+
+def _page(title: str, body: str) -> HTMLResponse:
+    return HTMLResponse(
+        f'<!doctype html><html lang="ar"><head><meta charset="utf-8">'
+        f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>{_STYLE}</head>'
+        f"<body><main>{body}</main></body></html>"
+    )
+
+
+@router.get("/privacy", response_class=HTMLResponse)
+def privacy() -> HTMLResponse:
+    c = _contact()
+    return _page("Masark · Privacy policy", f"""
+<section class="ar">
+  <h1>سياسة الخصوصية — مسارك</h1>
+  <p>مسارك تطبيق لتنظيم المذاكرة لطلاب المرحلتين الإعدادية والثانوية. الصفحة دي بتوضح إيه البيانات اللي بنجمعها وليه.</p>
+  <h2>البيانات اللي بنجمعها</h2>
+  <ul>
+    <li><b>الحساب:</b> الاسم، البريد الإلكتروني، والصورة لو سجّلت بجوجل أو أبل.</li>
+    <li><b>الملف الدراسي:</b> المرحلة والسنة، أوقات المذاكرة، ورقم الموبايل لو كتبته (اختياري).</li>
+    <li><b>المذاكرة:</b> المواد والمحاضرات وتقدّمك فيها، الخطة، ملاحظاتك، شرحك للمحاضرات وإجاباتك في الاختبارات والمراجعات، ونقاطك.</li>
+    <li><b>المجتمع:</b> الملخصات والشروحات والصور وملفات PDF والتعليقات اللي بتنشرها، وتصويتك وبلاغاتك.</li>
+    <li><b>الجهاز:</b> رمز التنبيهات (عشان نبعتلك تذكير المذاكرة).</li>
+  </ul>
+  <h2>بنستخدمها في إيه</h2>
+  <p>بس عشان التطبيق يشتغل: تنظيم مذاكرتك، الخطة، التذكيرات، المراجعة، المساعد الذكي، المجتمع ولوحة المتصدرين.
+  <b>مش بنبيع بياناتك، ومفيش إعلانات ولا تتبّع.</b></p>
+  <h2>مين بيشوف بياناتك</h2>
+  <ul>
+    <li>منشوراتك في المجتمع وتعليقاتك بتظهر لطلاب نفس سنتك باسمك الأول وأول حرف من اسم العيلة. نفس الاسم بيظهر في لوحة المتصدرين، وتقدر تخفي نفسك منها.</li>
+    <li>خدمات بنعتمد عليها: Google Firebase (تسجيل الدخول، قاعدة البيانات، التنبيهات) و Groq (معالجة رسائلك للمساعد الذكي — النص بيتبعت للمعالجة بس).</li>
+  </ul>
+  <h2>حذف بياناتك</h2>
+  <p>من جوه التطبيق: <b>حسابي ← حذف الحساب</b> — بيمسح حسابك وكل بياناتك ومنشوراتك وملفاتك نهائياً.
+  أو اطلب الحذف من <a href="/delete-account">صفحة حذف الحساب</a>.</p>
+  <h2>للتواصل</h2><p>{c}</p>
+</section>
+<section class="en">
+  <h1>Privacy policy — Masark</h1>
+  <p>Masark is a study-planning app for preparatory and secondary students. This page explains what we collect and why.</p>
+  <h2>What we collect</h2>
+  <ul>
+    <li><b>Account:</b> name, e-mail address, and profile photo if you sign in with Google or Apple.</li>
+    <li><b>Study profile:</b> school stage and year, study hours, and your phone number if you enter it (optional).</li>
+    <li><b>Studying:</b> subjects, lectures and your progress, your plan, notes, your explanations and answers in tests and reviews, and your points.</li>
+    <li><b>Community:</b> the summaries, explanations, photos, PDFs and comments you post, your votes and reports.</li>
+    <li><b>Device:</b> a notification token (to send study reminders).</li>
+  </ul>
+  <h2>How we use it</h2>
+  <p>Only to run the app: organising your studies, the plan, reminders, reviews, the AI assistant, the community and the
+  leaderboard. <b>We never sell your data. No ads, no tracking.</b></p>
+  <h2>Who can see it</h2>
+  <ul>
+    <li>Your community posts and comments are visible to students of the same school year, with your first name and last initial.
+    The same name appears on leaderboards, and you can hide yourself there.</li>
+    <li>Services we rely on: Google Firebase (sign-in, database, notifications) and Groq (processing your messages to the AI
+    assistant — the text is sent only to be processed).</li>
+  </ul>
+  <h2>Deleting your data</h2>
+  <p>In the app: <b>My account → Delete account</b> permanently deletes your account, all your data, posts and files.
+  You can also request it on the <a href="/delete-account">account deletion page</a>.</p>
+  <h2>Contact</h2><p>{c}</p>
+</section>
+""")
+
+
+@router.get("/delete-account", response_class=HTMLResponse)
+def delete_account_page() -> HTMLResponse:
+    c = _contact()
+    return _page("Masark · Delete your account", f"""
+<section class="ar">
+  <h1>حذف حسابك في مسارك</h1>
+  <h2>من التطبيق (فوراً)</h2>
+  <ol><li>افتح مسارك وسجّل دخول.</li><li>من الصفحة الرئيسية اضغط على اللوجو فوق ← <b>حسابي</b>.</li>
+  <li>اضغط <b>حذف الحساب</b> وأكّد.</li></ol>
+  <h2>من غير التطبيق</h2>
+  <p>ابعت إيميل لـ {c} من نفس الإيميل المسجّل بيه، بعنوان «حذف حسابي». هنحذف الحساب خلال 7 أيام ونأكّدلك.</p>
+  <h2>إيه اللي بيتمسح</h2>
+  <p>كل حاجة نهائياً: الحساب، الملف الدراسي، المواد والمحاضرات، الخطط، الملاحظات، محادثات المساعد، الاختبارات والمراجعات،
+  النقاط، منشوراتك وصورك وملفاتك وتعليقاتك في المجتمع. مفيش بيانات بنحتفظ بيها بعد الحذف.</p>
+</section>
+<section class="en">
+  <h1>Delete your Masark account</h1>
+  <h2>In the app (immediate)</h2>
+  <ol><li>Open Masark and sign in.</li><li>On Home, tap the logo at the top → <b>My account</b>.</li>
+  <li>Tap <b>Delete account</b> and confirm.</li></ol>
+  <h2>Without the app</h2>
+  <p>E-mail {c} from the address you signed up with, subject "Delete my account". We delete the account within 7 days and confirm.</p>
+  <h2>What is deleted</h2>
+  <p>Everything, permanently: the account, study profile, subjects and lectures, plans, notes, AI chats, tests and reviews,
+  points, and your community posts, photos, files and comments. Nothing is kept after deletion.</p>
+</section>
+""")

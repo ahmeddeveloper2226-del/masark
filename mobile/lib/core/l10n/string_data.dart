@@ -492,6 +492,14 @@ const Map<String, String> kArabic = {
   "lec.review_hint": "ضيف ملاحظات أو اختبر فهمك عشان المحاضرة دي تدخل المراجعة",
   "rev.needs_title": "{n} محاضرة مستنية ملاحظاتك",
   "rev.needs_text": "المراجعة بتسألك من ملاحظاتك وشرحك. ضيف ملاحظات أو اختبر فهمك في كل محاضرة خلصتها عشان تدخل المراجعة.",
+  "com.block": "احظر الطالب ده",
+  "com.block_confirm": "مش هتشوف منشوراته وتعليقاته تاني، وهو كمان مش هيشوف بتوعك. متأكد؟",
+  "com.blocked": "اتحظر",
+  "com.rules_title": "قواعد المجتمع",
+  "com.rules_text": "المجتمع ده عشان نساعد بعض نذاكر.\n• شارك شغلك إنت بس (ملخصاتك وشرحك).\n• احترم زمايلك: ممنوع الشتيمة والتنمر والمحتوى غير اللائق نهائياً.\n• ممنوع نشر أرقام أو بيانات شخصية.\nأي محتوى مسيء بيتمسح، واللي بيكرره بيتمنع. تقدر تبلّغ عن أي منشور أو تحظر أي حد.",
+  "com.rules_agree": "موافق",
+  "profile.privacy": "سياسة الخصوصية",
+  "profile.delete_help": "حذف الحساب والبيانات",
 };
 
 const Map<String, String> kEnglish = {
@@ -985,4 +993,12 @@ const Map<String, String> kEnglish = {
   "lec.review_hint": "Add notes or test yourself so this lecture can be reviewed",
   "rev.needs_title": "{n} lectures are waiting for your notes",
   "rev.needs_text": "Reviews ask from your own notes and explanations. Add notes or test yourself on each finished lecture so it can be reviewed.",
+  "com.block": "Block this student",
+  "com.block_confirm": "You won't see their posts and comments any more, and they won't see yours. Sure?",
+  "com.blocked": "Blocked",
+  "com.rules_title": "Community rules",
+  "com.rules_text": "This community is for helping each other study.\n• Share only your own work (your summaries and explanations).\n• Respect your classmates: insults, bullying and inappropriate content are never allowed.\n• Don't post phone numbers or personal details.\nAbusive content is removed and repeat offenders are banned. You can report any post or block anyone.",
+  "com.rules_agree": "I agree",
+  "profile.privacy": "Privacy policy",
+  "profile.delete_help": "Account & data deletion",
 };

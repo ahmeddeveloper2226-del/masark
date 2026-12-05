@@ -189,3 +189,11 @@ def summary(uid: str) -> dict:
         "recent": [{"kind": r.get("kind"), "points": r.get("points"), "at": r.get("at")} for r in recent],
         "hidden": bool((store.get(f"leaderboard/{uid}") or {}).get("hidden")),
     }
+
+
+def erase(uid: str) -> None:
+    """Account deletion: the public leaderboard cards go too (the log is under users/{uid})."""
+    store.delete(f"leaderboard/{uid}")
+    for r in store.list("leaderboard_weeks", where=("uid", uid)):
+        store.delete(f"leaderboard_weeks/{r['id']}")
+    _cache.clear()

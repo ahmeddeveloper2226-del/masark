@@ -8,6 +8,7 @@ import '../../data/models/social.dart';
 import '../../state/providers.dart';
 import '../../state/social_providers.dart';
 import '../../widgets/entrance.dart';
+import 'community_rules.dart';
 import 'post_card.dart';
 
 /// One post in full: text, all photos / PDFs, actions and the comments.
@@ -47,6 +48,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     final s = ref.read(stringsProvider);
     final text = _comment.text.trim();
     if (text.isEmpty || _sending) return;
+    if (!await ensureCommunityRules(context, ref)) return;
     setState(() => _sending = true);
     try {
       final list = await ref.read(socialProvider).addComment(_post.id, text);
@@ -59,6 +61,32 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     }
   }
 
+  /// Asks, then blocks [uid]: their posts and comments disappear (both ways).
+  Future<bool> _block(String uid) async {
+    final s = ref.read(stringsProvider);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(s('com.block')),
+        content: Text(s('com.block_confirm')),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(s('common.cancel'))),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(s('com.block'))),
+        ],
+      ),
+    );
+    if (ok != true) return false;
+    try {
+      await ref.read(socialProvider).block(uid);
+      ref.invalidate(postCommentsProvider(_post.id));
+      _toast(s('com.blocked'));
+      return true;
+    } catch (_) {
+      _toast(s('common.error'));
+      return false;
+    }
+  }
+
   Future<void> _menu(String action) async {
     final s = ref.read(stringsProvider);
     if (action == 'report') {
@@ -67,6 +95,11 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         _toast(s('com.reported'));
       } catch (_) {
         _toast(s('common.error'));
+      }
+    } else if (action == 'block') {
+      if (await _block(_post.author.uid) && mounted) {
+        _deleted = true; // gone from this student's feed
+        Navigator.of(context).pop();
       }
     } else if (action == 'delete') {
       final ok = await showDialog<bool>(
@@ -119,8 +152,10 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                   itemBuilder: (_) => [
                     if (_post.isMine)
                       PopupMenuItem(value: 'delete', child: Text(s('com.delete')))
-                    else
+                    else ...[
                       PopupMenuItem(value: 'report', child: Text(s('com.report'))),
+                      PopupMenuItem(value: 'block', child: Text(s('com.block'))),
+                    ],
                   ],
                 ),
               ]),
@@ -134,12 +169,16 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                   Text(s('com.comments'), style: T.h3(context)),
                   const SizedBox(height: Sp.s2),
                   ...comments.when(
-                    loading: () => [const Padding(padding: EdgeInsets.all(Sp.s4), child: Center(child: CircularProgressIndicator()))],
+                    loading: () => [
+                      const Padding(padding: EdgeInsets.all(Sp.s4), child: Center(child: CircularProgressIndicator()))
+                    ],
                     error: (_, __) => [Text(s('common.error'), style: T.small(context))],
                     data: (list) => list.isEmpty
-                        ? [Padding(
-                            padding: const EdgeInsets.symmetric(vertical: Sp.s3),
-                            child: Text(s('com.no_comments'), style: T.muted(context)))]
+                        ? [
+                            Padding(
+                                padding: const EdgeInsets.symmetric(vertical: Sp.s3),
+                                child: Text(s('com.no_comments'), style: T.muted(context)))
+                          ]
                         : [
                             for (int i = 0; i < list.length; i++)
                               Entrance(
@@ -147,6 +186,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                                 index: i,
                                 child: _CommentTile(
                                   comment: list[i],
+                                  onBlock: list[i].isMine || list[i].authorUid.isEmpty
+                                      ? null
+                                      : () => _block(list[i].authorUid),
                                   canDelete: list[i].isMine || _post.isMine,
                                   onDelete: () async {
                                     await ref.read(socialProvider).deleteComment(_post.id, list[i].id);
@@ -195,43 +237,64 @@ class _CommentTile extends ConsumerWidget {
   final PostComment comment;
   final bool canDelete;
   final VoidCallback onDelete;
-  const _CommentTile({required this.comment, required this.canDelete, required this.onDelete});
+  final VoidCallback? onBlock; // someone else's comment: long-press to block its author
+  const _CommentTile({required this.comment, required this.canDelete, required this.onDelete, this.onBlock});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(stringsProvider);
     final c = context.c;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Sp.s2),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        AuthorAvatar(name: comment.authorName, uid: comment.authorName, size: 32),
-        const SizedBox(width: Sp.s2),
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: Sp.s3, vertical: Sp.s2),
-            decoration: BoxDecoration(color: c.recessed, borderRadius: BorderRadius.circular(16)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(
-                  child: Text(comment.isMine ? s('com.lb_you') : comment.authorName,
-                      style: T.small(context).copyWith(fontWeight: FontWeight.w800, color: c.ink900)),
-                ),
-                Text(timeAgo(comment.createdAt, s), style: T.tiny(context)),
-                if (canDelete)
-                  GestureDetector(
-                    onTap: onDelete,
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 6),
-                      child: Icon(Icons.close_rounded, size: 16, color: c.ink300),
-                    ),
+    return GestureDetector(
+      onLongPress: onBlock == null
+          ? null
+          : () => showModalBottomSheet<void>(
+                context: context,
+                builder: (ctx) => SafeArea(
+                  child: ListTile(
+                    leading: const Icon(Icons.block_rounded),
+                    title: Text(s('com.block')),
+                    onTap: () {
+                      Navigator.of(ctx).pop();
+                      onBlock!();
+                    },
                   ),
+                ),
+              ),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: Sp.s2),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          AuthorAvatar(
+              name: comment.authorName,
+              uid: comment.authorUid.isEmpty ? comment.authorName : comment.authorUid,
+              size: 32),
+          const SizedBox(width: Sp.s2),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: Sp.s3, vertical: Sp.s2),
+              decoration: BoxDecoration(color: c.recessed, borderRadius: BorderRadius.circular(16)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(
+                    child: Text(comment.isMine ? s('com.lb_you') : comment.authorName,
+                        style: T.small(context).copyWith(fontWeight: FontWeight.w800, color: c.ink900)),
+                  ),
+                  Text(timeAgo(comment.createdAt, s), style: T.tiny(context)),
+                  if (canDelete)
+                    GestureDetector(
+                      onTap: onDelete,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 6),
+                        child: Icon(Icons.close_rounded, size: 16, color: c.ink300),
+                      ),
+                    ),
+                ]),
+                const SizedBox(height: 2),
+                Text(comment.text, style: T.body(context).copyWith(height: 1.55)),
               ]),
-              const SizedBox(height: 2),
-              Text(comment.text, style: T.body(context).copyWith(height: 1.55)),
-            ]),
+            ),
           ),
-        ),
-      ]),
+        ]),
+      ),
     );
   }
 }

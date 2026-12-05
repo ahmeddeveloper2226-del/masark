@@ -404,14 +404,16 @@ class CommunityPost {
 }
 
 class PostComment {
-  final String id, text, authorName;
+  final String id, text, authorName, authorUid;
   final bool isMine;
   final DateTime? createdAt;
-  const PostComment({required this.id, this.text = '', this.authorName = '', this.isMine = false, this.createdAt});
+  const PostComment(
+      {required this.id, this.text = '', this.authorName = '', this.authorUid = '', this.isMine = false, this.createdAt});
   factory PostComment.fromJson(Map<String, dynamic> j) => PostComment(
         id: _s(j['id']),
         text: _s(j['text']),
         authorName: _s(j['author_name'], 'Student'),
+        authorUid: _s(j['author_uid']),
         isMine: _b(j['is_mine']),
         createdAt: _date(j['created_at']),
       );

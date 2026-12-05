@@ -21,7 +21,7 @@ def _memory_store(monkeypatch, tmp_path):
     """New features keep their data in an in-memory store and files in a temp folder."""
     from app.services import docstore, points
     mem = docstore.MemoryStore()
-    for mod in ("points", "reviews", "weak_spots", "catch_up", "community", "file_store"):
+    for mod in ("points", "reviews", "weak_spots", "catch_up", "community", "file_store", "moderation"):
         m = __import__(f"app.services.{mod}", fromlist=["store"])
         if hasattr(m, "store"):
             monkeypatch.setattr(m, "store", mem)
