@@ -13,6 +13,16 @@ docker compose down              # stop
 The API is at `http://<PC IP>:8001/api/v1` (`/health` for a quick check). `.env` and `secrets/` are mounted
 read-only at run time and are never copied into the image or committed.
 
+## On the internet and the install QR code
+- `https://masark.weghtk.dpdns.org` reaches this backend through the Weghtk Cloudflare tunnel (route
+  `masark.weghtk.dpdns.org` -> `http://host.docker.internal:8001`, set in Cloudflare > Networking > Tunnels > weghtk >
+  Routes). Weghtk's containers must be running for it.
+- The app for phones is built with that address:
+  `flutter build apk --release --dart-define=API_BASE_URL=https://masark.weghtk.dpdns.org/api/v1` (in `mobile/`),
+  then copy `mobile/build/app/outputs/flutter-apk/app-release.apk` to `downloads/masark.apk`.
+- Install link `https://masark.weghtk.dpdns.org/get` (routes `/get`, `/get/android` in `app/api/routes/downloads.py`);
+  QR card `downloads/qr-masark.png` (`python scripts/make_qr.py`). A new APK only replaces the file: the code never changes.
+
 ## Run without Docker
 ```
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate

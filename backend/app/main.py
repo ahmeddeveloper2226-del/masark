@@ -13,7 +13,8 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.api.routes import (
-    ai, app_config, auth, community, learning, legal, lecture_study, lectures, notifications, study_plan, subjects, users,
+    ai, app_config, auth, community, downloads, learning, legal, lecture_study, lectures, notifications, study_plan,
+    subjects, users,
 )
 from app.core.config import get_settings
 from app.core.exceptions import MasarkError, masark_error_handler
@@ -99,6 +100,7 @@ async def health():
 
 # --- Routers ---
 app.include_router(legal.router)  # public /privacy and /delete-account pages (no prefix)
+app.include_router(downloads.router)  # public /get install links for the QR code (no prefix)
 prefix = settings.API_V1_PREFIX
 app.include_router(app_config.router, prefix=prefix)
 app.include_router(auth.router, prefix=prefix)

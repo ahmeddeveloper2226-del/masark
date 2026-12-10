@@ -44,3 +44,6 @@ Thumbs.db
 
 # community files when running the backend outside Docker
 backend/uploads/
+
+# ---------------------------------------------------------------- the app file behind the QR link
+downloads/*.apk
