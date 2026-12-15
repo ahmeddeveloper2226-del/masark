@@ -169,8 +169,8 @@ class SocialActions {
       GradeResult.fromJson(
           _map(await _api.post('${_lec(e, l)}/review/grade', body: {'question': question, 'answer': answer})));
 
-  Future<ReviewResult> reviewComplete(String e, String l, double score) async {
-    final r = ReviewResult.fromJson(_map(await _api.post('${_lec(e, l)}/review/complete', body: {'score': score})));
+  Future<ReviewResult> reviewComplete(String e, String l, double score, {bool selfRated = false}) async {
+    final r = ReviewResult.fromJson(_map(await _api.post('${_lec(e, l)}/review/complete', body: {'score': score, 'self_rated': selfRated})));
     refreshLearning();
     return r;
   }

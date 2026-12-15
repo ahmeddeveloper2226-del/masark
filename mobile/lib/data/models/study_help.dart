@@ -1,0 +1,282 @@
+/// Homework statuses, marked papers, training sessions and the timeline (backend: routes/study_help.py).
+library;
+
+import 'models.dart' show TopicRef;
+
+String _s(dynamic v, [String d = '']) => v == null ? d : '$v';
+double? _dn(dynamic v) => v is num ? v.toDouble() : null;
+int _i(dynamic v) => v is num ? v.toInt() : 0;
+List<Map<String, dynamic>> _l(dynamic v) =>
+    (v as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+
+/// 2.0 -> "2", 2.5 -> "2.5", null -> "?"
+String markText(double? v) => v == null ? '?' : (v % 1 == 0 ? '${v.toInt()}' : '$v');
+
+// ------------------------------------------------------------------ homework
+class HomeworkItem {
+  final String enrollmentId, lectureId, title, subjectName, color, status; // todo doing stuck done checked
+  final bool late;
+  final String? due;
+  final double? score;
+  const HomeworkItem(
+      {required this.enrollmentId,
+      required this.lectureId,
+      required this.title,
+      this.subjectName = '',
+      this.color = '#14B8A2',
+      this.status = 'todo',
+      this.late = false,
+      this.due,
+      this.score});
+  factory HomeworkItem.fromJson(Map<String, dynamic> j) => HomeworkItem(
+        enrollmentId: _s(j['enrollment_id']),
+        lectureId: _s(j['lecture_id']),
+        title: _s(j['lecture_title']),
+        subjectName: _s(j['subject_name']),
+        color: _s(j['color'], '#14B8A2'),
+        status: _s(j['status'], 'todo'),
+        late: j['late'] == true,
+        due: j['due'] as String?,
+        score: _dn(j['score']),
+      );
+}
+
+class Homework {
+  final List<HomeworkItem> open, done;
+  const Homework({this.open = const [], this.done = const []});
+  factory Homework.fromJson(Map<String, dynamic> j) => Homework(
+      open: _l(j['open']).map(HomeworkItem.fromJson).toList(), done: _l(j['done']).map(HomeworkItem.fromJson).toList());
+}
+
+// ------------------------------------------------------------------ papers
+class PaperItem {
+  final String? key, number, mistake;
+  final String question, answer, note, feedback;
+  final double? marks, maxMarks;
+  final int page;
+  final List<TopicRef> topics;
+  const PaperItem(
+      {this.key,
+      this.number,
+      this.mistake,
+      this.question = '',
+      this.answer = '',
+      this.note = '',
+      this.feedback = '',
+      this.marks,
+      this.maxMarks,
+      this.page = 0,
+      this.topics = const []});
+  factory PaperItem.fromJson(Map<String, dynamic> j) => PaperItem(
+        key: j['key'] as String?,
+        number: j['number'] == null ? null : _s(j['number']),
+        mistake: j['mistake'] as String?,
+        question: _s(j['question']),
+        answer: _s(j['answer']),
+        note: _s(j['note']),
+        feedback: _s(j['feedback']),
+        marks: _dn(j['marks']),
+        maxMarks: _dn(j['max_marks']),
+        page: _i(j['page']),
+        topics: _l(j['topics']).map((t) => TopicRef(_s(t['id']), _s(t['name']))).toList(),
+      );
+
+  PaperItem withTopics(List<TopicRef> topics) =>
+      edited(question: question, answer: answer, marks: marks, maxMarks: maxMarks, topics: topics);
+
+  PaperItem edited(
+          {required String question,
+          required String answer,
+          required double? marks,
+          required double? maxMarks,
+          List<TopicRef>? topics}) =>
+      PaperItem(
+          key: key,
+          number: number,
+          mistake: mistake,
+          note: note,
+          feedback: feedback,
+          page: page,
+          question: question,
+          answer: answer,
+          marks: marks,
+          maxMarks: maxMarks,
+          topics: topics ?? this.topics);
+
+  /// Can it be saved? (a mark that could not be read has to be filled in first)
+  bool get ready => question.trim().isNotEmpty && marks != null && (maxMarks ?? 0) > 0 && marks! <= maxMarks!;
+  bool get lost => ready && marks! < maxMarks!;
+
+  Map<String, dynamic> toJson() => {
+        if (key != null) 'key': key,
+        if (number != null) 'number': number,
+        'question': question.trim(),
+        'answer': answer.trim(),
+        'marks': marks,
+        'max_marks': maxMarks,
+        'topic_ids': [for (final t in topics) t.id],
+        if (mistake != null) 'mistake': mistake,
+      };
+}
+
+class Paper {
+  final String id, status, kind, title, subjectSlug, subjectName, lectureTitle, at; // reading review confirmed failed
+  final String? error, verified;
+  final int pages;
+  final double? marks, maxMarks, readTotal, readMaxTotal;
+  final List<PaperItem> items;
+  const Paper(
+      {required this.id,
+      required this.status,
+      this.kind = 'exam',
+      this.title = '',
+      this.subjectSlug = '',
+      this.subjectName = '',
+      this.lectureTitle = '',
+      this.at = '',
+      this.error,
+      this.verified,
+      this.pages = 1,
+      this.marks,
+      this.maxMarks,
+      this.readTotal,
+      this.readMaxTotal,
+      this.items = const []});
+  factory Paper.fromJson(Map<String, dynamic> j) => Paper(
+        id: _s(j['id']),
+        status: _s(j['status']),
+        kind: _s(j['kind'], 'exam'),
+        title: _s(j['title']),
+        subjectSlug: _s(j['subject_slug']),
+        subjectName: _s(j['subject_name']),
+        lectureTitle: _s(j['lecture_title']),
+        at: _s(j['at']),
+        error: j['error'] as String?,
+        verified: j['verified'] as String?,
+        pages: _i(j['pages']),
+        marks: _dn(j['marks']),
+        maxMarks: _dn(j['max_marks']),
+        readTotal: _dn(j['read_total']),
+        readMaxTotal: _dn(j['read_max_total']),
+        items: _l(j['items']).map(PaperItem.fromJson).toList(),
+      );
+}
+
+// ------------------------------------------------------------------ training
+class WorkTopic {
+  final String id, name, subjectName, color, status;
+  final double estimate;
+  final String? due; // re-checks only
+  final bool ready;
+  const WorkTopic(
+      {required this.id,
+      required this.name,
+      this.subjectName = '',
+      this.color = '#14B8A2',
+      this.status = 'weak',
+      this.estimate = 0,
+      this.due,
+      this.ready = false});
+  factory WorkTopic.fromJson(Map<String, dynamic> j) => WorkTopic(
+        id: _s(j['topic_id']),
+        name: _s(j['name']),
+        subjectName: _s(j['subject_name']),
+        color: _s(j['color'], '#14B8A2'),
+        status: _s(j['status'], 'weak'),
+        estimate: _dn(j['estimate']) ?? 0,
+        due: j['due'] as String?,
+        ready: j['ready'] == true,
+      );
+}
+
+class TrainingQuestion {
+  final String question, hint;
+  final String? answer, verdict, feedback, modelAnswer;
+  const TrainingQuestion(
+      {required this.question, this.hint = '', this.answer, this.verdict, this.feedback, this.modelAnswer});
+  factory TrainingQuestion.fromJson(Map<String, dynamic> j) => TrainingQuestion(
+        question: _s(j['question']),
+        hint: _s(j['hint']),
+        answer: j['answer'] as String?,
+        verdict: j['verdict'] as String?,
+        feedback: j['feedback'] as String?,
+        modelAnswer: j['model_answer'] as String?,
+      );
+}
+
+class TrainingSession {
+  final String id, kind, status, topicId, topicName, subjectSlug, subjectName, lesson, before; // training | recheck
+  final String? after, recheckOn;
+  final double score;
+  final int total, answered, points;
+  final List<TrainingQuestion> questions;
+  const TrainingSession(
+      {required this.id,
+      required this.kind,
+      required this.status,
+      required this.topicId,
+      required this.topicName,
+      this.subjectSlug = '',
+      this.subjectName = '',
+      this.lesson = '',
+      this.before = 'weak',
+      this.after,
+      this.recheckOn,
+      this.score = 0,
+      this.total = 0,
+      this.answered = 0,
+      this.points = 0,
+      this.questions = const []});
+  factory TrainingSession.fromJson(Map<String, dynamic> j) => TrainingSession(
+        id: _s(j['id']),
+        kind: _s(j['kind'], 'training'),
+        status: _s(j['status'], 'open'),
+        topicId: _s(j['topic_id']),
+        topicName: _s(j['topic_name']),
+        subjectSlug: _s(j['subject_slug']),
+        subjectName: _s(j['subject_name']),
+        lesson: _s(j['lesson']),
+        before: _s(j['before'], 'weak'),
+        after: j['after'] as String?,
+        recheckOn: j['recheck_on'] as String?,
+        score: _dn(j['score']) ?? 0,
+        total: _i(j['total']),
+        answered: _i(j['answered']),
+        points: _i(j['points']),
+        questions: _l(j['questions']).map(TrainingQuestion.fromJson).toList(),
+      );
+  bool get isRecheck => kind == 'recheck';
+  bool get done => status == 'done';
+}
+
+class TrainingAgenda {
+  final List<WorkTopic> rechecks, weak;
+  final List<TrainingSession> open, recent;
+  const TrainingAgenda({this.rechecks = const [], this.weak = const [], this.open = const [], this.recent = const []});
+  factory TrainingAgenda.fromJson(Map<String, dynamic> j) => TrainingAgenda(
+        rechecks: _l(j['rechecks']).map(WorkTopic.fromJson).toList(),
+        weak: _l(j['weak']).map(WorkTopic.fromJson).toList(),
+        open: _l(j['open']).map(TrainingSession.fromJson).toList(),
+        recent: _l(j['recent']).map(TrainingSession.fromJson).toList(),
+      );
+  bool get isEmpty => rechecks.isEmpty && weak.isEmpty && open.isEmpty && recent.isEmpty;
+}
+
+// ------------------------------------------------------------------ timeline
+class TimelineEvent {
+  final String type, title, subjectName; // result | topic | lecture
+  final String? kind, status;
+  final double? score;
+  final DateTime? at;
+  const TimelineEvent(
+      {required this.type, required this.title, this.subjectName = '', this.kind, this.status, this.score, this.at});
+  factory TimelineEvent.fromJson(Map<String, dynamic> j) => TimelineEvent(
+        type: _s(j['type']),
+        title: _s(j['title']),
+        subjectName: _s(j['subject_name']),
+        kind: j['kind'] as String?,
+        status: j['status'] as String?,
+        score: _dn(j['score']),
+        at: j['at'] is String ? DateTime.tryParse(j['at'] as String)?.toLocal() : null,
+      );
+}

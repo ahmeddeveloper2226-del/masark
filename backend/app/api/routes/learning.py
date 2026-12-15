@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field
 from app.core.exceptions import AIServiceError, NotFoundError
 from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
-from app.services import catch_up, points, reviews, weak_spots
+from app.services import academic, catch_up, material, points, reviews, weak_spots
 from app.services import firestore_service as db
 from app.services.groq_service import lecture_quiz_grade, lecture_quiz_questions
 from app.services.schedule_service import display_title, lecture_completed, today_in_tz
@@ -79,6 +79,7 @@ class GradeBody(BaseModel):
 
 class CompleteBody(BaseModel):
     score: float = Field(ge=0, le=1)
+    self_rated: bool = False  # the student rated themself (no questions): weak evidence, and marked so
 
 
 class AnswerBody(BaseModel):
@@ -91,17 +92,6 @@ def _lecture_ctx(uid: str, eid: str, lid: str) -> tuple[dict, dict]:
     if not enrollment or not lecture:
         raise NotFoundError("Lecture not found")
     return enrollment, lecture
-
-
-def _material(uid: str, eid: str, lid: str) -> list[dict]:
-    """What the student produced about this lecture: their explanation chat + their notes / rules."""
-    state = db.get_lecture_explain(uid, eid, lid)
-    history = [{"role": m["role"], "content": m["content"]} for m in state.get("messages", []) if m.get("content")]
-    notes = db.get_lecture_notes(uid, eid, lid)
-    text = "\n".join(x for x in (notes.get("notes", ""), notes.get("rules", "")) if x and x.strip())
-    if text:
-        history = [{"role": "user", "content": f"My notes on this lecture:\n{text}"}] + history
-    return history
 
 
 @router.get("/reviews/due")
@@ -117,7 +107,7 @@ def review_questions(enrollment_id: str, lecture_id: str, request: Request,
                      user: CurrentUser = Depends(get_current_user)):
     enrollment, lecture = _lecture_ctx(user.uid, enrollment_id, lecture_id)
     _, _, lang = _ctx(user.uid)
-    history = _material(user.uid, enrollment_id, lecture_id)
+    history = material.of_lecture(user.uid, enrollment_id, lecture_id)
     if not any(m["role"] == "user" for m in history):
         return {"mode": "self", "questions": []}  # nothing written about it yet: honest self-rating
     try:
@@ -137,10 +127,14 @@ def review_grade(enrollment_id: str, lecture_id: str, body: GradeBody, request: 
     _, _, lang = _ctx(user.uid)
     verdict, feedback = lecture_quiz_grade(
         subject_name=enrollment.get("subject_name") or enrollment.get("subject_slug", ""),
-        lecture_title=display_title(lecture, lang), history=_material(user.uid, enrollment_id, lecture_id),
+        lecture_title=display_title(lecture, lang), history=material.of_lecture(user.uid, enrollment_id, lecture_id),
         question=body.question, answer=body.answer, lang_hint=lang)
     weak_spots.record(user.uid, enrollment=enrollment, lecture=lecture, question=body.question,
                       answer=body.answer, verdict=verdict, feedback=feedback)
+    _, today, _ = _ctx(user.uid)
+    academic.safely(academic.add_item, user.uid, f"review-{lecture_id}-{today.isoformat()}",
+                    academic.lecture_meta(enrollment, lecture, kind="review", source="masark_review"),
+                    {"question": body.question, "answer": body.answer, "verdict": verdict, "feedback": feedback})
     return {"verdict": verdict, "feedback": feedback}
 
 
@@ -148,10 +142,15 @@ def review_grade(enrollment_id: str, lecture_id: str, body: GradeBody, request: 
 @limiter.limit("30/minute")
 def review_complete(enrollment_id: str, lecture_id: str, body: CompleteBody, request: Request,
                     user: CurrentUser = Depends(get_current_user)):
-    _, lecture = _lecture_ctx(user.uid, enrollment_id, lecture_id)
+    enrollment, lecture = _lecture_ctx(user.uid, enrollment_id, lecture_id)
     if not lecture_completed(lecture):
         raise NotFoundError("Only finished lectures are reviewed")
     _, today, _ = _ctx(user.uid)
+    if body.self_rated:
+        academic.safely(academic.record, user.uid,
+                        academic.lecture_meta(enrollment, lecture, kind="review", source="self_rating"),
+                        [{"question": "self-rating", "score": body.score, "verified": "student"}],
+                        f"self-{lecture_id}-{today.isoformat()}")
     return reviews.complete_review(user.uid, enrollment_id, lecture_id, body.score, today)
 
 
@@ -186,10 +185,18 @@ def answer_weak_spot(spot_id: str, body: AnswerBody, request: Request,
         raise NotFoundError("Not found")
     _, _, lang = _ctx(user.uid)
     eid, lid = spot.get("enrollment_id"), spot.get("lecture_id")
-    history = _material(user.uid, eid, lid) if eid and lid and db.get_lecture(user.uid, eid, lid) else []
+    history = material.of_lecture(user.uid, eid, lid) if eid and lid and db.get_lecture(user.uid, eid, lid) else []
     verdict, feedback = lecture_quiz_grade(
         subject_name=spot.get("subject_name") or "", lecture_title=spot.get("lecture_title") or "",
         history=history, question=spot.get("question") or "", answer=body.answer, lang_hint=lang)
+    lecture = db.get_lecture(user.uid, eid, lid) if eid and lid else None
+    if lecture:
+        _, today, _ = _ctx(user.uid)
+        enrollment = {"id": eid, "subject_slug": spot.get("subject_slug"), "subject_name": spot.get("subject_name")}
+        academic.safely(academic.add_item, user.uid, f"practice-{lid}-{today.isoformat()}",
+                        academic.lecture_meta(enrollment, lecture, kind="practice", source="masark_practice"),
+                        {"question": spot.get("question") or "", "answer": body.answer, "verdict": verdict,
+                         "feedback": feedback})
     return weak_spots.apply_answer(user.uid, spot_id, body.answer, verdict, feedback)
 
 

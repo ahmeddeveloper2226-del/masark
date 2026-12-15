@@ -72,9 +72,11 @@
 	<!-- ===== Masark ===== -->
 	<!-- Community: share photos of your notes / take a photo of a page -->
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>مسارك محتاج يوصل لصورك عشان تشارك صور ملخصاتك مع زمايلك. Masark needs your photos so you can share pictures of your summaries.</string>
+	<string>مسارك محتاج يوصل لصورك عشان تضيف صور ملخصاتك وامتحاناتك المتصححة. Masark needs your photos so you can add pictures of your summaries and marked papers.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>مسارك محتاج المايك عشان تجاوب بصوتك. التسجيل بيتحول لنص ومش بيتحفظ. Masark needs the microphone so you can answer out loud. The recording is turned into text and not kept.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>مسارك محتاج الكاميرا عشان تصوّر ورقة ملخصك وتشاركها. Masark needs the camera so you can photograph your summary and share it.</string>
+	<string>مسارك محتاج الكاميرا عشان تصوّر ملخصك أو امتحانك المتصحح. Masark needs the camera so you can photograph your summary or your marked paper.</string>
 	<!-- Study reminders arrive while the app is closed -->
 	<key>UIBackgroundModes</key>
 	<array>

@@ -14,6 +14,8 @@ import '../../widgets/glass_card.dart';
 import '../../widgets/masark_chip.dart';
 import '../../widgets/sheet.dart';
 import '../../widgets/weekday_picker.dart';
+import '../academic/academic_screen.dart';
+import '../academic/access_screen.dart';
 import '../auth/auth_service.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -220,6 +222,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with WidgetsBindi
               ),
             ]),
           ),
+          SectionTitle(s('aca.section')),
+          _LinkCard(
+            icon: Icons.insights_rounded,
+            title: s('aca.title'),
+            text: s('aca.sub'),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AcademicScreen())),
+          ),
+          const SizedBox(height: Sp.s3),
+          _LinkCard(
+            icon: Icons.admin_panel_settings_outlined,
+            title: s('acc.title'),
+            text: s('acc.card'),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AccessScreen())),
+          ),
           SectionTitle(s('profile.language')),
           Wrap(spacing: 8, runSpacing: 8, children: [
             MasarkChip(label: 'العربية', selected: lang == 'ar', onTap: () => _setLanguage('ar')),
@@ -373,6 +389,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with WidgetsBindi
   }
 
   String _h(double v) => v % 1 == 0 ? v.toInt().toString() : v.toStringAsFixed(1);
+}
+
+class _LinkCard extends StatelessWidget {
+  final IconData icon;
+  final String title, text;
+  final VoidCallback onTap;
+  const _LinkCard({required this.icon, required this.title, required this.text, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return GlassCard(
+      onTap: onTap,
+      child: Row(children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(color: c.recessed, shape: BoxShape.circle),
+          child: Icon(icon, color: c.accentStrong),
+        ),
+        const SizedBox(width: Sp.s3),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: T.h3(context)),
+            Text(text, style: T.small(context)),
+          ]),
+        ),
+        Icon(Icons.chevron_right_rounded, color: c.ink300),
+      ]),
+    );
+  }
 }
 
 /// Edit the study hours the planner uses (same controls as onboarding step 3).

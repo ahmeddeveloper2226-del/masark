@@ -30,6 +30,8 @@ POINTS = {
     "review_done": 6,        # a spaced review finished
     "review_strong": 4,      # ...with a strong score (>= 80%)
     "weak_spot_fixed": 5,    # a weak spot answered right twice
+    "training_done": 6,      # a training session on a weak topic (once per topic per day)
+    "recheck_passed": 10,    # passed the test on it days later
     "catch_up_done": 50,     # a whole catch-up plan finished
     "post_created": 15,      # a summary / explanation shared with the community
     "post_helpful": 2,       # someone found your post helpful

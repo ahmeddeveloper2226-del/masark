@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+cloud.env
 **/secrets/
 *firebase-adminsdk*.json
 *service-account*.json
@@ -34,6 +35,10 @@ mobile/.web_sync_tmp_*/
 *.bak
 hs_err_pid*.log
 replay_pid*.log
+
+# ---------------------------------------------------------------- web dashboard
+dashboard/node_modules/
+dashboard/dist/
 
 # ---------------------------------------------------------------- editors / OS
 .idea/

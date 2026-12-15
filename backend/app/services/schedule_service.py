@@ -13,8 +13,9 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from app.models.lecture import LectureOut, TodayOut, TodayTask
+from app.models.lecture import LectureOut, TodayOut, TodayTask, TopicRef
 from app.models.subject import LectureType, PendingSlot
+from app.services import curriculum
 
 SLOT_LOOKBACK_DAYS = 14  # an empty slot older than this is forgotten (not nagged forever)
 
@@ -64,6 +65,13 @@ def lecture_completed(raw: dict) -> bool:
     if lecture_type(raw) is LectureType.OFFLINE:
         return bool(raw.get("homework_done"))
     return bool(raw.get("watch_done")) and bool(raw.get("homework_done"))
+
+
+def homework_status(raw: dict) -> str:
+    """`homework_done` stays the one source of truth; the rest only says more about it."""
+    if raw.get("homework_done"):
+        return "checked" if raw.get("homework_score") is not None else "done"
+    return raw.get("homework_status") if raw.get("homework_status") in ("doing", "stuck") else "todo"
 
 
 def homework_due(subject: dict, lecture: dict, subject_lectures: list[dict]) -> date | None:
@@ -149,12 +157,16 @@ def to_lecture_out(
         homework_min=raw.get("homework_min"),
         watch_done=None if kind is LectureType.OFFLINE else bool(raw.get("watch_done")),
         homework_done=bool(raw.get("homework_done")),
+        homework_status=homework_status(raw),
+        homework_score=raw.get("homework_score"),
         homework_due=due,
         is_completed=done,
         is_overdue=(not done) and bool(due) and due < today,
         completed_at=raw.get("completed_at"),
         has_notes=has_notes,
         has_explain=has_explain,
+        topics=[TopicRef(id=t, name=curriculum.label(t, language, raw.get("custom_topics")))
+                for t in raw.get("topic_ids") or []],
     )
 
 

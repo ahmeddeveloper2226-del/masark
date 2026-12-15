@@ -101,7 +101,7 @@ def test_spaced_review_schedule(world):
     world.state["today"] = date(2026, 12, 3)
     # due, but nothing of the student's own to review: it waits, and the app is told to ask for notes
     assert world.get("/api/v1/reviews/due").json() == {"due": [], "needs_material": 1}
-    world.fake.list_lecture_ids_with_notes = lambda uid: {lid}
+    world.fake.list_lecture_ids_with_notes = lambda uid: {f"{eid}__{lid}"}  # the real key format
     from app.services import firestore_service as real0
     real0.list_lecture_ids_with_notes = world.fake.list_lecture_ids_with_notes
     due = world.get("/api/v1/reviews/due").json()

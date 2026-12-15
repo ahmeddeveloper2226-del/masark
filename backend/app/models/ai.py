@@ -74,6 +74,7 @@ class QuizState(BaseModel):
     results: list[QuizResult] = Field(default_factory=list)
     score: float = 0  # correct = 1, partial = 0.5
     explain_messages: int = 0  # how many chat messages were the explanation (the quiz is built from those)
+    started_at: str = ""  # names this round in the academic record ("" = started before the record existed)
 
     @property
     def total(self) -> int:

@@ -53,7 +53,7 @@ def privacy() -> HTMLResponse:
   <ul>
     <li><b>الحساب:</b> الاسم، البريد الإلكتروني، والصورة لو سجّلت بجوجل أو أبل.</li>
     <li><b>الملف الدراسي:</b> المرحلة والسنة، أوقات المذاكرة، ورقم الموبايل لو كتبته (اختياري).</li>
-    <li><b>المذاكرة:</b> المواد والمحاضرات وتقدّمك فيها، الخطة، ملاحظاتك، شرحك للمحاضرات وإجاباتك في الاختبارات والمراجعات، ونقاطك.</li>
+    <li><b>المذاكرة:</b> المواد والمحاضرات وتقدّمك فيها، الخطة، ملاحظاتك، شرحك للمحاضرات وإجاباتك في الاختبارات والمراجعات، وصور الامتحانات والواجبات المتصححة اللي بتضيفها (بتتبعت لـ Groq عشان تتقري)، ونقاطك.</li>
     <li><b>المجتمع:</b> الملخصات والشروحات والصور وملفات PDF والتعليقات اللي بتنشرها، وتصويتك وبلاغاتك.</li>
     <li><b>الجهاز:</b> رمز التنبيهات (عشان نبعتلك تذكير المذاكرة).</li>
   </ul>
@@ -63,7 +63,8 @@ def privacy() -> HTMLResponse:
   <h2>مين بيشوف بياناتك</h2>
   <ul>
     <li>منشوراتك في المجتمع وتعليقاتك بتظهر لطلاب نفس سنتك باسمك الأول وأول حرف من اسم العيلة. نفس الاسم بيظهر في لوحة المتصدرين، وتقدر تخفي نفسك منها.</li>
-    <li>خدمات بنعتمد عليها: Google Firebase (تسجيل الدخول، قاعدة البيانات، التنبيهات) و Groq (معالجة رسائلك للمساعد الذكي — النص بيتبعت للمعالجة بس).</li>
+    <li>ولي أمرك أو مدرسك، <b>بس لو إنت اديته كود من التطبيق</b>: بيشوف اللي اخترته (تقدمك، نتايجك ونقط ضعفك، خطة الأسبوع)، والمدرس بيشوف كمان إجاباتك في الاختبارات. ملاحظاتك ومحادثات المساعد ونشاطك في المجتمع ورقمك وإيميلك مش بيتشاركوا. صور الامتحانات والواجبات اللي بتضيفها بيشوفها المدرس اللي اديته صلاحية النتايج بس، مش ولي الأمر. من <b>حسابي ← مين يشوف بياناتي</b> تقدر تعرف مين شاف إيه وتوقف أي حد في أي وقت.</li>
+    <li>خدمات بنعتمد عليها: Google Firebase (تسجيل الدخول، قاعدة البيانات، التنبيهات) و Groq (معالجة رسائلك للمساعد الذكي — النص بيتبعت للمعالجة بس). لو جاوبت بصوتك، التسجيل بيتبعت لـ Groq عشان يتحول لنص ومش بنحفظه.</li>
   </ul>
   <h2>حذف بياناتك</h2>
   <p>من جوه التطبيق: <b>حسابي ← حذف الحساب</b> — بيمسح حسابك وكل بياناتك ومنشوراتك وملفاتك نهائياً.
@@ -77,7 +78,7 @@ def privacy() -> HTMLResponse:
   <ul>
     <li><b>Account:</b> name, e-mail address, and profile photo if you sign in with Google or Apple.</li>
     <li><b>Study profile:</b> school stage and year, study hours, and your phone number if you enter it (optional).</li>
-    <li><b>Studying:</b> subjects, lectures and your progress, your plan, notes, your explanations and answers in tests and reviews, and your points.</li>
+    <li><b>Studying:</b> subjects, lectures and your progress, your plan, notes, your explanations and answers in tests and reviews, photos of marked exams and homework you add (sent to Groq to be read), and your points.</li>
     <li><b>Community:</b> the summaries, explanations, photos, PDFs and comments you post, your votes and reports.</li>
     <li><b>Device:</b> a notification token (to send study reminders).</li>
   </ul>
@@ -88,8 +89,12 @@ def privacy() -> HTMLResponse:
   <ul>
     <li>Your community posts and comments are visible to students of the same school year, with your first name and last initial.
     The same name appears on leaderboards, and you can hide yourself there.</li>
+    <li>A parent or teacher, <b>only if you give them a code from the app</b>: they see what you chose (progress, results and
+    weaknesses, weekly plan); a teacher also sees your test answers and the photos of marked papers you add (a parent never sees the photos). Notes, AI chats, community activity, phone number and
+    e-mail are never shared. <b>My account → Who can see my data</b> shows who saw what and lets you stop anyone, any time.</li>
     <li>Services we rely on: Google Firebase (sign-in, database, notifications) and Groq (processing your messages to the AI
-    assistant — the text is sent only to be processed).</li>
+    assistant — the text is sent only to be processed). When you answer by voice, the recording is sent to Groq to be turned into
+    text and we do not keep it.</li>
   </ul>
   <h2>Deleting your data</h2>
   <p>In the app: <b>My account → Delete account</b> permanently deletes your account, all your data, posts and files.

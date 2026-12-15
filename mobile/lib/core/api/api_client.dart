@@ -130,6 +130,29 @@ class ApiClient {
         }));
   }
 
+  /// Several files and fields in one multipart request. files: (field, path, file name)
+  Future<dynamic> uploadForm(String path,
+      {Map<String, String> fields = const {},
+      required List<(String, String, String)> files,
+      void Function(double)? onProgress}) async {
+    final data = FormData.fromMap(fields);
+    for (final (field, file, name) in files) {
+      data.files.add(MapEntry(field, await MultipartFile.fromFile(file, filename: name)));
+    }
+    return _run(() => _dio.post<dynamic>(path,
+        data: data,
+        options: Options(sendTimeout: const Duration(minutes: 3)), // photos on a slow connection
+        onSendProgress: (sent, total) {
+          if (total > 0) onProgress?.call(sent / total);
+        }));
+  }
+
+  /// A private file (needs the student's sign-in), e.g. a photo of their paper.
+  Future<Uint8List> bytes(String path) async {
+    final data = await _run(() => _dio.get<List<int>>(path, options: Options(responseType: ResponseType.bytes)));
+    return Uint8List.fromList((data as List).cast<int>());
+  }
+
   Future<dynamic> _run(Future<Response<dynamic>> Function() call) async {
     try {
       final res = await call();

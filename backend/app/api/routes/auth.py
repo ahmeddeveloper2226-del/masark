@@ -46,6 +46,7 @@ def bootstrap_session(request: Request, user: CurrentUser = Depends(get_current_
         "uid": user.uid,
         "email": user.email,
         "onboarding_completed": bool(profile.get("onboarding_completed")),
+        "role": profile.get("role"),  # None until chosen (the app makes it "student" at onboarding)
         "theme": profile.get("theme", "light"),
         "language": profile.get("language", "ar"),
         "name": profile.get("full_name") or name,

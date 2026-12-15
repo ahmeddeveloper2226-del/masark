@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -17,6 +18,7 @@ class LectureCreate(BaseModel):
     url: str | None = Field(None, max_length=500)
     duration_min: int | None = Field(None, ge=1, le=600, description="Length of the recorded lecture")
     homework_min: int | None = Field(None, ge=1, le=600, description="Estimated homework time")
+    topic_ids: list[str] = Field(default_factory=list, max_length=5, description="Topics from /curriculum/{subject}")
 
     @field_validator("title", "url")
     @classmethod
@@ -34,6 +36,13 @@ class LectureUpdate(BaseModel):
     homework_min: int | None = Field(None, ge=1, le=600)
     watch_done: bool | None = None
     homework_done: bool | None = None
+    homework_status: Literal["todo", "doing", "stuck", "done"] | None = None
+    topic_ids: list[str] | None = Field(None, max_length=5)
+
+
+class TopicRef(BaseModel):
+    id: str
+    name: str
 
 
 class LectureOut(BaseModel):
@@ -50,12 +59,15 @@ class LectureOut(BaseModel):
     homework_min: int | None = None
     watch_done: bool | None = None       # None for offline lectures (nothing to watch)
     homework_done: bool = False
+    homework_status: str = "todo"        # todo | doing | stuck (needs help) | done | checked (marked, see the score)
+    homework_score: float | None = None  # 0..1, from the marked homework paper
     homework_due: date | None = None     # the next lecture's date ("before the next lecture")
     is_completed: bool = False           # every task of this lecture is done
     is_overdue: bool = False             # homework past its due date
     completed_at: datetime | None = None
     has_notes: bool = False
     has_explain: bool = False
+    topics: list[TopicRef] = Field(default_factory=list)
 
 
 class WeekBucket(BaseModel):

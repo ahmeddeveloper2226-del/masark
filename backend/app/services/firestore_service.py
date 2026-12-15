@@ -423,6 +423,12 @@ def list_lecture_ids_with_explain(uid: str) -> set[str]:
     return {d.id for d in _user(uid).collection("lecture_explain").stream()}
 
 
+def list_lecture_quizzes(uid: str) -> list[dict]:
+    """Saved "Test yourself" quizzes (for bringing old results into the academic record)."""
+    rows = [d.to_dict() or {} for d in _user(uid).collection("lecture_explain").stream()]
+    return [r for r in rows if r.get("quiz")]
+
+
 def reset_lecture_explain(uid: str, enrollment_id: str, lecture_id: str) -> None:
     """Start the explain session over (chat + summary). Notes are untouched."""
     ref = _user(uid).collection("lecture_explain").document(_study_key(enrollment_id, lecture_id))

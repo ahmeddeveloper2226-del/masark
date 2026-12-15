@@ -13,6 +13,7 @@ import '../../widgets/brand_logo.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/subject_icon.dart';
 import '../../widgets/tier_badge.dart';
+import '../academic/study_help_row.dart';
 import '../catch_up/catch_up_screen.dart';
 import '../community/community_screen.dart';
 import '../profile/profile_screen.dart';
@@ -53,6 +54,7 @@ class LearningCards extends ConsumerWidget {
                 ? Padding(padding: const EdgeInsets.only(bottom: Sp.s3), child: _NeedsMaterialCard(n: needs, s: s))
                 : const SizedBox(width: double.infinity),
       ),
+      const Padding(padding: EdgeInsets.only(bottom: Sp.s3), child: StudyHelpRow()),
       if (points != null) Padding(padding: const EdgeInsets.only(bottom: Sp.s3), child: _PointsCard(p: points, s: s)),
     ]);
   }

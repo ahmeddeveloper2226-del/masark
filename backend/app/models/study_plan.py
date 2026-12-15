@@ -15,11 +15,12 @@ class StudyPlanTask(BaseModel):
     enrollment_id: str | None = None
     lecture_id: str | None = None
     lecture_title: str | None = None
-    kind: Literal["watch", "homework"] | None = None  # None only on plans made before v2
+    topic_id: str | None = None  # training / recheck: the topic (lecture_title then holds its name)
+    kind: Literal["watch", "homework", "training", "recheck"] | None = None  # None only on plans made before v2
     estimated_minutes: int
     is_done: bool = False
     late: bool = False          # scheduled after its homework deadline (could not fit earlier)
-    reason: Literal["overdue", "due_soon", "exam", "late"] | None = None  # why it is placed here (for a badge)
+    reason: Literal["overdue", "due_soon", "exam", "late", "weak", "recheck"] | None = None  # why it is placed here (for a badge)
     note: str | None = None
 
 
@@ -63,9 +64,11 @@ class WeeklyStudyPlan(BaseModel):
     warnings: list[PlanWarning] = Field(default_factory=list)
     unscheduled: list[UnscheduledItem] = Field(default_factory=list)
     overload_minutes: int = 0
+    known_topics: list[str] = Field(default_factory=list)  # weak topics when the plan was made
     reserved_minutes: dict[str, int] = Field(default_factory=dict)    # room kept for lectures not uploaded yet
 
 
 class StudyPlanRegenerateRequest(BaseModel):
     force: bool = False
+    training: bool = False  # the app can show training / re-check tasks (versions before 1.1 can't)
     extra_notes: str | None = Field(None, max_length=500)

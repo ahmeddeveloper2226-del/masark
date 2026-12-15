@@ -1,0 +1,253 @@
+// Draws the Phase 1 screens at a small phone size in both languages (an overflow fails), and walks
+// through checking a paper and a training session.
+// Set SHOTS=<folder> to also save pictures of every screen.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:masark/core/l10n/string_data.dart';
+import 'package:masark/core/l10n/strings.dart';
+import 'package:masark/data/models/models.dart';
+import 'package:masark/data/models/study_help.dart';
+import 'package:masark/features/academic/study_help_row.dart';
+import 'package:masark/features/academic/timeline_screen.dart';
+import 'package:masark/features/homework/homework_screen.dart';
+import 'package:masark/features/papers/paper_screen.dart';
+import 'package:masark/features/papers/papers_screen.dart';
+import 'package:masark/features/training/session_screen.dart';
+import 'package:masark/features/training/training_screen.dart';
+import 'package:masark/state/providers.dart';
+import 'package:masark/state/study_help_providers.dart';
+import 'package:masark/widgets/chat.dart';
+import 'package:masark/widgets/voice_button.dart';
+
+const _topic = TopicRef('physics.motion.forces', 'Forces and Newton\'s laws of motion');
+const _items = [
+  PaperItem(key: 'q0', number: '1', question: 'عرّف السرعة المتجهة', answer: 'معدل تغير الإزاحة بالنسبة للزمن', marks: 2, maxMarks: 2, topics: [_topic]),
+  PaperItem(key: 'q1', number: '2', question: 'A 4 kg body is pushed with 20 N. Find its acceleration.', answer: 'a = F x m = 80',
+      marks: 1, maxMarks: 4, note: 'a = F/m', feedback: 'You multiplied instead of dividing the force by the mass.', mistake: 'concept', topics: [_topic]),
+  PaperItem(key: 'q2', number: '3', question: 'Why do passengers move forward when a car stops?', maxMarks: 3),
+];
+const _paper = Paper(
+    id: 'p', status: 'review', title: 'November exam', subjectSlug: 'physics', subjectName: 'Physics', pages: 2, readTotal: 6, items: _items);
+
+List<TrainingQuestion> _qs(int answered, {bool show = true}) => [
+      for (int i = 0; i < 2; i++)
+        TrainingQuestion(
+            question: 'A net force of 12 N acts on a 3 kg body. What is its acceleration?',
+            hint: 'Divide',
+            answer: i < answered ? 'my answer' : null,
+            verdict: i < answered && show ? 'partial' : null,
+            feedback: i < answered && show ? 'Write the unit too.' : null,
+            modelAnswer: i < answered && show ? 'a = F/m = **4 m/s²**' : null)
+    ];
+
+class _Fake extends StudyHelpActions {
+  _Fake(super.ref);
+  List<PaperItem>? saved;
+  final List<String> answers = [];
+
+  @override
+  Future<Paper> paper(String id) async => _paper;
+  @override
+  Future<Paper> confirmPaper(String id, String title, List<PaperItem> items) async {
+    saved = items;
+    return Paper(id: 'p', status: 'confirmed', title: title, subjectSlug: 'physics', items: items, marks: 5, maxMarks: 9);
+  }
+
+  TrainingSession _session(String kind, int n) => TrainingSession(
+      id: 's', kind: kind, status: n == 2 ? 'done' : 'open', topicId: 't', topicName: _topic.name, subjectName: 'Physics',
+      lesson: kind == 'training' ? '**F = ma**: the net force is the mass times the acceleration.\n- Example: 15 N on 5 kg gives 3 m/s².' : '',
+      total: 2, answered: n, score: 0.5, before: 'weak', after: n == 2 ? 'improving' : null,
+      recheckOn: n == 2 ? '2030-01-05' : null, points: 6,
+      questions: _qs(n, show: kind == 'training' || n == 2));
+  String _kind = 'training';
+
+  @override
+  Future<TrainingSession> startTraining(String topicId, String kind) async => _session(_kind = kind, 0);
+  @override
+  Future<TrainingSession> answer(String id, int index, String text, bool spoken) async {
+    answers.add(text);
+    return _session(_kind, index + 1);
+  }
+}
+
+late _Fake _fake;
+final _shot = GlobalKey();
+
+Future<void> _show(WidgetTester tester, String lang, Widget home) async {
+  tester.view.physicalSize = const Size(360, 1500);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  const weak = WorkTopic(id: 't', name: 'Electric circuits and Kirchhoff\'s laws', subjectName: 'Physics', status: 'recurring');
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      stringsProvider.overrideWithValue(S(lang)),
+      studyHelpProvider.overrideWith((ref) => _fake = _Fake(ref)),
+      subjectsProvider.overrideWith((ref) async => const <Subject>[]),
+      homeworkProvider.overrideWith((ref) async => const Homework(open: [
+            HomeworkItem(enrollmentId: 'e', lectureId: 'a', title: 'Lecture 3 · Electric circuits', subjectName: 'Physics', late: true, due: '2026-01-01', status: 'stuck'),
+            HomeworkItem(enrollmentId: 'e', lectureId: 'b', title: 'Lecture 4', subjectName: 'Math'),
+          ], done: [HomeworkItem(enrollmentId: 'e', lectureId: 'c', title: 'Lecture 1', subjectName: 'Math', status: 'checked', score: 0.82)])),
+      papersProvider.overrideWith((ref) async => const [
+            Paper(id: '1', status: 'reading', subjectName: 'Physics', at: '2026-12-01'),
+            Paper(id: '2', status: 'review', title: 'A very long exam name that has to wrap somewhere', subjectName: 'Physics'),
+            Paper(id: '3', status: 'failed', subjectName: 'Math'),
+            Paper(id: '4', status: 'confirmed', verified: 'teacher', title: 'October', subjectName: 'Math', marks: 17.5, maxMarks: 20),
+          ]),
+      trainingProvider.overrideWith((ref) async => const TrainingAgenda(
+          rechecks: [
+            WorkTopic(id: 'r', name: 'Ohm\'s law', subjectName: 'Physics', status: 'improving', due: '2026-01-01', ready: true),
+            WorkTopic(id: 'l', name: 'Quadratics', subjectName: 'Math', status: 'improving', due: '2030-01-01'),
+          ],
+          weak: [weak],
+          recent: [TrainingSession(id: 'x', kind: 'training', status: 'done', topicId: 't', topicName: 'Ohm\'s law', subjectName: 'Physics', score: 0.75)])),
+      timelineProvider.overrideWith((ref) async => [
+            for (final (type, st) in [('topic', 'weak'), ('topic', 'improving'), ('topic', 'resolved'), ('topic', 'recurring'), ('lecture', null)])
+              TimelineEvent(type: type, title: 'Electric circuits', subjectName: 'Physics', status: st, at: DateTime(2026, 12, 1)),
+            TimelineEvent(type: 'result', kind: 'exam', title: 'November exam', subjectName: 'Physics', score: 0.6, at: DateTime(2026, 11, 30)),
+          ]),
+    ],
+    child: RepaintBoundary(
+      key: _shot,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        builder: (_, child) =>
+            Directionality(textDirection: lang == 'ar' ? TextDirection.rtl : TextDirection.ltr, child: child!),
+        home: home,
+      ),
+    ),
+  ));
+  await _settle(tester);
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 2));
+  await tester.pump(const Duration(seconds: 2));
+}
+
+final _shots = Platform.environment['SHOTS'];
+
+Future<void> _save(WidgetTester tester, String name) async {
+  if (_shots == null) return;
+  final box = _shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  await tester.runAsync(() async {
+    final png = await (await box.toImage(pixelRatio: 1.5)).toByteData(format: ui.ImageByteFormat.png);
+    File('$_shots/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
+  });
+}
+
+Future<void> _tap(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await tester.pump();
+  await tester.tap(f);
+  await _settle(tester);
+}
+
+/// Real letters and icons for the pictures (the test default draws boxes).
+Future<void> _fonts() async {
+  final windows = Platform.environment['SystemRoot'], flutter = Platform.environment['FLUTTER_ROOT'];
+  Future<void> load(String family, String path) async {
+    final bytes = File(path).readAsBytesSync();
+    await (FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+  }
+
+  for (final w in ['regular', '500', '600', '700', '800']) {
+    await load('Cairo_$w', '$windows/Fonts/${w == 'regular' || w == '500' ? 'segoeui' : 'segoeuib'}.ttf');
+  }
+  await load('MaterialIcons', '$flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+}
+
+void main() {
+  setUpAll(() async {
+    if (_shots != null) await _fonts();
+  });
+
+  test('every text exists in both languages', () {
+    expect(kArabic.keys.toSet(), kEnglish.keys.toSet());
+  });
+
+  for (final lang in ['ar', 'en']) {
+    final s = S(lang);
+    testWidgets('lists ($lang)', (tester) async {
+      for (final (name, page) in <(String, Widget)>[
+        ('homework', const HomeworkScreen()),
+        ('papers', const PapersScreen()),
+        ('add_paper', const AddPaperScreen()),
+        ('training', const TrainingScreen()),
+        ('timeline', const TimelineScreen()),
+        ('row', const Scaffold(body: StudyHelpRow())),
+      ]) {
+        await _show(tester, lang, page);
+        await _save(tester, '${name}_$lang');
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('homework status sheet ($lang)', (tester) async {
+      await _show(tester, lang, const HomeworkScreen());
+      await _tap(tester, find.text(s('hw.st_stuck')).first);
+      expect(find.text(s('hw.stuck_hint')), findsOneWidget);
+    });
+
+    testWidgets('checking a paper ($lang)', (tester) async {
+      await _show(tester, lang, const PaperScreen(paper: _paper));
+      expect(find.text(s('mis.concept')), findsOneWidget);
+      await _save(tester, 'paper_$lang');
+      // a missing mark stops saving
+      await _tap(tester, find.text(s('pap.save')));
+      expect(_fake.saved, isNull);
+      await _tap(tester, find.textContaining('Why do passengers'));
+      await _save(tester, 'paper_edit_$lang');
+      await tester.enterText(find.byType(TextField).first, '٤'); // more than the maximum of 3
+      await _tap(tester, find.text(s('common.done')));
+      expect(find.text(s('pap.bad_mark')), findsOneWidget);
+      await tester.enterText(find.byType(TextField).first, '٢٫٥');
+      await _tap(tester, find.text(s('common.done')));
+      await _tap(tester, find.text(s('pap.save')));
+      expect(_fake.saved![2].marks, 2.5);
+      expect(find.text(s('pap.train')), findsOneWidget);
+    });
+
+    testWidgets('a training session ($lang)', (tester) async {
+      await _show(tester, lang, const SessionScreen(topicId: 't', topicName: 'Forces', kind: 'training'));
+      await _save(tester, 'session_$lang');
+      await tester.enterText(find.byType(TextField), 'a = 4');
+      await tester.pump();
+      await _tap(tester, find.text(s('rev.check')));
+      expect(_fake.answers, ['a = 4']);
+      await _save(tester, 'session_checked_$lang');
+      await _tap(tester, find.text(s('rev.next')));
+      await _tap(tester, find.text(s('tr.dont_know')));
+      expect(_fake.answers.last, '');
+      await _tap(tester, find.text(s('rev.see_result')));
+      expect(find.text(s('tr.done')), findsOneWidget);
+      await _save(tester, 'session_done_$lang');
+    });
+
+    testWidgets('a re-check shows nothing before the end ($lang)', (tester) async {
+      await _show(tester, lang, const SessionScreen(topicId: 't', topicName: 'Forces', kind: 'recheck'));
+      await tester.enterText(find.byType(TextField), 'x');
+      await tester.pump();
+      await _tap(tester, find.text(s('rev.next')));
+      expect(find.text(s('rev.question', {'i': '2', 'n': '2'})), findsOneWidget);
+      expect(find.text('Write the unit too.'), findsNothing);
+      await _tap(tester, find.text(s('tr.dont_know')));
+      expect(find.text(s('tr.recheck_done')), findsOneWidget);
+      expect(find.text('Write the unit too.'), findsNWidgets(2));
+    });
+
+    testWidgets('voice button fits beside the chat box ($lang)', (tester) async {
+      final t = TextEditingController();
+      addTearDown(t.dispose);
+      await _show(tester, lang, Scaffold(
+          body: ChatInput(controller: t, hint: 'hint', busy: false, onSend: () {}, leading: VoiceButton(controller: t))));
+      expect(find.byIcon(Icons.mic_rounded), findsOneWidget);
+    });
+  }
+}

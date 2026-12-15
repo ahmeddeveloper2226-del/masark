@@ -12,7 +12,10 @@ name: masark
 
 services:
   api:
-    build: ./backend
+    build:
+      context: ./backend
+      additional_contexts:
+        dashboard-src: ./dashboard
     image: masark-api:latest
     container_name: masark-api
     ports:

@@ -13,12 +13,13 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.api.routes import (
-    ai, app_config, auth, community, downloads, learning, legal, lecture_study, lectures, notifications, study_plan,
+    academic, ai, app_config, auth, community, downloads, learning, legal, lecture_study, lectures, notifications, study_help, study_plan,
     subjects, users,
 )
 from app.core.config import get_settings
 from app.core.exceptions import MasarkError, masark_error_handler
 from app.core.firebase import init_firebase
+from app.core import dashboard
 from app.core.logging_config import configure_logging
 from app.core.rate_limit import limiter
 from app.jobs.scheduler import start_scheduler, stop_scheduler
@@ -101,6 +102,7 @@ async def health():
 # --- Routers ---
 app.include_router(legal.router)  # public /privacy and /delete-account pages (no prefix)
 app.include_router(downloads.router)  # public /get install links for the QR code (no prefix)
+dashboard.mount(app)  # the parent / teacher web dashboard at /dashboard (no prefix)
 prefix = settings.API_V1_PREFIX
 app.include_router(app_config.router, prefix=prefix)
 app.include_router(auth.router, prefix=prefix)
@@ -112,4 +114,6 @@ app.include_router(study_plan.router, prefix=prefix)
 app.include_router(ai.router, prefix=prefix)
 app.include_router(notifications.router, prefix=prefix)
 app.include_router(learning.router, prefix=prefix)
+app.include_router(academic.router, prefix=prefix)
+app.include_router(study_help.router, prefix=prefix)
 app.include_router(community.router, prefix=prefix)

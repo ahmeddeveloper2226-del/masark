@@ -79,6 +79,13 @@ class Settings(BaseSettings):
     GROQ_MODEL: str = "openai/gpt-oss-20b"
     GROQ_MODEL_PRO: str = "openai/gpt-oss-120b"
 
+    # Reading photos of marked papers, and turning speech into text (both on the same Groq key).
+    # The free Groq plan reads about 100 pages a day in total and 1 page every few seconds.
+    GROQ_VISION_MODEL: str = "qwen/qwen3.8-27b"
+    GROQ_SPEECH_MODEL: str = "whisper-large-v3"
+    PAPERS_PER_DAY: int = 3                    # per student
+    PAPER_MAX_PAGES: int = 4
+
     # --- Rate limiting ---
     RATE_LIMIT_STORAGE_URI: str = "memory://"  # use redis://host:6379 in production
     RATE_LIMIT_DEFAULT: str = "60/minute"

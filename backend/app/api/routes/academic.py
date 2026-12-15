@@ -1,0 +1,187 @@
+"""
+The academic record and who may see it.
+
+  Topics
+    GET    /curriculum/{subject}?text=            the subject's topic tree (+ suggestions for a lesson name)
+    POST   /curriculum/{subject}/topics           {name} a topic of my own
+
+  A student's record. {student} = "me", or a student who gave me access
+    GET    /students/{student}/progress           subjects, lectures done, overdue        (scope progress)
+    GET    /students/{student}/academic           level per subject, weaknesses, results  (scope results)
+    GET    /students/{student}/timeline           results + how weaknesses developed      (scope results)
+    GET    /students/{student}/plan               this week's plan                        (scope plan)
+
+  Access
+    POST   /me/role                               {role: parent | teacher, full_name}  (new accounts only)
+    POST   /me/access/code                        {role, scopes} one-time code for a parent / teacher
+    GET    /me/access                             who can see my data + the visits
+    DELETE /me/access/{uid}                       stop sharing (or stop following)
+    POST   /links                                 {code} a parent / teacher uses a code
+    GET    /links                                 the students I follow
+"""
+from datetime import date
+from typing import Literal
+
+from fastapi import APIRouter, Depends, Query, Request
+from pydantic import BaseModel, Field
+
+from app.core.exceptions import MasarkError, NotFoundError
+from app.core.rate_limit import limiter
+from app.core.security import CurrentUser, get_current_user
+from app.services import academic, access, catch_up, curriculum, points, subject_catalog
+from app.services import firestore_service as db
+from app.services.progress_service import _week_bounds, compute_overall_progress
+from app.services.schedule_service import today_in_tz
+
+router = APIRouter(tags=["academic"])
+
+
+def _lang(uid: str) -> str:
+    return (db.get_user(uid) or {}).get("language", "ar")
+
+
+def _open(user: CurrentUser, student: str, scope: str) -> tuple[str, dict, date, str, bool]:
+    """Check access -> (student uid, their profile, their today, the VIEWER's language, may see answers)."""
+    sid = user.uid if student == "me" else student
+    link = access.require(user.uid, sid, scope)
+    profile = db.get_user(sid) or {}
+    sees_answers = link is None or link["role"] == "teacher"
+    return sid, profile, today_in_tz(profile.get("timezone")), _lang(user.uid), sees_answers
+
+
+# ----------------------------------------------------------------------------- topics
+class TopicBody(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+
+
+def _known_subject(uid: str, slug: str) -> None:
+    if not subject_catalog.get(slug) and not any(e.get("subject_slug") == slug for e in db.list_enrollments(uid)):
+        raise NotFoundError("Subject not found")
+
+
+@router.get("/curriculum/{subject}")
+@limiter.limit("60/minute")
+def topic_tree(subject: str, request: Request, text: str = Query(default="", max_length=120),
+               user: CurrentUser = Depends(get_current_user)):
+    _known_subject(user.uid, subject)
+    return {"subject_slug": subject, "units": curriculum.tree_for(user.uid, subject, _lang(user.uid)),
+            "suggested": curriculum.suggest(subject, text) if text.strip() else [],
+            "max_per_lecture": curriculum.MAX_TOPICS_PER_LECTURE}
+
+
+@router.post("/curriculum/{subject}/topics", status_code=201)
+@limiter.limit("20/minute")
+def add_topic(subject: str, body: TopicBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    _known_subject(user.uid, subject)
+    if len(curriculum.custom_for(user.uid, subject)) >= 60:
+        raise MasarkError("That's a lot of topics for one subject.", status_code=422)
+    return curriculum.add_custom(user.uid, subject, body.name)
+
+
+# ----------------------------------------------------------------------------- the record
+@router.get("/students/{student}/progress")
+@limiter.limit("60/minute")
+def student_progress(student: str, request: Request, user: CurrentUser = Depends(get_current_user)):
+    sid, profile, today, _, _ = _open(user, student, "progress")
+    return {"name": points.public_name(profile), "grade": points.grade_key(profile),
+            "progress": compute_overall_progress(sid), "behind": catch_up.status(sid, today)}
+
+
+@router.get("/students/{student}/academic")
+@limiter.limit("60/minute")
+def student_academic(student: str, request: Request, user: CurrentUser = Depends(get_current_user)):
+    sid, _, _, lang, answers = _open(user, student, "results")
+    return academic.profile(sid, lang, answers=answers)
+
+
+@router.get("/students/{student}/timeline")
+@limiter.limit("60/minute")
+def student_timeline(student: str, request: Request, limit: int = Query(default=40, ge=1, le=100),
+                     user: CurrentUser = Depends(get_current_user)):
+    sid = user.uid if student == "me" else student
+    link = access.require(user.uid, sid, "results")
+    return academic.timeline(sid, _lang(user.uid), limit, lectures=link is None or "progress" in link["scopes"])
+
+
+@router.get("/students/{student}/plan")
+@limiter.limit("60/minute")
+def student_plan(student: str, request: Request, user: CurrentUser = Depends(get_current_user)):
+    sid, _, today, _, _ = _open(user, student, "plan")
+    start, end = _week_bounds(today)
+    plan = db.get_study_plan(sid, start.isoformat())
+    keep = ("id", "day", "subject_slug", "subject_name", "lecture_title", "kind", "estimated_minutes", "is_done", "reason", "topic_id")
+    return {"week_start": start.isoformat(), "week_end": end.isoformat(), "today": today.isoformat(),
+            "has_plan": bool(plan), "tasks": [{k: t.get(k) for k in keep} for t in (plan or {}).get("tasks", [])]}
+
+
+# ----------------------------------------------------------------------------- access
+class RoleBody(BaseModel):
+    role: Literal["parent", "teacher"]
+    full_name: str = Field(min_length=2, max_length=80)
+
+
+class CodeBody(BaseModel):
+    role: Literal["parent", "teacher"]
+    scopes: list[Literal["progress", "results", "plan"]] = Field(default=["progress", "results", "plan"], min_length=1)
+
+
+class UseCodeBody(BaseModel):
+    code: str = Field(min_length=8, max_length=20)
+
+
+def _viewer_name(uid: str) -> str:
+    return str((db.get_user(uid) or {}).get("full_name") or "") or "—"
+
+
+@router.post("/me/role")
+@limiter.limit("10/minute")
+def choose_role(body: RoleBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    access.choose_role(user.uid, body.role, body.full_name)
+    return {"role": body.role}
+
+
+@router.post("/me/access/code", status_code=201)
+@limiter.limit("10/minute")
+def make_code(body: CodeBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    profile = db.get_user(user.uid) or {}
+    if access.role_of(profile) != "student" or not profile.get("onboarding_completed"):
+        raise MasarkError("Only student accounts share their data.", status_code=403)
+    return access.create_code(user.uid, body.role, body.scopes)
+
+
+@router.get("/me/access")
+@limiter.limit("60/minute")
+def my_access(request: Request, user: CurrentUser = Depends(get_current_user)):
+    links = access.links_of_student(user.uid)
+    names = {l["viewer"]: _viewer_name(l["viewer"]) for l in links}
+    visits = access.history(user.uid)
+    return {
+        "people": [{"uid": l["viewer"], "name": names[l["viewer"]], "role": l["role"], "scopes": l["scopes"],
+                    "since": l["created_at"]} for l in links],
+        "visits": [{"name": names.get(v["actor"]) or _viewer_name(v["actor"]), "action": v["action"], "at": v["at"],
+                    "times": v.get("times", 1)} for v in visits],
+    }
+
+
+@router.delete("/me/access/{other_uid}")
+@limiter.limit("20/minute")
+def stop_access(other_uid: str, request: Request, user: CurrentUser = Depends(get_current_user)):
+    access.end_link(user.uid, other_uid)
+    return {"detail": "ended"}
+
+
+@router.post("/links", status_code=201)
+@limiter.limit("6/minute")
+def use_code(body: UseCodeBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    return access.use_code(user.uid, body.code)
+
+
+@router.get("/links")
+@limiter.limit("60/minute")
+def my_students(request: Request, user: CurrentUser = Depends(get_current_user)):
+    out = []
+    for l in access.links_of_viewer(user.uid):
+        p = db.get_user(l["student"]) or {}
+        out.append({"uid": l["student"], "name": points.public_name(p), "photo_url": p.get("photo_url"),
+                    "grade": points.grade_key(p), "scopes": l["scopes"], "since": l["created_at"]})
+    return sorted(out, key=lambda s: s["name"])

@@ -1,0 +1,200 @@
+"""
+Phase 1, student intelligence.
+
+  Homework
+    GET    /students/{student}/homework           every homework with its status     (scope progress)
+  Voice
+    POST   /speech                                recording -> text (the recording is not kept)
+  Marked papers. {student} = "me", or a student who lets this TEACHER see results
+    POST   /papers                                photos + subject -> is read in the background
+    GET    /students/{student}/papers             the papers
+    GET    /students/{student}/papers/{id}        one paper, question by question
+    GET    /students/{student}/papers/{id}/photos/{n}
+    PUT    /students/{student}/papers/{id}        checked and corrected by a person -> into the record
+    POST   /papers/{id}/retry                     read it again after a failure
+    DELETE /papers/{id}
+  Training
+    GET    /training                              what to work on: due re-checks, weak topics, sessions
+    POST   /training                              {topic_id, kind: training | recheck}
+    GET    /training/{id}
+    POST   /training/{id}/answer                  {index, answer, spoken}
+"""
+from datetime import date
+from typing import Literal
+
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+
+from app.core.exceptions import MasarkError, NotFoundError
+from app.core.rate_limit import limiter
+from app.core.security import CurrentUser, get_current_user
+from app.services import access, homework, papers, speech, training
+from app.services import firestore_service as db
+from app.services.schedule_service import today_in_tz
+
+router = APIRouter(tags=["study help"])
+
+
+def _me(uid: str) -> tuple[date, str]:
+    profile = db.get_user(uid) or {}
+    return today_in_tz(profile.get("timezone")), profile.get("language", "ar")
+
+
+# ----------------------------------------------------------------------------- homework
+@router.get("/students/{student}/homework")
+@limiter.limit("60/minute")
+def student_homework(student: str, request: Request, user: CurrentUser = Depends(get_current_user)):
+    sid = user.uid if student == "me" else student
+    link = access.require(user.uid, sid, "progress")
+    return homework.overview(sid, _me(sid)[0], _me(user.uid)[1], scores=link is None or "results" in link["scopes"])
+
+
+# ----------------------------------------------------------------------------- voice
+@router.post("/speech")
+@limiter.limit("20/minute")
+async def speech_to_text(request: Request, file: UploadFile = File(...), language: str = Form(default=""),
+                         hint: str = Form(default="", max_length=200), user: CurrentUser = Depends(get_current_user)):
+    data = await file.read(speech.MAX_BYTES + 1)
+    return {"text": await run_in_threadpool(speech.transcribe, data, file.filename or "", language=language, hint=hint)}
+
+
+# ----------------------------------------------------------------------------- papers
+class PaperItem(BaseModel):
+    key: str | None = Field(None, max_length=20)
+    number: str | None = Field(None, max_length=12)
+    question: str = Field(min_length=1, max_length=600)
+    answer: str = Field("", max_length=1500)
+    marks: float = Field(ge=0, le=1000)
+    max_marks: float = Field(gt=0, le=1000)
+    topic_ids: list[str] = Field(default_factory=list, max_length=3)
+    mistake: Literal["concept", "calculation", "incomplete", "unit", "reading", "blank", "other"] | None = None
+
+
+class PaperBody(BaseModel):
+    title: str | None = Field(None, max_length=120)
+    items: list[PaperItem] = Field(min_length=1, max_length=papers.MAX_ITEMS)
+
+
+def _paper_owner(user: CurrentUser, student: str) -> tuple[str, str]:
+    """-> (student uid, "student" | "teacher"). Photos show a student's handwriting: never for parents."""
+    if student in ("me", user.uid):
+        return user.uid, "student"
+    link = access.require(user.uid, student, "results")
+    if link["role"] != "teacher":
+        raise NotFoundError("Student not found")
+    return student, "teacher"
+
+
+@router.post("/papers", status_code=201)
+@limiter.limit("6/minute")
+async def add_paper(request: Request, photos: list[UploadFile] = File(...), enrollment_id: str = Form(...),
+                    kind: Literal["exam", "homework"] = Form("exam"), title: str = Form("", max_length=120),
+                    lecture_id: str = Form(""), at: date | None = Form(None),
+                    user: CurrentUser = Depends(get_current_user)):
+    data = [await p.read(papers.MAX_PHOTO_BYTES + 1) for p in photos[:20]]
+
+    def work() -> dict:
+        today, lang = _me(user.uid)
+        enrollment = db.get_enrollment(user.uid, enrollment_id)
+        if not enrollment:
+            raise NotFoundError("Subject not found")
+        lecture = db.get_lecture(user.uid, enrollment_id, lecture_id) if lecture_id else None
+        if lecture_id and not lecture:
+            raise NotFoundError("Lecture not found")
+        paper = papers.create(user.uid, kind=kind, title=title, enrollment={**enrollment, "id": enrollment_id},
+                              lecture={**lecture, "id": lecture_id} if lecture else None, at=at or today, photos=data,
+                              today=today)
+        return papers.view(user.uid, paper, lang)
+    return await run_in_threadpool(work)
+
+
+@router.get("/students/{student}/papers")
+@limiter.limit("60/minute")
+def list_papers(student: str, request: Request, user: CurrentUser = Depends(get_current_user)):
+    sid, _ = _paper_owner(user, student)
+    return papers.listing(sid, _me(user.uid)[1])
+
+
+@router.get("/students/{student}/papers/{paper_id}")
+@limiter.limit("60/minute")
+def get_paper(student: str, paper_id: str, request: Request, user: CurrentUser = Depends(get_current_user)):
+    sid, _ = _paper_owner(user, student)
+    return papers.view(sid, papers.get(sid, paper_id), _me(user.uid)[1])
+
+
+@router.get("/students/{student}/papers/{paper_id}/photos/{n}")
+@limiter.limit("120/minute")
+def paper_photo(student: str, paper_id: str, n: int, request: Request, user: CurrentUser = Depends(get_current_user)):
+    sid, _ = _paper_owner(user, student)
+    paper = papers.get(sid, paper_id)
+    path = papers.photo(paper_id, n)
+    if not 0 <= n < int(paper["pages"]) or not path.exists():
+        raise NotFoundError("Photo not found")
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
+
+
+@router.put("/students/{student}/papers/{paper_id}")
+@limiter.limit("20/minute")
+def confirm_paper(student: str, paper_id: str, body: PaperBody, request: Request,
+                  user: CurrentUser = Depends(get_current_user)):
+    sid, by = _paper_owner(user, student)
+    paper = papers.confirm(sid, paper_id, items=[i.model_dump() for i in body.items], title=body.title, by=by)
+    if by == "teacher":
+        access.log(sid, user.uid, "confirmed:paper")
+    return papers.view(sid, paper, _me(user.uid)[1])
+
+
+@router.post("/papers/{paper_id}/retry")
+@limiter.limit("3/minute")
+def retry_paper(paper_id: str, request: Request, user: CurrentUser = Depends(get_current_user)):
+    return papers.view(user.uid, papers.retry(user.uid, paper_id), _me(user.uid)[1])
+
+
+@router.delete("/papers/{paper_id}")
+@limiter.limit("20/minute")
+def delete_paper(paper_id: str, request: Request, user: CurrentUser = Depends(get_current_user)):
+    papers.delete(user.uid, paper_id)
+    return {"detail": "deleted"}
+
+
+# ----------------------------------------------------------------------------- training
+class StartBody(BaseModel):
+    topic_id: str = Field(min_length=3, max_length=120)
+    kind: Literal["training", "recheck"] = "training"
+
+
+class AnswerBody(BaseModel):
+    index: int = Field(ge=0, le=20)
+    answer: str = Field("", max_length=2000)  # empty = "I don't know"
+    spoken: bool = False
+
+
+@router.get("/training")
+@limiter.limit("60/minute")
+def training_agenda(request: Request, user: CurrentUser = Depends(get_current_user)):
+    today, lang = _me(user.uid)
+    return training.agenda(user.uid, today, lang)
+
+
+@router.post("/training", status_code=201)
+@limiter.limit("6/minute")
+def start_training(body: StartBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    today, lang = _me(user.uid)
+    if "/" in body.topic_id:
+        raise MasarkError("Unknown topic.", status_code=422)
+    return training.start(user.uid, body.topic_id, body.kind, today, lang)
+
+
+@router.get("/training/{session_id}")
+@limiter.limit("60/minute")
+def get_training(session_id: str, request: Request, user: CurrentUser = Depends(get_current_user)):
+    return training.view(training.load(user.uid, session_id), _me(user.uid)[1])
+
+
+@router.post("/training/{session_id}/answer")
+@limiter.limit("20/minute")
+def answer_training(session_id: str, body: AnswerBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    today, lang = _me(user.uid)
+    return training.answer(user.uid, session_id, body.index, body.answer, body.spoken, today, lang)

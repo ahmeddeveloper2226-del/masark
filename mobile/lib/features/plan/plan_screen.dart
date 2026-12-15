@@ -9,6 +9,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/utils/dates.dart';
 import '../../data/models/models.dart';
 import '../../state/providers.dart';
+import '../../state/study_help_providers.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/check_circle.dart';
@@ -19,6 +20,8 @@ import '../../widgets/subject_group.dart';
 import '../../widgets/masark_chip.dart';
 import '../../widgets/sheet.dart';
 import '../../widgets/skeleton_box.dart';
+import '../training/session_screen.dart';
+import '../training/training_screen.dart';
 
 /// This week's study plan. The schedule is computed by the backend's planner engine from the
 /// student's real lectures; the AI only writes the (fact-checked) summary and day tips.
@@ -258,7 +261,27 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     final dayTasks = plan.tasksOn(selected);
     final note = plan.dayNotes[selected]?.of(lang) ?? '';
 
+    final changes = ref.watch(planChangesProvider).valueOrNull ?? 0;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (changes > 0)
+        Padding(
+          padding: const EdgeInsets.only(bottom: Sp.s3),
+          child: GlassCard(
+            padding: const EdgeInsets.all(Sp.s4),
+            onTap: _openRegenerate,
+            child: Row(children: [
+              Icon(Icons.trending_down_rounded, color: c.bad),
+              const SizedBox(width: Sp.s3),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(s('plan.changes', {'n': '$changes'}), style: T.body(context).copyWith(fontWeight: FontWeight.w700)),
+                  Text(s('plan.changes_go'),
+                      style: T.small(context).copyWith(color: c.accentStrong, fontWeight: FontWeight.w800)),
+                ]),
+              ),
+            ]),
+          ),
+        ),
       // summary
       GlassCard(
         gradient: c.gradientBrand,
@@ -537,18 +560,24 @@ class _PlanTaskTile extends StatelessWidget {
     final reason = task.reason;
     final bad = reason == 'overdue' || reason == 'late';
     return InkWell(
-      onTap: onToggle,
+      // a training session opens (finishing it ticks it here); the circle still ticks by hand
+      onTap: task.isPractice && !done
+          ? () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => task.kind == 'training'
+                  ? SessionScreen(topicId: task.topicId!, topicName: task.lectureTitle ?? task.subjectName, kind: 'training')
+                  : const TrainingScreen()))
+          : onToggle,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Sp.s4, vertical: Sp.s3),
         child: Row(children: [
-          CheckCircle(done: done),
+          task.isPractice ? GestureDetector(onTap: onToggle, child: CheckCircle(done: done)) : CheckCircle(done: done),
           const SizedBox(width: Sp.s3),
           Expanded(
             child: Opacity(
               opacity: done ? 0.55 : 1,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Wrap(spacing: 6, runSpacing: 4, children: [
-                  TagPill(text: s(task.isWatch ? 'plan.task_watch' : 'plan.task_homework')),
+                  TagPill(text: s(task.isPractice ? 'plan.task_${task.kind}' : (task.isWatch ? 'plan.task_watch' : 'plan.task_homework'))),
                   if (reason != null)
                     TagPill(
                       text: s('plan.reason.$reason'),

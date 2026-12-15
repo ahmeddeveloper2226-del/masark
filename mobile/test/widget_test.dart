@@ -1,6 +1,7 @@
 // Pure-Dart unit tests (no Firebase, no emulator). Run:  flutter test
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masark/core/api/offline_store.dart';
+import 'package:masark/data/models/academic.dart';
 import 'package:masark/data/models/social.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:masark/core/l10n/string_data.dart';
@@ -10,9 +11,46 @@ import 'package:masark/core/utils/dates.dart';
 import 'package:masark/core/utils/version.dart';
 import 'package:masark/data/models/models.dart';
 import 'package:masark/features/home/insights.dart';
+import 'package:masark/features/subjects/topic_picker.dart';
 import 'package:masark/widgets/subject_group.dart';
 
 void main() {
+  group('academic record', () {
+    test('every status, kind and source the server can send has a name', () {
+      for (final k in [
+        for (final x in ['recurring', 'weak', 'improving', 'ok', 'resolved', 'strong']) 'aca.st_$x',
+        for (final x in ['understanding_test', 'review', 'practice', 'exam', 'homework', 'reassessment', 'training'])
+          'aca.kind_$x',
+        for (final x in ['masark_test', 'masark_review', 'masark_practice', 'student_upload', 'self_rating', 'teacher',
+          'sahahly']) 'aca.src_$x',
+        for (final x in ['progress', 'results', 'plan']) 'acc.scope_$x',
+        'acc.act_linked', 'acc.act_ended',
+      ]) {
+        expect(kEnglish.containsKey(k), true, reason: k);
+      }
+    });
+
+    test('profile parsing', () {
+      final p = AcademicProfile.fromJson({
+        'subjects': [{'subject_name': 'Physics', 'level': 0.42, 'topics': 3, 'needs_work': 1}],
+        'needs_work': [{'topic_id': 'a', 'name': 'Ohm', 'status': 'weak', 'estimate': 0.4, 'count': 3,
+          'history': [{'status': 'weak', 'estimate': 0.4, 'at': '2026-12-01T10:00:00+00:00'}]}],
+        'recent': [
+          {'id': '1', 'kind': 'exam', 'source': 'teacher', 'title': 'P1', 'marks': 7, 'max_marks': 10, 'score': 0.7},
+          {'id': '2', 'kind': 'review', 'source': 'masark_review', 'title': 'L1', 'score': 0.5},
+        ],
+      });
+      expect(p.needsWork.single.history.single.status, 'weak');
+      expect(p.recent.map((r) => r.result), ['7/10', '50%']);
+      expect(AcademicProfile.fromJson(const {}).isEmpty, true);
+    });
+
+    test('topic search treats alef and ta marbuta variants as the same letter', () {
+      expect(foldForSearch('الأُسس'), foldForSearch('الاسس'));
+      expect(foldForSearch('الدائرة'), foldForSearch('الدائره'));
+    });
+  });
+
   group('translations', () {
     test('Arabic and English have exactly the same keys', () {
       expect(kArabic.keys.toSet(), kEnglish.keys.toSet());

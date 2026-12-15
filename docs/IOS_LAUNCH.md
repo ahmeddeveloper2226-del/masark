@@ -107,8 +107,9 @@ Each new upload needs a higher build number: raise `version:` in `mobile/pubspec
 
 ## Backend (needed for both stores)
 
-The app talks to `API_BASE_URL`. During development that is your PC (`http://192.168.1.7:8001`);
-for the stores it must be a public **https** address:
+The app talks to `API_BASE_URL`, by default the public **https** address `https://masark.weghtk.dpdns.org/api/v1`
+(the backend on the owner's PC through a Cloudflare tunnel, see `docs/INTERNET_AND_QR_HANDOFF.md`).
+To move it to a dedicated server later:
 1. Run the same Docker setup (`docker compose up -d --build`) on a server (any VPS).
 2. Point a domain at it and put HTTPS in front (Caddy or nginx + Let's Encrypt), forwarding to port 8001.
 3. Copy `backend/.env` and `backend/secrets/` to the server (never commit them).

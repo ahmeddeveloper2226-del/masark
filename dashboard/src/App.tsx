@@ -1,0 +1,243 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ApiError, client, type Api, type Session, type Student } from "./api";
+import { auth, type Account } from "./auth";
+import { gradeName, translator, type Key, type Lang, type T } from "./i18n";
+import { StudentPage } from "./StudentPage";
+import { ErrorBox, Loading } from "./ui";
+
+const savedLang = (): Lang => (localStorage.getItem("lang") === "en" ? "en" : "ar");
+
+/** The open student lives in the address (#/s/<uid>), so refresh and the back button work. */
+function useRoute(): [string | null, (uid: string | null) => void] {
+  const read = () => /^#\/s\/(.+)$/.exec(location.hash)?.[1] ?? null;
+  const [uid, setUid] = useState(read);
+  useEffect(() => {
+    const on = () => { setUid(read()); window.scrollTo(0, 0); };
+    addEventListener("hashchange", on);
+    return () => removeEventListener("hashchange", on);
+  }, []);
+  return [uid && decodeURIComponent(uid), (v) => { location.hash = v ? `/s/${encodeURIComponent(v)}` : "/"; }];
+}
+
+export function App() {
+  const [lang, setLang] = useState<Lang>(savedLang);
+  const [account, setAccount] = useState<Account | null | undefined>(undefined);
+  const t = useMemo(() => translator(lang), [lang]);
+  useEffect(() => auth.watch(setAccount), []);
+  useEffect(() => {
+    localStorage.setItem("lang", lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.title = lang === "ar" ? "مسارك | لوحة المتابعة" : "Masark | Dashboard";
+  }, [lang]);
+
+  const toggle = <button className="link" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>{lang === "ar" ? "English" : "العربية"}</button>;
+  if (account === undefined) return <Loading t={t} />;
+  if (!account) return <SignIn t={t} toggle={toggle} />;
+  return <SignedIn key={account.uid} account={account} t={t} lang={lang} toggle={toggle} />;
+}
+
+// ---------------------------------------------------------------- sign in
+const AUTH_ERRORS: Record<string, Key> = {
+  "auth/invalid-credential": "err_login", "auth/wrong-password": "err_login", "auth/user-not-found": "err_login",
+  "auth/email-already-in-use": "err_exists", "auth/weak-password": "err_weak", "auth/invalid-email": "err_email",
+  "auth/unauthorized-domain": "err_google", "auth/operation-not-allowed": "err_google", "auth/popup-blocked": "err_google",
+  "auth/too-many-requests": "err_many", "auth/network-request-failed": "err_net",
+};
+
+function SignIn({ t, toggle }: { t: T; toggle: React.ReactNode }) {
+  const [creating, setCreating] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const run = async (fn: () => Promise<unknown>, done?: string) => {
+    setBusy(true);
+    setNote(null);
+    try {
+      await fn();
+      if (done) setNote({ text: done, bad: false });
+    } catch (e) {
+      const code = (e as { code?: string }).code ?? "";
+      if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request")
+        setNote({ text: t(AUTH_ERRORS[code] ?? "err_any"), bad: true });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const forgot = () => email.trim()
+    ? run(() => auth.reset(email.trim()).catch((e) => { if (e?.code !== "auth/user-not-found") throw e; }), t("reset_sent"))
+    : setNote({ text: t("need_email"), bad: true });
+
+  return (
+    <div className="door">
+      <section className="door-brand">
+        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" width="72" height="72" />
+        <h1>{t("app")}</h1>
+        <p className="lead">{t("tagline")}</p>
+        <p>{t("intro")}</p>
+      </section>
+      <main className="door-form">
+        <div className="end">{toggle}</div>
+        <form onSubmit={(e) => {
+          e.preventDefault();
+          run(() => (creating ? auth.signUp : auth.signIn)(email.trim(), password));
+        }}>
+          <h2>{t(creating ? "sign_up" : "sign_in")}</h2>
+          <label>{t("email")}<input dir="ltr" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+          <label>{t("password")}<input dir="ltr" type="password" required minLength={6} autoComplete={creating ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+          {note && <p role="status" className={note.bad ? "note bad" : "note"}>{note.text}</p>}
+          <button className="btn" disabled={busy}>{t(creating ? "sign_up" : "sign_in")}</button>
+          <button type="button" className="btn ghost" disabled={busy} onClick={() => run(auth.google)}>{t("google")}</button>
+          <div className="row between">
+            <button type="button" className="link" onClick={() => { setCreating(!creating); setNote(null); }}>{t(creating ? "to_sign_in" : "to_sign_up")}</button>
+            {!creating && <button type="button" className="link" onClick={forgot}>{t("forgot")}</button>}
+          </div>
+        </form>
+        <a className="link small" href="/privacy">{t("privacy")}</a>
+      </main>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- signed in
+function SignedIn({ account, t, lang, toggle }: { account: Account; t: T; lang: Lang; toggle: React.ReactNode }) {
+  const api = useMemo(() => client(account), [account]);
+  const [session, setSession] = useState<Session | null>(null);
+  const [synced, setSynced] = useState<Lang | null>(null); // the language the server answers in
+  const [error, setError] = useState<ApiError | null>(null);
+
+  const load = useCallback(() => {
+    setError(null);
+    api.session().then((s) => { setSession(s); setSynced(s.language); }, setError);
+  }, [api]);
+  useEffect(load, [load]);
+
+  const viewer = session?.role === "parent" || session?.role === "teacher";
+  useEffect(() => { // topic and subject names come from the server in this language
+    if (viewer && synced !== lang) api.setLanguage(lang).then(() => setSynced(lang), () => setSynced(lang));
+  }, [api, lang, synced, viewer]);
+
+  const bar = (
+    <header className="bar">
+      <a className="brand" href="#/"><img src={`${import.meta.env.BASE_URL}logo.png`} alt="" width="32" height="32" />{t("app")}</a>
+      <span className="grow" />
+      {toggle}
+      <button className="link" onClick={() => { location.hash = "/"; auth.signOut(); }}>{t("sign_out")}</button>
+    </header>
+  );
+  if (error) return <>{bar}<main className="page"><ErrorBox t={t} error={error} retry={load} /></main></>;
+  if (!session) return <Loading t={t} />;
+  if (session.role === "student" || session.onboarding_completed)
+    return <>{bar}<main className="page narrow"><h1>{t("student_title")}</h1><p className="muted">{t("student_text")}</p></main></>;
+  if (!viewer) return <>{bar}<ChooseRole api={api} t={t} name={session.name ?? account.name ?? ""} done={load} /></>;
+  if (synced !== lang) return <>{bar}<Loading t={t} /></>;
+  return <>{bar}<Home key={lang} api={api} t={t} lang={lang} teacher={session.role === "teacher"} /></>;
+}
+
+function ChooseRole({ api, t, name, done }: { api: Api; t: T; name: string; done: () => void }) {
+  const [role, setRole] = useState<"parent" | "teacher">("parent");
+  const [fullName, setFullName] = useState(name);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
+  return (
+    <main className="page narrow">
+      <form onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setError(null);
+        try { await api.setRole(role, fullName.trim()); done(); } catch (x) { setError(x as ApiError); } finally { setBusy(false); }
+      }}>
+        <h1>{t("who")}</h1>
+        <fieldset className="choices">
+          <legend className="sr">{t("who")}</legend>
+          {(["parent", "teacher"] as const).map((r) => (
+            <label key={r} className="choice">
+              <input type="radio" name="role" checked={role === r} onChange={() => setRole(r)} />
+              <span><b>{t(r)}</b><small>{t(`${r}_note`)}</small></span>
+            </label>
+          ))}
+        </fieldset>
+        <p className="muted small">{t("who_note")}</p>
+        <label>{t("your_name")}<input required minLength={2} maxLength={80} autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} /></label>
+        {error && <p role="status" className="note bad">{t(error.status === 0 ? "err_net" : "err_any")}</p>}
+        <button className="btn" disabled={busy}>{t("continue")}</button>
+      </form>
+    </main>
+  );
+}
+
+// ---------------------------------------------------------------- students
+function Home({ api, t, lang, teacher }: { api: Api; t: T; lang: Lang; teacher: boolean }) {
+  const [open, setOpen] = useRoute();
+  const [students, setStudents] = useState<Student[] | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
+  const load = useCallback(() => {
+    setError(null);
+    return api.students().then(setStudents, setError);
+  }, [api]);
+  useEffect(() => { load(); }, [load]);
+
+  if (error) return <main className="page"><ErrorBox t={t} error={error} retry={load} /></main>;
+  if (!students) return <Loading t={t} />;
+  const student = students.find((s) => s.uid === open);
+  if (open && student)
+    return <StudentPage key={open} api={api} t={t} lang={lang} student={student} teacher={teacher}
+      back={() => setOpen(null)} left={() => { setOpen(null); load(); }} />;
+
+  return (
+    <main className="page">
+      <h1>{t("students")}</h1>
+      <AddStudent api={api} t={t} added={(uid) => load().then(() => setOpen(uid))} />
+      {students.length === 0
+        ? <section className="empty"><h2>{t("no_students")}</h2><p className="muted">{t("no_students_text")}</p></section>
+        : <ul className="people">
+            {students.map((s) => (
+              <li key={s.uid}>
+                <a href={`#/s/${encodeURIComponent(s.uid)}`}>
+                  <span className="avatar" aria-hidden>{s.name.slice(0, 1).toUpperCase()}</span>
+                  <span className="grow"><b><bdi>{s.name}</bdi></b><small>{gradeName(s.grade, lang, t)}</small></span>
+                  <span className="chev" aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>}
+      <p className="foot">
+        <a className="link small" href="/privacy">{t("privacy")}</a>
+        <button className="link small danger" onClick={async () => {
+          if (!confirm(t("delete_q"))) return;
+          try { await api.deleteAccount(); await auth.signOut(); } catch { alert(t("err_any")); }
+        }}>{t("delete")}</button>
+      </p>
+    </main>
+  );
+}
+
+function AddStudent({ api, t, added }: { api: Api; t: T; added: (uid: string) => void }) {
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<Key | null>(null);
+  return (
+    <form className="add" onSubmit={async (e) => {
+      e.preventDefault();
+      setBusy(true);
+      setError(null);
+      try {
+        const r = await api.useCode(code.trim());
+        setCode("");
+        added(r.student);
+      } catch (x) {
+        const s = (x as ApiError).status;
+        setError(s === 0 ? "err_net" : s === 422 ? "err_code" : s === 429 ? "err_many" : "err_any");
+      } finally { setBusy(false); }
+    }}>
+      <label>{t("add")}
+        <input dir="ltr" className="code" required minLength={8} maxLength={12} autoComplete="off" autoCapitalize="characters"
+          spellCheck={false} placeholder="ABCD2345" value={code} onChange={(e) => setCode(e.target.value)} />
+      </label>
+      <button className="btn" disabled={busy}>{t("add_btn")}</button>
+      {error && <p role="status" className="note bad">{t(error)}</p>}
+    </form>
+  );
+}

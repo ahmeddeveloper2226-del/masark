@@ -4,6 +4,18 @@ import '../core/api/api_client.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/tokens.dart';
 
+final _strong = RegExp(r'[A-Za-z\u0600-\u06FF]');
+
+/// The direction of a piece of content (a question, an answer), whatever language the app is in:
+/// an English question inside the Arabic app keeps its punctuation in the right place.
+TextDirection directionOf(String text, BuildContext context) {
+  final first = _strong.firstMatch(text)?.group(0);
+  if (first == null) return Directionality.of(context);
+  // a formula ("a = F/m") says nothing about the language: look for a whole word first
+  final word = RegExp(r'[A-Za-z]{3,}|[\u0600-\u06FF]{2,}').firstMatch(text)?.group(0) ?? first;
+  return word.codeUnitAt(0) >= 0x600 ? TextDirection.rtl : TextDirection.ltr;
+}
+
 /// AI text formatter (port of the website's renderRich): "## heading", "- bullet", **bold**.
 /// Plain Text widgets only, so model output can never inject anything.
 class RichAiText extends StatelessWidget {
@@ -163,6 +175,7 @@ class ChatInput extends StatelessWidget {
   final bool busy;
   final VoidCallback onSend;
   final int maxLength;
+  final Widget? leading; // e.g. the voice button
   const ChatInput({
     super.key,
     required this.controller,
@@ -170,12 +183,14 @@ class ChatInput extends StatelessWidget {
     required this.busy,
     required this.onSend,
     this.maxLength = 2000,
+    this.leading,
   });
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
     return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+      if (leading != null) ...[leading!, const SizedBox(width: Sp.s2)],
       Expanded(
         child: TextField(
           controller: controller,

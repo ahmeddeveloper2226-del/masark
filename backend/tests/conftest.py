@@ -17,15 +17,23 @@ def _clear_settings_cache():
     get_settings.cache_clear()
 
 @pytest.fixture(autouse=True)
+def _no_real_database(monkeypatch):
+    """Tests must never reach the real Firestore, even when the service-account key is on this PC."""
+    def blocked(*a, **k):
+        raise RuntimeError("a test tried to use the real Firestore")
+    from app.core import firebase
+    from app.services import firestore_service
+    monkeypatch.setattr(firebase, "get_db", blocked)
+    monkeypatch.setattr(firestore_service, "get_db", blocked)
+    monkeypatch.setattr(firestore_service, "get_user", lambda uid: {})  # tests with a profile override this
+
+
+@pytest.fixture(autouse=True)
 def _memory_store(monkeypatch, tmp_path):
-    """New features keep their data in an in-memory store and files in a temp folder."""
+    """The newer features keep their data in an in-memory store and files in a temp folder."""
     from app.services import docstore, points
     mem = docstore.MemoryStore()
-    for mod in ("points", "reviews", "weak_spots", "catch_up", "community", "file_store", "moderation"):
-        m = __import__(f"app.services.{mod}", fromlist=["store"])
-        if hasattr(m, "store"):
-            monkeypatch.setattr(m, "store", mem)
-    monkeypatch.setattr(docstore, "store", mem)
+    monkeypatch.setattr(docstore.store, "backend", mem)
     monkeypatch.setenv("UPLOAD_DIR", str(tmp_path / "uploads"))
     points._cache.clear()
     yield mem

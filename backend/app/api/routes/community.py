@@ -29,7 +29,7 @@ from pydantic import BaseModel, Field
 from app.core.exceptions import NotFoundError
 from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
-from app.services import community, file_store, moderation, points, subject_catalog
+from app.services import access, community, file_store, moderation, points, subject_catalog
 from app.services import firestore_service as db
 from app.services.schedule_service import today_in_tz
 
@@ -38,6 +38,8 @@ router = APIRouter(prefix="/community", tags=["community"])
 
 def _ctx(uid: str) -> tuple[dict, str, str, date]:
     profile = db.get_user(uid) or {}
+    if access.role_of(profile) != "student":
+        raise NotFoundError("The community is for students")
     return profile, points.grade_key(profile), profile.get("language", "ar"), today_in_tz(profile.get("timezone"))
 
 

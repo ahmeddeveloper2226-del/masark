@@ -11,7 +11,7 @@ from app.models.lecture import (
 )
 from app.models.subject import PendingSlot
 from app.services import firestore_service as db
-from app.services import lecture_service, plan_sync, points, reviews
+from app.services import academic, lecture_service, plan_sync, points, reviews
 from app.services.progress_service import build_home_calendar, compute_overall_progress
 from app.services.schedule_service import build_today, pending_slots, to_lecture_out, today_in_tz
 
@@ -82,15 +82,20 @@ def update_lecture(
     changes = payload.model_dump(exclude_unset=True)
     if "title" in changes and not (changes["title"] or "").strip():
         changes["title"] = None  # clearing the title falls back to "Lecture N"
+    if "topic_ids" in changes:
+        changes.update(lecture_service.topic_fields(user.uid, changes["topic_ids"]))
     update = lecture_service.apply_update(current, changes)
     if update:
         db.update_lecture(user.uid, enrollment_id, lecture_id, update)
     lecture_service.recount_subject(user.uid, enrollment_id)
     profile, today = _profile_today(user.uid)
     reviews.after_update(user.uid, enrollment_id, current, update, today)  # points + spaced review
+    if "topic_ids" in changes or "title" in changes:
+        # earlier answers about this lecture follow it to its (new) topics
+        academic.safely(academic.retag_lecture, user.uid, {**current, **update})
     # ticking a lecture also ticks the matching task of this week's AI plan
     for field, kind in (("watch_done", "watch"), ("homework_done", "homework")):
-        if field in update and field in changes:
+        if field in update and (field in changes or "homework_status" in changes):
             plan_sync.mark_plan_tasks(user.uid, profile.get("timezone"), enrollment_id, lecture_id,
                                       kind, bool(update[field]), today)
     raws = db.list_lectures(user.uid, enrollment_id)
@@ -109,6 +114,7 @@ def delete_lecture(
     if not db.get_lecture(user.uid, enrollment_id, lecture_id):
         raise NotFoundError("Lecture not found")
     db.delete_lecture(user.uid, enrollment_id, lecture_id)
+    academic.forget_lectures(user.uid, lecture_id=lecture_id)
     lecture_service.recount_subject(user.uid, enrollment_id)
     points.revoke(user.uid, f"lecture:{lecture_id}")
     return {"detail": "deleted"}

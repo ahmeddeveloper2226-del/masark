@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, Request
 
+from app.core.exceptions import MasarkError
 from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
 from app.models.user import OnboardingRequest, UserProfile, UserProfileUpdate
 from app.services import firestore_service as db
-from app.services import community, moderation, notification_service, points, reminders
+from app.services import access, community, moderation, notification_service, papers, points, reminders
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -55,6 +56,10 @@ def complete_onboarding(
     data["schema_version"] = 2
     data["email"] = user.email
     existing = db.get_user(user.uid) or {}
+    if access.role_of(existing) != "student":
+        raise MasarkError("This is a parent / teacher account. Use the Masark dashboard, or another e-mail for a student.",
+                          status_code=409)
+    data["role"] = "student"
     data.update(reminders.schedule_fields({**existing, **data}))  # default 6 PM reminder from day one
     db.create_or_update_user(user.uid, data)
     return {"detail": "onboarding saved"}
@@ -128,6 +133,8 @@ def delete_account(request: Request, user: CurrentUser = Depends(get_current_use
     community.erase_user(user.uid, points.grade_key(profile))
     points.erase(user.uid)
     moderation.erase(user.uid)
+    access.erase(user.uid)
+    papers.erase(user.uid)  # the photos; the rest is under users/{uid}
     db.delete_user_data(user.uid)
     try:
         fb_auth.delete_user(user.uid)

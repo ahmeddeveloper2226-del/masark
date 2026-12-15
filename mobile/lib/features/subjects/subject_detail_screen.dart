@@ -22,8 +22,11 @@ import '../home/add_lecture_sheet.dart';
 import '../lecture_tools/lecture_tools.dart';
 import '../tools/calculator_screen.dart';
 import '../tools/web_tool_screen.dart';
+import '../homework/homework_screen.dart';
+import '../papers/papers_screen.dart';
 import 'add_subject_screen.dart';
 import 'subject_utils.dart';
+import 'topic_picker.dart';
 
 /// One subject: its schedule, and every lecture with its two tasks (watch / homework).
 class SubjectDetailScreen extends ConsumerWidget {
@@ -304,6 +307,19 @@ class _LectureCard extends ConsumerWidget {
                         style: T.tiny(context).copyWith(color: c.accentStrong, fontWeight: FontWeight.w800)),
                   ),
                 if (due.isNotEmpty) Text(due, style: T.tiny(context).copyWith(color: lecture.isOverdue ? c.bad : c.ink500)),
+                const SizedBox(height: 6),
+                // its topics in the curriculum: results from this lecture count for them
+                InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => showTopicPicker(context, lecture),
+                  child: lecture.topics.isEmpty
+                      ? Text('+ ${s('topic.add')}',
+                          style: T.tiny(context).copyWith(color: c.accentStrong, fontWeight: FontWeight.w800))
+                      : Wrap(spacing: 6, runSpacing: 4, children: [
+                          for (final t in lecture.topics)
+                            TagPill(text: t.name, color: c.ink700, background: c.recessed),
+                        ]),
+                ),
               ]),
             ),
             if ((lecture.url ?? '').isNotEmpty)
@@ -356,6 +372,19 @@ class _LectureCard extends ConsumerWidget {
               selected: lecture.homeworkDone,
               onTap: () => _flag(context, ref, homework: !lecture.homeworkDone),
             ),
+            if (!lecture.homeworkDone || lecture.homeworkStatus == 'checked')
+              HomeworkStatusChip(
+                  enrollmentId: subject.id,
+                  lectureId: lecture.id,
+                  title: lecture.title,
+                  status: lecture.homeworkStatus,
+                  score: lecture.homeworkScore),
+            if (lecture.homeworkDone && lecture.homeworkStatus != 'checked')
+              MasarkChip(
+                  label: s('hw.add_marked'),
+                  icon: Icons.add_a_photo_outlined,
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => AddPaperScreen(enrollmentId: subject.id, lectureId: lecture.id)))),
           ]),
           const SizedBox(height: Sp.s3),
           // a finished lecture with nothing of the student's own cannot be reviewed: say how to fix it

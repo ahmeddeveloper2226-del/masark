@@ -10,6 +10,8 @@ Per-lecture study tools, one pair of buttons on every lecture card:
 
 Everything is saved per lecture, so the student can reopen it any time.
 """
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, Request
 
 from app.core.exceptions import MasarkError, NotFoundError
@@ -20,7 +22,7 @@ from app.models.ai import (
     LectureExplainSummaryResponse, LectureNotesResponse, LectureNotesUpdate, QuizResult, QuizState,
 )
 from app.services import firestore_service as db
-from app.services import plan_sync, points, weak_spots
+from app.services import academic, plan_sync, points, weak_spots
 from app.services.schedule_service import display_title
 from app.services.groq_service import (
     lecture_explain_chat, lecture_explain_summary, lecture_quiz_grade, lecture_quiz_questions,
@@ -131,7 +133,8 @@ def explain_quiz_start(
         subject_name=enrollment.get("subject_name") or enrollment.get("subject_slug", ""),
         lecture_title=display_title(lecture, lang), history=history, lang_hint=lang,
     )
-    quiz = QuizState(questions=questions, explain_messages=len(history))
+    quiz = QuizState(questions=questions, explain_messages=len(history),
+                     started_at=f"{datetime.now(timezone.utc):%Y%m%d%H%M%S}")
     intro = (f"Great! Now I'll ask you {quiz.total} questions from your own explanation to make sure you got it. "
              "Answer in your own words 👇" if lang == "en" else
              f"تمام! دلوقتي هسألك {quiz.total} أسئلة من شرحك عشان نتأكد إنك فهمت. جاوب بأسلوبك 👇")
@@ -139,6 +142,12 @@ def explain_quiz_start(
     db.append_lecture_explain_message(user.uid, enrollment_id, lecture_id, "model", reply)
     db.save_lecture_explain_quiz(user.uid, enrollment_id, lecture_id, quiz.model_dump())
     return LectureExplainResponse(reply=reply, quiz=quiz)
+
+
+def _record_answer(uid: str, enrollment: dict, lecture: dict, quiz: QuizState, item: dict) -> None:
+    """Every graded answer goes into the academic record, under this round of this lecture's test."""
+    academic.add_item(uid, academic.test_id(lecture["id"], quiz.started_at),
+                      academic.lecture_meta(enrollment, lecture, kind="understanding_test", source="masark_test"), item)
 
 
 def _quiz_answer(enrollment: dict, lecture: dict, lang: str, uid: str, enrollment_id: str, lecture_id: str,
@@ -153,6 +162,8 @@ def _quiz_answer(enrollment: dict, lecture: dict, lang: str, uid: str, enrollmen
     # a missed point becomes a weak spot to practise later
     weak_spots.record(uid, enrollment={**enrollment, "id": enrollment_id}, lecture={**lecture, "id": lecture_id},
                       question=question, answer=answer, verdict=verdict, feedback=feedback)
+    academic.safely(_record_answer, uid, {**enrollment, "id": enrollment_id}, {**lecture, "id": lecture_id},
+                    quiz, {"question": question, "answer": answer, "verdict": verdict, "feedback": feedback})
     quiz.score += 1 if verdict == "correct" else 0.5 if verdict == "partial" else 0
     quiz.index += 1
     reply = f"{_VERDICT_ICON[verdict]} {feedback}".strip()

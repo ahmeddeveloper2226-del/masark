@@ -1,0 +1,455 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/l10n/strings.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/tokens.dart';
+import '../../data/models/models.dart' show TopicRef;
+import '../../data/models/study_help.dart';
+import '../../state/providers.dart';
+import '../../state/study_help_providers.dart';
+import '../../widgets/app_text_field.dart';
+import '../../widgets/brand_button.dart';
+import '../../widgets/chat.dart' show chatErrorKey, directionOf;
+import '../../widgets/common.dart';
+import '../../widgets/glass_card.dart';
+import '../../widgets/masark_chip.dart';
+import '../../widgets/sheet.dart';
+import '../../widgets/skeleton_box.dart';
+import '../subjects/topic_picker.dart';
+import '../training/training_screen.dart';
+
+/// One paper: waiting while it is read, then every question to check against the photo, then saved.
+/// Nothing counts in the academic record before the student pressed save.
+class PaperScreen extends ConsumerStatefulWidget {
+  final Paper paper;
+  const PaperScreen({super.key, required this.paper});
+
+  @override
+  ConsumerState<PaperScreen> createState() => _PaperScreenState();
+}
+
+class _PaperScreenState extends ConsumerState<PaperScreen> {
+  late Paper _p = widget.paper;
+  List<PaperItem> _items = [];
+  bool _loaded = false, _failed = false, _busy = false, _dirty = false;
+  Timer? _poll;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  void _take(Paper p) {
+    _poll?.cancel();
+    if (!mounted) return;
+    final wasReading = _p.status == 'reading';
+    setState(() {
+      _p = p;
+      _items = [...p.items];
+      _loaded = true;
+      _failed = false;
+      _dirty = false;
+    });
+    if (p.status == 'reading') {
+      _poll = Timer(const Duration(seconds: 3), _load);
+    } else if (wasReading) {
+      ref.invalidate(papersProvider);
+    }
+  }
+
+  Future<void> _load() async {
+    try {
+      _take(await ref.read(studyHelpProvider).paper(_p.id));
+    } catch (_) {
+      if (!mounted) return;
+      if (_loaded && _p.status == 'reading') {
+        _poll = Timer(const Duration(seconds: 6), _load); // the connection dropped: keep waiting
+      } else {
+        setState(() => _failed = true);
+      }
+    }
+  }
+
+  void _say(String text) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _run(Future<void> Function() work) async {
+    setState(() => _busy = true);
+    try {
+      await work();
+    } catch (e) {
+      _say(ref.read(stringsProvider)(chatErrorKey(e)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _save() async {
+    final s = ref.read(stringsProvider);
+    if (_items.any((i) => !i.ready)) return _say(s('pap.fill_marks'));
+    await _run(() async {
+      _take(await ref.read(studyHelpProvider).confirmPaper(_p.id, _p.title, _items));
+      HapticFeedback.mediumImpact();
+      _say(s('pap.saved'));
+    });
+  }
+
+  Future<void> _delete() async {
+    final s = ref.read(stringsProvider);
+    final nav = Navigator.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(s('pap.delete')),
+        content: Text(s(_p.verified == 'teacher' ? 'pap.delete_teacher' : 'pap.delete_text')),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(s('common.cancel'))),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(s('common.delete'))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _run(() async {
+      await ref.read(studyHelpProvider).deletePaper(_p.id);
+      nav.pop();
+    });
+  }
+
+  Future<void> _edit(int? index) async {
+    final item = await showModalBottomSheet<(PaperItem?,)>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _EditSheet(item: index == null ? const PaperItem() : _items[index], isNew: index == null, slug: _p.subjectSlug),
+    );
+    if (item == null || !mounted) return;
+    setState(() {
+      _dirty = true;
+      final changed = item.$1;
+      if (index == null) {
+        if (changed != null) _items.add(changed);
+      } else if (changed == null) {
+        _items.removeAt(index);
+      } else {
+        _items[index] = changed;
+      }
+    });
+  }
+
+  void _photo(int n) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _PhotoPage(id: _p.id, page: n)));
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(stringsProvider);
+    final c = context.c;
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(padding: const EdgeInsets.fromLTRB(Sp.s4, Sp.s2, Sp.s4, Sp.s6), children: [
+          Row(children: [
+            IconButton(
+                tooltip: s('common.back'),
+                icon: Icon(Icons.arrow_back_rounded, color: c.ink900),
+                onPressed: () => Navigator.of(context).pop()),
+            Expanded(
+                child: Text(_p.title.isEmpty ? '${s('aca.kind_${_p.kind}')} · ${_p.subjectName}' : _p.title,
+                    style: T.h2(context))),
+            IconButton(
+                tooltip: s('pap.delete'),
+                icon: Icon(Icons.delete_outline_rounded, color: c.ink500),
+                onPressed: _busy ? null : _delete),
+          ]),
+          const SizedBox(height: Sp.s2),
+          if (_failed)
+            StateCard(
+                icon: Icons.cloud_off_rounded,
+                title: s('home.load_error'),
+                actionLabel: s('common.retry'),
+                onAction: () {
+                  setState(() => _failed = false);
+                  _load();
+                })
+          else if (!_loaded)
+            const SkeletonBox(height: 160, radius: Rd.lg)
+          else
+            ...switch (_p.status) {
+              'reading' => _reading(s, c),
+              'failed' => [
+                  StateCard(
+                      icon: Icons.image_not_supported_rounded,
+                      title: s('pap.st_failed'),
+                      text: s(_p.error == 'unreadable' ? 'pap.err_unreadable' : 'pap.err_busy'),
+                      actionLabel: _busy ? null : s('common.retry'),
+                      onAction: () => _run(() async => _take(await ref.read(studyHelpProvider).retryPaper(_p.id)))),
+                ],
+              _ => _review(s, c),
+            },
+        ]),
+      ),
+    );
+  }
+
+  List<Widget> _reading(S s, MasarkColors c) => [
+        GlassCard(
+          child: Column(children: [
+            SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: c.accent)),
+            const SizedBox(height: Sp.s4),
+            Text(s('pap.reading'), style: T.h3(context), textAlign: TextAlign.center),
+            const SizedBox(height: Sp.s2),
+            Text(s('pap.reading_text'), style: T.muted(context), textAlign: TextAlign.center),
+          ]),
+        ),
+      ];
+
+  List<Widget> _review(S s, MasarkColors c) {
+    final locked = _p.verified == 'teacher';
+    final all = _items.isNotEmpty && _items.every((i) => i.ready);
+    final got = _items.fold<double>(0, (a, i) => a + (i.marks ?? 0));
+    final max = _items.fold<double>(0, (a, i) => a + (i.maxMarks ?? 0));
+    final written = _p.readTotal;
+    final differs = written != null && all && (got - written).abs() > 0.01;
+    final saved = _p.status == 'confirmed' && !_dirty;
+    return [
+      Container(
+        padding: const EdgeInsets.all(Sp.s4),
+        decoration: BoxDecoration(
+            color: saved ? c.goodBg : const Color(0x22F59E0B), borderRadius: BorderRadius.circular(Rd.md)),
+        child: Text(s(locked ? 'pap.by_teacher' : (saved ? 'pap.is_saved' : 'pap.check')),
+            style: T.body(context).copyWith(height: 1.6)),
+      ),
+      const SizedBox(height: Sp.s3),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (int i = 0; i < _p.pages; i++)
+          MasarkChip(
+              label: _p.pages == 1 ? s('pap.photo') : '${s('pap.photo')} ${i + 1}',
+              icon: Icons.image_rounded,
+              onTap: () => _photo(i)),
+      ]),
+      const SizedBox(height: Sp.s4),
+      Row(children: [
+        Expanded(child: Text(s('pap.total'), style: T.h3(context))),
+        Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text('${all ? markText(got) : '?'}/${all ? markText(max) : '?'}', style: T.h1(context))),
+      ]),
+      if (differs)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(s('pap.total_differs', {'n': markText(written)}),
+              style: T.small(context).copyWith(color: c.bad, height: 1.5)),
+        ),
+      const SizedBox(height: Sp.s3),
+      for (int i = 0; i < _items.length; i++)
+        Padding(
+            padding: const EdgeInsets.only(bottom: Sp.s3),
+            child: _ItemCard(item: _items[i], n: i + 1, s: s, onEdit: locked || _busy ? null : () => _edit(i))),
+      if (!locked) ...[
+        BrandButton(
+            label: s('pap.add_question'),
+            icon: Icons.add_rounded,
+            kind: BrandButtonKind.ghost,
+            small: true,
+            onPressed: _busy || _items.length >= 60 ? null : () => _edit(null)),
+        const SizedBox(height: Sp.s3),
+        if (!saved)
+          BrandButton(
+              label: s('pap.save'), icon: Icons.check_rounded, loading: _busy, onPressed: _items.isEmpty || _busy ? null : _save),
+      ],
+      if (saved && _items.any((i) => i.lost)) ...[
+        const SizedBox(height: Sp.s3),
+        BrandButton(
+            label: s('pap.train'),
+            icon: Icons.fitness_center_rounded,
+            onPressed: () =>
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TrainingScreen()))),
+      ],
+    ];
+  }
+}
+
+class _ItemCard extends StatelessWidget {
+  final PaperItem item;
+  final int n;
+  final S s;
+  final VoidCallback? onEdit;
+  const _ItemCard({required this.item, required this.n, required this.s, this.onEdit});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final i = item;
+    Widget line(String label, String text) => Padding(
+          padding: const EdgeInsets.only(top: Sp.s2),
+          child: Text.rich(
+            TextSpan(children: [
+              TextSpan(text: '$label ', style: T.small(context).copyWith(fontWeight: FontWeight.w800)),
+              TextSpan(text: directionOf(text, context) == TextDirection.ltr ? '\u2066$text\u2069' : text),
+            ]),
+            style: T.body(context).copyWith(height: 1.6),
+          ),
+        );
+    return GlassCard(
+      padding: const EdgeInsets.all(Sp.s4),
+      onTap: onEdit,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+              child: Text('${i.number ?? n}. ${i.question}',
+                  textDirection: directionOf(i.question, context),
+                  style: T.body(context).copyWith(fontWeight: FontWeight.w700, height: 1.5))),
+          const SizedBox(width: Sp.s3),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+                color: !i.ready ? const Color(0x33F59E0B) : (i.lost ? c.badBg : c.goodBg),
+                borderRadius: BorderRadius.circular(Rd.pill)),
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text('${markText(i.marks)}/${markText(i.maxMarks)}',
+                  style: T
+                      .body(context)
+                      .copyWith(fontWeight: FontWeight.w800, color: !i.ready ? c.ink900 : (i.lost ? c.bad : c.good))),
+            ),
+          ),
+        ]),
+        line(s('pap.your_answer'), i.answer.isEmpty ? s('pap.blank') : i.answer),
+        if (i.note.isNotEmpty) line(s('pap.teacher_note'), i.note),
+        if (i.lost && i.feedback.isNotEmpty) line(s('pap.why'), i.feedback),
+        const SizedBox(height: Sp.s3),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          if (!i.ready) TagPill(text: s('pap.mark_missing'), color: c.bad, background: c.badBg),
+          if (i.lost && i.mistake != null)
+            TagPill(text: s('mis.${i.mistake}'), color: c.bad, background: c.badBg),
+          for (final t in i.topics) TagPill(text: t.name, color: c.ink700),
+          if (i.topics.isEmpty) TagPill(text: s('pap.no_topic'), color: c.ink500),
+        ]),
+        if (onEdit != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Sp.s2),
+            child: Row(children: [
+              Icon(Icons.edit_rounded, size: 15, color: c.accentStrong),
+              const SizedBox(width: 4),
+              Text(s('pap.edit'), style: T.tiny(context).copyWith(color: c.accentStrong, fontWeight: FontWeight.w800)),
+            ]),
+          ),
+      ]),
+    );
+  }
+}
+
+double? _number(String v) {
+  const ar = '٠١٢٣٤٥٦٧٨٩';
+  final t = v.trim().split('').map((ch) => ar.contains(ch) ? '${ar.indexOf(ch)}' : (ch == '٫' || ch == ',' ? '.' : ch)).join();
+  return double.tryParse(t);
+}
+
+/// Fix one question. Pops (item,), or (null,) to remove it.
+class _EditSheet extends ConsumerStatefulWidget {
+  final PaperItem item;
+  final bool isNew;
+  final String slug;
+  const _EditSheet({required this.item, required this.isNew, required this.slug});
+
+  @override
+  ConsumerState<_EditSheet> createState() => _EditSheetState();
+}
+
+class _EditSheetState extends ConsumerState<_EditSheet> {
+  late final _q = TextEditingController(text: widget.item.question);
+  late final _a = TextEditingController(text: widget.item.answer);
+  late final _marks = TextEditingController(text: widget.item.marks == null ? '' : markText(widget.item.marks));
+  late final _max = TextEditingController(text: widget.item.maxMarks == null ? '' : markText(widget.item.maxMarks));
+  late List<TopicRef> _topics = widget.item.topics;
+  String? _error;
+
+  @override
+  void dispose() {
+    for (final x in [_q, _a, _marks, _max]) {
+      x.dispose();
+    }
+    super.dispose();
+  }
+
+  void _done() {
+    final s = ref.read(stringsProvider);
+    final item = widget.item.edited(
+        question: _q.text, answer: _a.text, marks: _number(_marks.text), maxMarks: _number(_max.text), topics: _topics);
+    if (!item.ready) return setState(() => _error = s(_q.text.trim().isEmpty ? 'pap.need_question' : 'pap.bad_mark'));
+    Navigator.of(context).pop((item,));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(stringsProvider);
+    final c = context.c;
+    const numeric = TextInputType.numberWithOptions(decimal: true);
+    return SheetShell(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SheetHeader(icon: Icons.edit_note_rounded, title: s(widget.isNew ? 'pap.add_question' : 'pap.edit')),
+        const SizedBox(height: Sp.s3),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: AppTextField(controller: _marks, label: s('pap.mark'), keyboardType: numeric, ltr: true)),
+          const SizedBox(width: Sp.s3),
+          Expanded(child: AppTextField(controller: _max, label: s('pap.max'), keyboardType: numeric, ltr: true)),
+        ]),
+        AppTextField(controller: _q, label: s('pap.question'), maxLines: 3, maxLength: 600),
+        AppTextField(controller: _a, label: s('pap.your_answer'), maxLines: 3, maxLength: 1500),
+        Text(s('pap.topic'), style: T.small(context).copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: Sp.s2),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final t in _topics) TagPill(text: t.name, color: c.ink700),
+          MasarkChip(
+              label: s(_topics.isEmpty ? 'pap.set_topic' : 'pap.change_topic'),
+              icon: Icons.account_tree_rounded,
+              onTap: () async {
+                final picked = await pickTopics(context, slug: widget.slug, text: _q.text.trim(), initial: _topics);
+                if (picked != null && mounted) setState(() => _topics = picked);
+              }),
+        ]),
+        if (_error != null)
+          Padding(
+              padding: const EdgeInsets.only(top: Sp.s3),
+              child: Text(_error!, style: T.small(context).copyWith(color: c.bad))),
+        const SizedBox(height: Sp.s4),
+        BrandButton(label: s('common.done'), icon: Icons.check_rounded, onPressed: _done),
+        if (!widget.isNew) ...[
+          const SizedBox(height: Sp.s2),
+          TextButton(
+              onPressed: () => Navigator.of(context).pop((null,)),
+              child: Text(s('pap.remove_question'), style: TextStyle(color: c.bad, fontWeight: FontWeight.w700))),
+        ],
+      ]),
+    );
+  }
+}
+
+class _PhotoPage extends ConsumerWidget {
+  final String id;
+  final int page;
+  const _PhotoPage({required this.id, required this.page});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text(s('pap.photo'))),
+      body: ref.watch(paperPhotoProvider((id, page))).when(
+            loading: () => const Center(child: CircularProgressIndicator(color: Colors.white)),
+            error: (_, __) => Center(child: Text(s('common.error'), style: const TextStyle(color: Colors.white))),
+            data: (b) => InteractiveViewer(maxScale: 6, child: Center(child: Image.memory(b))),
+          ),
+    );
+  }
+}

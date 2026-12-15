@@ -90,7 +90,8 @@ def due_reviews(uid: str, today: date, language: str = "ar") -> dict:
         d = to_date(due_iso)
         if d is None or d > today:
             continue
-        if raw["id"] not in notes and raw["id"] not in explained:
+        key = f"{subj['id']}__{raw['id']}"  # how notes / chats are keyed (firestore_service._study_key)
+        if key not in notes and key not in explained:
             needs_material += 1  # nothing of the student's own to build questions from
             continue
         due.append({

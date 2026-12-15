@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- answering out loud (asked only when the student taps the microphone) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <application android:networkSecurityConfig="${networkConfig}"
         android:label="&#1605;&#1587;&#1575;&#1585;&#1603;"
         android:name="${applicationName}"

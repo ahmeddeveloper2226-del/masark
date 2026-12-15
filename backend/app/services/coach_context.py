@@ -82,7 +82,7 @@ def build_context(
                          f"{fmt_minutes_ar(view['left_minutes'])}):")
             for t in view["left"][:_MAX_TASK_LINES]:
                 lines.append(f"- {t.get('subject_name')} | {t.get('lecture_title') or ''} | "
-                             f"{'watch' if t.get('kind') == 'watch' else 'homework'} | {fmt_minutes_en(int(t.get('estimated_minutes') or 0))}")
+                             f"{t.get('kind') or 'homework'} | {fmt_minutes_en(int(t.get('estimated_minutes') or 0))}")
         elif view:
             lines.append("TODAY'S PLAN: all done for today.")
         else:

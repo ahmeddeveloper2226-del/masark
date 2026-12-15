@@ -85,8 +85,8 @@ def daily_summary_text(language: str, watch: int, homework: int, overdue: int, s
 # `route` tells the app which screen to open when the notification is tapped.
 # --------------------------------------------------------------------- #
 
-_KIND_AR = {"watch": "مشاهدة", "homework": "واجب"}
-_KIND_EN = {"watch": "watch", "homework": "homework"}
+_KIND_AR = {"watch": "مشاهدة", "homework": "واجب", "training": "تدريب", "recheck": "اختبار قصير"}
+_KIND_EN = {"watch": "watch", "homework": "homework", "training": "training", "recheck": "re-check"}
 _MAX_ITEMS = 3
 
 

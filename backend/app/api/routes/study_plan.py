@@ -18,7 +18,8 @@ from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
 from app.models.study_plan import StudyPlanRegenerateRequest, WeeklyStudyPlan
 from app.services import firestore_service as db
-from app.services import lecture_service, reviews
+from app.services import academic, lecture_service, reviews, training
+from app.services.planner import adaptive
 from app.services.planner.service import build_plan
 from app.services.progress_service import _week_bounds
 from app.services.schedule_service import today_in_tz
@@ -32,6 +33,26 @@ def get_current_plan(request: Request, user: CurrentUser = Depends(get_current_u
     profile = db.get_user(user.uid) or {}
     week_start, _ = _week_bounds(today_in_tz(profile.get("timezone")))
     return db.get_study_plan(user.uid, week_start.isoformat())  # None -> JSON null
+
+
+@router.get("/changes")
+@limiter.limit("60/minute")
+def plan_changes(request: Request, user: CurrentUser = Depends(get_current_user)):
+    """How many weak topics were found since this week's plan was made: the app offers to update it.
+    Separate from /current so opening the plan stays fast."""
+    profile = db.get_user(user.uid) or {}
+    today = today_in_tz(profile.get("timezone"))
+    plan = db.get_study_plan(user.uid, _week_bounds(today)[0].isoformat())
+    if not plan:
+        return {"new_weaknesses": 0}
+    return {"new_weaknesses": adaptive.new_weaknesses(_agenda(user.uid, today, profile), plan, today)}
+
+
+def _agenda(uid: str, today: date, profile: dict) -> dict:
+    """The plan must work even when the academic record can't be read."""
+    out: dict = {}
+    academic.safely(lambda: out.update(training.agenda(uid, today, profile.get("language", "ar"))))
+    return out
 
 
 @router.post("/generate", response_model=WeeklyStudyPlan)
@@ -59,7 +80,7 @@ def generate_plan(
     plan = build_plan(
         uid=user.uid, profile=profile, today=today, week_start=week_start, week_end=week_end,
         subjects=subjects, lectures_by_subject=by_subject, existing=existing,
-        extra_notes=payload.extra_notes,
+        extra_notes=payload.extra_notes, agenda=_agenda(user.uid, today, profile) if payload.training else None,
     )
     db.save_study_plan(user.uid, week_iso, plan)
     return plan
@@ -84,7 +105,7 @@ def toggle_task(
 
     # one source of truth: the lecture's own watch/homework flag follows the plan tick
     eid, lid, kind = task.get("enrollment_id"), task.get("lecture_id"), task.get("kind")
-    if eid and lid and kind:
+    if eid and lid and kind in ("watch", "homework"):
         lecture = db.get_lecture(user.uid, eid, lid)
         if lecture:
             field = "watch_done" if kind == "watch" else "homework_done"

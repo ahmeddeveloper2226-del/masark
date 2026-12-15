@@ -14,6 +14,9 @@ google-cloud-firestore==2.18.0
 groq==1.7.0
 tenacity==9.0.0
 
+# --- Photos of marked papers (turn upright, shrink, drop location data) ---
+pillow==11.0.0
+
 # --- Rate limiting / security ---
 slowapi==0.1.9
 redis==5.0.8

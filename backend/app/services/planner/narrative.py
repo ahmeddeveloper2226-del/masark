@@ -77,8 +77,9 @@ def template_text(tasks: list[dict], unscheduled_count: int) -> tuple[str, str, 
         subjects = list(dict.fromkeys(t["subject_name"] for t in left))
         mins = sum(int(t["estimated_minutes"]) for t in left)
         first = left[0]
-        first_ar = "شوف" if first.get("kind") == "watch" else "حل واجب"
-        first_en = "watch" if first.get("kind") == "watch" else "do the homework of"
+        first_ar, first_en = {
+            "watch": ("شوف", "watch"), "training": ("تدريب", "a training session in"), "recheck": ("اختبار قصير", "a short re-check in"),
+        }.get(first.get("kind") or "", ("حل واجب", "do the homework of"))
         notes[day] = DayNote(
             ar=f"ابدأ بـ{first_ar} {first['subject_name']}، والمجموع {G.fmt_minutes_ar(mins)} ({'، '.join(subjects[:3])}).",
             en=f"Start: {first_en} {first['subject_name']}. Total {G.fmt_minutes_en(mins)} ({', '.join(subjects[:3])}).",
@@ -87,7 +88,8 @@ def template_text(tasks: list[dict], unscheduled_count: int) -> tuple[str, str, 
 
 
 def _task_line(t: dict) -> str:
-    kind = "watch the lecture" if t.get("kind") == "watch" else "do the homework"
+    kind = {"watch": "watch the lecture", "training": "short training on a weak topic",
+            "recheck": "short re-check of a topic they trained on"}.get(t.get("kind") or "", "do the homework")
     flags = []
     if t.get("reason") == "overdue":
         flags.append("OVERDUE")
@@ -97,6 +99,8 @@ def _task_line(t: dict) -> str:
         flags.append("due very soon")
     elif t.get("reason") == "exam":
         flags.append("exam within a week")
+    elif t.get("reason") == "weak":
+        flags.append("they lost marks on it")
     title = (t.get("lecture_title") or "").strip()
     return (f"{t['subject_name']} | {title or 'lecture'} | {kind} | "
             f"{G.fmt_minutes_en(int(t['estimated_minutes']))} = {G.fmt_minutes_ar(int(t['estimated_minutes']))}"

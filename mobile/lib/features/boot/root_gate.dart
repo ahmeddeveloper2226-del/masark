@@ -13,6 +13,7 @@ import '../../data/models/models.dart';
 import '../../state/providers.dart';
 import '../../widgets/path_stage.dart';
 import '../../widgets/common.dart';
+import '../auth/auth_service.dart';
 import '../auth/login_screen.dart';
 import '../auth/opening_screen.dart' show OpeningGridPainter;
 import '../onboarding/onboarding_screen.dart';
@@ -102,7 +103,9 @@ class _SignedInState extends ConsumerState<_SignedIn> {
               ),
             ),
           ),
-          data: (session) => session.onboardingCompleted ? const MainShell() : OnboardingScreen(session: session),
+          data: (session) => session.isViewer
+              ? const _ViewerAccount()
+              : session.onboardingCompleted ? const MainShell() : OnboardingScreen(session: session),
         );
   }
 }
@@ -145,6 +148,37 @@ class _Splash extends StatelessWidget {
           ),
           Center(child: PathStage(loop: true, appClock: true, width: 330, height: 231)),
         ]),
+      ),
+    );
+  }
+}
+
+/// A parent / teacher signed in here: the app is the student's, their place is the web dashboard.
+class _ViewerAccount extends ConsumerWidget {
+  const _ViewerAccount();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(Sp.s5),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              StateCard(
+                icon: Icons.supervisor_account_rounded,
+                title: s('boot.viewer_title'),
+                text: s('boot.viewer_text'),
+                actionLabel: s('boot.viewer_open'),
+                onAction: () =>
+                    launchUrl(Uri.parse(ApiClient.fileUrl('/dashboard')), mode: LaunchMode.externalApplication),
+              ),
+              const SizedBox(height: Sp.s3),
+              TextButton(onPressed: AuthService.signOut, child: Text(s('profile.logout'))),
+            ]),
+          ),
+        ),
       ),
     );
   }

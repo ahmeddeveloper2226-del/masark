@@ -18,7 +18,7 @@ from datetime import date, datetime, timedelta, timezone
 from app.core.exceptions import MasarkError
 from app.models.user import WeeklyAvailability
 from app.services import groq_service
-from app.services.planner import capacity, candidates, engine, narrative
+from app.services.planner import adaptive, capacity, candidates, engine, narrative
 from app.services.grounding import AR_WEEKDAYS, fmt_minutes_ar, fmt_minutes_en
 from app.services.planner.brief import LLM, WEEKDAYS, build_brief
 from app.services.planner.types import PlanInputs
@@ -47,8 +47,9 @@ def _reason(item, day: date, ctx, late: bool, today: date) -> str | None:
 def build_plan(
     *, uid: str, profile: dict, today: date, week_start: date, week_end: date,
     subjects: list[dict], lectures_by_subject: dict[str, list[dict]],
-    existing: dict | None, extra_notes: str | None, llm: LLM | None = None,
+    existing: dict | None, extra_notes: str | None, llm: LLM | None = None, agenda: dict | None = None,
 ) -> dict:
+    """`agenda` = training.agenda(): weak topics and due re-checks, so the plan follows the results."""
     llm = llm or default_llm
     week_iso = week_start.isoformat()
     plan_from = max(week_start, today)
@@ -65,7 +66,7 @@ def build_plan(
 
     # 2. what is left to do
     items, watched = candidates.build_items(subjects, lectures_by_subject, week_end, skip)
-    if not items and not kept:
+    if not items and not kept and not (agenda or {}).get("weak") and not (agenda or {}).get("rechecks"):
         raise MasarkError("Nothing to plan: every added lecture is finished. Add a lecture first.", status_code=422)
     ctx = candidates.build_subject_contexts(subjects, items)
 
@@ -80,10 +81,17 @@ def build_plan(
     days = [plan_from + timedelta(days=i) for i in range((week_end - plan_from).days + 1)]
     budgets = capacity.budgets_for(days, availability, brief.blocked_days, brief.day_minutes)
     reserved = capacity.reserve_for_expected(subjects, lectures_by_subject, today, plan_from, week_end, budgets)
-    result = engine.schedule(PlanInputs(
-        plan_from=plan_from, week_end=week_end, budgets=budgets, items=items, subjects=ctx,
-        locked_minutes=locked, reserved=reserved, watched_ready=watched,
-    ))
+
+    def run(extra: dict[date, int]):
+        return engine.schedule(PlanInputs(
+            plan_from=plan_from, week_end=week_end, budgets=budgets, items=items, subjects=ctx,
+            locked_minutes={d: locked.get(d, 0) + extra.get(d, 0) for d in {*locked, *extra}},
+            reserved=reserved, watched_ready=watched))
+
+    trained = {t["topic_id"] for t in kept if t.get("topic_id")}
+    sessions = [s for s in adaptive.wanted(agenda or {}, {k: c.exam for k, c in ctx.items()}, plan_from, week_end)
+                if s["topic_id"] not in trained and s["subject_slug"] in ctx]  # only subjects they still study
+    practice, result = adaptive.fit(sessions, days, budgets, locked, run)
 
     # 5. tasks: done ones keep their ids; new ones continue numbering
     nums = [int(str(t["id"]).rsplit("_", 1)[-1]) for t in kept if str(t.get("id", "")).rsplit("_", 1)[-1].isdigit()]
@@ -99,6 +107,15 @@ def build_plan(
             "enrollment_id": it.enrollment_id, "lecture_id": it.lecture_id, "lecture_title": it.lecture_title,
             "kind": it.kind, "estimated_minutes": it.minutes, "is_done": False, "late": p.late,
             "reason": _reason(it, p.day, ctx[it.subject_slug], p.late, today), "note": None,
+        }))
+        n += 1
+    for i, p in enumerate(practice):  # after the day's lecture work
+        rows.append((p["day"], 2, i, {
+            "id": f"{week_iso}_{n}", "day": p["day"].isoformat(),
+            "subject_slug": p["subject_slug"], "subject_name": p["subject_name"],
+            "enrollment_id": p.get("enrollment_id"), "lecture_id": None, "lecture_title": p["name"],
+            "topic_id": p["topic_id"], "kind": p["kind"], "estimated_minutes": p["minutes"], "is_done": False,
+            "late": False, "reason": "recheck" if p["kind"] == "recheck" else "weak", "note": None,
         }))
         n += 1
     rows.sort(key=lambda r: (r[0], r[1], r[2]))
@@ -134,6 +151,9 @@ def build_plan(
     if late_tasks or unscheduled:
         facts.append(f"{len(late_tasks)} tasks will finish after their deadline; {len(unscheduled)} tasks "
                      f"({fmt_minutes_en(overload)} = {fmt_minutes_ar(overload)}) do not fit this week")
+    if practice:
+        facts.append("short sessions on topics where the student lost marks: " + ", ".join(
+            f"{p['name']} ({p['subject_name']})" for p in practice))
     if brief.blocked_days:
         facts.append("the student cannot study on: " + ", ".join(sorted(d.isoformat() for d in brief.blocked_days)))
     if reserved:
@@ -152,6 +172,7 @@ def build_plan(
         "generated_by": "ai+code" if narr_model else "code",
         "tasks": tasks, "summary_ar": summary_ar, "summary_en": summary_en,
         "day_notes": {k: v.model_dump() for k, v in day_notes.items()},
+        "known_topics": sorted({t["topic_id"] for t in [*(agenda or {}).get("weak", []), *(agenda or {}).get("rechecks", [])]}),
         "warnings": [w.model_dump() for w in warnings],
         "unscheduled": unscheduled, "overload_minutes": overload,
         "reserved_minutes": {d.isoformat(): m for d, m in reserved.items()},

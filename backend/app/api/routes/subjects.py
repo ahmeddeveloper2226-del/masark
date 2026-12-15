@@ -20,7 +20,7 @@ from app.core.security import CurrentUser, get_current_user
 from app.models.lecture import LectureCreate, LectureOut
 from app.models.subject import CatalogSubject, SlotDismiss, SubjectCreate, SubjectOut, SubjectUpdate
 from app.services import firestore_service as db
-from app.services import lecture_service
+from app.services import academic, lecture_service
 from app.services import subject_catalog
 from app.services.schedule_service import to_lecture_out, today_in_tz
 
@@ -117,6 +117,7 @@ def update_subject(
 def remove_subject(enrollment_id: str, request: Request, user: CurrentUser = Depends(get_current_user)):
     _require_subject(user.uid, enrollment_id)
     db.delete_enrollment(user.uid, enrollment_id)
+    academic.forget_lectures(user.uid, enrollment_id=enrollment_id)
     return {"detail": "removed"}
 
 
@@ -140,7 +141,8 @@ def add_lecture(
     profile = db.get_user(user.uid) or {}
     today = today_in_tz(profile.get("timezone"))
     existing = db.list_lectures(user.uid, enrollment_id)
-    doc = lecture_service.new_lecture_doc(payload, today, existing)
+    doc = {**lecture_service.new_lecture_doc(payload, today, existing),
+           **lecture_service.topic_fields(user.uid, payload.topic_ids)}
     lecture_id = db.create_lecture(user.uid, enrollment_id, doc)
     lecture_service.recount_subject(user.uid, enrollment_id)
     raws = db.list_lectures(user.uid, enrollment_id)

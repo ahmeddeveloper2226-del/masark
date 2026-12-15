@@ -40,7 +40,12 @@ class MasarkChip extends StatelessWidget {
               const SizedBox(width: 8),
             ],
             if (icon != null) ...[Icon(icon, size: 16, color: fg), const SizedBox(width: 6)],
-            Text(label, style: T.small(context).copyWith(color: fg, fontWeight: FontWeight.w700)),
+            // shortened instead of running off a narrow screen
+            Flexible(
+                child: Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: T.small(context).copyWith(color: fg, fontWeight: FontWeight.w700))),
           ],
         ),
       ),

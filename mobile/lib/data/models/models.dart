@@ -45,7 +45,10 @@ class SessionInfo {
   final String uid;
   final String? email, name, photoUrl, provider;
   final bool onboardingCompleted;
+  final String role; // student | parent | teacher ("" = not chosen yet)
   final String language, theme;
+
+  bool get isViewer => role == 'parent' || role == 'teacher';
 
   const SessionInfo({
     required this.uid,
@@ -54,6 +57,7 @@ class SessionInfo {
     this.photoUrl,
     this.provider,
     required this.onboardingCompleted,
+    this.role = '',
     this.language = 'ar',
     this.theme = 'light',
   });
@@ -65,6 +69,7 @@ class SessionInfo {
         photoUrl: j['photo_url'] as String?,
         provider: j['provider'] as String?,
         onboardingCompleted: _b(j['onboarding_completed']),
+        role: _s(j['role']),
         language: _s(j['language'], 'ar'),
         theme: _s(j['theme'], 'light'),
       );
@@ -181,8 +186,11 @@ class Lecture {
   final int? durationMin, homeworkMin;
   final bool? watchDone; // null for offline lectures
   final bool homeworkDone, isCompleted, isOverdue;
+  final String homeworkStatus; // todo doing stuck done checked
+  final double? homeworkScore; // 0..1, from a marked homework paper
   final bool hasNotes, hasExplain;
   final DateTime? completedAt; // local time the lecture became fully done (for the Home insights)
+  final List<TopicRef> topics; // what it is about in the curriculum tree
 
   const Lecture({
     required this.id,
@@ -199,11 +207,14 @@ class Lecture {
     this.homeworkMin,
     this.watchDone,
     this.homeworkDone = false,
+    this.homeworkStatus = 'todo',
+    this.homeworkScore,
     this.isCompleted = false,
     this.isOverdue = false,
     this.hasNotes = false,
     this.hasExplain = false,
     this.completedAt,
+    this.topics = const [],
   });
 
   factory Lecture.fromJson(Map<String, dynamic> j) => Lecture(
@@ -221,12 +232,23 @@ class Lecture {
         homeworkMin: j['homework_min'] as int?,
         watchDone: j['watch_done'] as bool?,
         homeworkDone: _b(j['homework_done']),
+        homeworkStatus: _s(j['homework_status'], _b(j['homework_done']) ? 'done' : 'todo'),
+        homeworkScore: (j['homework_score'] as num?)?.toDouble(),
         isCompleted: _b(j['is_completed']),
         isOverdue: _b(j['is_overdue']),
         hasNotes: _b(j['has_notes']),
         hasExplain: _b(j['has_explain']),
         completedAt: j['completed_at'] is String ? DateTime.tryParse(j['completed_at'] as String)?.toLocal() : null,
+        topics: (j['topics'] as List? ?? const [])
+            .whereType<Map>()
+            .map((t) => TopicRef(_s(t['id']), _s(t['name'])))
+            .toList(),
       );
+}
+
+class TopicRef {
+  final String id, name;
+  const TopicRef(this.id, this.name);
 }
 
 /// One thing still to do (GET /home/today): a watch or a homework task.
@@ -364,7 +386,7 @@ List<Map<String, dynamic>> _maps(dynamic v) =>
 /// One plan task: watch a lecture OR do its homework, on one day.
 class PlanTask {
   final String id, day, subjectSlug, subjectName, kind;
-  final String? enrollmentId, lectureId, lectureTitle, reason;
+  final String? enrollmentId, lectureId, lectureTitle, reason, topicId;
   final int minutes;
   final bool isDone, late;
 
@@ -378,6 +400,7 @@ class PlanTask {
     this.lectureId,
     this.lectureTitle,
     this.reason,
+    this.topicId,
     this.minutes = 0,
     this.isDone = false,
     this.late = false,
@@ -393,6 +416,7 @@ class PlanTask {
         lectureId: j['lecture_id'] as String?,
         lectureTitle: j['lecture_title'] as String?,
         reason: j['reason'] as String?,
+        topicId: j['topic_id'] as String?,
         minutes: _i(j['estimated_minutes']),
         isDone: _b(j['is_done']),
         late: _b(j['late']),
@@ -408,12 +432,16 @@ class PlanTask {
         lectureId: lectureId,
         lectureTitle: lectureTitle,
         reason: reason,
+        topicId: topicId,
         minutes: minutes,
         isDone: isDone ?? this.isDone,
         late: late,
       );
 
   bool get isWatch => kind == 'watch';
+
+  /// A training session or re-check on [topicId], not work on a lecture.
+  bool get isPractice => topicId != null && (kind == 'training' || kind == 'recheck');
 }
 
 class BiText {

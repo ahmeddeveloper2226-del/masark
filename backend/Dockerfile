@@ -1,3 +1,12 @@
+# The parent / teacher web dashboard (../dashboard), built here so the server never needs Node.
+# "dashboard-src" is an extra build context given by docker-compose.yml.
+FROM node:24-alpine AS dashboard
+WORKDIR /web
+COPY --from=dashboard-src package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY --from=dashboard-src . .
+RUN npm run build
+
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -15,6 +24,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 COPY scripts ./scripts
+COPY --from=dashboard /web/dist ./dashboard
 
 # /app/uploads holds the community's photos and PDFs (a named volume, so they survive rebuilds)
 RUN useradd --create-home --shell /bin/bash masark && mkdir -p /app/uploads && chown -R masark:masark /app

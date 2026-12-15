@@ -1,0 +1,25 @@
+# Masark on a cloud server (instead of the laptop). Full steps: docs/SERVER_MOVE.md
+#   docker compose -f docker-compose.yml -f docker-compose.cloud.yml up -d --build
+#
+# The server opens no port to the internet: Cloudflare's own "masark" tunnel (NOT Weghtk's) brings the
+# visitors in. Its token goes in ./cloud.env (git-ignored):  TUNNEL_TOKEN=...
+services:
+  api:
+    ports: !override
+      - "127.0.0.1:8001:8000"   # only for checks on the server itself
+    environment:
+      ENVIRONMENT: production
+      ALLOWED_HOSTS: masark.weghtk.dpdns.org,localhost
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: masark-cloudflared
+    command: tunnel --no-autoupdate run
+    env_file: ./cloud.env
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

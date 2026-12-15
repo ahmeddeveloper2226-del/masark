@@ -1,0 +1,289 @@
+# Masark's topic tree: ONE tree per subject, shared by the Egyptian curriculum and IGCSE, so a result from
+# any source (Masark's AI, a teacher, an uploaded paper, Sahahly) lands on the same topic.
+#
+#   @subject_slug
+#   unit_key | Arabic | English
+#   - topic_key | Arabic | English | curricula | syllabus codes (optional, comma separated)
+#
+# curricula: E = Egyptian (prep / secondary), I = IGCSE, EI = both.
+# codes: Cambridge IGCSE references "syllabus:section" (0580 Maths, 0625 Physics, 0620 Chemistry, 0610 Biology).
+# This is a STARTER tree, to be reviewed by subject teachers. Keys are permanent ids: rename the texts freely,
+# add lines freely, but never change or reuse a key (students' results point at it).
+
+@math
+number | الأعداد | Number
+- integers | الأعداد الصحيحة والعمليات عليها | Integers and operations | EI | 0580:1
+- fractions | الكسور والأعداد العشرية | Fractions and decimals | EI | 0580:1
+- ratio | النسبة والتناسب | Ratio and proportion | EI | 0580:1
+- percentages | النسبة المئوية | Percentages | EI | 0580:1
+- powers_roots | القوى والجذور | Powers and roots | EI | 0580:1
+- sets | المجموعات | Sets | EI | 0580:1
+- real_numbers | الأعداد الحقيقية والفترات | Real numbers and intervals | E
+- standard_form | الصورة القياسية والتقريب | Standard form and rounding | EI | 0580:1
+algebra | الجبر | Algebra
+- expressions | المقادير الجبرية وفك الأقواس | Algebraic expressions | EI | 0580:2
+- factorisation | التحليل | Factorisation | EI | 0580:2
+- linear_equations | معادلات الدرجة الأولى | Linear equations | EI | 0580:2
+- simultaneous | المعادلات الآنية | Simultaneous equations | EI | 0580:2
+- quadratics | المعادلات التربيعية | Quadratic equations | EI | 0580:2
+- inequalities | المتباينات | Inequalities | EI | 0580:2
+- sequences | المتتابعات والمتسلسلات | Sequences and series | EI | 0580:2
+- functions | الدوال وتمثيلها البياني | Functions and graphs | EI | 0580:2
+- exponentials_logs | الأسس واللوغاريتمات | Exponents and logarithms | E
+- matrices | المصفوفات والمحددات | Matrices and determinants | E
+- complex_numbers | الأعداد المركبة | Complex numbers | E
+- binomial | التباديل والتوافيق وذات الحدين | Permutations, combinations, binomial theorem | E
+geometry | الهندسة | Geometry
+- angles_lines | الزوايا والمستقيمات المتوازية | Angles and parallel lines | EI | 0580:4
+- triangles | المثلثات والتطابق | Triangles and congruence | EI | 0580:4
+- similarity | التشابه | Similarity | EI | 0580:4
+- circle | الدائرة ونظرياتها | Circle theorems | EI | 0580:4
+- polygons | الأشكال الرباعية والمضلعات | Quadrilaterals and polygons | EI | 0580:4
+- transformations | التحويلات الهندسية | Transformations | EI | 0580:7
+- coordinate | الهندسة التحليلية والخط المستقيم | Coordinate geometry and straight lines | EI | 0580:3
+- vectors | المتجهات | Vectors | EI | 0580:7
+- solid_geometry | الهندسة الفراغية | Solid geometry | E
+- mensuration | المساحات والحجوم | Area and volume | EI | 0580:5
+trigonometry | حساب المثلثات | Trigonometry
+- right_triangle | النسب المثلثية وفيثاغورث | Pythagoras and trigonometric ratios | EI | 0580:6
+- sine_cosine_rules | قاعدتا الجيب وجيب التمام | Sine and cosine rules | EI | 0580:6
+- identities | المتطابقات والمعادلات المثلثية | Trigonometric identities and equations | E
+calculus | التفاضل والتكامل | Calculus
+- limits | النهايات والاتصال | Limits and continuity | E
+- differentiation | الاشتقاق | Differentiation | EI | 0580:2
+- derivative_applications | تطبيقات الاشتقاق | Applications of derivatives | E
+- integration | التكامل وتطبيقاته | Integration and applications | E
+mechanics | الميكانيكا | Mechanics
+- statics | الاستاتيكا | Statics | E
+- dynamics | الديناميكا | Dynamics | E
+statistics | الإحصاء والاحتمال | Statistics and probability
+- data_handling | تنظيم البيانات والرسوم | Data handling and charts | EI | 0580:9
+- averages | المتوسط والوسيط والمنوال والتشتت | Averages and spread | EI | 0580:9
+- correlation | الارتباط والانحدار | Correlation and regression | EI | 0580:9
+- probability | الاحتمال | Probability | EI | 0580:8
+- distributions | المتغيرات العشوائية والتوزيع الطبيعي | Random variables and the normal distribution | E
+
+@physics
+motion | الحركة والقوى والطاقة | Motion, forces and energy
+- measurement | القياس والوحدات | Physical quantities and measurement | EI | 0625:1.1
+- kinematics | الحركة في خط مستقيم | Motion in a straight line | EI | 0625:1.2
+- mass_weight | الكتلة والوزن | Mass and weight | EI | 0625:1.3
+- density | الكثافة | Density | EI | 0625:1.4
+- forces | القوى وقوانين نيوتن | Forces and Newton's laws | EI | 0625:1.5
+- momentum | كمية الحركة | Momentum | EI | 0625:1.6
+- energy_work_power | الشغل والطاقة والقدرة | Energy, work and power | EI | 0625:1.7
+- pressure | الضغط وخواص الموائع | Pressure and fluids | EI | 0625:1.8
+- circular_gravitation | الحركة الدائرية والجاذبية | Circular motion and gravitation | E
+thermal | الحرارة | Thermal physics
+- particle_model | نموذج الجسيمات وقوانين الغازات | Particle model and gas laws | EI | 0625:2.1
+- thermal_properties | درجة الحرارة والخواص الحرارية | Temperature and thermal properties | EI | 0625:2.2
+- heat_transfer | انتقال الحرارة | Transfer of thermal energy | EI | 0625:2.3
+waves | الموجات والضوء | Waves and light
+- wave_properties | خواص الموجات | General properties of waves | EI | 0625:3.1
+- light | الضوء والانعكاس والانكسار | Light, reflection and refraction | EI | 0625:3.2
+- em_spectrum | الطيف الكهرومغناطيسي | Electromagnetic spectrum | EI | 0625:3.3
+- sound | الصوت | Sound | EI | 0625:3.4
+electricity | الكهربية والمغناطيسية | Electricity and magnetism
+- static_current | الشحنة والتيار وفرق الجهد | Charge, current and potential difference | EI | 0625:4.2
+- ohms_law | قانون أوم والمقاومة | Ohm's law and resistance | EI | 0625:4.2
+- circuits | الدوائر وقانونا كيرشوف | Electric circuits and Kirchhoff's laws | EI | 0625:4.3
+- electrical_safety | الأمان الكهربي | Electrical safety | I | 0625:4.4
+- magnetism | المغناطيسية | Magnetism | EI | 0625:4.1
+- magnetic_effects | التأثير المغناطيسي للتيار وأجهزة القياس | Magnetic effect of a current and meters | EI | 0625:4.5
+- induction | الحث الكهرومغناطيسي | Electromagnetic induction | EI | 0625:4.5
+- ac_circuits | دوائر التيار المتردد | Alternating current circuits | E
+modern | الفيزياء الحديثة | Modern physics
+- wave_particle | ازدواجية الموجة والجسيم | Wave-particle duality | E
+- atomic_spectra | الأطياف الذرية | Atomic spectra | E
+- lasers | الليزر | Lasers | E
+- electronics | الإلكترونيات الحديثة | Modern electronics | E
+- nuclear_model | النموذج النووي للذرة | Nuclear model of the atom | EI | 0625:5.1
+- radioactivity | النشاط الإشعاعي | Radioactivity | EI | 0625:5.2
+- space | الأرض والفضاء | Earth and space | I | 0625:6.1,0625:6.2
+
+@chemistry
+matter | المادة والذرة | Matter and the atom
+- states_of_matter | حالات المادة | States of matter | EI | 0620:1
+- atomic_structure | تركيب الذرة | Atomic structure | EI | 0620:2
+- bonding | الروابط الكيميائية | Chemical bonding | EI | 0620:2
+- periodic_table | الجدول الدوري | The periodic table | EI | 0620:8
+- transition_elements | العناصر الانتقالية | Transition elements | EI | 0620:8
+- metals | الفلزات واستخلاصها | Metals and their extraction | EI | 0620:9
+calculations | الحساب الكيميائي | Chemical calculations
+- equations | المعادلات الكيميائية | Chemical equations | EI | 0620:3
+- mole | المول والحساب الكيميائي | The mole and stoichiometry | EI | 0620:3
+- analysis | التحليل الكيميائي | Chemical analysis | EI | 0620:12
+reactions | التفاعلات | Reactions
+- energetics | الطاقة والكيمياء الحرارية | Energetics | EI | 0620:5
+- rates | سرعة التفاعل | Rate of reaction | EI | 0620:6
+- equilibrium | الاتزان الكيميائي | Chemical equilibrium | EI | 0620:6
+- redox | الأكسدة والاختزال | Redox | EI | 0620:6
+- acids_bases | الأحماض والقواعد والأملاح | Acids, bases and salts | EI | 0620:7
+- electrochemistry | الكيمياء الكهربية | Electrochemistry | EI | 0620:4
+- nuclear | الكيمياء النووية | Nuclear chemistry | E
+organic | الكيمياء العضوية | Organic chemistry
+- hydrocarbons | الهيدروكربونات | Hydrocarbons | EI | 0620:11
+- alcohols_acids | الكحولات والأحماض العضوية | Alcohols and carboxylic acids | EI | 0620:11
+- polymers | البوليمرات | Polymers | EI | 0620:11
+- aromatics | المركبات الأروماتية | Aromatic compounds | E
+environment | البيئة | Environment
+- air_water | الهواء والماء والتلوث | Air, water and pollution | EI | 0620:10
+
+@biology
+cells | الخلية والكيمياء الحيوية | Cells and biochemistry
+- characteristics | خصائص وتصنيف الكائنات الحية | Characteristics and classification | EI | 0610:1
+- cell_structure | تركيب الخلية | Cell structure | EI | 0610:2
+- membrane_transport | النقل عبر الأغشية | Movement into and out of cells | EI | 0610:3
+- biomolecules | الجزيئات الحيوية | Biological molecules | EI | 0610:4
+- enzymes | الإنزيمات | Enzymes | EI | 0610:5
+plants | النبات | Plants
+- photosynthesis | البناء الضوئي وتغذية النبات | Photosynthesis and plant nutrition | EI | 0610:6
+- plant_transport | النقل في النبات | Transport in plants | EI | 0610:8
+human | جسم الإنسان | The human body
+- digestion | التغذية والهضم | Nutrition and digestion | EI | 0610:7
+- circulation | الجهاز الدوري والنقل | Circulation | EI | 0610:9
+- gas_exchange | التنفس وتبادل الغازات | Gas exchange | EI | 0610:11
+- respiration | التنفس الخلوي | Cellular respiration | EI | 0610:12
+- excretion | الإخراج | Excretion | EI | 0610:13
+- support_movement | الدعامة والحركة | Support and movement | E
+- nervous | الجهاز العصبي والإحساس | Nervous system and senses | EI | 0610:14
+- hormones | الهرمونات | Hormones | EI | 0610:14
+- immunity | المناعة والأمراض | Diseases and immunity | EI | 0610:10
+- drugs | العقاقير | Drugs | I | 0610:15
+heredity | التكاثر والوراثة | Reproduction and heredity
+- reproduction | التكاثر | Reproduction | EI | 0610:16
+- cell_division | انقسام الخلية | Cell division | EI | 0610:17
+- inheritance | الوراثة | Inheritance | EI | 0610:17
+- dna_protein | الحمض النووي وتخليق البروتين | DNA and protein synthesis | EI | 0610:17
+- variation | التباين والتطور | Variation and selection | EI | 0610:18
+- biotechnology | التكنولوجيا الحيوية | Biotechnology | EI | 0610:21
+ecology | البيئة | Ecology
+- ecosystems | الكائنات وبيئتها | Organisms and their environment | EI | 0610:19
+- human_impact | تأثير الإنسان على البيئة | Human influences on ecosystems | EI | 0610:20
+
+@geology
+earth | الأرض | The Earth
+- earth_structure | تركيب الأرض والجيولوجيا | Structure of the Earth | E
+- minerals | المعادن | Minerals | E
+- rocks | الصخور | Rocks | E
+- tectonics | الحركات الأرضية والزلازل | Plate tectonics and earthquakes | E
+- weathering | العوامل الخارجية | Weathering and erosion | E
+environment | علوم البيئة | Environmental science
+- ecosystem | النظام البيئي | The ecosystem | E
+- resources | الموارد واستنزافها | Natural resources | E
+
+@arabic
+grammar | النحو والصرف | Grammar
+- parsing_basics | أقسام الكلام والإعراب والبناء | Parts of speech and parsing | E
+- nominal_sentence | الجملة الاسمية والنواسخ | The nominal sentence | E
+- verbal_sentence | الجملة الفعلية والمفاعيل | The verbal sentence and objects | E
+- adjuncts | التوابع | Adjuncts | E
+- derivatives | المشتقات والمصادر | Derivatives and verbal nouns | E
+- styles | الأساليب النحوية | Grammatical styles | E
+- numbers | العدد | Numbers | E
+literature | الأدب والنصوص | Literature and texts
+- rhetoric | البلاغة | Rhetoric | E
+- literary_history | مدارس الأدب | Literary schools | E
+- set_texts | النصوص المقررة | Set texts | E
+- novel | القصة | The novel | E
+skills | المهارات | Skills
+- reading | القراءة والفهم | Reading comprehension | EI
+- writing | التعبير | Writing | EI
+- spelling | الإملاء | Spelling | EI
+
+@english
+grammar | القواعد | Grammar
+- tenses | الأزمنة | Tenses | EI
+- conditionals | الجمل الشرطية | Conditionals | EI
+- passive | المبني للمجهول | Passive voice | EI
+- reported_speech | الكلام غير المباشر | Reported speech | EI
+- relative_clauses | جمل الوصل | Relative clauses | EI
+- modals | الأفعال الناقصة | Modal verbs | EI
+- gerund_infinitive | المصدر والـ ing | Gerunds and infinitives | EI
+skills | المهارات | Skills
+- vocabulary | المفردات | Vocabulary | EI
+- reading | القراءة والفهم | Reading comprehension | EI
+- writing | الكتابة | Writing | EI
+- translation | الترجمة | Translation | E
+- listening | الاستماع | Listening | I
+- speaking | التحدث | Speaking | I
+
+@french
+grammar | القواعد | Grammar
+- present | المضارع | Present tense | EI
+- past | الأزمنة الماضية | Past tenses | EI
+- future | المستقبل | Future tenses | EI
+- pronouns | الضمائر | Pronouns | EI
+- articles_negation | الأدوات والنفي | Articles and negation | EI
+skills | المهارات | Skills
+- vocabulary | المفردات | Vocabulary | EI
+- reading | الفهم | Comprehension | EI
+- writing | التعبير | Writing | EI
+
+@history
+egypt | تاريخ مصر | History of Egypt
+- ancient | مصر القديمة | Ancient Egypt | E
+- islamic | الحضارة الإسلامية | Islamic civilisation | E
+- french_campaign | الحملة الفرنسية | The French campaign | E
+- muhammad_ali | محمد علي وبناء الدولة الحديثة | Muhammad Ali's era | E
+- occupation | الاحتلال البريطاني والحركة الوطنية | British occupation and the national movement | E
+- revolution_1919 | ثورة 1919 | The 1919 revolution | E
+- revolution_1952 | ثورة 1952 | The 1952 revolution | E
+- arab_israeli | الصراع العربي الإسرائيلي | The Arab-Israeli conflict | E
+world | تاريخ العالم | World history
+- world_wars | الحربان العالميتان | The World Wars | EI
+- cold_war | الحرب الباردة | The Cold War | EI
+
+@geography
+physical | الجغرافيا الطبيعية | Physical geography
+- landforms | التضاريس | Landforms | EI
+- climate | المناخ | Weather and climate | EI
+- water | المياه والأنهار | Rivers and water | EI
+- hazards | الأخطار الطبيعية | Natural hazards | EI
+human | الجغرافيا البشرية | Human geography
+- population | السكان | Population | EI
+- settlement | العمران والمدن | Settlement | EI
+- economy | الأنشطة الاقتصادية | Economic activities | EI
+- political | الجغرافيا السياسية | Political geography | E
+skills | المهارات | Skills
+- maps | الخرائط | Map skills | EI
+
+@philosophy
+philosophy | الفلسفة | Philosophy
+- thinking | التفكير الفلسفي والعلمي | Philosophical and scientific thinking | E
+- ethics | الأخلاق | Ethics | E
+- political_philosophy | الفلسفة السياسية | Political philosophy | E
+logic | المنطق | Logic
+- propositions | القضايا | Propositions | E
+- inference | الاستدلال والقياس | Inference and syllogism | E
+- symbolic_logic | المنطق الرمزي | Symbolic logic | E
+
+@psychology
+psychology | علم النفس | Psychology
+- motivation_emotion | الدوافع والانفعالات | Motivation and emotion | E
+- learning_memory | التعلم والتذكر | Learning and memory | E
+- intelligence | الذكاء والقدرات | Intelligence | E
+- personality | الشخصية والصحة النفسية | Personality and mental health | E
+sociology | علم الاجتماع | Sociology
+- society_groups | المجتمع والجماعات | Society and groups | E
+- social_change | التغير الاجتماعي | Social change | E
+- social_issues | المشكلات الاجتماعية | Social issues | E
+
+@economics
+economics | الاقتصاد | Economics
+- economic_problem | المشكلة الاقتصادية | The economic problem | EI
+- demand_supply | العرض والطلب | Demand and supply | EI
+- money_banks | النقود والبنوك | Money and banking | EI
+- trade | التجارة الدولية | International trade | EI
+- development | التنمية | Economic development | EI
+statistics | الإحصاء | Statistics
+- correlation | الارتباط والانحدار | Correlation and regression | E
+- probability | الاحتمالات والتوزيعات | Probability and distributions | E
+
+@religion
+religion | التربية الدينية | Religious education
+- scripture | النصوص الدينية | Scripture | E
+- beliefs | العقيدة | Beliefs | E
+- worship | العبادات | Worship | E
+- values | القيم والأخلاق | Values and morals | E
+- biographies | السير والشخصيات | Biographies | E

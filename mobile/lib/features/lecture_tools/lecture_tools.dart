@@ -12,6 +12,7 @@ import '../../widgets/brand_button.dart';
 import '../../widgets/chat.dart';
 import '../../widgets/sheet.dart';
 import '../../widgets/skeleton_box.dart';
+import '../../widgets/voice_button.dart';
 
 /// The website's two per-lecture tools (lecture-tools.js):
 ///   1) Notes & rules         - free text the student keeps for the lecture (auto-saved on close)
@@ -431,6 +432,8 @@ class _ExplainSheetState extends ConsumerState<_ExplainSheet> {
           busy: _busy,
           onSend: _send,
           maxLength: 4000,
+          leading: VoiceButton(
+              controller: _input, subjectSlug: widget.lecture.subjectSlug, subjectName: widget.lecture.lessonName ?? ''),
         ),
       ]),
     );

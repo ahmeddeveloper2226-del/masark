@@ -59,7 +59,8 @@ flutter test                           # unit tests
 1. Start the backend in Docker, from the repository root: `docker compose up -d --build`
    (it keeps running in Docker Desktop; port 8001).
 2. Run the app:
-   - Real phone on the same Wi-Fi: `flutter run` (default API: http://192.168.1.7:8001/api/v1)
+   - Real phone: `flutter run` (default API: https://masark.weghtk.dpdns.org/api/v1, works anywhere).
+     Testing against the PC directly on the same Wi-Fi: `flutter run --dart-define=API_BASE_URL=http://<PC IP>:8001/api/v1`
    - If the PC's IP changed (`ipconfig`): `flutter run --dart-define=API_BASE_URL=http://<PC IP>:8001/api/v1`
    - Android emulator: `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8001/api/v1`
 

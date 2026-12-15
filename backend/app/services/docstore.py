@@ -153,4 +153,15 @@ def _deep_merge(dst: dict, src: dict) -> None:
             dst[k] = v
 
 
-store: Store = FirestoreStore()
+class StoreProxy:
+    """The one `store` every module imports. Tests swap `backend`, so a module can never hold on to
+    the real database by accident."""
+
+    def __init__(self, backend: Store):
+        self.backend = backend
+
+    def __getattr__(self, name: str):
+        return getattr(self.backend, name)
+
+
+store: Store = StoreProxy(FirestoreStore())  # type: ignore[assignment]

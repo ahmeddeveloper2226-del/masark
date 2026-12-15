@@ -16,12 +16,13 @@ val keyProps = Properties().apply {
 }
 val hasUploadKey = keyProps.getProperty("storeFile") != null
 
-// Plain http is allowed only for development: when the app is built for an https backend
-// (--dart-define=API_BASE_URL=https://...), only the app's own 3D/map server on 127.0.0.1 may use http.
+// Plain http is allowed only for development: the default backend is https (lib/core/config.dart), so
+// normal builds allow http just for the app's own 3D/map server on 127.0.0.1. Only a build pointed at
+// an http backend (--dart-define=API_BASE_URL=http://<PC IP>:8001/api/v1) allows http everywhere.
 val dartDefines = (project.findProperty("dart-defines") as String? ?: "")
     .split(",").filter { it.isNotBlank() }
     .map { String(Base64.getDecoder().decode(it)) }
-val httpsBackend = dartDefines.any { it.startsWith("API_BASE_URL=https://") }
+val httpsBackend = dartDefines.none { it.startsWith("API_BASE_URL=http://") }
 
 android {
     namespace = "com.masark.app"

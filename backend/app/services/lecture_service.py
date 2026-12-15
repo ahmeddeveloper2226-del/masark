@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta, timezone
 
 from app.models.subject import LectureType
+from app.core.exceptions import MasarkError
+from app.services import curriculum
 from app.services import firestore_service as db
 from app.services.schedule_service import lecture_completed, to_date
 
@@ -19,6 +21,16 @@ def recount_subject(uid: str, enrollment_id: str) -> tuple[int, int]:
 
 def next_number(lectures: list[dict]) -> int:
     return max((int(l.get("number") or 0) for l in lectures), default=0) + 1
+
+
+def topic_fields(uid: str, topic_ids: list[str] | None) -> dict:
+    """Checked topic ids for a lecture doc, with the names of the student's own topics beside them."""
+    ids = list(dict.fromkeys(topic_ids or []))
+    for t in ids:
+        if not curriculum.is_valid(uid, t):
+            raise MasarkError("Unknown topic.", status_code=422)
+    own = {c["id"]: c.get("name", "") for c in curriculum.custom_for(uid)} if any(t.startswith("x.") for t in ids) else {}
+    return {"topic_ids": ids, "custom_topics": {t: own[t] for t in ids if t in own}}
 
 
 def new_lecture_doc(payload, today, existing: list[dict]) -> dict:
@@ -92,6 +104,14 @@ def apply_update(current: dict, changes: dict) -> dict:
         upd.pop("watch_done", None)  # nothing to watch
         upd.pop("url", None)
         upd.pop("duration_min", None)
+    if upd.get("homework_status"):
+        upd["homework_done"] = upd["homework_status"] == "done"
+        if upd["homework_done"]:
+            upd["homework_status"] = None  # done is homework_done itself
+    elif "homework_done" in upd:
+        upd["homework_status"] = None      # an old "stuck" must not come back when it is un-ticked
+    if upd.get("homework_done") is False:
+        upd["homework_score"] = None
     merged = {**current, **upd}
     was, now = lecture_completed(current), lecture_completed(merged)
     if now and not was:

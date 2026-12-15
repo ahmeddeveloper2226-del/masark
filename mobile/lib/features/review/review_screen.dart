@@ -16,6 +16,7 @@ import '../../widgets/brand_button.dart';
 import '../../widgets/entrance.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/subject_icon.dart';
+import '../../widgets/voice_button.dart';
 
 enum _Phase { loading, self, quiz, result }
 
@@ -100,13 +101,13 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     }
   }
 
-  Future<void> _finish(double score) async {
+  Future<void> _finish(double score, {bool selfRated = false}) async {
     setState(() {
       _busy = true;
       _score = score;
     });
     try {
-      final r = await ref.read(socialProvider).reviewComplete(_it.enrollmentId, _it.lectureId, score);
+      final r = await ref.read(socialProvider).reviewComplete(_it.enrollmentId, _it.lectureId, score, selfRated: selfRated);
       HapticFeedback.mediumImpact();
       if (mounted) {
         setState(() {
@@ -197,7 +198,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                 padding: const EdgeInsets.only(bottom: Sp.s3),
                 child: GlassCard(
                   padding: const EdgeInsets.symmetric(horizontal: Sp.s4, vertical: Sp.s4),
-                  onTap: _busy ? null : () => _finish(score),
+                  onTap: _busy ? null : () => _finish(score, selfRated: true),
                   child: Row(children: [
                     Icon(icon, color: col, size: 30),
                     const SizedBox(width: Sp.s3),
@@ -245,9 +246,14 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           ),
           const SizedBox(height: Sp.s3),
           if (g == null)
-            BrandButton(label: s('rev.check'), icon: Icons.check_rounded, loading: _busy, onPressed: _check)
+            Row(children: [
+              VoiceButton(controller: _answer, subjectSlug: _it.subjectSlug, subjectName: _it.subjectName),
+              const SizedBox(width: Sp.s3),
+              Expanded(
+                  child: BrandButton(label: s('rev.check'), icon: Icons.check_rounded, loading: _busy, onPressed: _check)),
+            ])
           else ...[
-            Entrance(child: _VerdictCard(result: g, s: s)),
+            Entrance(child: VerdictCard(result: g, s: s)),
             const SizedBox(height: Sp.s3),
             BrandButton(
               label: _i + 1 < _questions.length ? s('rev.next') : s('rev.see_result'),
@@ -262,7 +268,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         final missed = _graded.any((g) => g.verdict != 'correct');
         return ListView(padding: const EdgeInsets.all(Sp.s5), children: [
           const SizedBox(height: Sp.s4),
-          Center(child: _ScoreRing(score: _score, color: _score >= 0.8 ? c.good : (_score >= 0.5 ? c.accent : c.bad))),
+          Center(child: ScoreRing(score: _score, color: _score >= 0.8 ? c.good : (_score >= 0.5 ? c.accent : c.bad))),
           const SizedBox(height: Sp.s4),
           Text(s('rev.done_title'), style: T.h1(context), textAlign: TextAlign.center),
           const SizedBox(height: Sp.s2),
@@ -289,10 +295,10 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
   }
 }
 
-class _VerdictCard extends StatelessWidget {
+class VerdictCard extends StatelessWidget {
   final GradeResult result;
   final S s;
-  const _VerdictCard({required this.result, required this.s});
+  const VerdictCard({super.key, required this.result, required this.s});
 
   @override
   Widget build(BuildContext context) {
@@ -321,10 +327,10 @@ class _VerdictCard extends StatelessWidget {
 }
 
 /// Animated ring with the score in the middle.
-class _ScoreRing extends StatelessWidget {
+class ScoreRing extends StatelessWidget {
   final double score;
   final Color color;
-  const _ScoreRing({required this.score, required this.color});
+  const ScoreRing({super.key, required this.score, required this.color});
 
   @override
   Widget build(BuildContext context) {

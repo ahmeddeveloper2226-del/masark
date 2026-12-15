@@ -205,6 +205,11 @@ class AppActions {
     refreshHome();
   }
 
+  Future<void> setLectureTopics(String enrollmentId, String lectureId, List<String> topicIds) async {
+    await _api.patch('/subjects/$enrollmentId/lectures/$lectureId', body: {'topic_ids': topicIds});
+    ref.invalidate(subjectLecturesProvider(enrollmentId));
+  }
+
   Future<void> deleteLecture(String enrollmentId, String lectureId) async {
     await _api.delete('/subjects/$enrollmentId/lectures/$lectureId');
     ref.invalidate(subjectLecturesProvider(enrollmentId));
@@ -277,6 +282,7 @@ class AppActions {
   Future<StudyPlan> generatePlan({bool force = false, String? note}) async {
     final j = await _api.post('/study-plan/generate', body: {
       'force': force,
+      'training': true, // this version can show training sessions in the plan
       if (note != null && note.trim().isNotEmpty) 'extra_notes': note.trim(),
     });
     final plan = StudyPlan.fromJson(_map(j));
