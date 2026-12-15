@@ -11,6 +11,8 @@ Phase 1, student intelligence.
     GET    /students/{student}/papers/{id}        one paper, question by question
     GET    /students/{student}/papers/{id}/photos/{n}
     PUT    /students/{student}/papers/{id}        checked and corrected by a person -> into the record
+    PATCH  /papers/{id}                           {lecture_id | null} connect it to a lecture, or to none
+    POST   /papers/{id}/explain                   {key, lang} one question explained in detail
     POST   /papers/{id}/retry                     read it again after a failure
     DELETE /papers/{id}
   Training
@@ -121,7 +123,8 @@ def list_papers(student: str, request: Request, user: CurrentUser = Depends(get_
 @limiter.limit("60/minute")
 def get_paper(student: str, paper_id: str, request: Request, user: CurrentUser = Depends(get_current_user)):
     sid, _ = _paper_owner(user, student)
-    return papers.view(sid, papers.get(sid, paper_id), _me(user.uid)[1])
+    out = papers.view(sid, papers.get(sid, paper_id), _me(user.uid)[1])
+    return {**out, "explain_lang": papers.explain_language(sid)}
 
 
 @router.get("/students/{student}/papers/{paper_id}/photos/{n}")
@@ -144,6 +147,33 @@ def confirm_paper(student: str, paper_id: str, body: PaperBody, request: Request
     if by == "teacher":
         access.log(sid, user.uid, "confirmed:paper")
     return papers.view(sid, paper, _me(user.uid)[1])
+
+
+class ConnectBody(BaseModel):
+    lecture_id: str | None = Field(max_length=60)
+
+
+@router.patch("/papers/{paper_id}")
+@limiter.limit("30/minute")
+def connect_paper(paper_id: str, body: ConnectBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    lecture = None
+    if body.lecture_id:
+        lecture = db.get_lecture(user.uid, papers.get(user.uid, paper_id)["enrollment_id"], body.lecture_id)
+        if not lecture:
+            raise NotFoundError("Lecture not found")
+        lecture = {**lecture, "id": body.lecture_id}
+    return papers.view(user.uid, papers.connect(user.uid, paper_id, lecture), _me(user.uid)[1])
+
+
+class ExplainBody(BaseModel):
+    key: str = Field(min_length=1, max_length=20)
+    lang: Literal["ar", "en"]
+
+
+@router.post("/papers/{paper_id}/explain")
+@limiter.limit("20/minute")
+def explain_question(paper_id: str, body: ExplainBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    return papers.explain(user.uid, paper_id, body.key, body.lang)
 
 
 @router.post("/papers/{paper_id}/retry")

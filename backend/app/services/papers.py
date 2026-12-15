@@ -8,10 +8,12 @@ Marked papers (exam or homework) the student photographs.
 Nothing reaches the record before a person has checked it.
 
   users/{uid}/papers/{id}     status: reading | review | confirmed | failed
+  users/{uid}/paper_notes/{id}-{question}-{lang}   the detailed explanation of one lost question
   UPLOAD_DIR/papers/{id}-{n}.jpg   the photos: only served to the student and their linked teachers
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
@@ -21,7 +23,7 @@ import structlog
 
 from app.core.config import get_settings
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
-from app.services import academic, curriculum, groq_service, plan_sync, vision
+from app.services import academic, curriculum, groq_service, plan_sync, teaching, vision
 from app.services import firestore_service as db
 from app.services.docstore import new_id, now_utc, store
 from app.services.schedule_service import to_date
@@ -111,6 +113,7 @@ def _read(uid: str, pid: str) -> None:
             "marks": r["marks"], "max_marks": r["max_marks"], "read_marks": r["marks"], "read_max": r["max_marks"],
             "note": r["note"], **found[i],
         } for i, r in enumerate(rows)]
+        _prepare_explanations(uid, pid, paper, items)
         store.set(_p(uid, pid), {"status": "review", "items": items, "read_total": got, "read_max_total": mx,
                                  "error": None, "updated_at": now_utc()}, merge=True)
         _tell(uid)
@@ -140,6 +143,77 @@ def _tell(uid: str) -> None:
                 {"type": "paper", "route": "/home"})
     except Exception:  # noqa: BLE001
         log.warning("papers.notify_failed", exc_info=True)
+
+
+# ----------------------------------------------------------------------------- detailed explanations
+def _lost(item: dict) -> bool:
+    return item.get("marks") is not None and bool(item.get("max_marks")) and item["marks"] < item["max_marks"]
+
+
+def _note_path(uid: str, pid: str, key: str, lang: str) -> str:
+    return f"users/{uid}/paper_notes/{pid}-{key}-{lang}"
+
+
+def _same(item: dict) -> str:
+    """Changes when the question, the answer or its mark was corrected: the old explanation no longer fits."""
+    return hashlib.sha1(json.dumps([item.get(k) for k in ("question", "answer", "marks", "max_marks")]).encode()).hexdigest()[:12]
+
+
+def _explain(uid: str, pid: str, paper: dict, items: list[dict], lang: str) -> dict[str, dict]:
+    profile = db.get_user(uid) or {}
+    made = teaching.explain_mistakes(
+        subject=paper.get("subject_name") or paper["subject_slug"], lang=lang,
+        level=f"{profile.get('academic_level') or 'secondary'} {profile.get('academic_year') or ''}".strip(),
+        questions=[{"question": i["question"], "answer": i.get("answer") or "(nothing written)", "marks": i.get("marks"),
+                    "max": i.get("max_marks"), "teacher_note": i.get("note") or "",
+                    "topic": ", ".join(curriculum.label(t, "en", None, " ") for t in i.get("topic_ids") or []).strip()} for i in items])
+    out = {}
+    for n, text in made.items():
+        key = items[n]["key"]
+        store.set(_note_path(uid, pid, key, lang), {"paper": pid, "of": _same(items[n]), "text": text, "at": now_utc()})
+        out[key] = text
+    return out
+
+
+def explain_language(uid: str) -> str:
+    p = db.get_user(uid) or {}
+    return p.get("explain_lang") or p.get("language") or "ar"
+
+
+def _prepare_explanations(uid: str, pid: str, paper: dict, items: list[dict]) -> None:
+    """The first explanations are ready when the student opens the paper; the rest are made when asked for."""
+    lost = [i for i in items if _lost(i)][:2]
+    try:
+        for k in range(0, len(lost), teaching.BATCH):
+            _explain(uid, pid, paper, lost[k:k + teaching.BATCH], explain_language(uid))
+    except (AIServiceError, ValueError):
+        log.warning("papers.explanations_failed", exc_info=True)
+
+
+def explain(uid: str, pid: str, key: str, lang: str) -> dict:
+    """The detailed explanation of one question in the language the student chose (remembered)."""
+    paper = get(uid, pid)
+    item = next((i for i in paper.get("items") or [] if i["key"] == key), None)
+    if not item:
+        raise NotFoundError("Question not found")
+    if explain_language(uid) != lang:
+        db.set_user_fields(uid, {"explain_lang": lang})
+    saved = store.get(_note_path(uid, pid, key, lang))
+    if saved and saved.get("of") == _same(item):
+        return saved["text"]
+    for _ in range(2):
+        try:
+            made = _explain(uid, pid, paper, [item], lang)
+        except ValueError:
+            continue
+        if key in made:
+            return made[key]
+    raise AIServiceError("The explanation could not be written. Try again shortly.")
+
+
+def _drop_notes(uid: str, pid: str) -> None:
+    for n in store.list(f"users/{uid}/paper_notes", where=("paper", pid)):
+        store.delete(f"users/{uid}/paper_notes/{n['id']}")
 
 
 def _analyse(uid: str, paper: dict, rows: list[dict]) -> list[dict]:
@@ -262,20 +336,52 @@ def confirm(uid: str, pid: str, *, items: list[dict], title: str | None, by: str
                       "mistake": None if full else (it.get("mistake") or before.get("mistake")),
                       "feedback": "" if full else (before.get("feedback") or "")})
     title = " ".join((title if title is not None else paper.get("title") or "").split())[:120]
-    meta = {"kind": paper["kind"], "source": "student_upload", "verified": by, "title": title,
+    store.set(_p(uid, pid), {"status": "confirmed", "verified": by, "title": title, "items": clean,
+                             "updated_at": now_utc()}, merge=True)
+    paper = get(uid, pid)
+    _publish(uid, paper)
+    return paper
+
+
+def _publish(uid: str, paper: dict) -> None:
+    """A confirmed paper -> the academic record, and the mark of its lecture's homework."""
+    items = paper["items"]
+    meta = {"kind": paper["kind"], "source": "student_upload", "verified": paper["verified"], "title": paper.get("title"),
             "subject_slug": paper["subject_slug"], "subject_name": paper.get("subject_name"),
             "enrollment_id": paper["enrollment_id"], "lecture_id": paper.get("lecture_id"), "lecture": paper.get("lecture"),
             "at": to_date(paper["at"])}
-    academic.record(uid, meta, [{**c, "feedback": c["feedback"] or c["note"] or ""} for c in clean], f"paper-{pid}")
-    store.set(_p(uid, pid), {"status": "confirmed", "verified": by, "title": title, "items": clean,
-                             "updated_at": now_utc()}, merge=True)
-    if paper["kind"] == "homework" and paper.get("lecture_id"):
-        lecture = db.get_lecture(uid, paper["enrollment_id"], paper["lecture_id"])
-        if lecture:
-            score = round(sum(c["marks"] for c in clean) / sum(c["max_marks"] for c in clean), 3)
-            plan_sync.set_homework(uid, (db.get_user(uid) or {}).get("timezone"), paper["enrollment_id"], lecture,
-                                   {"homework_done": True, "homework_score": score})
-    return get(uid, pid)
+    academic.record(uid, meta, [{**c, "feedback": c["feedback"] or c["note"] or ""} for c in items], f"paper-{paper['id']}")
+    if paper["kind"] == "homework":
+        score = round(sum(c["marks"] for c in items) / sum(c["max_marks"] for c in items), 3)
+        _score_homework(uid, paper, {"homework_done": True, "homework_score": score})
+
+
+def _score_homework(uid: str, paper: dict, changes: dict) -> None:
+    lecture = db.get_lecture(uid, paper["enrollment_id"], paper["lecture_id"]) if paper.get("lecture_id") else None
+    if lecture:
+        plan_sync.set_homework(uid, (db.get_user(uid) or {}).get("timezone"), paper["enrollment_id"], lecture, changes)
+
+
+def connect(uid: str, pid: str, lecture: dict | None) -> dict:
+    """Connect the paper to a lecture of its subject, move it to another one, or leave it on its own (None)."""
+    paper = get(uid, pid)
+    old, new = paper.get("lecture_id"), lecture["id"] if lecture else None
+    if old == new:
+        return paper
+    confirmed = paper["status"] == "confirmed"
+    if confirmed and paper["kind"] == "homework":
+        _score_homework(uid, paper, {"homework_score": None})  # the mark was this paper's; "done" stays
+    topics = academic.lecture_topics(lecture) if lecture else []
+    items = []
+    for i in paper.get("items") or []:
+        ids = [t for t in i.get("topic_ids") or [] if t != f"lec.{old}"]
+        items.append({**i, "topic_ids": ids or topics[:1]})
+    store.set(_p(uid, pid), {"lecture_id": new, "lecture": academic.lecture_ref(lecture) if lecture else None,
+                             **({"items": items} if items else {}), "updated_at": now_utc()}, merge=True)
+    paper = get(uid, pid)
+    if confirmed:
+        _publish(uid, paper)
+    return paper
 
 
 def retry(uid: str, pid: str) -> dict:
@@ -293,8 +399,11 @@ def delete(uid: str, pid: str) -> None:
     for n in range(int(paper.get("pages") or 0)):
         photo(pid, n).unlink(missing_ok=True)
     store.delete(_p(uid, pid))
+    _drop_notes(uid, pid)
     if paper.get("verified") != "teacher":
         academic.remove(uid, f"paper-{pid}")
+        if paper["status"] == "confirmed" and paper["kind"] == "homework":
+            _score_homework(uid, paper, {"homework_score": None})
 
 
 def erase(uid: str) -> None:

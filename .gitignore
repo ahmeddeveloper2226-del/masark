@@ -52,3 +52,6 @@ backend/uploads/
 
 # ---------------------------------------------------------------- the app file behind the QR link
 downloads/*.apk
+
+# Teachers' PDFs and books used to learn their way of explaining: private, never on GitHub
+teaching-material/

@@ -164,6 +164,77 @@ def test_marked_homework_gives_the_lecture_its_score(help_, reads):
     assert item["status"] == "checked" and item["score"] == round(5 / 12, 3)
 
 
+def test_papers_connect_to_a_lecture_or_stay_alone(help_, reads):
+    eid = add_physics(help_)
+    a, b = lecture(help_, eid), lecture(help_, eid, "2026-12-01")
+    exam = send(help_, eid, lecture_id=a["id"]).json()          # an exam can belong to a lecture too
+    assert exam["lecture_id"] == a["id"] and exam["lecture_title"]
+    hw = send(help_, eid, kind="homework").json()               # and a homework to none
+    assert hw["lecture_id"] is None
+    help_.put(f"/api/v1/students/me/papers/{hw['id']}", json=checked(hw))
+
+    def marked():
+        return {i["lecture_id"]: i["score"] for i in help_.get("/api/v1/students/me/homework").json()["done"]}
+    assert marked() == {}
+    url, half = f"/api/v1/papers/{hw['id']}", round(5 / 12, 3)
+    assert help_.patch(url, json={"lecture_id": a["id"]}).json()["lecture_id"] == a["id"]
+    assert marked() == {a["id"]: half}
+    help_.patch(url, json={"lecture_id": b["id"]})
+    assert marked() == {a["id"]: None, b["id"]: half}           # the mark moved, "done" stayed
+    assert store.get(f"users/u1/assessments/paper-{hw['id']}")["lecture_id"] == b["id"]
+    help_.patch(url, json={"lecture_id": None})
+    assert marked()[b["id"]] is None
+    assert help_.patch(url, json={"lecture_id": "nope"}).status_code == 404
+    help_.patch(url, json={"lecture_id": a["id"]})
+    help_.delete(url)
+    assert marked()[a["id"]] is None
+
+
+# ----------------------------------------------------------------------------- detailed explanations
+@pytest.fixture
+def teacher_ai(monkeypatch):
+    calls = []
+
+    def made(**kw):
+        calls.append(kw)
+        return {i: {"wrong": f"{kw['lang']}: {q['answer']}", "idea": "`F = m a`", "steps": ["s"], "answer": "5", "remember": "r"}
+                for i, q in enumerate(kw["questions"])}
+    from app.services import teaching
+    monkeypatch.setattr(teaching, "explain_mistakes", made)
+    return calls
+
+
+def test_lost_questions_are_explained_in_the_chosen_language(help_, reads, teacher_ai):
+    p = send(help_, add_physics(help_)).json()
+    assert [c["questions"][0]["question"] for c in teacher_ai] == [p["items"][1]["question"], p["items"][3]["question"]]
+    url = f"/api/v1/papers/{p['id']}/explain"
+    one = {"key": p["items"][1]["key"], "lang": "en"}
+    assert help_.post(url, json=one).json()["idea"] == "`F = m a`" and len(teacher_ai) == 2     # it was ready
+    assert help_.post(url, json={**one, "lang": "ar"}).json()["wrong"].startswith("ar")
+    assert help_.get(f"/api/v1/students/me/papers/{p['id']}").json()["explain_lang"] == "ar"   # remembered
+    help_.post(url, json={**one, "lang": "ar"})
+    assert len(teacher_ai) == 3
+    fixed = checked(p)
+    fixed["items"][1]["answer"] = "a = 7"                        # the reading was corrected: explained afresh
+    help_.put(f"/api/v1/students/me/papers/{p['id']}", json=fixed)
+    assert "a = 7" in help_.post(url, json={**one, "lang": "ar"}).json()["wrong"] and len(teacher_ai) == 4
+    assert help_.post(url, json={"key": "zz", "lang": "ar"}).status_code == 404
+    as_user(help_, "u2")
+    assert help_.post(url, json=one).status_code == 404
+    as_user(help_, "u1")
+    help_.delete(f"/api/v1/papers/{p['id']}")
+    assert store.list("users/u1/paper_notes") == []
+
+
+def test_explanations_are_cleaned_and_checked(monkeypatch):
+    from app.services import teaching
+    good = {"n": 0, "wrong": "بص هنا الغلط كان في القانون اللي استخدمته", "idea": r"\\( F = m a \\)", "steps": ["$v = u + at$", ""], "answer": "5 `N", "remember": ""}
+    monkeypatch.setattr(groq_service, "complete", lambda *a, **k: (json.dumps({"items": [good, {"n": 1, "wrong": "x"}, {"n": 9}]}), "m"))
+    out = teaching.explain_mistakes(subject="Physics", level="", lang="ar", questions=[{"question": "a"}, {"question": "b"}])
+    assert list(out) == [0] and "\\" not in out[0]["idea"] and out[0]["steps"] == ["`v = u + at`"] and out[0]["answer"] == "`5 N`"
+    assert "real-life" in teaching.style() or len(teaching.style()) > 100
+
+
 def link(api, viewer, role, scopes=("progress", "results")):  # noqa: F811
     as_user(api, "u1")
     api.fake.users["u1"]["onboarding_completed"] = True

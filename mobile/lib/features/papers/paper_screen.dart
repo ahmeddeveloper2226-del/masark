@@ -17,10 +17,13 @@ import '../../widgets/chat.dart' show chatErrorKey, directionOf;
 import '../../widgets/common.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/masark_chip.dart';
+import '../../widgets/pill_tabs.dart';
 import '../../widgets/sheet.dart';
 import '../../widgets/skeleton_box.dart';
 import '../subjects/topic_picker.dart';
 import '../training/training_screen.dart';
+import 'explain_box.dart';
+import 'papers_screen.dart' show pickLecture;
 
 /// One paper: waiting while it is read, then every question to check against the photo, then saved.
 /// Nothing counts in the academic record before the student pressed save.
@@ -34,6 +37,7 @@ class PaperScreen extends ConsumerStatefulWidget {
 
 class _PaperScreenState extends ConsumerState<PaperScreen> {
   late Paper _p = widget.paper;
+  String? _lang; // the explanations' language; null = the one used last time
   List<PaperItem> _items = [];
   bool _loaded = false, _failed = false, _busy = false, _dirty = false;
   Timer? _poll;
@@ -148,6 +152,19 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
     });
   }
 
+  Future<void> _connect() async {
+    final s = ref.read(stringsProvider);
+    if (_dirty) return _say(s('pap.save_first'));
+    await _run(() async {
+      final lectures = await ref.read(subjectLecturesProvider(_p.enrollmentId).future);
+      if (!mounted) return;
+      final picked = await pickLecture(context, lectures, _p.lectureId);
+      if (picked != null && picked.$1 != _p.lectureId) {
+        _take(await ref.read(studyHelpProvider).connectPaper(_p.id, picked.$1));
+      }
+    });
+  }
+
   void _photo(int n) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _PhotoPage(id: _p.id, page: n)));
 
   @override
@@ -235,6 +252,10 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
               label: _p.pages == 1 ? s('pap.photo') : '${s('pap.photo')} ${i + 1}',
               icon: Icons.image_rounded,
               onTap: () => _photo(i)),
+        MasarkChip(
+            label: _p.lectureTitle.isEmpty ? s('pap.connect') : _p.lectureTitle,
+            icon: _p.lectureTitle.isEmpty ? Icons.add_link_rounded : Icons.link_rounded,
+            onTap: _busy ? null : _connect),
       ]),
       const SizedBox(height: Sp.s4),
       Row(children: [
@@ -249,11 +270,33 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
           child: Text(s('pap.total_differs', {'n': markText(written)}),
               style: T.small(context).copyWith(color: c.bad, height: 1.5)),
         ),
+      if (_items.any((i) => i.lost)) ...[
+        const SizedBox(height: Sp.s4),
+        Text(s('pap.explain_lang'), style: T.small(context).copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: Sp.s2),
+        PillTabs(
+            dense: true,
+            labels: const ['عربي', 'English'],
+            index: (_lang ?? _p.explainLang) == 'ar' ? 0 : 1,
+            onChanged: (i) => setState(() => _lang = i == 0 ? 'ar' : 'en')),
+      ],
       const SizedBox(height: Sp.s3),
       for (int i = 0; i < _items.length; i++)
         Padding(
             padding: const EdgeInsets.only(bottom: Sp.s3),
-            child: _ItemCard(item: _items[i], n: i + 1, s: s, onEdit: locked || _busy ? null : () => _edit(i))),
+            child: _ItemCard(
+                item: _items[i],
+                n: i + 1,
+                s: s,
+                explain: _items[i].lost && _items[i].key != null && _p.items.any((x) => identical(x, _items[i]))
+                    ? ExplainBox(
+                        // a saved correction or the other language needs its own explanation
+                        key: ValueKey('${_items[i].key}-${_lang ?? _p.explainLang}-${_items[i].marks}-${_items[i].answer}'),
+                        paperId: _p.id,
+                        itemKey: _items[i].key!,
+                        lang: _lang ?? _p.explainLang)
+                    : null,
+                onEdit: locked || _busy ? null : () => _edit(i))),
       if (!locked) ...[
         BrandButton(
             label: s('pap.add_question'),
@@ -283,7 +326,8 @@ class _ItemCard extends StatelessWidget {
   final int n;
   final S s;
   final VoidCallback? onEdit;
-  const _ItemCard({required this.item, required this.n, required this.s, this.onEdit});
+  final Widget? explain;
+  const _ItemCard({required this.item, required this.n, required this.s, this.onEdit, this.explain});
 
   @override
   Widget build(BuildContext context) {
@@ -334,6 +378,7 @@ class _ItemCard extends StatelessWidget {
           for (final t in i.topics) TagPill(text: t.name, color: c.ink700),
           if (i.topics.isEmpty) TagPill(text: s('pap.no_topic'), color: c.ink500),
         ]),
+        if (explain != null) ...[const SizedBox(height: Sp.s3), explain!],
         if (onEdit != null)
           Padding(
             padding: const EdgeInsets.only(top: Sp.s2),

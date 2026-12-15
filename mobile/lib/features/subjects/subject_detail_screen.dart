@@ -384,7 +384,7 @@ class _LectureCard extends ConsumerWidget {
                   label: s('hw.add_marked'),
                   icon: Icons.add_a_photo_outlined,
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                      builder: (_) => AddPaperScreen(enrollmentId: subject.id, lectureId: lecture.id)))),
+                      builder: (_) => AddPaperScreen(enrollmentId: subject.id, lectureId: lecture.id, kind: 'homework')))),
           ]),
           const SizedBox(height: Sp.s3),
           // a finished lecture with nothing of the student's own cannot be reviewed: say how to fix it

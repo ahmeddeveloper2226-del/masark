@@ -19,16 +19,26 @@ import '../../widgets/chat.dart' show chatErrorKey;
 import '../../widgets/common.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/masark_chip.dart';
+import '../../widgets/pill_tabs.dart';
+import '../../widgets/sheet.dart';
 import 'paper_screen.dart';
 
 const kMaxPages = 4; // the server's PAPER_MAX_PAGES
 
-/// Marked exams and homework the student photographed.
-class PapersScreen extends ConsumerWidget {
-  const PapersScreen({super.key});
+/// Marked papers the student photographed: one tab for exams, one for homework.
+class PapersScreen extends ConsumerStatefulWidget {
+  final String kind; // the tab opened first: exam | homework
+  const PapersScreen({super.key, this.kind = 'exam'});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PapersScreen> createState() => _PapersScreenState();
+}
+
+class _PapersScreenState extends ConsumerState<PapersScreen> {
+  late String _kind = widget.kind;
+
+  @override
+  Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
     void open(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     return AsyncPage<List<Paper>>(
@@ -36,37 +46,61 @@ class PapersScreen extends ConsumerWidget {
       subtitle: s('pap.sub'),
       value: ref.watch(papersProvider),
       reload: () => ref.invalidate(papersProvider),
-      action:
-          BrandButton(label: s('pap.add'), icon: Icons.add_a_photo_rounded, onPressed: () => open(const AddPaperScreen())),
-      builder: (list) => list.isEmpty
-          ? [StateCard(icon: Icons.document_scanner_rounded, title: s('pap.none'), text: s('pap.none_text'))]
-          : [
-              for (final p in list)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Sp.s3),
-                  child: GlassCard(
-                    padding: const EdgeInsets.all(Sp.s4),
-                    onTap: () => open(PaperScreen(paper: p)),
-                    child: Row(children: [
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(p.title.isEmpty ? '${s('aca.kind_${p.kind}')} · ${p.subjectName}' : p.title,
-                              style: T.h3(context)),
-                          const SizedBox(height: 2),
-                          Text([p.subjectName, if (p.at.isNotEmpty) relativeDay(p.at, s)].join(' · '),
-                              style: T.tiny(context)),
-                          const SizedBox(height: Sp.s2),
-                          PaperStatus(paper: p, s: s),
-                        ]),
-                      ),
-                      if (p.status == 'confirmed')
-                        Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: Text('${markText(p.marks)}/${markText(p.maxMarks)}', style: T.h2(context))),
-                    ]),
+      action: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        PillTabs(
+            labels: [s('pap.tab_exam'), s('pap.tab_homework')],
+            index: _kind == 'exam' ? 0 : 1,
+            onChanged: (i) => setState(() => _kind = i == 0 ? 'exam' : 'homework')),
+        const SizedBox(height: Sp.s3),
+        BrandButton(
+            label: s('pap.add_$_kind'),
+            icon: Icons.add_a_photo_rounded,
+            onPressed: () => open(AddPaperScreen(kind: _kind))),
+      ]),
+      builder: (all) {
+        final list = [
+          for (final p in all)
+            if ((p.kind == 'homework') == (_kind == 'homework')) p
+        ];
+        return list.isEmpty
+            ? [StateCard(icon: Icons.document_scanner_rounded, title: s('pap.none_$_kind'), text: s('pap.none_text'))]
+            : [
+                for (final p in list)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Sp.s3),
+                    child: GlassCard(
+                      padding: const EdgeInsets.all(Sp.s4),
+                      onTap: () => open(PaperScreen(paper: p)),
+                      child: Row(children: [
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(p.title.isEmpty ? '${s('aca.kind_${p.kind}')} · ${p.subjectName}' : p.title,
+                                style: T.h3(context)),
+                            const SizedBox(height: 2),
+                            Text([p.subjectName, if (p.at.isNotEmpty) relativeDay(p.at, s)].join(' · '),
+                                style: T.tiny(context)),
+                            if (p.lectureTitle.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Row(children: [
+                                  Icon(Icons.link_rounded, size: 14, color: context.c.accentStrong),
+                                  const SizedBox(width: 4),
+                                  Expanded(child: Text(p.lectureTitle, style: T.tiny(context))),
+                                ]),
+                              ),
+                            const SizedBox(height: Sp.s2),
+                            PaperStatus(paper: p, s: s),
+                          ]),
+                        ),
+                        if (p.status == 'confirmed')
+                          Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: Text('${markText(p.marks)}/${markText(p.maxMarks)}', style: T.h2(context))),
+                      ]),
+                    ),
                   ),
-                ),
-            ],
+              ];
+      },
     );
   }
 }
@@ -92,8 +126,8 @@ class PaperStatus extends StatelessWidget {
 /// Photos + subject + exam or homework -> sent to be read.
 class AddPaperScreen extends ConsumerStatefulWidget {
   final String? enrollmentId, lectureId; // opened from a lecture: its homework
-  final String? lectureTitle;
-  const AddPaperScreen({super.key, this.enrollmentId, this.lectureId, this.lectureTitle});
+  final String kind; // exam | homework
+  const AddPaperScreen({super.key, this.enrollmentId, this.lectureId, this.kind = 'exam'});
 
   @override
   ConsumerState<AddPaperScreen> createState() => _AddPaperScreenState();
@@ -104,7 +138,6 @@ class _AddPaperScreenState extends ConsumerState<AddPaperScreen> {
   final _title = TextEditingController();
   final List<String> _photos = [];
   late String? _subject = widget.enrollmentId;
-  late String _kind = widget.lectureId == null ? 'exam' : 'homework';
   late String? _lecture = widget.lectureId;
   DateTime _date = DateTime.now();
   double? _progress;
@@ -125,7 +158,10 @@ class _AddPaperScreenState extends ConsumerState<AddPaperScreen> {
       final picked = camera || room == 1
           ? [
               await _picker.pickImage(
-                  source: camera ? ImageSource.camera : ImageSource.gallery, maxWidth: 2200, maxHeight: 2200, imageQuality: 88)
+                  source: camera ? ImageSource.camera : ImageSource.gallery,
+                  maxWidth: 2200,
+                  maxHeight: 2200,
+                  imageQuality: 88)
             ].whereType<XFile>().toList()
           : await _picker.pickMultiImage(maxWidth: 2200, maxHeight: 2200, imageQuality: 88, limit: room);
       if (mounted) setState(() => _photos.addAll([for (final x in picked.take(room)) x.path]));
@@ -144,9 +180,9 @@ class _AddPaperScreenState extends ConsumerState<AddPaperScreen> {
       final p = await ref.read(studyHelpProvider).addPaper(
           photos: _photos,
           enrollmentId: _subject!,
-          kind: _kind,
+          kind: widget.kind,
           title: _title.text.trim(),
-          lectureId: _kind == 'homework' ? _lecture : null,
+          lectureId: _lecture,
           at: toIso(_date),
           onProgress: (v) {
             if (mounted) setState(() => _progress = v);
@@ -165,9 +201,13 @@ class _AddPaperScreenState extends ConsumerState<AddPaperScreen> {
     final s = ref.watch(stringsProvider);
     final c = context.c;
     final subjects = ref.watch(subjectsProvider).valueOrNull ?? const <Subject>[];
-    final lectures = _subject == null || _kind != 'homework'
+    final lectures = _subject == null
         ? const <Lecture>[]
         : ref.watch(subjectLecturesProvider(_subject!)).valueOrNull ?? const <Lecture>[];
+    final lecture = [
+      for (final l in lectures)
+        if (l.id == _lecture) l
+    ].firstOrNull;
     final busy = _progress != null;
     return Scaffold(
       body: SafeArea(
@@ -177,7 +217,7 @@ class _AddPaperScreenState extends ConsumerState<AddPaperScreen> {
                 tooltip: s('common.back'),
                 icon: Icon(Icons.arrow_back_rounded, color: c.ink900),
                 onPressed: () => Navigator.of(context).pop()),
-            Expanded(child: Text(s('pap.add'), style: T.h1(context))),
+            Expanded(child: Text(s('pap.add_${widget.kind}'), style: T.h1(context))),
           ]),
           Text(s('pap.tips'), style: T.muted(context).copyWith(height: 1.6)),
           const SizedBox(height: Sp.s4),
@@ -238,20 +278,19 @@ class _AddPaperScreenState extends ConsumerState<AddPaperScreen> {
                         _subject = x.id;
                       })),
           ]),
-          SectionTitle(s('pap.kind')),
-          Wrap(spacing: 8, children: [
-            for (final k in const ['exam', 'homework'])
-              MasarkChip(label: s('aca.kind_$k'), selected: _kind == k, onTap: () => setState(() => _kind = k)),
-          ]),
           if (lectures.isNotEmpty) ...[
-            SectionTitle(s('pap.lecture')),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final l in ([...lectures]..sort((a, b) => b.number.compareTo(a.number))).take(8))
-                MasarkChip(
-                    label: l.title,
-                    selected: _lecture == l.id,
-                    onTap: () => setState(() => _lecture = _lecture == l.id ? null : l.id)),
-            ]),
+            SectionTitle('${s('pap.lecture')} (${s('common.optional')})'),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: MasarkChip(
+                  label: lecture?.title ?? s('pap.not_connected'),
+                  icon: lecture == null ? Icons.link_off_rounded : Icons.link_rounded,
+                  selected: lecture != null,
+                  onTap: () async {
+                    final picked = await pickLecture(context, lectures, _lecture);
+                    if (picked != null && mounted) setState(() => _lecture = picked.$1);
+                  }),
+            ),
           ],
           const SizedBox(height: Sp.s4),
           AppTextField(
@@ -281,11 +320,51 @@ class _AddPaperScreenState extends ConsumerState<AddPaperScreen> {
                 value: _progress! >= 1 ? null : _progress, color: c.accent, backgroundColor: c.recessed),
             const SizedBox(height: Sp.s3),
           ],
-          BrandButton(label: s('pap.read'), icon: Icons.document_scanner_rounded, loading: busy, onPressed: busy ? null : _send),
+          BrandButton(
+              label: s('pap.read'),
+              icon: Icons.document_scanner_rounded,
+              loading: busy,
+              onPressed: busy ? null : _send),
           const SizedBox(height: Sp.s3),
           Text(s('pap.privacy'), style: T.tiny(context), textAlign: TextAlign.center),
         ]),
       ),
     );
   }
+}
+
+/// Which lecture does this paper belong to? Pops (id,), (null,) for "no lecture", or null when closed.
+Future<(String?,)?> pickLecture(BuildContext context, List<Lecture> lectures, String? current) {
+  final sorted = [...lectures]..sort((a, b) => b.number.compareTo(a.number));
+  return showModalBottomSheet<(String?,)>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (ctx) => Consumer(builder: (ctx, ref, _) {
+      final s = ref.watch(stringsProvider);
+      Widget row(String? id, String title, IconData icon) => Material(
+            type: MaterialType.transparency,
+            child: ListTile(
+              leading: Icon(icon, color: ctx.c.accentStrong),
+              title: Text(title, style: T.body(ctx).copyWith(fontWeight: FontWeight.w700)),
+              trailing: current == id ? Icon(Icons.check_rounded, color: ctx.c.accentStrong) : null,
+              onTap: () => Navigator.of(ctx).pop((id,)),
+            ),
+          );
+      return SheetShell(
+        scroll: false,
+        height: MediaQuery.of(ctx).size.height * 0.7,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SheetHeader(icon: Icons.link_rounded, title: s('pap.lecture')),
+          const SizedBox(height: Sp.s2),
+          Expanded(
+            child: ListView(children: [
+              row(null, s('pap.not_connected'), Icons.link_off_rounded),
+              for (final l in sorted) row(l.id, l.title, Icons.play_lesson_rounded),
+            ]),
+          ),
+        ]),
+      );
+    }),
+  );
 }

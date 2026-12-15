@@ -11,11 +11,13 @@ import '../../data/models/study_help.dart';
 import '../../state/providers.dart';
 import '../../state/study_help_providers.dart';
 import '../../widgets/async_page.dart';
+import '../../widgets/brand_button.dart';
 import '../../widgets/chat.dart' show chatErrorKey;
 import '../../widgets/common.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/masark_chip.dart';
 import '../../widgets/sheet.dart';
+import '../papers/papers_screen.dart';
 
 const _icons = {
   'todo': Icons.radio_button_unchecked_rounded,
@@ -122,6 +124,13 @@ class HomeworkScreen extends ConsumerWidget {
       subtitle: s('hw.sub'),
       value: ref.watch(homeworkProvider),
       reload: () => ref.invalidate(homeworkProvider),
+      action: BrandButton(
+          label: s('hw.marked_papers'),
+          icon: Icons.add_a_photo_outlined,
+          kind: BrandButtonKind.ghost,
+          small: true,
+          onPressed: () => Navigator.of(context)
+              .push(MaterialPageRoute<void>(builder: (_) => const PapersScreen(kind: 'homework')))),
       builder: (h) => [
         if (h.open.isEmpty)
           StateCard(

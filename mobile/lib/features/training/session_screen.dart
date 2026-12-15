@@ -191,13 +191,13 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       Text(s('rev.question', {'i': '${_i + 1}', 'n': '${x.total}'}),
           style: T.small(context).copyWith(color: c.accentStrong, fontWeight: FontWeight.w800)),
       const SizedBox(height: Sp.s2),
-      Text(q.question, textDirection: directionOf(q.question, context), style: T.h3(context).copyWith(height: 1.6)),
+      Text(plainMath(q.question), textDirection: directionOf(q.question, context), style: T.h3(context).copyWith(height: 1.6)),
       if (_hint && !answered) ...[
         const SizedBox(height: Sp.s3),
         Container(
           padding: const EdgeInsets.all(Sp.s3),
           decoration: BoxDecoration(color: c.recessed, borderRadius: BorderRadius.circular(Rd.md)),
-          child: Text('💡 ${q.hint}', textDirection: directionOf(q.hint, context), style: T.body(context).copyWith(height: 1.6)),
+          child: Text('💡 ${plainMath(q.hint)}', textDirection: directionOf(q.hint, context), style: T.body(context).copyWith(height: 1.6)),
         ),
       ],
       const SizedBox(height: Sp.s4),
@@ -254,7 +254,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
           const SizedBox(height: Sp.s3),
         ],
         // "I don't know": the feedback already is the model answer
-        VerdictCard(result: GradeResult(q.verdict!, q.feedback == q.modelAnswer ? '' : (q.feedback ?? '')), s: s),
+        VerdictCard(result: GradeResult(q.verdict!, q.feedback == q.modelAnswer ? '' : plainMath(q.feedback ?? '')), s: s),
         if (q.verdict != 'correct' && (q.modelAnswer ?? '').isNotEmpty) ...[
           const SizedBox(height: Sp.s3),
           Text(s('tr.model'), style: T.small(context).copyWith(fontWeight: FontWeight.w800)),
@@ -299,7 +299,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
             child: GlassCard(
               padding: const EdgeInsets.all(Sp.s4),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(q.question,
+                Text(plainMath(q.question),
                     textDirection: directionOf(q.question, context),
                     style: T.body(context).copyWith(fontWeight: FontWeight.w700, height: 1.6)),
                 const SizedBox(height: Sp.s3),

@@ -150,13 +150,13 @@ def _clean_item(it: dict, meta: dict) -> dict:
     score = max(0.0, min(1.0, score))
     topics = [t for t in dict.fromkeys(it.get("topic_ids") or []) if t and "/" not in t][:curriculum.MAX_TOPICS_PER_LECTURE]
     auto = not topics
-    question = str(it.get("question") or "")[:1000]
+    question = str(it.get("question") or "").replace("`", "")[:1000]  # ` only marks formulas for the app
     return {
         "key": str(it.get("key") or item_key(question)),
         "number": it.get("number"),
         "question": question,
         "answer": str(it.get("answer") or "")[:2000],
-        "feedback": str(it.get("feedback") or "")[:1000],
+        "feedback": str(it.get("feedback") or "").replace("`", "")[:1000],
         "score": round(score, 3),
         "marks": it.get("marks"), "max_marks": it.get("max_marks"),
         "verdict": it.get("verdict") or ("correct" if score >= 0.85 else "partial" if score >= 0.4 else "wrong"),

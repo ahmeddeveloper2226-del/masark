@@ -47,7 +47,7 @@ The owner's untracked `docs/MARKETING_BRIEF.md` was not touched.
 ## Publishing a new app version (the QR code never changes)
 ```
 cd E:\masark\mobile
-flutter build apk --release --dart-define=API_BASE_URL=https://masark.weghtk.dpdns.org/api/v1
+flutter build apk --release --target-platform android-arm,android-arm64 -P directDownload=1 --dart-define=API_BASE_URL=https://masark.weghtk.dpdns.org/api/v1
 copy build\app\outputs\flutter-apk\app-release.apk ..\downloads\masark.apk
 ```
 Raise `version:` in `mobile/pubspec.yaml` first so phones see a newer build. `mobile/lib/core/config.dart` still

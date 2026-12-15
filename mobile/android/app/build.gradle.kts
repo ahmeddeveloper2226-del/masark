@@ -55,6 +55,17 @@ android {
         }
     }
 
+    // The app file behind the QR code (docs/INTERNET_AND_QR_HANDOFF.md): compressed libraries make the
+    // download about three times smaller. Google Play bundles don't need it.
+    if (project.hasProperty("directDownload")) {
+        packaging {
+            jniLibs {
+                useLegacyPackaging = true
+                excludes += "lib/x86_64/**" // PC emulators; built with --target-platform android-arm,android-arm64
+            }
+        }
+    }
+
     buildTypes {
         release {
             signingConfig = if (hasUploadKey) signingConfigs.getByName("upload") else signingConfigs.getByName("debug")

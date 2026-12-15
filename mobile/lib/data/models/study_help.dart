@@ -119,7 +119,24 @@ class PaperItem {
       };
 }
 
+/// One lost question explained in detail, in the language the student chose.
+class Explanation {
+  final String wrong, idea, answer, remember;
+  final List<String> steps;
+  const Explanation({this.wrong = '', this.idea = '', this.answer = '', this.remember = '', this.steps = const []});
+  factory Explanation.fromJson(Map<String, dynamic> j) => Explanation(
+        wrong: _s(j['wrong']),
+        idea: _s(j['idea']),
+        answer: _s(j['answer']),
+        remember: _s(j['remember']),
+        steps: (j['steps'] as List? ?? const []).map((e) => '$e').toList(),
+      );
+}
+
 class Paper {
+  final String enrollmentId;
+  final String? lectureId; // null = not connected to a lecture
+  final String explainLang; // ar | en
   final String id, status, kind, title, subjectSlug, subjectName, lectureTitle, at; // reading review confirmed failed
   final String? error, verified;
   final int pages;
@@ -128,6 +145,9 @@ class Paper {
   const Paper(
       {required this.id,
       required this.status,
+      this.enrollmentId = '',
+      this.lectureId,
+      this.explainLang = 'ar',
       this.kind = 'exam',
       this.title = '',
       this.subjectSlug = '',
@@ -145,6 +165,9 @@ class Paper {
   factory Paper.fromJson(Map<String, dynamic> j) => Paper(
         id: _s(j['id']),
         status: _s(j['status']),
+        enrollmentId: _s(j['enrollment_id']),
+        lectureId: j['lecture_id'] as String?,
+        explainLang: _s(j['explain_lang'], 'ar'),
         kind: _s(j['kind'], 'exam'),
         title: _s(j['title']),
         subjectSlug: _s(j['subject_slug']),

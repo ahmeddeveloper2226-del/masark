@@ -59,6 +59,25 @@ class _Fake extends StudyHelpActions {
     return Paper(id: 'p', status: 'confirmed', title: title, subjectSlug: 'physics', items: items, marks: 5, maxMarks: 9);
   }
 
+  final List<String> explained = [];
+  @override
+  Future<Explanation> explain(String id, String key, String lang) async {
+    explained.add('$key-$lang');
+    return Explanation(
+        wrong: lang == 'ar' ? 'بص، إنت ضربت القوة في الكتلة `F × m` والمفروض تقسم.' : 'You multiplied `F × m`.',
+        idea: lang == 'ar' ? 'العجلة (acceleration) يعني السرعة بتزيد قد إيه كل ثانية. القانون: `a = F / m`' : 'The rule is `a = F / m`.',
+        steps: [lang == 'ar' ? 'نكتب القانون: `F = m a`' : 'Write `F = m a`', lang == 'ar' ? 'نعوض: `a = 20 / 4 = 5 m/s²`، ومثال تاني `∫ r(t) dt`' : '`a = 5 m/s²`'],
+        answer: '`5 m/s²`',
+        remember: lang == 'ar' ? 'عايز `a`؟ اقسم.' : 'For `a`, divide.');
+  }
+
+  String? connected;
+  @override
+  Future<Paper> connectPaper(String id, String? lectureId) async {
+    connected = lectureId;
+    return const Paper(id: 'p', status: 'review', title: 'November exam', subjectSlug: 'physics', lectureId: 'l1', lectureTitle: 'Lecture 1', items: _items);
+  }
+
   TrainingSession _session(String kind, int n) => TrainingSession(
       id: 's', kind: kind, status: n == 2 ? 'done' : 'open', topicId: 't', topicName: _topic.name, subjectName: 'Physics',
       lesson: kind == 'training' ? '**F = ma**: the net force is the mass times the acceleration.\n- Example: 15 N on 5 kg gives 3 m/s².' : '',
@@ -89,6 +108,10 @@ Future<void> _show(WidgetTester tester, String lang, Widget home) async {
       stringsProvider.overrideWithValue(S(lang)),
       studyHelpProvider.overrideWith((ref) => _fake = _Fake(ref)),
       subjectsProvider.overrideWith((ref) async => const <Subject>[]),
+      subjectLecturesProvider.overrideWith((ref, id) async => const [
+            Lecture(id: 'l1', enrollmentId: 'e', title: 'Lecture 1', number: 1),
+            Lecture(id: 'l2', enrollmentId: 'e', title: 'Lecture 2 · A long lesson name that needs the space', number: 2),
+          ]),
       homeworkProvider.overrideWith((ref) async => const Homework(open: [
             HomeworkItem(enrollmentId: 'e', lectureId: 'a', title: 'Lecture 3 · Electric circuits', subjectName: 'Physics', late: true, due: '2026-01-01', status: 'stuck'),
             HomeworkItem(enrollmentId: 'e', lectureId: 'b', title: 'Lecture 4', subjectName: 'Math'),
@@ -143,6 +166,12 @@ Future<void> _save(WidgetTester tester, String name) async {
 }
 
 Future<void> _tap(WidgetTester tester, Finder f) async {
+  // a long page only builds what is near the screen: look up, then down
+  for (final step in [...List.filled(4, 600.0), ...List.filled(8, -500.0)]) {
+    if (f.evaluate().isNotEmpty) break;
+    await tester.drag(find.byType(ListView).first, Offset(0, step));
+    await tester.pump(const Duration(milliseconds: 400));
+  }
   await tester.ensureVisible(f);
   await tester.pump();
   await tester.tap(f);
@@ -212,6 +241,38 @@ void main() {
       await _tap(tester, find.text(s('pap.save')));
       expect(_fake.saved![2].marks, 2.5);
       expect(find.text(s('pap.train')), findsOneWidget);
+    });
+
+    testWidgets('exam and homework tabs ($lang)', (tester) async {
+      await _show(tester, lang, const PapersScreen());
+      expect(find.text('October'), findsOneWidget);
+      expect(find.text(s('pap.add_exam')), findsOneWidget);
+      await _tap(tester, find.text(s('pap.tab_homework')));
+      expect(find.text('October'), findsNothing);
+      expect(find.text(s('pap.none_homework')), findsOneWidget);
+      await _tap(tester, find.text(s('pap.add_homework')));
+      expect(find.text(s('pap.read')), findsOneWidget);
+    });
+
+    testWidgets('connecting a paper to a lecture ($lang)', (tester) async {
+      await _show(tester, lang, const PaperScreen(paper: _paper));
+      await _tap(tester, find.text(s('pap.connect')));
+      expect(find.text(s('pap.not_connected')), findsOneWidget);
+      await _tap(tester, find.text('Lecture 1'));
+      expect(_fake.connected, 'l1');
+      expect(find.text('Lecture 1'), findsOneWidget);
+    });
+
+    testWidgets('a detailed explanation and its language ($lang)', (tester) async {
+      await _show(tester, lang, const PaperScreen(paper: _paper));
+      expect(find.text(s('pap.explain')), findsOneWidget); // only the question that lost marks
+      await _tap(tester, find.text(s('pap.explain')));
+      expect(_fake.explained, ['q1-ar']);
+      expect(find.text(const S('ar')('exp.steps')), findsOneWidget);
+      await _save(tester, 'explain_$lang');
+      await _tap(tester, find.text('English'));
+      expect(_fake.explained.last, 'q1-en'); // stays open, in the other language
+      expect(find.text(const S('en')('exp.steps')), findsOneWidget);
     });
 
     testWidgets('a training session ($lang)', (tester) async {

@@ -16,7 +16,12 @@ TextDirection directionOf(String text, BuildContext context) {
   return word.codeUnitAt(0) >= 0x600 ? TextDirection.rtl : TextDirection.ltr;
 }
 
-/// AI text formatter (port of the website's renderRich): "## heading", "- bullet", **bold**.
+String _noTicks(String text) => text.replaceAllMapped(RegExp(r'`([^`]+)`'), (m) => '\u2066${m.group(1)}\u2069');
+
+/// For plain Text widgets: `formula` without its marks, still left to right inside Arabic.
+String plainMath(String text) => _noTicks(text).replaceAll('`', '');
+
+/// AI text formatter (port of the website's renderRich): "## heading", "- bullet", **bold**, `formula`.
 /// Plain Text widgets only, so model output can never inject anything.
 class RichAiText extends StatelessWidget {
   final String text;
@@ -25,11 +30,15 @@ class RichAiText extends StatelessWidget {
 
   List<InlineSpan> _inline(String line, TextStyle base) {
     final spans = <InlineSpan>[];
-    final re = RegExp(r'\*\*(.+?)\*\*');
+    final re = RegExp(r'\*\*(.+?)\*\*|`([^`]+)`');
     var last = 0;
     for (final m in re.allMatches(line)) {
       if (m.start > last) spans.add(TextSpan(text: line.substring(last, m.start)));
-      spans.add(TextSpan(text: m.group(1), style: base.copyWith(fontWeight: FontWeight.w800)));
+      spans.add(m.group(2) != null
+          // a formula reads left to right, also inside Arabic text
+          ? TextSpan(
+              text: '\u2066${m.group(2)}\u2069', style: base.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.2))
+          : TextSpan(text: _noTicks(m.group(1)!), style: base.copyWith(fontWeight: FontWeight.w800)));
       last = m.end;
     }
     if (last < line.length) spans.add(TextSpan(text: line.substring(last)));

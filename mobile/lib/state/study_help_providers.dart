@@ -101,6 +101,19 @@ class StudyHelpActions {
     return Paper.fromJson(_map(j));
   }
 
+  /// null = leave the paper on its own.
+  Future<Paper> connectPaper(String id, String? lectureId) async {
+    final j = await ref.read(apiProvider).patch('/papers/$id', body: {'lecture_id': lectureId});
+    ref.invalidate(papersProvider);
+    ref.invalidate(homeworkProvider);
+    _results();
+    ref.read(actionsProvider).refreshHome(); // the homework's mark moves with it
+    return Paper.fromJson(_map(j));
+  }
+
+  Future<Explanation> explain(String id, String key, String lang) async => Explanation.fromJson(
+      _map(await ref.read(apiProvider).post('/papers/$id/explain', body: {'key': key, 'lang': lang})));
+
   Future<Paper> retryPaper(String id) async =>
       Paper.fromJson(_map(await ref.read(apiProvider).post('/papers/$id/retry')));
 

@@ -1,0 +1,10 @@
+# How good Egyptian teachers explain. Added to every explanation the AI writes (services/teaching.py).
+# Lines starting with # are ignored. Write HOW they explain (order, wording habits, tricks),
+# in your own words: never paste pages from a book. Write in English: these notes also guide the English explanations.
+- Start from the student's own mistake, kindly and directly, then rebuild the idea from zero.
+- Say the rule in everyday words before writing it. Use a picture from daily life when it fits.
+- Write what is given and what is asked before solving a calculation.
+- Write the rule, then substitute the numbers, then calculate, then the unit: one line for each.
+- Ask a quick "why?" at the important step and answer it at once.
+- Point at the exact place students usually fall in the exam.
+- Finish with one short line that is easy to memorise.

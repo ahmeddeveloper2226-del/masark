@@ -16,7 +16,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
-from app.services import academic, curriculum, groq_service, material, plan_sync, points
+from app.services import academic, curriculum, groq_service, material, plan_sync, points, teaching
 from app.services import firestore_service as db
 from app.services.docstore import new_id, now_utc, store
 from app.services.schedule_service import to_date
@@ -97,8 +97,9 @@ def _write(uid: str, topic: dict, kind: str, lang: str, asked: list[str]) -> dic
     if topic["is_lecture"] and topic.get("enrollment_id") and topic.get("lecture_id"):
         own = material.of_lecture(uid, topic["enrollment_id"], topic["lecture_id"])
         source = groq_service._transcript(own)[:6000]
-    language = "English" if lang == "en" else "simple Arabic (keep terms and formulas the way Egyptian schoolbooks write them)"
-    lesson = ('"lesson": a short lesson (90-150 words) on the rule or idea they are missing, with one solved example. '
+    language = teaching.talk(lang) + " Put every formula between backticks (`F = m a`), as plain text, no LaTeX"
+    lesson = ('"lesson": a clear lesson (150-250 words) on the rule or idea they are missing, from zero: the idea in everyday '
+              "words, the rule and what each symbol means, then one example solved step by step. "
               "Plain text, \"- \" bullets and **bold** allowed."
               if kind == "training" else '"lesson": ""')
     prompt = f"""
