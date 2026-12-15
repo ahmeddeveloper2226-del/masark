@@ -14,6 +14,7 @@ import '../../widgets/brand_button.dart';
 import '../../widgets/chat.dart';
 import '../../widgets/common.dart';
 import '../../widgets/glass_card.dart';
+import '../../widgets/math_text.dart';
 import '../../widgets/voice_button.dart';
 import '../academic/academic_screen.dart' show StatusPill;
 import '../review/review_screen.dart' show ScoreRing, VerdictCard;
@@ -191,13 +192,13 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       Text(s('rev.question', {'i': '${_i + 1}', 'n': '${x.total}'}),
           style: T.small(context).copyWith(color: c.accentStrong, fontWeight: FontWeight.w800)),
       const SizedBox(height: Sp.s2),
-      Text(plainMath(q.question), textDirection: directionOf(q.question, context), style: T.h3(context).copyWith(height: 1.6)),
+      MathText(q.question, textDirection: directionOf(q.question, context), style: T.h3(context).copyWith(height: 1.6)),
       if (_hint && !answered) ...[
         const SizedBox(height: Sp.s3),
         Container(
           padding: const EdgeInsets.all(Sp.s3),
           decoration: BoxDecoration(color: c.recessed, borderRadius: BorderRadius.circular(Rd.md)),
-          child: Text('💡 ${plainMath(q.hint)}', textDirection: directionOf(q.hint, context), style: T.body(context).copyWith(height: 1.6)),
+          child: MathText('💡 ${q.hint}', textDirection: directionOf(q.hint, context), style: T.body(context).copyWith(height: 1.6)),
         ),
       ],
       const SizedBox(height: Sp.s4),
@@ -250,11 +251,11 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         if ((q.answer ?? '').isNotEmpty) ...[
           Text(s('pap.your_answer'), style: T.small(context).copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Text(q.answer!, textDirection: directionOf(q.answer!, context), style: T.body(context).copyWith(height: 1.6)),
+          MathText(q.answer!, textDirection: directionOf(q.answer!, context), style: T.body(context).copyWith(height: 1.6)),
           const SizedBox(height: Sp.s3),
         ],
         // "I don't know": the feedback already is the model answer
-        VerdictCard(result: GradeResult(q.verdict!, q.feedback == q.modelAnswer ? '' : plainMath(q.feedback ?? '')), s: s),
+        VerdictCard(result: GradeResult(q.verdict!, q.feedback == q.modelAnswer ? '' : q.feedback ?? ''), s: s),
         if (q.verdict != 'correct' && (q.modelAnswer ?? '').isNotEmpty) ...[
           const SizedBox(height: Sp.s3),
           Text(s('tr.model'), style: T.small(context).copyWith(fontWeight: FontWeight.w800)),
@@ -299,7 +300,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
             child: GlassCard(
               padding: const EdgeInsets.all(Sp.s4),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(plainMath(q.question),
+                MathText(q.question,
                     textDirection: directionOf(q.question, context),
                     style: T.body(context).copyWith(fontWeight: FontWeight.w700, height: 1.6)),
                 const SizedBox(height: Sp.s3),

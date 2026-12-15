@@ -23,7 +23,7 @@ import structlog
 
 from app.core.config import get_settings
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
-from app.services import academic, curriculum, groq_service, plan_sync, teaching, vision
+from app.services import academic, curriculum, explain_style, groq_service, mathtext, plan_sync, teaching, vision
 from app.services import firestore_service as db
 from app.services.docstore import new_id, now_utc, store
 from app.services.schedule_service import to_date
@@ -156,13 +156,14 @@ def _note_path(uid: str, pid: str, key: str, lang: str) -> str:
 
 def _same(item: dict) -> str:
     """Changes when the question, the answer or its mark was corrected: the old explanation no longer fits."""
-    return hashlib.sha1(json.dumps([item.get(k) for k in ("question", "answer", "marks", "max_marks")]).encode()).hexdigest()[:12]
+    return hashlib.sha1(json.dumps([teaching.VERSION, *(item.get(k) for k in ("question", "answer", "marks", "max_marks"))]).encode()).hexdigest()[:12]
 
 
 def _explain(uid: str, pid: str, paper: dict, items: list[dict], lang: str) -> dict[str, dict]:
     profile = db.get_user(uid) or {}
     made = teaching.explain_mistakes(
         subject=paper.get("subject_name") or paper["subject_slug"], lang=lang,
+        paper=[f"{i.get('number') or ''}. {i['question']}" for i in paper.get("items") or []],
         level=f"{profile.get('academic_level') or 'secondary'} {profile.get('academic_year') or ''}".strip(),
         questions=[{"question": i["question"], "answer": i.get("answer") or "(nothing written)", "marks": i.get("marks"),
                     "max": i.get("max_marks"), "teacher_note": i.get("note") or "",
@@ -176,8 +177,7 @@ def _explain(uid: str, pid: str, paper: dict, items: list[dict], lang: str) -> d
 
 
 def explain_language(uid: str) -> str:
-    p = db.get_user(uid) or {}
-    return p.get("explain_lang") or p.get("language") or "ar"
+    return explain_style.choice(db.get_user(uid))
 
 
 def _prepare_explanations(uid: str, pid: str, paper: dict, items: list[dict]) -> None:
@@ -220,7 +220,7 @@ def _analyse(uid: str, paper: dict, rows: list[dict]) -> list[dict]:
     """Topic + why marks were lost, for each row. Only topics that exist are accepted; without the AI the
     words of the question decide, and then the lecture's own topics."""
     slug = paper["subject_slug"]
-    lang = (db.get_user(uid) or {}).get("language", "ar")
+    lang = explain_style.choice(db.get_user(uid), slug)
     known = {t["id"]: t["en"] for t in curriculum.all_for(slug)} | {c["id"]: c["name"] for c in curriculum.custom_for(uid, slug)}
     lecture = db.get_lecture(uid, paper["enrollment_id"], paper["lecture_id"]) if paper.get("lecture_id") else None
     default = academic.lecture_topics(lecture) if lecture else []
@@ -243,8 +243,9 @@ RULES
 - mistake (only when marks < max, otherwise null): "concept" wrong idea, rule or formula | "calculation" right rule, arithmetic slip |
   "incomplete" missing steps or parts | "unit" missing or wrong unit | "reading" misread the question |
   "blank" not answered | "other".
-- why (only when marks were lost, otherwise ""): one short sentence to the student in {"English" if lang == "en" else "simple Egyptian Arabic"}:
-  what went wrong and what the right idea is. Base it on the teacher's note when there is one. If you are not sure, "".
+- why (only when marks were lost, otherwise ""): one short sentence to the student: what went wrong and what the right
+  idea is. Base it on the teacher's note when there is one. If you are not sure, "". {explain_style.talk(lang)}
+  {explain_style.MATH}
 - Never change or question a mark.
 - Output ONE JSON object only: {{"items": [{{"n": 0, "topic": "...", "mistake": null, "why": ""}}]}}
 
@@ -265,7 +266,8 @@ QUESTIONS
             if not full:
                 if it.get("mistake") in academic.MISTAKES:
                     out[n]["mistake"] = it["mistake"]
-                out[n]["feedback"] = str(it.get("why") or "").strip()[:400]
+                why = mathtext.clean(it.get("why"), 400)
+                out[n]["feedback"] = explain_style.polish(why, lang, slug)
     except (AIServiceError, ValueError):
         log.warning("papers.analysis_failed", exc_info=True)
     return out

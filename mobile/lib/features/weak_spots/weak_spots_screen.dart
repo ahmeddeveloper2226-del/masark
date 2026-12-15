@@ -15,6 +15,7 @@ import '../../widgets/common.dart';
 import '../../widgets/entrance.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/masark_chip.dart';
+import '../../widgets/math_text.dart';
 import '../../widgets/sheet.dart';
 import '../../widgets/skeleton_box.dart';
 
@@ -138,7 +139,7 @@ class _SpotCard extends ConsumerWidget {
           _Dots(hits: spot.hits, needed: spot.needed),
         ]),
         const SizedBox(height: Sp.s3),
-        Text(spot.question, style: T.h3(context).copyWith(height: 1.5)),
+        MathText(spot.question, style: T.h3(context).copyWith(height: 1.5)),
         if (spot.feedback.isNotEmpty) ...[
           const SizedBox(height: Sp.s2),
           Container(
@@ -147,7 +148,7 @@ class _SpotCard extends ConsumerWidget {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Icon(Icons.lightbulb_outline_rounded, size: 18, color: c.accentStrong),
               const SizedBox(width: Sp.s2),
-              Expanded(child: Text(spot.feedback, style: T.small(context).copyWith(color: c.ink700, height: 1.6))),
+              Expanded(child: MathText(spot.feedback, style: T.small(context).copyWith(color: c.ink700, height: 1.6))),
             ]),
           ),
         ],
@@ -258,7 +259,7 @@ class _PracticeSheetState extends ConsumerState<_PracticeSheet> {
           SheetHeader(icon: Icons.fitness_center_rounded, title: s('weak.practice'), subtitle: widget.spot.subjectName),
           const SizedBox(height: Sp.s3),
           Row(children: [
-            Expanded(child: Text(widget.spot.question, style: T.h3(context).copyWith(height: 1.5))),
+            Expanded(child: MathText(widget.spot.question, style: T.h3(context).copyWith(height: 1.5))),
             _Dots(hits: _hits, needed: widget.spot.needed),
           ]),
           const SizedBox(height: Sp.s3),
@@ -291,7 +292,7 @@ class _PracticeSheetState extends ConsumerState<_PracticeSheet> {
                       style: T.h3(context).copyWith(color: r.verdict == 'correct' ? c.good : c.bad)),
                   if (r.feedback.isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    Text(r.feedback, style: T.small(context).copyWith(color: c.ink700, height: 1.6)),
+                    MathText(r.feedback, style: T.small(context).copyWith(color: c.ink700, height: 1.6)),
                   ],
                 ]),
               ),

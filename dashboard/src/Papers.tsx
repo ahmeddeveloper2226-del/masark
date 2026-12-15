@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Api, Paper, PaperItem, PaperSummary, Student } from "./api";
 import { day, type Key, type Lang, type T } from "./i18n";
 import { Loading } from "./ui";
+import MathText from "./MathText";
 
 interface Props { api: Api; t: T; lang: Lang; student: Student; changed: () => void }
 
@@ -101,14 +102,14 @@ function Check({ api, t, student, id, done }: { api: Api; t: T; student: Student
             return (
               <li key={r.item.key}>
                 <div className="row between top">
-                  <p dir="auto" className="grow"><b>{r.item.number ?? i + 1}. {r.item.question}</b></p>
+                  <p dir="auto" className="grow"><b>{r.item.number ?? i + 1}. <MathText text={r.item.question} /></b></p>
                   <span className="mark" dir="ltr">
                     <input inputMode="decimal" aria-label={`${t("mark")} ${i + 1}`} value={r.marks} onChange={(e) => edit(i, { marks: e.target.value })} />
                     /<input inputMode="decimal" aria-label={`${t("out_of")} ${i + 1}`} value={r.max} onChange={(e) => edit(i, { max: e.target.value })} />
                   </span>
                 </div>
-                <p dir="auto"><span className="muted">{t("his_answer")}: </span>{r.item.answer || t("blank")}</p>
-                {r.item.note && <p dir="auto"><span className="muted">{t("pap_note")}: </span>{r.item.note}</p>}
+                <p dir="auto"><span className="muted">{t("his_answer")}: </span>{r.item.answer ? <MathText text={r.item.answer} /> : t("blank")}</p>
+                {r.item.note && <p dir="auto"><span className="muted">{t("pap_note")}: </span><MathText text={r.item.note} /></p>}
                 <small>{[r.item.mistake && t(`mis_${r.item.mistake}` as Key), ...r.item.topics.map((x) => x.name)].filter(Boolean).join(" · ")}</small>
                 {changed && <small className="warn">{t("pap_changed", { n: n(r.item.read_marks) })}</small>}
               </li>

@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field
 from app.core.exceptions import AIServiceError, NotFoundError
 from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
-from app.services import academic, catch_up, material, points, reviews, weak_spots
+from app.services import academic, catch_up, explain_style, material, points, reviews, weak_spots
 from app.services import firestore_service as db
 from app.services.groq_service import lecture_quiz_grade, lecture_quiz_questions
 from app.services.schedule_service import display_title, lecture_completed, today_in_tz
@@ -113,7 +113,7 @@ def review_questions(enrollment_id: str, lecture_id: str, request: Request,
     try:
         qs = lecture_quiz_questions(
             subject_name=enrollment.get("subject_name") or enrollment.get("subject_slug", ""),
-            lecture_title=display_title(lecture, lang), history=history, lang_hint=lang)
+            lecture_title=display_title(lecture, lang), history=history, lang_hint=explain_style.choice(db.get_user(user.uid)))
     except (AIServiceError, ValueError):
         return {"mode": "self", "questions": [], "ai_unavailable": True}
     return {"mode": "quiz", "questions": qs[:3]}
@@ -128,7 +128,7 @@ def review_grade(enrollment_id: str, lecture_id: str, body: GradeBody, request: 
     verdict, feedback = lecture_quiz_grade(
         subject_name=enrollment.get("subject_name") or enrollment.get("subject_slug", ""),
         lecture_title=display_title(lecture, lang), history=material.of_lecture(user.uid, enrollment_id, lecture_id),
-        question=body.question, answer=body.answer, lang_hint=lang)
+        question=body.question, answer=body.answer, lang_hint=explain_style.choice(db.get_user(user.uid)))
     weak_spots.record(user.uid, enrollment=enrollment, lecture=lecture, question=body.question,
                       answer=body.answer, verdict=verdict, feedback=feedback)
     _, today, _ = _ctx(user.uid)
@@ -188,7 +188,7 @@ def answer_weak_spot(spot_id: str, body: AnswerBody, request: Request,
     history = material.of_lecture(user.uid, eid, lid) if eid and lid and db.get_lecture(user.uid, eid, lid) else []
     verdict, feedback = lecture_quiz_grade(
         subject_name=spot.get("subject_name") or "", lecture_title=spot.get("lecture_title") or "",
-        history=history, question=spot.get("question") or "", answer=body.answer, lang_hint=lang)
+        history=history, question=spot.get("question") or "", answer=body.answer, lang_hint=explain_style.choice(db.get_user(user.uid)))
     lecture = db.get_lecture(user.uid, eid, lid) if eid and lid else None
     if lecture:
         _, today, _ = _ctx(user.uid)

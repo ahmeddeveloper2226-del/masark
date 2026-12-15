@@ -15,7 +15,7 @@ from app.models.ai import (
     ChatHistoryResponse, ProcrastinationSessionRequest, ProcrastinationSessionResponse,
     SubjectQARequest, SubjectQAResponse,
 )
-from app.services import coach_context
+from app.services import coach_context, explain_style
 from app.services import firestore_service as db
 from app.services.groq_service import procrastination_chat, subject_qa
 
@@ -92,7 +92,8 @@ def subject_qa_endpoint(
     subject_name = enrollments.get(payload.subject_slug, {}).get("subject_name", payload.subject_slug)
 
     history = db.get_subject_qa_history(user.uid, payload.subject_slug)
-    answer = subject_qa(subject_name=subject_name, history=history, question=payload.question)
+    answer = subject_qa(subject_name=subject_name, history=history, question=payload.question,
+                        style=explain_style.choice(db.get_user(user.uid)))
 
     db.append_subject_qa_message(user.uid, payload.subject_slug, "user", payload.question)
     db.append_subject_qa_message(user.uid, payload.subject_slug, "model", answer)

@@ -5,6 +5,7 @@ import '../../core/api/api_client.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
+import '../../data/models/study_help.dart' show kExplainNames;
 import '../../data/models/models.dart';
 import '../../state/providers.dart';
 import '../../widgets/app_text_field.dart';
@@ -33,6 +34,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _step = 0;
   String _level = 'secondary';
   int _year = 1;
+  String? _explain; // how lessons are explained; null = like the app's language
   double _weekdayHours = 3;
   double _weekendHours = 5;
   Set<int> _offDays = {};
@@ -80,7 +82,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       });
       // language is saved on the account too, so reminder notifications use it
       try {
-        await actions.updateProfile({'language': lang});
+        await actions.updateProfile({'language': lang, 'explain_lang': _explain ?? lang});
       } catch (_) {}
       for (final e in _subjects.entries) {
         await actions.addSubject(
@@ -265,6 +267,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _levelStep(S s) {
+    final style = _explain ?? ref.watch(localeProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -284,6 +287,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           for (final y in [1, 2, 3])
             MasarkChip(label: s('onb.year.$y'), selected: _year == y, onTap: () => setState(() => _year = y)),
         ]),
+        const SizedBox(height: Sp.s5),
+        Text(s('style.title'), style: T.h3(context)),
+        const SizedBox(height: Sp.s3),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final e in kExplainNames.entries)
+            MasarkChip(label: e.value, selected: style == e.key, onTap: () => setState(() => _explain = e.key)),
+        ]),
+        const SizedBox(height: Sp.s2),
+        Text(s('style.$style'), style: T.small(context)),
       ],
     );
   }

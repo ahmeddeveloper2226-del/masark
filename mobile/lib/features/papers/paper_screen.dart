@@ -17,6 +17,7 @@ import '../../widgets/chat.dart' show chatErrorKey, directionOf;
 import '../../widgets/common.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/masark_chip.dart';
+import '../../widgets/math_text.dart';
 import '../../widgets/pill_tabs.dart';
 import '../../widgets/sheet.dart';
 import '../../widgets/skeleton_box.dart';
@@ -276,9 +277,11 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
         const SizedBox(height: Sp.s2),
         PillTabs(
             dense: true,
-            labels: const ['عربي', 'English'],
-            index: (_lang ?? _p.explainLang) == 'ar' ? 0 : 1,
-            onChanged: (i) => setState(() => _lang = i == 0 ? 'ar' : 'en')),
+            labels: kExplainNames.values.toList(),
+            index: kExplainNames.keys.toList().indexOf(_lang ?? _p.explainLang).clamp(0, 2),
+            onChanged: (i) => setState(() => _lang = kExplainNames.keys.elementAt(i))),
+        const SizedBox(height: 6),
+        Text(s('style.${_lang ?? _p.explainLang}'), style: T.tiny(context)),
       ],
       const SizedBox(height: Sp.s3),
       for (int i = 0; i < _items.length; i++)
@@ -335,11 +338,13 @@ class _ItemCard extends StatelessWidget {
     final i = item;
     Widget line(String label, String text) => Padding(
           padding: const EdgeInsets.only(top: Sp.s2),
-          child: Text.rich(
-            TextSpan(children: [
+          child: RichMath(
+            (st) => [
               TextSpan(text: '$label ', style: T.small(context).copyWith(fontWeight: FontWeight.w800)),
-              TextSpan(text: directionOf(text, context) == TextDirection.ltr ? '\u2066$text\u2069' : text),
-            ]),
+              if (directionOf(text, context) == TextDirection.ltr) const TextSpan(text: '\u2066'),
+              ...textWithMath(text, st),
+              if (directionOf(text, context) == TextDirection.ltr) const TextSpan(text: '\u2069'),
+            ],
             style: T.body(context).copyWith(height: 1.6),
           ),
         );
@@ -349,7 +354,7 @@ class _ItemCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
-              child: Text('${i.number ?? n}. ${i.question}',
+              child: MathText('${i.number ?? n}. ${i.question}',
                   textDirection: directionOf(i.question, context),
                   style: T.body(context).copyWith(fontWeight: FontWeight.w700, height: 1.5))),
           const SizedBox(width: Sp.s3),

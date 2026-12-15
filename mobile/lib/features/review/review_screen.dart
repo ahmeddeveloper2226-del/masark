@@ -15,6 +15,7 @@ import '../../state/social_providers.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/entrance.dart';
 import '../../widgets/glass_card.dart';
+import '../../widgets/math_text.dart';
 import '../../widgets/subject_icon.dart';
 import '../../widgets/voice_button.dart';
 
@@ -234,7 +235,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           Text(s('rev.question', {'i': '${_i + 1}', 'n': '${_questions.length}'}),
               style: T.small(context).copyWith(color: c.accentStrong, fontWeight: FontWeight.w800)),
           const SizedBox(height: Sp.s2),
-          Text(_questions[_i], style: T.h2(context).copyWith(height: 1.5)),
+          MathText(_questions[_i], style: T.h2(context).copyWith(height: 1.5)),
           const SizedBox(height: Sp.s4),
           TextField(
             controller: _answer,
@@ -319,7 +320,7 @@ class VerdictCard extends StatelessWidget {
         ]),
         if (result.feedback.isNotEmpty) ...[
           const SizedBox(height: Sp.s2),
-          Text(result.feedback, style: T.body(context).copyWith(height: 1.6)),
+          MathText(result.feedback, style: T.body(context).copyWith(height: 1.6)),
         ],
       ]),
     );

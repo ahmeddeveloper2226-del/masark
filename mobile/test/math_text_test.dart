@@ -1,0 +1,52 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:masark/widgets/math_text.dart';
+
+void main() {
+  test('formulas nobody marked are found, sentences are left alone', () {
+    List<String> found(String t) => [for (final (x, m) in splitMath(t)) if (m) x];
+    expect(found('Find the integral ∫_2^6 v(t) dt of the car.'), ['∫_2^6 v(t) dt']);
+    expect(found('Solve x^2 + 3x - 4 = 0, then draw it.'), ['x^2 + 3x - 4 = 0']);
+    expect(found('A car has a mass of 5 kg and I push it.'), isEmpty);
+    expect(found('احسب x^2 لما x = 3'), ['x^2']);
+    expect(found('see https://a.b/c_d or my file'), isEmpty);
+    for (final t in ['Find ∫_2^6 v(t) dt now', 'a  b\nx^2, y', '']) {
+      expect([for (final (x, _) in splitMath(t)) x].join(), t); // nothing is lost
+    }
+  });
+
+  testWidgets('every way of writing a formula is drawn', (tester) async {
+    for (final f in [
+      'a^b', 'x²', 'x^{n+1}', 'e^(kt/2)', '∫_2^6 v(t) dt', '∫₂⁶ v(t) dt', '(a + b)/(c)', '((x² + 1)/(2))/(3)', '√(x + 1)', '√2', '∛(8)', //
+      '[t³/3]₂⁶', '((a)/(b))²', 'Na^+', '5 m/s²', 'm/s', '1/2m', '^', '_', '(', 'a^', 'x^^2', '//', '√', ')(', '{a', 'س² + ٢س', '', //
+      'log_2(8) = 3', '2 / 3', 'f(x)/g(x)', '-1/2', '10^-3', 'SO₄²⁻',
+    ]) {
+      await tester.pumpWidget(MaterialApp(home: Center(child: MathText('نص `$f` نص', style: const TextStyle(fontSize: 16)))));
+      expect(tester.takeException(), isNull, reason: f);
+    }
+  });
+
+  testWidgets('powers are raised, fractions stand over a line, units stay on it', (tester) async {
+    Future<void> show(String f) => tester.pumpWidget(MaterialApp(home: Center(child: MathText('`$f`', style: const TextStyle(fontSize: 20)))));
+    await show('a^b');
+    expect(tester.getCenter(find.text('b', findRichText: true).last).dy, lessThan(tester.getCenter(find.text('a', findRichText: true).last).dy - 3));
+    await show('∫_2^6 x dx');
+    expect(tester.getCenter(find.text('6', findRichText: true).last).dy, lessThan(tester.getCenter(find.text('2', findRichText: true).last).dy - 8));
+    await show('(v - u)/(t)');
+    expect(tester.getCenter(find.text('t', findRichText: true).last).dy, greaterThan(tester.getCenter(find.textContaining('u', findRichText: true).last).dy + 8));
+    await show('5 m/s');
+    expect(find.byType(IntrinsicWidth), findsNothing);
+    await show('F/m');
+    expect(find.byType(IntrinsicWidth), findsOneWidget);
+  });
+
+  testWidgets('several formulas in an Arabic line stay in their places', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+        home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Center(child: SizedBox(width: 700, child: MathText('عندنا `a^1 × b^2 = c^3` و `d^4` و `e^5`', style: TextStyle(fontSize: 16)))))));
+    double x(String t) => tester.getCenter(find.text(t, findRichText: true).last).dx;
+    // the first formula reads left to right, and is the one nearest to the right
+    expect([x('e'), x('d'), x('a'), x('b'), x('c')], orderedEquals([x('e'), x('d'), x('a'), x('b'), x('c')]..sort()));
+  });
+}

@@ -5,7 +5,7 @@ from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
 from app.models.user import OnboardingRequest, UserProfile, UserProfileUpdate
 from app.services import firestore_service as db
-from app.services import access, community, moderation, notification_service, papers, points, reminders
+from app.services import access, community, explain_style, moderation, notification_service, papers, points, reminders
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -33,6 +33,7 @@ def get_me(request: Request, user: CurrentUser = Depends(get_current_user)):
         availability=profile.get("availability", {}),
         theme=profile.get("theme", "light"),
         language=profile.get("language", "ar"),
+        explain_lang=explain_style.choice(profile),
         fcm_tokens=profile.get("fcm_tokens", []),
         reminder_time=profile.get("reminder_time", "18:00"),
         timezone=profile.get("timezone", "Africa/Cairo"),

@@ -3,6 +3,7 @@ import { ApiError, type Academic, type Api, type Assessment, type Event, type Ho
 import { day, gradeName, type Key, type Lang, type T } from "./i18n";
 import { Papers } from "./Papers";
 import { ErrorBox, Loading, Meter, StatusTag } from "./ui";
+import MathText from "./MathText";
 
 interface Data { progress?: Progress; homework?: Homework; academic?: Academic; timeline?: Event[]; plan?: Plan }
 interface Props { api: Api; t: T; lang: Lang; student: Student; teacher: boolean; back: () => void; left: () => void }
@@ -153,9 +154,9 @@ function Result({ a, t, lang, teacher }: { a: Assessment; t: T; lang: Lang; teac
           <ol>
             {items.map((i, k) => (
               <li key={k}>
-                <p dir="auto"><b>{i.question}</b></p>
-                {teacher && i.answer && <p dir="auto"><span className="muted">{t("his_answer")}: </span>{i.answer}</p>}
-                <p><span className={`verdict v-${i.verdict}`}>{i.max_marks ? `${n(i.marks ?? 0)}/${n(i.max_marks)}` : t(`v_${i.verdict}`)}</span> <bdi>{i.feedback}</bdi></p>
+                <p dir="auto"><b><MathText text={i.question} /></b></p>
+                {teacher && i.answer && <p dir="auto"><span className="muted">{t("his_answer")}: </span><MathText text={i.answer} /></p>}
+                <p><span className={`verdict v-${i.verdict}`}>{i.max_marks ? `${n(i.marks ?? 0)}/${n(i.max_marks)}` : t(`v_${i.verdict}`)}</span> <bdi><MathText text={i.feedback ?? ""} /></bdi></p>
               </li>
             ))}
           </ol>

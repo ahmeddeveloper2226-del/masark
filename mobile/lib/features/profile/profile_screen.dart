@@ -7,6 +7,7 @@ import '../../core/notifications/push_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/models/models.dart';
+import '../../data/models/study_help.dart' show kExplainNames;
 import '../../state/providers.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/common.dart';
@@ -64,6 +65,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with WidgetsBindi
       await ref.read(actionsProvider).updateProfile({'language': lang});
     } catch (_) {
       // the phone keeps the choice; the account is updated next time
+    }
+  }
+
+  Future<void> _setExplain(String style) async {
+    final s = ref.read(stringsProvider);
+    try {
+      await ref.read(actionsProvider).updateProfile({'explain_lang': style});
+      _toast(s('profile.saved'));
+    } catch (_) {
+      _toast(s('common.error'));
     }
   }
 
@@ -241,6 +252,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with WidgetsBindi
             MasarkChip(label: 'العربية', selected: lang == 'ar', onTap: () => _setLanguage('ar')),
             MasarkChip(label: 'English', selected: lang == 'en', onTap: () => _setLanguage('en')),
           ]),
+          SectionTitle(s('style.title')),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final e in kExplainNames.entries)
+              MasarkChip(label: e.value, selected: profile?.explainLang == e.key, onTap: () => _setExplain(e.key)),
+          ]),
+          const SizedBox(height: Sp.s2),
+          Text(s('style.${profile?.explainLang ?? 'ar'}'), style: T.small(context)),
           SectionTitle(s('profile.theme')),
           Wrap(spacing: 8, runSpacing: 8, children: [
             MasarkChip(

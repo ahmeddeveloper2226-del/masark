@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/api/api_client.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/tokens.dart';
+import 'math_text.dart';
 
 final _strong = RegExp(r'[A-Za-z\u0600-\u06FF]');
 
@@ -16,11 +17,6 @@ TextDirection directionOf(String text, BuildContext context) {
   return word.codeUnitAt(0) >= 0x600 ? TextDirection.rtl : TextDirection.ltr;
 }
 
-String _noTicks(String text) => text.replaceAllMapped(RegExp(r'`([^`]+)`'), (m) => '\u2066${m.group(1)}\u2069');
-
-/// For plain Text widgets: `formula` without its marks, still left to right inside Arabic.
-String plainMath(String text) => _noTicks(text).replaceAll('`', '');
-
 /// AI text formatter (port of the website's renderRich): "## heading", "- bullet", **bold**, `formula`.
 /// Plain Text widgets only, so model output can never inject anything.
 class RichAiText extends StatelessWidget {
@@ -29,25 +25,22 @@ class RichAiText extends StatelessWidget {
   const RichAiText(this.text, {super.key, this.color});
 
   List<InlineSpan> _inline(String line, TextStyle base) {
+    final bold = base.copyWith(fontWeight: FontWeight.w800);
+    final formula = bold.copyWith(letterSpacing: 0.2);
     final spans = <InlineSpan>[];
-    final re = RegExp(r'\*\*(.+?)\*\*|`([^`]+)`');
     var last = 0;
-    for (final m in re.allMatches(line)) {
-      if (m.start > last) spans.add(TextSpan(text: line.substring(last, m.start)));
-      spans.add(m.group(2) != null
-          // a formula reads left to right, also inside Arabic text
-          ? TextSpan(
-              text: '\u2066${m.group(2)}\u2069', style: base.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.2))
-          : TextSpan(text: _noTicks(m.group(1)!), style: base.copyWith(fontWeight: FontWeight.w800)));
+    for (final m in RegExp(r'\*\*(.+?)\*\*').allMatches(line)) {
+      spans.addAll(textWithMath(line.substring(last, m.start), base, formula: formula));
+      spans.add(TextSpan(children: textWithMath(m.group(1)!, bold), style: bold));
       last = m.end;
     }
-    if (last < line.length) spans.add(TextSpan(text: line.substring(last)));
-    return spans;
+    return spans..addAll(textWithMath(line.substring(last), base, formula: formula));
   }
 
   @override
   Widget build(BuildContext context) {
     final base = T.body(context).copyWith(color: color);
+    final title = T.h3(context).copyWith(color: color ?? context.c.accentStrong);
     final children = <Widget>[];
     for (final raw in text.split(RegExp(r'\r?\n'))) {
       final line = raw.trimRight();
@@ -60,8 +53,7 @@ class RichAiText extends StatelessWidget {
       if (heading != null) {
         children.add(Padding(
           padding: const EdgeInsets.only(top: 6, bottom: 2),
-          child: Text.rich(TextSpan(children: _inline(heading.group(1)!, base)),
-              style: T.h3(context).copyWith(color: color ?? context.c.accentStrong)),
+          child: RichMath((st) => _inline(heading.group(1)!, st), style: title),
         ));
       } else if (bullet != null) {
         children.add(Padding(
@@ -76,11 +68,11 @@ class RichAiText extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Expanded(child: Text.rich(TextSpan(children: _inline(bullet.group(1)!, base)), style: base)),
+            Expanded(child: RichMath((st) => _inline(bullet.group(1)!, st), style: base)),
           ]),
         ));
       } else {
-        children.add(Text.rich(TextSpan(children: _inline(line, base)), style: base));
+        children.add(RichMath((st) => _inline(line, st), style: base));
       }
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: children);
@@ -119,7 +111,7 @@ class ChatBubble extends StatelessWidget {
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             fromUser
-                ? Text(text, style: T.body(context).copyWith(color: Colors.white))
+                ? MathText(text, style: T.body(context).copyWith(color: Colors.white))
                 : RichAiText(text),
             if (footer != null) ...[const SizedBox(height: Sp.s2), footer!],
           ]),

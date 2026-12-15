@@ -167,7 +167,7 @@ def connect_paper(paper_id: str, body: ConnectBody, request: Request, user: Curr
 
 class ExplainBody(BaseModel):
     key: str = Field(min_length=1, max_length=20)
-    lang: Literal["ar", "en"]
+    lang: Literal["ar", "ar_pure", "en"]
 
 
 @router.post("/papers/{paper_id}/explain")

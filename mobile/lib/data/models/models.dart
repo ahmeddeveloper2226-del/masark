@@ -77,7 +77,7 @@ class SessionInfo {
 
 /// GET /users/me
 class Profile {
-  final String fullName, language, reminderTime, timezone;
+  final String fullName, language, explainLang, reminderTime, timezone;
   final String? email, photoUrl, planMorningTime;
   final bool notificationsEnabled;
   final double weekdayHours, weekendHours;
@@ -86,6 +86,7 @@ class Profile {
   const Profile({
     this.fullName = '',
     this.language = 'ar',
+    this.explainLang = 'ar',
     this.reminderTime = '18:00',
     this.timezone = 'Africa/Cairo',
     this.email,
@@ -102,6 +103,7 @@ class Profile {
     return Profile(
       fullName: _s(j['full_name']),
       language: _s(j['language'], 'ar'),
+      explainLang: _s(j['explain_lang'], 'ar'),
       reminderTime: _s(j['reminder_time'], '18:00'),
       timezone: _s(j['timezone'], 'Africa/Cairo'),
       email: j['email'] as String?,

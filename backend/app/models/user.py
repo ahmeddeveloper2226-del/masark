@@ -62,6 +62,7 @@ class UserProfile(BaseModel):
     availability: WeeklyAvailability
     theme: str = "light"        # "light" | "dark"
     language: str = "ar"        # "ar" | "en"
+    explain_lang: str = "ar"    # how school work is explained: "ar" | "ar_pure" | "en" (services/explain_style.py)
     fcm_tokens: list[str] = Field(default_factory=list)
     reminder_time: str = "18:00"          # local "HH:MM" the student wants the daily reminder
     timezone: str = "Africa/Cairo"        # IANA name
@@ -82,6 +83,7 @@ class UserProfileUpdate(BaseModel):
     availability: WeeklyAvailability | None = None
     theme: str | None = Field(None, pattern="^(light|dark)$")
     language: str | None = Field(None, pattern="^(ar|en)$")
+    explain_lang: str | None = Field(None, pattern="^(ar|ar_pure|en)$")
     reminder_time: str | None = Field(None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     timezone: str | None = None
     notifications_enabled: bool | None = None

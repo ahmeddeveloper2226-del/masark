@@ -63,12 +63,21 @@ class _Fake extends StudyHelpActions {
   @override
   Future<Explanation> explain(String id, String key, String lang) async {
     explained.add('$key-$lang');
+    final ar = lang != 'en';
     return Explanation(
-        wrong: lang == 'ar' ? 'بص، إنت ضربت القوة في الكتلة `F × m` والمفروض تقسم.' : 'You multiplied `F × m`.',
-        idea: lang == 'ar' ? 'العجلة (acceleration) يعني السرعة بتزيد قد إيه كل ثانية. القانون: `a = F / m`' : 'The rule is `a = F / m`.',
-        steps: [lang == 'ar' ? 'نكتب القانون: `F = m a`' : 'Write `F = m a`', lang == 'ar' ? 'نعوض: `a = 20 / 4 = 5 m/s²`، ومثال تاني `∫ r(t) dt`' : '`a = 5 m/s²`'],
-        answer: '`5 m/s²`',
-        remember: lang == 'ar' ? 'عايز `a`؟ اقسم.' : 'For `a`, divide.');
+        wrong: ar ? 'بص، إنت كتبت (c) `6`. ده غلط عشان السؤال طلب الـ displacement في الفترة `[2, 6]` ولازم تتحسب بالـ `∫₂⁶ v(t) dt`.' : 'You wrote `6`.',
+        idea: ar ? 'الـ velocity لحظة بلحظة، والـ Integration بيجمعها: `s = ∫_a^b v(t) dt`.' : 'The rule is `s = ∫₂⁶ v(t) dt`.',
+        how: [
+          ar ? 'زود واحد على الـ power واقسم على الجديد: `∫ tⁿ dt = (tⁿ⁺¹)/(n + 1)`.' : 'Add one, then divide: `∫ tⁿ dt = (tⁿ⁺¹)/(n + 1)`.',
+          ar ? 'وكمان: `a^b × a^c = a^(b+c)` و `e^(kt/2)` و `√(x² + 1)` و `(v² - u²)/(2a)`.' : 'Also `a^b` and `√(x² + 1)`.',
+        ],
+        steps: [
+          ar ? 'نعمل Integration لكل term: `3 × (t³)/(3) - 4 × (t²)/(2) + 2t = t³ - 2t² + 2t`.' : '`3 × (t³)/(3) = t³`',
+          ar ? 'نعوض: `[t³ - 2t² + 2t]₂⁶ = 156 - 4 = 152`، والـ unit هي `m/s`، ومن غير علامات: ∫_2^6 3t^2 dt.' : 'Then `[t³]₂⁶`, find x^2 + 3x now.',
+          if (ar) 'وبالعربي: `س² + ٢س = ٠` و `(س + ١)/(٢)` و `جا² س + جتا² س = ١`.',
+        ],
+        answer: '`s = 152 m`',
+        remember: ar ? 'معاك velocity؟ Integration الأول.' : 'Integrate first.');
   }
 
   String? connected;

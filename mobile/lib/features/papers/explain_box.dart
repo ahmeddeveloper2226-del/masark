@@ -13,8 +13,8 @@ import '../../widgets/chat.dart';
 /// Which explanations are open, so switching the language keeps them open.
 final _openProvider = StateProvider.autoDispose.family<bool, (String, String)>((ref, k) => false);
 
-/// "Explain it to me": the mistake, the idea from zero, the solution step by step. The talk is in
-/// [lang]; formulas and signs always stay in English, left to right.
+/// "Explain it to me": the mistake, the idea from zero, how to do every operation, the solution step by
+/// step. [lang] is a key of kExplainNames.
 class ExplainBox extends ConsumerStatefulWidget {
   final String paperId, itemKey, lang;
   const ExplainBox({super.key, required this.paperId, required this.itemKey, required this.lang});
@@ -87,7 +87,7 @@ class _ExplainBoxState extends ConsumerState<ExplainBox> {
   }
 
   Widget _text(Explanation e, MasarkColors c) {
-    final s = S(widget.lang); // the headings follow the explanation, not the app
+    final s = S(widget.lang == 'en' ? 'en' : 'ar'); // the headings follow the explanation, not the app
     Widget part(IconData icon, String title, Widget body, {Color? color}) => Padding(
           padding: const EdgeInsets.only(bottom: Sp.s4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -100,28 +100,30 @@ class _ExplainBoxState extends ConsumerState<ExplainBox> {
             body,
           ]),
         );
+    Widget list(List<String> rows) => Column(children: [
+      for (int i = 0; i < rows.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: Sp.s3),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            CircleAvatar(
+                radius: 12,
+                backgroundColor: c.recessed,
+                child: Text('${i + 1}', style: T.tiny(context).copyWith(color: c.accentStrong))),
+            const SizedBox(width: Sp.s3),
+            Expanded(child: RichAiText(rows[i])),
+          ]),
+        ),
+    ]);
     return Directionality(
-      textDirection: widget.lang == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+      textDirection: widget.lang == 'en' ? TextDirection.ltr : TextDirection.rtl,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         part(Icons.error_outline_rounded, s('exp.wrong'), RichAiText(e.wrong), color: c.bad),
         part(Icons.lightbulb_outline_rounded, s('exp.idea'), RichAiText(e.idea)),
+        if (e.how.isNotEmpty) part(Icons.handyman_outlined, s('exp.how'), list(e.how)),
         part(
           Icons.format_list_numbered_rounded,
           s('exp.steps'),
-          Column(children: [
-            for (int i = 0; i < e.steps.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Sp.s3),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  CircleAvatar(
-                      radius: 12,
-                      backgroundColor: c.recessed,
-                      child: Text('${i + 1}', style: T.tiny(context).copyWith(color: c.accentStrong))),
-                  const SizedBox(width: Sp.s3),
-                  Expanded(child: RichAiText(e.steps[i])),
-                ]),
-              ),
-          ]),
+          list(e.steps),
         ),
         if (e.answer.isNotEmpty) part(Icons.check_circle_outline_rounded, s('exp.answer'), RichAiText(e.answer), color: c.good),
         if (e.remember.isNotEmpty)

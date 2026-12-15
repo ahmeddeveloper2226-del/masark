@@ -22,7 +22,7 @@ from app.models.ai import (
     LectureExplainSummaryResponse, LectureNotesResponse, LectureNotesUpdate, QuizResult, QuizState,
 )
 from app.services import firestore_service as db
-from app.services import academic, plan_sync, points, weak_spots
+from app.services import academic, explain_style, plan_sync, points, weak_spots
 from app.services.schedule_service import display_title
 from app.services.groq_service import (
     lecture_explain_chat, lecture_explain_summary, lecture_quiz_grade, lecture_quiz_questions,
@@ -131,7 +131,7 @@ def explain_quiz_start(
 
     questions = lecture_quiz_questions(
         subject_name=enrollment.get("subject_name") or enrollment.get("subject_slug", ""),
-        lecture_title=display_title(lecture, lang), history=history, lang_hint=lang,
+        lecture_title=display_title(lecture, lang), history=history, lang_hint=explain_style.choice(db.get_user(user.uid)),
     )
     quiz = QuizState(questions=questions, explain_messages=len(history),
                      started_at=f"{datetime.now(timezone.utc):%Y%m%d%H%M%S}")
@@ -156,7 +156,7 @@ def _quiz_answer(enrollment: dict, lecture: dict, lang: str, uid: str, enrollmen
     verdict, feedback = lecture_quiz_grade(
         subject_name=enrollment.get("subject_name") or enrollment.get("subject_slug", ""),
         lecture_title=display_title(lecture, lang), history=history[: quiz.explain_messages or len(history)],
-        question=question, answer=answer, lang_hint=lang,
+        question=question, answer=answer, lang_hint=explain_style.choice(db.get_user(uid)),
     )
     quiz.results.append(QuizResult(question=question, answer=answer, verdict=verdict, feedback=feedback))
     # a missed point becomes a weak spot to practise later
@@ -207,7 +207,7 @@ def explain_turn(
         lecture_title=display_title(lecture, lang),
         history=history,
         message=payload.message,
-        lang_hint=lang,
+        lang_hint=explain_style.choice(db.get_user(user.uid)),
     )
     # Save only after the AI answered, so a failed call never leaves a lone
     # user message in the history.
@@ -231,7 +231,7 @@ def explain_summary(
         subject_name=enrollment.get("subject_name") or enrollment.get("subject_slug", ""),
         lecture_title=display_title(lecture, lang),
         history=history,
-        lang_hint=lang,
+        lang_hint=explain_style.choice(db.get_user(user.uid)),
     )
     db.save_lecture_explain_summary(user.uid, enrollment_id, lecture_id, summary)
     return LectureExplainSummaryResponse(summary=summary)

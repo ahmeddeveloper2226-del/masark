@@ -119,16 +119,21 @@ class PaperItem {
       };
 }
 
+/// How school work is explained: language schools (subject words in English), Arabic schools, English.
+const kExplainNames = {'ar': 'عربي + English', 'ar_pure': 'عربي', 'en': 'English'};
+
 /// One lost question explained in detail, in the language the student chose.
 class Explanation {
   final String wrong, idea, answer, remember;
-  final List<String> steps;
-  const Explanation({this.wrong = '', this.idea = '', this.answer = '', this.remember = '', this.steps = const []});
+  final List<String> how, steps; // how = how to do each operation, from zero
+  const Explanation(
+      {this.wrong = '', this.idea = '', this.answer = '', this.remember = '', this.how = const [], this.steps = const []});
   factory Explanation.fromJson(Map<String, dynamic> j) => Explanation(
         wrong: _s(j['wrong']),
         idea: _s(j['idea']),
         answer: _s(j['answer']),
         remember: _s(j['remember']),
+        how: (j['how'] as List? ?? const []).map((e) => '$e').toList(),
         steps: (j['steps'] as List? ?? const []).map((e) => '$e').toList(),
       );
 }
@@ -136,7 +141,7 @@ class Explanation {
 class Paper {
   final String enrollmentId;
   final String? lectureId; // null = not connected to a lecture
-  final String explainLang; // ar | en
+  final String explainLang; // a key of kExplainNames
   final String id, status, kind, title, subjectSlug, subjectName, lectureTitle, at; // reading review confirmed failed
   final String? error, verified;
   final int pages;
