@@ -14,11 +14,11 @@ import structlog
 
 from app.core.config import get_settings
 from app.core.exceptions import AIServiceError, MasarkError
-from app.services import groq_service
+from app.services import groq_service, pen
 
 log = structlog.get_logger()
 
-MAX_SIDE = 1700          # enough for handwriting, small enough to read quickly
+MAX_SIDE = 2200          # kept with all its detail; what the AI gets is cut out of it and made to fit (`_view`)
 MAX_TOKENS = 900         # the free plan allows 1000 written tokens a minute
 MAX_WAIT = 70            # seconds to wait for the next free minute
 TRIES = 4
@@ -44,10 +44,18 @@ answer can have a tick and a right answer a cross. A circle around the letter of
 - Never leave out what the question gives: every function, equation, number and unit. When one given (like v(t) = ...) is written once
   for several sub-questions, copy it into the line of each of them.
 - A multiple-choice question: copy its choices too, short: (a) ... (b) ...
+- Small or blurry print: write [?] in place of every word or number you cannot read for certain. Never fill in what would fit.
 - Keep the paper's own language. Write formulas in plain text: x^2, ∫_2^6 v(t) dt, (a + b)/(c).
 - After the questions write: TOTAL | marks | maximum   (with ? where it is not written)
 - Only if the photo shows no school paper at all, or no word can be read, write just: UNREADABLE
 {after}""".strip()
+
+# on pages where the code found the signs itself (pen.py): they are covered with numbers, so nothing is left to judge
+_LABELS = """
+
+ON THIS PHOTO the teacher's signs are covered by YELLOW BOXES with a number: {names}.
+For the field "teacher's sign" write the number of the box that stands next to this question's answer (like #2), usually at the end
+of its line of choices or beside the answer. Every box belongs to one question only. NONE if no box stands there. Do not write TICK or CROSS."""
 
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫", "01234567890123456789.")
 
@@ -65,7 +73,7 @@ def prepare(data: bytes) -> bytes:
         raise MasarkError("This photo is too small to read.", status_code=422)
     img.thumbnail((MAX_SIDE, MAX_SIDE))
     out = io.BytesIO()
-    img.save(out, "JPEG", quality=85)
+    img.save(out, "JPEG", quality=90, subsampling=0)  # full colour: a pale red pen must survive
     return out.getvalue()
 
 
@@ -80,7 +88,10 @@ def _text(v: str) -> str:
     return "" if v in ("-", "–", "—", "?") else v
 
 
-def _sign(text: str) -> str | None:
+def _sign(text: str, names: dict[int, str] | None = None) -> str | None:
+    if names:  # only what was really found: a sign the AI adds itself would be a guess
+        m = re.search(r"#?\s*(\d+)", text.translate(_DIGITS))
+        return names.get(int(m.group(1))) if m else None
     return next((w.lower() for w in ("HALF", "TICK", "CROSS") if w in text.upper()), None)
 
 
@@ -110,7 +121,7 @@ def share_total(rows: list[dict], got: float | None, mx: float | None) -> None:
             r["marks"], r["max_marks"] = (each if r["sign"] == "tick" else 0.0), each
 
 
-def parse(raw: str) -> tuple[list[dict], tuple[float | None, float | None] | None]:
+def parse(raw: str, names: dict[int, str] | None = None) -> tuple[list[dict], tuple[float | None, float | None] | None]:
     rows, total = [], None
     for line in raw.splitlines():
         parts = [p.strip() for p in line.strip().strip("`").split(" | ")]
@@ -119,14 +130,16 @@ def parse(raw: str) -> tuple[list[dict], tuple[float | None, float | None] | Non
             continue
         if len(parts) < 6 or parts[0].lower() == "number" or set(parts[0]) <= {"-"}:
             continue
-        if len(parts) == 6 or parts[-4].strip("* ").upper() not in ("TICK", "CROSS", "HALF", "NONE", "-", "?"):
+        if len(parts) == 6 or parts[-4].strip("* ").upper() not in ("TICK", "CROSS", "HALF", "NONE", "-", "?") \
+                and not re.fullmatch(r"#\s*\d+", parts[-4].strip("* ")):
             parts.insert(-3, "-")  # the sign was left out: keep the question
-        sign, note = _sign(parts[-4]), _text(parts[-1])[:500]
+        sign, note = _sign(parts[-4], names), _text(parts[-1])[:500]
         marks, mx = _marks(sign, number(parts[-3]), number(parts[-2]))
         answer = _text(" | ".join(parts[2:-4]))[:1500]
         if sign == "cross" and note and answer == note:
             answer = ""  # the teacher's correction was taken for the student's answer
-        rows.append({"number": parts[0][:12], "question": _text(parts[1])[:600], "answer": answer,
+        box = re.search(r"#\s*(\d+)", parts[-4]) if names else None
+        rows.append({"box": int(box.group(1)) if box else None, "number": parts[0][:12], "question": _text(parts[1])[:600], "answer": answer,
                      "sign": sign, "marks": marks, "max_marks": mx, "note": note})
     if any(r["sign"] == "tick" and not r["answer"] for r in rows):  # ticked, so not blank: a notebook without printed questions
         for r in rows:
@@ -158,16 +171,42 @@ def _ask(image: bytes, after: str, prompt: str = _PROMPT) -> tuple[str, bool]:
     raise AssertionError("unreachable")
 
 
+def _view(image: bytes, signs: bool = False) -> tuple[bytes, dict[int, str]]:
+    """What the AI gets to see: only the paper, as large as it can look at, its signs replaced by numbers.
+    A small, far away page is where it starts to invent text."""
+    from PIL import Image
+    img = pen.trim(Image.open(io.BytesIO(image)).convert("RGB"))
+    names: dict[int, str] = {}
+    if signs:
+        try:
+            img, names = pen.label(img, pen.find(img))
+        except Exception:  # noqa: BLE001 - the AI can still read the signs itself
+            log.error("vision.pen_failed", exc_info=True)
+    out = io.BytesIO()
+    pen.fit(img).save(out, "JPEG", quality=88)
+    return out.getvalue(), names
+
+
+def _one_each(rows: list[dict]) -> None:
+    """A numbered sign belongs to one question. Given to two, nobody knows whose it is: a person looks."""
+    used = [r["box"] for r in rows if r.get("box")]
+    for r in rows:
+        if r.pop("box", None) in {b for b in used if used.count(b) > 1}:
+            r["sign"], r["marks"] = None, None
+
+
 def read_page(image: bytes) -> tuple[list[dict], tuple[float | None, float | None] | None]:
     """One page -> (rows, (total, maximum) if the page shows them). No rows = it could not be read."""
+    image, names = _view(image, signs=True)
+    labels = _LABELS.format(names=", ".join(f"#{n}" for n in names)) if names else ""
     rows: list[dict] = []
     total = None
     after = ""
     for _ in range(3):  # a long page is read in parts
-        raw, finished = _ask(image, after)
+        raw, finished = _ask(image, labels + after)
         if not finished:
             raw = raw.rsplit("\n", 1)[0] if "\n" in raw else ""  # the last line was cut: read it again
-        part, t = parse(raw)
+        part, t = parse(raw, names)
         seen = {(r["number"], r["question"]) for r in rows}
         new = [r for r in part if (r["number"], r["question"]) not in seen]
         rows += new
@@ -176,11 +215,14 @@ def read_page(image: bytes) -> tuple[list[dict], tuple[float | None, float | Non
             break
         last = rows[-1]
         after = f"\nYou already copied up to question {last['number']} (\"{last['question'][:80]}\"). Continue with the question after it."
+    _one_each(rows)
+    log.info("vision.page_read", questions=len(rows), signs_found=len(names), signs_used=sum(bool(r["sign"]) for r in rows))
     return rows, total
 
 
 def copy_lines(image: bytes, prompt: str, fields: int) -> list[list[str]]:
     """One page copied line by line with another prompt: rows of exactly `fields` parts, "number" first."""
+    image, _ = _view(image)
     rows: list[list[str]] = []
     after = ""
     for _ in range(4):  # a long page is copied in parts

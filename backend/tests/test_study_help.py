@@ -119,7 +119,7 @@ def test_a_long_page_is_read_in_parts(monkeypatch):
                   ("3 | c | z | 0 | 2 | -\nTOTAL | 2 | 5", True)])
     asked = []
     monkeypatch.setattr(vision, "_ask", lambda img, after: asked.append(after) or next(parts))
-    rows, total = vision.read_page(b"")
+    rows, total = vision.read_page(jpg())
     assert [r["number"] for r in rows] == ["1", "2", "3"] and rows[2]["answer"] == "z" and total == (2, 5)
     assert asked[0] == "" and "question 2" in asked[1]
 
