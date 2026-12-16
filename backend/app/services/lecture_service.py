@@ -6,9 +6,20 @@ from datetime import date, datetime, timedelta, timezone
 
 from app.models.subject import LectureType
 from app.core.exceptions import MasarkError
-from app.services import curriculum
+from app.services import curriculum, subject_catalog
 from app.services import firestore_service as db
 from app.services.schedule_service import lecture_completed, to_date
+
+
+def new_subject_doc(uid: str, slug: str, name: str, *, start: date, upload_days=(), offline_days=(), color: str | None = None,
+                    exam_date: date | None = None, difficulty: int | None = None) -> dict:
+    return {
+        "uid": uid, "subject_name": name, "subject_slug": slug,
+        "upload_days": list(upload_days), "offline_days": list(offline_days), "start_date": start.isoformat(),
+        "color_accent": color or subject_catalog.color_for(slug),
+        "exam_date": exam_date.isoformat() if exam_date else None, "difficulty": difficulty,
+        "total_lectures": 0, "completed_lectures": 0, "dismissed_slots": [], "schema_version": 2,
+    }
 
 
 def recount_subject(uid: str, enrollment_id: str) -> tuple[int, int]:

@@ -111,6 +111,10 @@ class AccessScreen extends ConsumerWidget {
                                 TagPill(text: s('acc.role_${p.role}')),
                                 for (final x in p.scopes) TagPill(text: s('acc.scope_$x'), color: c.ink700),
                               ]),
+                              if (p.fromClass)
+                                Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Text(s('acc.class_only'), style: T.tiny(context))),
                             ]),
                           ),
                           TextButton(

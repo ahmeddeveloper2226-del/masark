@@ -50,7 +50,8 @@ def _me(uid: str) -> tuple[date, str]:
 def student_homework(student: str, request: Request, user: CurrentUser = Depends(get_current_user)):
     sid = user.uid if student == "me" else student
     link = access.require(user.uid, sid, "progress")
-    return homework.overview(sid, _me(sid)[0], _me(user.uid)[1], scores=link is None or "results" in link["scopes"])
+    return homework.overview(sid, _me(sid)[0], _me(user.uid)[1], scores=link is None or "results" in access.shared(link),
+                             only=access.only(link, "progress"))
 
 
 # ----------------------------------------------------------------------------- voice
@@ -79,14 +80,18 @@ class PaperBody(BaseModel):
     items: list[PaperItem] = Field(min_length=1, max_length=papers.MAX_ITEMS)
 
 
-def _paper_owner(user: CurrentUser, student: str) -> tuple[str, str]:
-    """-> (student uid, "student" | "teacher"). Photos show a student's handwriting: never for parents."""
+def _paper_owner(user: CurrentUser, student: str, paper_id: str | None = None) -> tuple[str, str, set[str] | None]:
+    """-> (student uid, "student" | "teacher", the subjects the viewer may see). Photos show a student's
+    handwriting: never for parents. A class teacher sees only papers of the subject of the class."""
     if student in ("me", user.uid):
-        return user.uid, "student"
+        return user.uid, "student", None
     link = access.require(user.uid, student, "results")
     if link["role"] != "teacher":
         raise NotFoundError("Student not found")
-    return student, "teacher"
+    only = access.only(link, "results")
+    if paper_id and only is not None and papers.get(student, paper_id).get("subject_slug") not in only:
+        raise NotFoundError("Paper not found")
+    return student, "teacher", only
 
 
 @router.post("/papers", status_code=201)
@@ -115,14 +120,14 @@ async def add_paper(request: Request, photos: list[UploadFile] = File(...), enro
 @router.get("/students/{student}/papers")
 @limiter.limit("60/minute")
 def list_papers(student: str, request: Request, user: CurrentUser = Depends(get_current_user)):
-    sid, _ = _paper_owner(user, student)
-    return papers.listing(sid, _me(user.uid)[1])
+    sid, _, only = _paper_owner(user, student)
+    return [p for p in papers.listing(sid, _me(user.uid)[1]) if only is None or p["subject_slug"] in only]
 
 
 @router.get("/students/{student}/papers/{paper_id}")
 @limiter.limit("60/minute")
 def get_paper(student: str, paper_id: str, request: Request, user: CurrentUser = Depends(get_current_user)):
-    sid, _ = _paper_owner(user, student)
+    sid, _, _ = _paper_owner(user, student, paper_id)
     out = papers.view(sid, papers.get(sid, paper_id), _me(user.uid)[1])
     return {**out, "explain_lang": papers.explain_language(sid)}
 
@@ -130,7 +135,7 @@ def get_paper(student: str, paper_id: str, request: Request, user: CurrentUser =
 @router.get("/students/{student}/papers/{paper_id}/photos/{n}")
 @limiter.limit("120/minute")
 def paper_photo(student: str, paper_id: str, n: int, request: Request, user: CurrentUser = Depends(get_current_user)):
-    sid, _ = _paper_owner(user, student)
+    sid, _, _ = _paper_owner(user, student, paper_id)
     paper = papers.get(sid, paper_id)
     path = papers.photo(paper_id, n)
     if not 0 <= n < int(paper["pages"]) or not path.exists():
@@ -142,7 +147,7 @@ def paper_photo(student: str, paper_id: str, n: int, request: Request, user: Cur
 @limiter.limit("20/minute")
 def confirm_paper(student: str, paper_id: str, body: PaperBody, request: Request,
                   user: CurrentUser = Depends(get_current_user)):
-    sid, by = _paper_owner(user, student)
+    sid, by, _ = _paper_owner(user, student, paper_id)
     paper = papers.confirm(sid, paper_id, items=[i.model_dump() for i in body.items], title=body.title, by=by)
     if by == "teacher":
         access.log(sid, user.uid, "confirmed:paper")

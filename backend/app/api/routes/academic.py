@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field
 from app.core.exceptions import MasarkError, NotFoundError
 from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
-from app.services import academic, access, catch_up, curriculum, points, subject_catalog
+from app.services import academic, access, catch_up, classroom, curriculum, homework, points, subject_catalog
 from app.services import firestore_service as db
 from app.services.progress_service import _week_bounds, compute_overall_progress
 from app.services.schedule_service import today_in_tz
@@ -40,13 +40,12 @@ def _lang(uid: str) -> str:
     return (db.get_user(uid) or {}).get("language", "ar")
 
 
-def _open(user: CurrentUser, student: str, scope: str) -> tuple[str, dict, date, str, bool]:
-    """Check access -> (student uid, their profile, their today, the VIEWER's language, may see answers)."""
+def _open(user: CurrentUser, student: str, scope: str) -> tuple[str, dict, date, str, dict | None]:
+    """Check access -> (student uid, their profile, their today, the VIEWER's language, the link)."""
     sid = user.uid if student == "me" else student
     link = access.require(user.uid, sid, scope)
     profile = db.get_user(sid) or {}
-    sees_answers = link is None or link["role"] == "teacher"
-    return sid, profile, today_in_tz(profile.get("timezone")), _lang(user.uid), sees_answers
+    return sid, profile, today_in_tz(profile.get("timezone")), _lang(user.uid), link
 
 
 # ----------------------------------------------------------------------------- topics
@@ -82,16 +81,23 @@ def add_topic(subject: str, body: TopicBody, request: Request, user: CurrentUser
 @router.get("/students/{student}/progress")
 @limiter.limit("60/minute")
 def student_progress(student: str, request: Request, user: CurrentUser = Depends(get_current_user)):
-    sid, profile, today, _, _ = _open(user, student, "progress")
+    sid, profile, today, lang, link = _open(user, student, "progress")
+    only = access.only(link, "progress")
+    if only is None:
+        behind = catch_up.status(sid, today)
+    else:  # a class teacher: what is late in their own subject
+        late = [date.fromisoformat(i["due"]) for i in homework.overview(sid, today, lang, only=only)["open"] if i["late"]]
+        behind = {"behind": len(late) >= 3, "overdue_items": len(late), "overdue_minutes": 0,
+                  "oldest_days": (today - min(late)).days if late else 0}
     return {"name": points.public_name(profile), "grade": points.grade_key(profile),
-            "progress": compute_overall_progress(sid), "behind": catch_up.status(sid, today)}
+            "progress": compute_overall_progress(sid, only), "behind": behind}
 
 
 @router.get("/students/{student}/academic")
 @limiter.limit("60/minute")
 def student_academic(student: str, request: Request, user: CurrentUser = Depends(get_current_user)):
-    sid, _, _, lang, answers = _open(user, student, "results")
-    return academic.profile(sid, lang, answers=answers)
+    sid, _, _, lang, link = _open(user, student, "results")
+    return academic.profile(sid, lang, answers=link is None or link["role"] == "teacher", only=access.only(link, "results"))
 
 
 @router.get("/students/{student}/timeline")
@@ -100,7 +106,8 @@ def student_timeline(student: str, request: Request, limit: int = Query(default=
                      user: CurrentUser = Depends(get_current_user)):
     sid = user.uid if student == "me" else student
     link = access.require(user.uid, sid, "results")
-    return academic.timeline(sid, _lang(user.uid), limit, lectures=link is None or "progress" in link["scopes"])
+    return academic.timeline(sid, _lang(user.uid), limit, lectures=link is None or "progress" in access.shared(link),
+                             only=access.only(link, "results"))
 
 
 @router.get("/students/{student}/plan")
@@ -156,7 +163,8 @@ def my_access(request: Request, user: CurrentUser = Depends(get_current_user)):
     names = {l["viewer"]: _viewer_name(l["viewer"]) for l in links}
     visits = access.history(user.uid)
     return {
-        "people": [{"uid": l["viewer"], "name": names[l["viewer"]], "role": l["role"], "scopes": l["scopes"],
+        "people": [{"uid": l["viewer"], "name": names[l["viewer"]], "role": l["role"], "scopes": access.shared(l),
+                    "subjects": sorted(access.only(l, "results") or []),
                     "since": l["created_at"]} for l in links],
         "visits": [{"name": names.get(v["actor"]) or _viewer_name(v["actor"]), "action": v["action"], "at": v["at"],
                     "times": v.get("times", 1)} for v in visits],
@@ -166,7 +174,12 @@ def my_access(request: Request, user: CurrentUser = Depends(get_current_user)):
 @router.delete("/me/access/{other_uid}")
 @limiter.limit("20/minute")
 def stop_access(other_uid: str, request: Request, user: CurrentUser = Depends(get_current_user)):
-    access.end_link(user.uid, other_uid)
+    in_class = classroom.part(user.uid, other_uid)  # leaving the person is leaving their classes
+    try:
+        access.end_link(user.uid, other_uid)
+    except NotFoundError:
+        if not in_class:
+            raise
     return {"detail": "ended"}
 
 
@@ -183,5 +196,6 @@ def my_students(request: Request, user: CurrentUser = Depends(get_current_user))
     for l in access.links_of_viewer(user.uid):
         p = db.get_user(l["student"]) or {}
         out.append({"uid": l["student"], "name": points.public_name(p), "photo_url": p.get("photo_url"),
-                    "grade": points.grade_key(p), "scopes": l["scopes"], "since": l["created_at"]})
+                    "grade": points.grade_key(p), "scopes": access.shared(l),
+                    "subjects": sorted(access.only(l, "results") or []), "since": l["created_at"]})
     return sorted(out, key=lambda s: s["name"])

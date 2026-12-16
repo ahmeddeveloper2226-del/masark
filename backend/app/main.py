@@ -13,8 +13,8 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.api.routes import (
-    academic, ai, app_config, auth, community, downloads, learning, legal, lecture_study, lectures, notifications, study_help, study_plan,
-    subjects, users,
+    academic, ai, app_config, auth, community, downloads, learning, legal, lecture_study, lectures, my_classes, notifications, study_help,
+    study_plan, subjects, teacher, users,
 )
 from app.core.config import get_settings
 from app.core.exceptions import MasarkError, masark_error_handler
@@ -116,4 +116,6 @@ app.include_router(notifications.router, prefix=prefix)
 app.include_router(learning.router, prefix=prefix)
 app.include_router(academic.router, prefix=prefix)
 app.include_router(study_help.router, prefix=prefix)
+app.include_router(teacher.router, prefix=prefix)
+app.include_router(my_classes.router, prefix=prefix)
 app.include_router(community.router, prefix=prefix)

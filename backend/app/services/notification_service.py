@@ -51,6 +51,20 @@ def send_to_user(uid: str, tokens: list[str], title: str, body: str, data: dict 
     return response.success_count
 
 
+def tell(uid: str, ar: tuple[str, str], en: tuple[str, str], kind: str, route: str = "/classes") -> int:
+    """One push in the user's language, if they want pushes. Never raises: the thing it tells about already happened."""
+    try:
+        profile = db.get_user(uid) or {}
+        tokens = profile.get("fcm_tokens") or []
+        if not tokens or not profile.get("notifications_enabled", True):
+            return 0
+        title, body = en if profile.get("language") == "en" else ar
+        return send_to_user(uid, tokens, title, body[:200], {"type": kind, "route": route})
+    except Exception:  # noqa: BLE001
+        log.warning("notify.failed", kind=kind, exc_info=True)
+        return 0
+
+
 def daily_summary_text(language: str, watch: int, homework: int, overdue: int, slots: int) -> tuple[str, str] | None:
     """Title/body of the daily "what's left" reminder; None when there is nothing to remind."""
     if watch + homework + slots == 0:

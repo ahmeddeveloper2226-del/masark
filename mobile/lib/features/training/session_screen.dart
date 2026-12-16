@@ -8,6 +8,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/utils/dates.dart';
 import '../../data/models/social.dart' show GradeResult;
 import '../../data/models/study_help.dart';
+import '../../state/class_providers.dart';
 import '../../state/providers.dart';
 import '../../state/study_help_providers.dart';
 import '../../widgets/brand_button.dart';
@@ -23,7 +24,8 @@ import '../review/review_screen.dart' show ScoreRing, VerdictCard;
 /// help, the result at the end). An unfinished session carries on where it stopped.
 class SessionScreen extends ConsumerStatefulWidget {
   final String topicId, topicName, kind; // training | recheck
-  const SessionScreen({super.key, required this.topicId, required this.topicName, required this.kind});
+  final String? taskId; // a session the teacher set up
+  const SessionScreen({super.key, required this.topicId, required this.topicName, required this.kind, this.taskId});
 
   @override
   ConsumerState<SessionScreen> createState() => _SessionScreenState();
@@ -51,12 +53,16 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   Future<void> _start() async {
     if (_error != null) setState(() => _error = null);
     try {
-      final x = await ref.read(studyHelpProvider).startTraining(widget.topicId, widget.kind);
+      final task = widget.taskId;
+      final x = task == null
+          ? await ref.read(studyHelpProvider).startTraining(widget.topicId, widget.kind)
+          : await ref.read(classActionsProvider).startSession(task);
       if (mounted) {
         setState(() {
           _x = x;
           _i = x.answered;
           _lesson = x.answered == 0;
+          _result = x.done;
         });
       }
     } catch (e) {
@@ -74,6 +80,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       HapticFeedback.lightImpact();
       if (!mounted) return;
       setState(() => _x = x);
+      if (x.done && widget.taskId != null) ref.read(classActionsProvider).sessionDone();
       if (x.isRecheck) _next(); // nothing is corrected before the end
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s(chatErrorKey(e)))));

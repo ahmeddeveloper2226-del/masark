@@ -64,6 +64,7 @@ def privacy() -> HTMLResponse:
   <ul>
     <li>منشوراتك في المجتمع وتعليقاتك بتظهر لطلاب نفس سنتك باسمك الأول وأول حرف من اسم العيلة. نفس الاسم بيظهر في لوحة المتصدرين، وتقدر تخفي نفسك منها.</li>
     <li>ولي أمرك أو مدرسك، <b>بس لو إنت اديته كود من التطبيق</b>: بيشوف اللي اخترته (تقدمك، نتايجك ونقط ضعفك، خطة الأسبوع)، والمدرس بيشوف كمان إجاباتك في الاختبارات. ملاحظاتك ومحادثات المساعد ونشاطك في المجتمع ورقمك وإيميلك مش بيتشاركوا. صور الامتحانات والواجبات اللي بتضيفها بيشوفها المدرس اللي اديته صلاحية النتايج بس، مش ولي الأمر. من <b>حسابي ← مين يشوف بياناتي</b> تقدر تعرف مين شاف إيه وتوقف أي حد في أي وقت.</li>
+    <li>مدرس فصلك، <b>بس لو إنت انضميت لفصله بكود المدرس</b>: بيشوف اسمك، وفي <b>مادته بس</b> تقدمك ونتايجك وإجاباتك وصور ورقك المتصحح وصور حلولك اللي بتسلمها، وتقدروا تكتبوا لبعض رسايل. باقي المواد والملاحظات والشاتات مش بيشوفها. لما تخرج من الفصل بيقف ده فوراً.</li>
     <li>خدمات بنعتمد عليها: Google Firebase (تسجيل الدخول، قاعدة البيانات، التنبيهات) و Groq (معالجة رسائلك للمساعد الذكي — النص بيتبعت للمعالجة بس). لو جاوبت بصوتك، التسجيل بيتبعت لـ Groq عشان يتحول لنص ومش بنحفظه.</li>
   </ul>
   <h2>حذف بياناتك</h2>
@@ -89,6 +90,7 @@ def privacy() -> HTMLResponse:
   <ul>
     <li>Your community posts and comments are visible to students of the same school year, with your first name and last initial.
     The same name appears on leaderboards, and you can hide yourself there.</li>
+    <li>Your class teacher, <b>only if you join their class with a Teacher ID</b>: they see your name and, <b>in their subject only</b>, your progress, results, answers, photos of marked papers and of work you hand in; you can also write messages to each other. They never see your other subjects, notes or chats. It ends at once when you leave the class.</li>
     <li>A parent or teacher, <b>only if you give them a code from the app</b>: they see what you chose (progress, results and
     weaknesses, weekly plan); a teacher also sees your test answers and the photos of marked papers you add (a parent never sees the photos). Notes, AI chats, community activity, phone number and
     e-mail are never shared. <b>My account → Who can see my data</b> shows who saw what and lets you stop anyone, any time.</li>

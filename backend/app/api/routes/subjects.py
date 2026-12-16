@@ -72,21 +72,10 @@ def add_subject(payload: SubjectCreate, request: Request, user: CurrentUser = De
     name = (payload.subject_name or "").strip()
     if not name:
         name = entry["en" if profile.get("language") == "en" else "ar"] if entry else slug
-    doc = {
-        "uid": user.uid,
-        "subject_name": name,
-        "subject_slug": slug,
-        "upload_days": payload.upload_days,
-        "offline_days": payload.offline_days,
-        "start_date": (payload.start_date or today).isoformat(),
-        "color_accent": payload.color_accent or subject_catalog.color_for(slug),
-        "exam_date": payload.exam_date.isoformat() if payload.exam_date else None,
-        "difficulty": payload.difficulty,
-        "total_lectures": 0,
-        "completed_lectures": 0,
-        "dismissed_slots": [],
-        "schema_version": 2,
-    }
+    doc = lecture_service.new_subject_doc(
+        user.uid, slug, name, start=payload.start_date or today, upload_days=payload.upload_days,
+        offline_days=payload.offline_days, color=payload.color_accent, exam_date=payload.exam_date,
+        difficulty=payload.difficulty)
     eid = db.create_enrollment(user.uid, doc)
     if payload.existing_lectures:
         # lectures the student already had: oldest `finished_lectures` are done, the rest are backlog

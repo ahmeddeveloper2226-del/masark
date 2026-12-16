@@ -111,8 +111,11 @@ class StudyHelpActions {
     return Paper.fromJson(_map(j));
   }
 
-  Future<Explanation> explain(String id, String key, String lang) async => Explanation.fromJson(
-      _map(await ref.read(apiProvider).post('/papers/$id/explain', body: {'key': key, 'lang': lang})));
+  /// [id]: a marked paper, or "work:<id>" for homework a teacher returned.
+  Future<Explanation> explain(String id, String key, String lang) async {
+    final path = id.startsWith('work:') ? '/work/${id.substring(5)}' : '/papers/$id';
+    return Explanation.fromJson(_map(await ref.read(apiProvider).post('$path/explain', body: {'key': key, 'lang': lang})));
+  }
 
   Future<Paper> retryPaper(String id) async =>
       Paper.fromJson(_map(await ref.read(apiProvider).post('/papers/$id/retry')));

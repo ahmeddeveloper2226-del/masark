@@ -1,6 +1,9 @@
+import { teacherAr, teacherEn } from "./teacher/strings";
+
 export type Lang = "ar" | "en";
 
 const ar = {
+  ...teacherAr,
   app: "مسارك",
   tagline: "تابع مستوى الطالب، بإذنه",
   intro: "شوف تقدمه في المواد، والموضوعات اللي محتاجة شغل، وخطة أسبوعه.",
@@ -103,6 +106,7 @@ const ar = {
 };
 
 const en: Record<keyof typeof ar, string> = {
+  ...teacherEn,
   app: "Masark",
   tagline: "Follow a student's progress, with their permission",
   intro: "See how they're doing in each subject, which topics need work, and their week's plan.",

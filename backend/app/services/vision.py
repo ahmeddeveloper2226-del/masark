@@ -89,7 +89,7 @@ def parse(raw: str) -> tuple[list[dict], tuple[float | None, float | None] | Non
     return rows, total
 
 
-def _ask(image: bytes, after: str) -> tuple[str, bool]:
+def _ask(image: bytes, after: str, prompt: str = _PROMPT) -> tuple[str, bool]:
     """-> (text, finished?). Waits for the next free minute when the plan's per-minute limit is reached."""
     url = "data:image/jpeg;base64," + base64.b64encode(image).decode()
     for attempt in range(TRIES):
@@ -98,7 +98,7 @@ def _ask(image: bytes, after: str) -> tuple[str, bool]:
                 model=get_settings().GROQ_VISION_MODEL, timeout=90, temperature=0, max_completion_tokens=MAX_TOKENS,
                 reasoning_effort="none",
                 messages=[{"role": "user", "content": [
-                    {"type": "text", "text": _PROMPT.format(after=after)},
+                    {"type": "text", "text": prompt.strip().format(after=after)},
                     {"type": "image_url", "image_url": {"url": url}}]}])
             return r.choices[0].message.content or "", r.choices[0].finish_reason != "length"
         except Exception as exc:  # noqa: BLE001
@@ -132,3 +132,28 @@ def read_page(image: bytes) -> tuple[list[dict], tuple[float | None, float | Non
         last = rows[-1]
         after = f"\nYou already copied up to question {last['number']} (\"{last['question'][:80]}\"). Continue with the question after it."
     return rows, total
+
+
+def copy_lines(image: bytes, prompt: str, fields: int) -> list[list[str]]:
+    """One page copied line by line with another prompt: rows of exactly `fields` parts, "number" first."""
+    rows: list[list[str]] = []
+    after = ""
+    for _ in range(4):  # a long page is copied in parts
+        raw, finished = _ask(image, after, prompt)
+        if not finished:
+            raw = raw.rsplit("\n", 1)[0] if "\n" in raw else raw
+        new = []
+        for line in raw.splitlines():
+            parts = [p.strip() for p in line.strip().strip("`").split(" | ")]
+            if len(parts) < fields or parts[0].lower() == "number" or set(parts[0]) <= {"-"}:
+                continue
+            if fields == 2:
+                parts = [parts[0], " | ".join(parts[1:])]
+            row = parts[:fields]
+            if row not in rows and row not in new:
+                new.append(row)
+        rows += new
+        if finished or not new:
+            break
+        after = f"\nYou already copied up to line {rows[-1][0]} (\"{rows[-1][1][:80]}\"). Continue after it."
+    return rows

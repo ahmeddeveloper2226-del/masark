@@ -6,10 +6,12 @@ one-time code in the app and hands it to a parent or teacher; using it creates a
 see every link and every visit, and can end a link at any time; from that moment nothing is visible.
 
   link_codes/{code}                {student, role, scopes, expires_at}   used once, valid 48 h
-  links/{student}:{viewer}         {student, viewer, role, scopes, created_at}
+  links/{student}:{viewer}         {student, viewer, role, scopes, class_subjects, created_at}
   users/{student}/access_log/{id}  who looked at what and when (one line per person + area + hour)
 
 Scopes: progress (subjects, lectures done, overdue) · results (tests, topics, weaknesses) · plan.
+`scopes` come from a code and cover every subject. `class_subjects` come from joining a teacher's class
+(services/classroom.py): that teacher sees progress + results, and only of those subjects.
 NEVER shared, whatever the scope: private notes, AI chats, community activity, phone number, e-mail.
 """
 from __future__ import annotations
@@ -24,6 +26,7 @@ from app.services.docstore import now_utc, store
 ROLES = ("student", "parent", "teacher", "school_admin")
 VIEWER_ROLES = ("parent", "teacher")
 SCOPES = ("progress", "results", "plan")
+CLASS_SCOPES = ("progress", "results")  # what joining a class shares, for the subject of the class
 CODE_HOURS = 48
 MAX_LINKS = 10
 _ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O, 1/I/L
@@ -79,9 +82,36 @@ def use_code(viewer: str, code: str) -> dict:
     store.delete(f"link_codes/{code}")
     student = doc["student"]
     store.set(f"links/{student}:{viewer}", {
-        "student": student, "viewer": viewer, "role": role, "scopes": doc["scopes"], "created_at": now_utc()})
+        "student": student, "viewer": viewer, "role": role, "scopes": doc["scopes"], "created_at": now_utc()}, merge=True)
     log(student, viewer, "linked")
     return {"student": student, "scopes": doc["scopes"]}
+
+
+def set_class_subjects(student: str, teacher: str, subjects: list[str]) -> None:
+    """The subjects of this teacher's classes the student is in now. The link ends with the last one, unless the
+    student also gave the teacher a code."""
+    path = f"links/{student}:{teacher}"
+    link = store.get(path)
+    if subjects:
+        new = {} if link else {"student": student, "viewer": teacher, "role": "teacher", "scopes": [], "created_at": now_utc()}
+        store.set(path, {**new, "class_subjects": sorted(set(subjects))}, merge=True)
+        if not link:
+            log(student, teacher, "linked")
+    elif link and link.get("scopes"):
+        store.set(path, {"class_subjects": []}, merge=True)
+    elif link:
+        store.delete(path)
+        log(student, teacher, "ended")
+
+
+def shared(link: dict) -> list[str]:
+    """Everything this link opens, for all subjects or for the class's."""
+    return [s for s in SCOPES if s in link.get("scopes", []) or (link.get("class_subjects") and s in CLASS_SCOPES)]
+
+
+def only(link: dict | None, scope: str) -> set[str] | None:
+    """The subjects this viewer may see in this area (None = all of them)."""
+    return None if link is None or scope in link.get("scopes", []) else set(link.get("class_subjects") or [])
 
 
 def links_of_student(student: str) -> list[dict]:
@@ -110,7 +140,7 @@ def require(viewer: str, student: str, scope: str) -> dict | None:
     if viewer == student:
         return None
     link = store.get(f"links/{student}:{viewer}") if "/" not in student else None
-    if not link or scope not in link.get("scopes", []) or role_of(db.get_user(viewer)) != link.get("role"):
+    if not link or scope not in shared(link) or role_of(db.get_user(viewer)) != link.get("role"):
         raise NotFoundError("Student not found")
     log(student, viewer, f"viewed:{scope}")
     return link

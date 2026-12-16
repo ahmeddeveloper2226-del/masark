@@ -132,17 +132,9 @@ def _fail(uid: str, pid: str, why: str) -> None:
 
 
 def _tell(uid: str) -> None:
-    try:
-        from app.services import notification_service
-        profile = db.get_user(uid) or {}
-        if profile.get("fcm_tokens") and profile.get("notifications_enabled", True):
-            en = profile.get("language") == "en"
-            notification_service.send_to_user(
-                uid, profile["fcm_tokens"], "Your paper is ready" if en else "ورقتك جاهزة",
-                "Check what was read, then save it." if en else "راجع اللي اتقرأ وبعدين احفظه.",
-                {"type": "paper", "route": "/home"})
-    except Exception:  # noqa: BLE001
-        log.warning("papers.notify_failed", exc_info=True)
+    from app.services import notification_service
+    notification_service.tell(uid, ("ورقتك جاهزة", "راجع اللي اتقرأ وبعدين احفظه."), ("Your paper is ready", "Check what was read, then save it."),
+                              kind="paper", route="/home")
 
 
 # ----------------------------------------------------------------------------- detailed explanations
@@ -200,8 +192,12 @@ def _prepare_explanations(uid: str, pid: str, paper: dict, items: list[dict]) ->
 
 
 def explain(uid: str, pid: str, key: str, lang: str) -> dict:
-    """The detailed explanation of one question in the language the student chose (remembered)."""
-    paper = get(uid, pid)
+    return explain_item(uid, pid, get(uid, pid), key, lang)
+
+
+def explain_item(uid: str, pid: str, paper: dict, key: str, lang: str) -> dict:
+    """The detailed explanation of one question in the language the student chose (remembered). Also for work a
+    teacher gave, which looks like a paper (class_work.explain)."""
     item = next((i for i in paper.get("items") or [] if i["key"] == key), None)
     if not item:
         raise NotFoundError("Question not found")

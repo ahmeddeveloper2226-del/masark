@@ -9,6 +9,7 @@ import '../core/api/api_client.dart';
 import '../core/api/offline_store.dart';
 import '../core/l10n/strings.dart';
 import '../data/models/models.dart';
+import 'class_providers.dart';
 import 'social_providers.dart';
 
 // --------------------------------------------------------------------------- basics
@@ -160,6 +161,7 @@ class AppActions {
     ref.invalidate(reviewsDueProvider);
     ref.invalidate(catchUpProvider);
     ref.invalidate(weakSpotsProvider);
+    ref.invalidate(myClassesProvider); // what teachers gave
   }
 
   Future<void> completeTask(TodayTask t) async {

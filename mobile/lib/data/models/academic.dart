@@ -140,7 +140,8 @@ class CurriculumTree {
 class AccessPerson {
   final String uid, name, role;
   final List<String> scopes;
-  const AccessPerson(this.uid, this.name, this.role, this.scopes);
+  final bool fromClass; // a class teacher: sees only the subject of the class
+  const AccessPerson(this.uid, this.name, this.role, this.scopes, {this.fromClass = false});
 }
 
 class AccessVisit {
@@ -156,7 +157,8 @@ class AccessInfo {
   factory AccessInfo.fromJson(Map<String, dynamic> j) => AccessInfo(
         people: _l(j['people'])
             .map((p) => AccessPerson(_s(p['uid']), _s(p['name']), _s(p['role']),
-                (p['scopes'] as List? ?? const []).map((e) => '$e').toList()))
+                (p['scopes'] as List? ?? const []).map((e) => '$e').toList(),
+                fromClass: (p['subjects'] as List? ?? const []).isNotEmpty))
             .toList(),
         visits: _l(j['visits']).map((v) => AccessVisit(_s(v['name']), _s(v['action']), _t(v['at']))).toList(),
       );

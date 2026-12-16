@@ -5,7 +5,10 @@ from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
 from app.models.user import OnboardingRequest, UserProfile, UserProfileUpdate
 from app.services import firestore_service as db
-from app.services import access, community, explain_style, moderation, notification_service, papers, points, reminders
+from app.services import (
+    access, ai_tasks, class_messages, class_reports, class_work, classroom, community, explain_style, moderation,
+    notification_service, papers, points, reminders,
+)
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -82,6 +85,8 @@ def update_profile(
     if updates:
         db.create_or_update_user(user.uid, updates)
         if any(k in updates for k in ("full_name", "academic_level", "academic_year", "photo_url")):
+            if "full_name" in updates:
+                classroom.rename(user.uid, updates["full_name"])
             points.refresh_card(user.uid)  # the public leaderboard card shows name + grade
     return {"detail": "profile updated"}
 
@@ -134,6 +139,11 @@ def delete_account(request: Request, user: CurrentUser = Depends(get_current_use
     community.erase_user(user.uid, points.grade_key(profile))
     points.erase(user.uid)
     moderation.erase(user.uid)
+    class_work.erase(user.uid)
+    class_messages.erase(user.uid)
+    ai_tasks.erase(user.uid)
+    class_reports.erase(user.uid)
+    classroom.erase(user.uid)  # last of the class data: the others need the memberships
     access.erase(user.uid)
     papers.erase(user.uid)  # the photos; the rest is under users/{uid}
     db.delete_user_data(user.uid)

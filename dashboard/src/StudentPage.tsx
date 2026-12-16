@@ -4,8 +4,10 @@ import { day, gradeName, type Key, type Lang, type T } from "./i18n";
 import { Papers } from "./Papers";
 import { ErrorBox, Loading, Meter, StatusTag } from "./ui";
 import MathText from "./MathText";
+import type { SharedReport } from "./teacher/api";
+import { SharedReports } from "./teacher/Report";
 
-interface Data { progress?: Progress; homework?: Homework; academic?: Academic; timeline?: Event[]; plan?: Plan }
+interface Data { progress?: Progress; homework?: Homework; academic?: Academic; timeline?: Event[]; plan?: Plan; reports?: SharedReport[] }
 interface Props { api: Api; t: T; lang: Lang; student: Student; teacher: boolean; back: () => void; left: () => void }
 
 export function StudentPage({ api, t, lang, student, teacher, back, left }: Props) {
@@ -17,9 +19,9 @@ export function StudentPage({ api, t, lang, student, teacher, back, left }: Prop
     setError(null);
     const want = <V,>(scope: Student["scopes"][number], get: (uid: string) => Promise<V>) =>
       student.scopes.includes(scope) ? get(student.uid) : Promise.resolve(undefined);
-    Promise.all([want("progress", api.progress), want("progress", api.homework), want("results", api.academic), want("results", api.timeline), want("plan", api.plan)])
-      .then(([progress, homework, academic, timeline, plan]) => setData({ progress, homework, academic, timeline, plan }), setError);
-  }, [api, student]);
+    Promise.all([want("progress", api.progress), want("progress", api.homework), want("results", api.academic), want("results", api.timeline), want("plan", api.plan), teacher ? Promise.resolve(undefined) : want("results", api.sharedReports)])
+      .then(([progress, homework, academic, timeline, plan, reports]) => setData({ progress, homework, academic, timeline, plan, reports }), setError);
+  }, [api, student, teacher]);
   useEffect(load, [load]);
 
   const stop = async () => {
@@ -34,6 +36,7 @@ export function StudentPage({ api, t, lang, student, teacher, back, left }: Prop
         <div className="grow">
           <h1><bdi>{student.name}</bdi></h1>
           <p className="muted">{gradeName(student.grade, lang, t)}</p>
+          {student.subjects.length > 0 && data?.academic && <p className="muted small">{t("only_subject", { s: data.academic.subjects[0]?.subject_name ?? data.progress?.progress.subjects[0]?.subject_name ?? t("subject") })}</p>}
         </div>
         <button className="link danger" onClick={stop}>{t("unfollow")}</button>
       </div>
@@ -43,6 +46,7 @@ export function StudentPage({ api, t, lang, student, teacher, back, left }: Prop
         : !data ? <Loading t={t} />
         : <div className="cols">
             <div>
+              {data.reports && data.reports.length > 0 && <SharedReports list={data.reports} t={t} lang={lang} />}
               <section>
                 <h2>{t("needs_work")}</h2>
                 {shares("results") && data.academic ? <NeedsWork a={data.academic} t={t} lang={lang} /> : <NotShared t={t} />}
@@ -88,10 +92,10 @@ export function StudentPage({ api, t, lang, student, teacher, back, left }: Prop
                   </ul>
                 </section>
               )}
-              <section>
+              {student.subjects.length === 0 && <section>
                 <h2>{t("plan")}</h2>
                 {data.plan ? <Week p={data.plan} t={t} lang={lang} /> : <NotShared t={t} />}
-              </section>
+              </section>}
             </div>
           </div>}
     </main>

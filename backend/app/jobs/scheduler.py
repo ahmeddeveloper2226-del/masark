@@ -38,6 +38,7 @@ log = structlog.get_logger()
 scheduler = BackgroundScheduler(timezone="UTC")
 
 TICK_MINUTES = 15
+CLASS_TICK_MINUTES = 5
 BATCH = 200
 MAX_PER_TICK = 2000  # safety cap per kind per tick
 
@@ -116,7 +117,21 @@ def reminder_tick(now_utc: datetime | None = None) -> int:
     return sent
 
 
+def classroom_tick() -> None:
+    """What teachers scheduled: start, remind, end, and marking that waited for the AI."""
+    from app.services import ai_tasks, class_work
+    for job in (class_work.tick, ai_tasks.tick):
+        try:
+            job()
+        except Exception:  # noqa: BLE001
+            log.warning("classroom.tick_failed", job=job.__module__, exc_info=True)
+
+
 def start_scheduler() -> None:
+    scheduler.add_job(
+        classroom_tick, IntervalTrigger(minutes=CLASS_TICK_MINUTES),
+        id="classroom_tick", replace_existing=True, max_instances=1, coalesce=True, misfire_grace_time=120,
+    )
     scheduler.add_job(
         reminder_tick, IntervalTrigger(minutes=TICK_MINUTES),
         id="reminder_tick", replace_existing=True, max_instances=1, coalesce=True,

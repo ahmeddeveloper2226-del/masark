@@ -1,10 +1,11 @@
 import type { Account } from "./auth";
+import { teacherApi, type SharedReport } from "./teacher/api";
 
 export type Scope = "progress" | "results" | "plan";
 export type Status = "recurring" | "weak" | "improving" | "ok" | "resolved" | "strong";
 
 export interface Session { uid: string; role: string | null; onboarding_completed: boolean; language: "ar" | "en"; name: string | null }
-export interface Student { uid: string; name: string; grade: string; scopes: Scope[]; since: string }
+export interface Student { uid: string; name: string; grade: string; scopes: Scope[]; subjects: string[]; since: string }
 export interface Topic {
   topic_id: string; name: string; subject_slug: string; subject_name: string; color: string; status: Status;
   estimate: number | null; count: number; confidence: "low" | "medium" | "high"; teacher_verified: boolean;
@@ -49,23 +50,24 @@ export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
+export type Call = <T>(method: string, path: string, body?: unknown) => Promise<T>;
+
 /** status 0 = the server could not be reached. */
 export function client(account: Account) {
-  async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  async function send(method: string, path: string, body?: BodyInit, type?: string): Promise<Response> {
     let r: Response;
     try {
-      r = await fetch(`/api/v1${path}`, {
-        method,
-        headers: { Authorization: `Bearer ${await account.token()}`, ...(body ? { "Content-Type": "application/json" } : {}) },
-        body: body ? JSON.stringify(body) : undefined,
-      });
+      r = await fetch(`/api/v1${path}`, { method, headers: { Authorization: `Bearer ${await account.token()}`, ...(type ? { "Content-Type": type } : {}) }, body });
     } catch {
       throw new ApiError(0, "network");
     }
-    const data = await r.json().catch(() => null);
-    if (!r.ok) throw new ApiError(r.status, data?.detail ?? "error");
-    return data as T;
+    if (!r.ok) throw new ApiError(r.status, (await r.json().catch(() => null))?.detail ?? "error");
+    return r;
   }
+  async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+    return (await send(method, path, body ? JSON.stringify(body) : undefined, body ? "application/json" : undefined)).json();
+  }
+  const blob = async (path: string) => (await send("GET", path)).blob();
   return {
     session: () => call<Session>("POST", "/auth/session"),
     setRole: (role: string, full_name: string) => call("POST", "/me/role", { role, full_name }),
@@ -82,11 +84,9 @@ export function client(account: Account) {
     papers: (uid: string) => call<PaperSummary[]>("GET", `/students/${encodeURIComponent(uid)}/papers`),
     paper: (uid: string, id: string) => call<Paper>("GET", `/students/${encodeURIComponent(uid)}/papers/${id}`),
     confirmPaper: (uid: string, id: string, items: unknown[]) => call<Paper>("PUT", `/students/${encodeURIComponent(uid)}/papers/${id}`, { items }),
-    photo: async (uid: string, id: string, n: number) => {
-      const r = await fetch(`/api/v1/students/${encodeURIComponent(uid)}/papers/${id}/photos/${n}`, { headers: { Authorization: `Bearer ${await account.token()}` } });
-      if (!r.ok) throw new ApiError(r.status, "photo");
-      return r.blob();
-    },
+    photo: (uid: string, id: string, n: number) => blob(`/students/${encodeURIComponent(uid)}/papers/${id}/photos/${n}`),
+    sharedReports: (uid: string) => call<SharedReport[]>("GET", `/students/${encodeURIComponent(uid)}/reports`),
+    teacher: teacherApi(call, async <T,>(path: string, data: FormData) => (await send("POST", path, data)).json() as Promise<T>, blob),
   };
 }
 export type Api = ReturnType<typeof client>;

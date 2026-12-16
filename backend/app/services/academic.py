@@ -372,11 +372,13 @@ def _subject_label(slug: str, name: str | None, lang: str) -> str:
     return c["ar" if lang == "ar" else "en"] if c else (name or slug)
 
 
-def topics(uid: str, lang: str) -> list[dict]:
-    """Every topic with evidence: the ones that need work first."""
+def topics(uid: str, lang: str, only: set[str] | None = None) -> list[dict]:
+    """Every topic with evidence (`only`: of these subjects): the ones that need work first."""
     custom = {c["id"]: c.get("name", "") for c in curriculum.custom_for(uid)}
     out = []
     for s in store.list(_t(uid)):
+        if only is not None and s.get("subject_slug") not in only:
+            continue
         unit = curriculum.get(s["id"])
         out.append({
             "topic_id": s["id"], "name": curriculum.label(s["id"], lang, custom, _lecture_title(s, lang)),
@@ -407,16 +409,17 @@ def _assessment_out(a: dict, lang: str, *, answers: bool) -> dict:
     }
 
 
-def assessments(uid: str, lang: str, *, limit: int = 30, answers: bool = True) -> list[dict]:
-    rows = store.list(_a(uid), order_by="at", descending=True, limit=limit)
+def assessments(uid: str, lang: str, *, limit: int = 30, answers: bool = True, only: set[str] | None = None) -> list[dict]:
+    rows = store.list(_a(uid), order_by="at", descending=True, limit=limit if only is None else 200)
+    rows = [a for a in rows if only is None or a.get("subject_slug") in only][:limit]
     return [_assessment_out(a, lang, answers=answers) for a in rows]
 
 
-def profile(uid: str, lang: str, *, answers: bool = True) -> dict:
+def profile(uid: str, lang: str, *, answers: bool = True, only: set[str] | None = None) -> dict:
     """The continuous academic profile: where the student stands per subject, what needs work,
     what got fixed, and the latest results."""
     ensure_backfilled(uid)
-    ts = topics(uid, lang)
+    ts = topics(uid, lang, only)
     subjects: dict[str, dict] = {}
     for t in ts:
         s = subjects.setdefault(t["subject_slug"], {
@@ -433,25 +436,25 @@ def profile(uid: str, lang: str, *, answers: bool = True) -> dict:
         "needs_work": [t for t in ts if t["status"] in OPEN],
         "resolved": [t for t in ts if t["status"] == "resolved"],
         "topics": ts,
-        "recent": assessments(uid, lang, limit=10, answers=answers),
+        "recent": assessments(uid, lang, limit=10, answers=answers, only=only),
     }
 
 
-def timeline(uid: str, lang: str, limit: int = 40, *, lectures: bool = False) -> list[dict]:
+def timeline(uid: str, lang: str, limit: int = 40, *, lectures: bool = False, only: set[str] | None = None) -> list[dict]:
     """Results, status changes and (`lectures`) finished lectures, newest first. Derived from the saved
     data, so it always matches the record."""
     ensure_backfilled(uid)
     out = [{"type": "result", "at": a["at"], "title": a["title"], "kind": a["kind"], "source": a["source"],
             "subject_name": a["subject_name"], "score": a["score"], "id": a["id"]}
-           for a in assessments(uid, lang, limit=limit, answers=False)]
-    for t in topics(uid, lang):
+           for a in assessments(uid, lang, limit=limit, answers=False, only=only)]
+    for t in topics(uid, lang, only):
         for h in t["history"] or []:
             if h["status"] in ("weak", "recurring", "improving", "resolved"):
                 out.append({"type": "topic", "at": h["at"], "title": t["name"], "status": h["status"],
                             "subject_name": t["subject_name"], "estimate": h["estimate"], "id": t["topic_id"]})
     if lectures:
         from app.services import firestore_service as db
-        subjects = {s["id"]: s for s in db.list_enrollments(uid)}
+        subjects = {s["id"]: s for s in db.list_enrollments(uid) if only is None or s.get("subject_slug") in only}
         for lec in db.list_all_lectures_for_user(uid, list(subjects.values())):
             subj = subjects.get(lec.get("enrollment_id"))
             if subj and lec.get("completed_at"):

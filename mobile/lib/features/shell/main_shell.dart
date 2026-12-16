@@ -5,9 +5,11 @@ import '../../core/notifications/push_service.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/api/api_client.dart';
 import '../../core/ui_keys.dart';
+import '../../state/class_providers.dart';
 import '../../state/providers.dart';
 import '../../widgets/fade_indexed_stack.dart';
 import '../../widgets/glass_dock.dart';
+import '../classes/classes_screen.dart';
 import '../coach/coach_screen.dart';
 import '../home/home_screen.dart';
 import '../plan/plan_screen.dart';
@@ -95,6 +97,10 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
   void _openRoute(String route) {
     if (!mounted) return;
     setState(() => _index = route == '/plan' ? 2 : 0);
+    if (route == '/classes') {
+      ref.invalidate(myClassesProvider);
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ClassesScreen()));
+    }
   }
 
   @override

@@ -1,0 +1,118 @@
+/** Texts of the teacher's pages (merged into i18n.ts). Both languages have the same keys: TypeScript checks it. */
+export const teacherAr = {
+  classes: "فصولي", my_id: "كود المدرس", my_id_text: "الطالب يفتح تطبيق مسارك: فصولي ← انضم لمدرس، ويكتب الكود ده ويختار الفصل.",
+  copy: "انسخ", copied: "اتنسخ", new_class: "فصل جديد", no_classes: "لسه مفيش فصول", no_classes_text: "اعمل أول فصل، وبعدين إدي طلابك كود المدرس.",
+  class_name: "اسم الفصل", class_name_ph: "مثلاً: تالتة ثانوي، مجموعة السبت", subject: "المادة", grade: "السنة", create: "اعمل الفصل",
+  q_lang: "لغة الأسئلة", lang_en: "إنجليزي (مدارس لغات)", lang_ar: "عربي", online_days: "أيام المحاضرات الأونلاين", offline_days: "أيام المحاضرات الحضورية",
+  students_n: "{n} طالب", to_check_n: "{n} مستني مراجعتك", followed: "طلاب بالكود", all_classes: "كل الفصول", class_gone: "الفصل ده مش موجود.",
+  tab_overview: "نظرة عامة", tab_students: "الطلاب", tab_work: "الواجبات والامتحانات", tab_sessions: "جلسات الذكاء الاصطناعي", tab_messages: "الرسائل", tab_settings: "الجدول والإعدادات",
+  save: "احفظ", saved: "اتحفظ", saving: "بيتحفظ…", cancel: "إلغاء", remove: "احذف", edit: "عدّل", sure_q: "متأكد؟",
+
+  empty_class: "لسه مفيش طلاب في الفصل", empty_class_text: "إديهم كود المدرس {code}. أول ما ينضموا هتشوف مستواهم هنا.",
+  empty_results: "لسه مفيش نتايج", empty_results_text: "أول ما الطلاب يحلوا واجب أو امتحان أو يصوروا ورقة متصححة، التحليل هيظهر هنا.",
+  avg_level: "مستوى الفصل", avg_recent: "متوسط آخر 4 أسابيع", vs_before: "{n} عن الـ 4 أسابيع اللي قبلها", help_n: "محتاجين مساعدة", of_students: "من {n} طالب",
+  sessions_helped: "الجلسات ساعدت", sessions_helped_of: "من {n} اتقاسوا قبل وبعد", refresh: "حدّث الأرقام", as_of: "الأرقام الساعة {t}",
+  who_needs: "مين محتاج مساعدة", nobody_needs: "مفيش حد محتاج مساعدة خاصة دلوقتي.", hard_topics: "الموضوعات", hard_topics_note: "الأضعف الأول. المتوسط من إجابات الطلاب اللي اتحلت فيها أسئلة.",
+  weak_of: "{a} ضعاف من {b}", common_mistakes: "الأخطاء المتكررة", mistake_row: "{c} مرة عند {s} طالب", trend: "متوسط النتايج كل أسبوع", no_results_week: "مفيش نتايج",
+  need_recurring: "غلط بيتكرر", need_low: "مستواه ضعيف", need_falling: "بينزل", need_missing: "مبيسلمش", need_quiet: "مفيش نتايج بقاله 3 أسابيع",
+  make_session: "اعمل جلسة عليه", up: "طالع", down: "نازل", same: "ثابت",
+
+  col_name: "الاسم", col_level: "المستوى", col_change: "التغير", col_work: "سلّم", col_group: "المجموعة", no_group: "من غير مجموعة", groups: "المجموعات", add_group: "ضيف مجموعة", group_name: "اسم المجموعة",
+  take_out: "شيله من الفصل", take_out_q: "{name} مش هيفضل في الفصل ومش هتشوف بياناته. متأكد؟", report: "تقرير", message: "رسالة", profile: "ملفه",
+  sort_name: "بالاسم", sort_need: "المحتاجين الأول",
+
+  new_homework: "واجب جديد", new_exam: "امتحان جديد", no_work: "لسه مفيش واجبات ولا امتحانات", no_work_text: "اعمل واجب، وخلي الذكاء الاصطناعي يكتب الأسئلة، أو صور ورقتك.",
+  draft: "مسودة", sent: "اتبعت", handed: "{a} من {b} سلموا", due: "آخر ميعاد {d}", average_is: "المتوسط {n}", starts: "يبدأ {d}", questions_n: "{n} سؤال", marks_n: "{n} درجة",
+  title_ph: "اسم الواجب أو الامتحان", untitled_hw: "واجب", untitled_ex: "امتحان",
+  ai_write: "الذكاء الاصطناعي يكتب", from_photo: "من صورة", by_hand: "اكتب سؤال", key_photo: "صور نموذج الإجابة", fill_answers: "كمّل الإجابات الناقصة",
+  topics: "الموضوعات", search_topic: "دوّر على موضوع", how_many: "كام سؤال من كل نوع؟", t_choice: "اختيار", t_truefalse: "صح وغلط", t_short: "إجابة قصيرة", t_long: "مسألة أو شرح",
+  difficulty: "الصعوبة", d_easy: "سهل", d_medium: "متوسط", d_hard: "صعب", d_mixed: "متدرج", about: "عايز الأسئلة عن إيه بالظبط؟ (اختياري)", about_ph: "مثلاً: مسائل على عربية بتفرمل",
+  use_mistakes: "ركز على أخطاء الفصل ده", write_now: "اكتب الأسئلة", writing: "بيكتب ويراجع الحل… ممكن ياخد دقيقة", ai_check: "الذكاء الاصطناعي ممكن يغلط. راجع السؤال والإجابة قبل ما تبعت.",
+  reading_photos: "بنقرأ الصور… هتظهر هنا لوحدها", read_failed: "معرفناش نقرأ الصور. جرب صور أوضح، أو جرب بعد شوية.", photos_hint: "لحد 6 صور. الأسئلة هتتضاف للمسودة وتقدر تعدلها.",
+  question: "السؤال", choices: "الاختيارات (علّم على الصح)", add_choice: "ضيف اختيار", right_answer: "الإجابة النموذجية", points: "توزيع الدرجات", points_ph: "مثلاً: 1 للقانون، 2 للحل", solution: "الحل (الطالب يشوفه بعد التصحيح)",
+  marks: "الدرجة", topic: "الموضوع", no_topic: "من غير موضوع", truth_true: "صح", truth_false: "غلط", move_up: "لفوق", preview: "شكله عند الطالب", need_answer: "محتاج إجابة",
+  no_questions: "لسه مفيش أسئلة. ابدأ من الأزرار اللي فوق.", for_whom: "لمين؟", whole_class: "الفصل كله", a_group: "مجموعة", some_students: "طلاب معينين",
+  due_at: "آخر ميعاد", due_at_exam: "آخر ميعاد للدخول والتسليم", starts_at: "يبدأ إمتى؟ (فاضي = دلوقتي)", minutes_l: "مدة الامتحان بالدقايق (اختياري)", lecture_l: "واجب محاضرة (اختياري)", no_lecture: "مش مربوط بمحاضرة", note_l: "تعليمات للطلاب (اختياري)",
+  send: "ابعت للطلاب", send_q: "هيتبعت دلوقتي، ومش هتقدر تغير الأسئلة بعدها. نبعت؟", delete_work_q: "هيتمسح عند كل الطلاب. الدرجات اللي رجعت هتفضل في سجلهم. متأكد؟", back_class: "رجوع للفصل",
+
+  results_t: "التسليمات", approve_all: "رجّع كل اللي متأكدين منه", approve_all_q: "كل الورق اللي الذكاء الاصطناعي متأكد من تصحيحه هيرجع للطلاب بالدرجات المقترحة. نكمل؟", approved_n: "رجع {a}، وفاضل {b} محتاجين نظرتك.",
+  s_none: "لسه", s_open: "بيحل", s_submitted: "سلّم، مستني التصحيح", s_checked: "راجع الدرجات", s_returned: "رجع للطالب", late: "متأخر", unsure_n: "{n} محتاج نظرتك", waiting_ai: "الذكاء الاصطناعي مشغول. هيجرب تاني لوحده، أو صحح بإيدك.",
+  per_question: "كل سؤال لوحده", answered_full: "{a} من {b} جابوا الدرجة كاملة", most_mistake: "أكتر غلطة: {m}",
+  his_answer_is: "إجابة الطالب", your_answer: "إجابتك النموذجية", suggested: "مقترح من الذكاء الاصطناعي", check_this: "مش متأكد، بص عليها", feedback_l: "ملاحظة للطالب", comment_l: "كلمة للطالب عن الورقة كلها (اختياري)",
+  return_it: "رجّعها للطالب", return_again: "احفظ التعديل", returned_ok: "رجعت للطالب ودخلت في سجله.", fill_marks: "حط درجة لكل سؤال. الدرجة متزيدش عن درجة السؤال.", reopen: "خليه يحل تاني", reopen_q: "الطالب هيقدر يعدل إجاباته ويسلم تاني. متأكد؟", next_student: "الطالب اللي بعده", close_sheet: "اقفل الورقة",
+
+  new_session: "جلسة جديدة", no_sessions: "لسه مفيش جلسات", no_sessions_text: "اختار الطلاب والموضوع والميعاد، والذكاء الاصطناعي يشرح ويسأل ويصحح، ويرجعلك بتقرير.",
+  ty_explain: "شرح من الصفر وأسئلة", ty_practice: "تدريب", ty_test: "اختبار من غير مساعدة", ty_explain_n: "درس كامل، وبعده 4 أسئلة بتصعب أو تسهل حسب إجاباته.", ty_practice_n: "القانون باختصار، وبعده 4 أسئلة حسب مستواه.", ty_test_n: "3 أسئلة جديدة، والنتيجة في الآخر.",
+  objective: "الهدف: الطالب يقدر يعمل إيه بعدها؟ (اختياري)", objective_ph: "مثلاً: يفرق بين الـ speed والـ velocity في المسائل", set_up: "جهز الجلسة", done_of: "{a} من {b} خلصوا", opens: "تبدأ {d}", open_now: "مفتوحة", closed: "خلصت",
+  before_after: "المستوى في الموضوع قبل وبعد", before: "قبل", after: "بعد", improved_n: "{a} اتحسنوا من {b}", not_started: "لسه مبدأش", going: "بيحل", score: "النتيجة", its_mistakes: "الأخطاء", again_for: "جلسة تانية للي لسه ضعاف ({n})",
+  delete_session_q: "الجلسة والتقرير هيتمسحوا. إجابات الطلاب هتفضل في سجلهم. متأكد؟", sessions_back: "كل الجلسات", no_compare: "لسه مفيش طالب ليه مستوى قبل وبعد.",
+
+  to_class: "رسالة للفصل كله", to_group: "لمجموعة {g}", write_ph: "اكتب رسالتك", send_msg: "ابعت", class_msgs: "الفصل", no_msgs: "لسه مفيش رسايل.", one_way: "الطلاب بيقروها بس. عشان تكلم طالب لوحده اختاره من القايمة.", unread: "جديد", bad_words: "الرسالة فيها كلام مش مسموح.", you: "إنت",
+
+  schedule: "جدول المحاضرات", schedule_note: "كل محاضرة تضيفها بتنزل لوحدها عند كل طلاب الفصل، ومعاها واجبها وموضوعها.", add_lecture: "ضيف محاضرة", lesson: "الدرس (اختياري)", date: "التاريخ", online: "أونلاين", offline: "حضوري", link: "لينك المحاضرة (اختياري)", no_lectures_yet: "لسه مفيش محاضرات في الجدول.",
+  remove_lecture_q: "المحاضرة هتتشال من عند الطلاب اللي لسه مبدأوش فيها. متأكد؟", settings: "الإعدادات", open_class: "الفصل مفتوح لطلاب جداد", delete_class: "احذف الفصل", delete_class_q: "الفصل وواجباته وجلساته ورسايله هيتمسحوا، ومش هتشوف بيانات الطلاب. مفيش رجوع. متأكد؟",
+
+  rep_title: "تقرير {name}", rep_comment: "كلامك عن الطالب", rep_comment_ph: "اللي عايز الطالب أو أهله يعرفوه", share_student: "ابعته للطالب", share_parents: "خليه يظهر لولي الأمر", rep_save: "احفظ التقرير", rep_saved: "التقارير المحفوظة", rep_print: "اطبع",
+  rep_shared_s: "الطالب", rep_shared_p: "ولي الأمر", rep_private: "ليك إنت بس", teacher_reports: "تقارير المدرسين", rep_by: "من {t}", rep_topics: "الموضوعات", rep_results: "النتايج", rep_sessions: "جلسات الذكاء الاصطناعي", rep_mistakes: "سبب الأخطاء", rep_first: "كان {n}", rep_work: "سلّم {a} من {b} مطلوب",
+  only_subject: "بتشوف {s} بس، لأنه انضم لفصلك.",
+  err_busy: "الذكاء الاصطناعي مشغول أو خلص حد النهاردة. جرب بعد شوية.", err_ends: "الميعاد لازم يكون لسه جاي، والنهاية بعد البداية.", err_unfinished: "كل سؤال محتاج نص وإجابة قبل ما تبعت. بص على اللي عليه علامة.", err_exam_end: "الامتحان محتاج آخر ميعاد.", err_topic: "اختار موضوع، أو اكتب الأسئلة عن إيه.",
+};
+
+export const teacherEn: Record<keyof typeof teacherAr, string> = {
+  classes: "My classes", my_id: "Teacher ID", my_id_text: "The student opens the Masark app: My classes → Join a teacher, types this ID and picks the class.",
+  copy: "Copy", copied: "Copied", new_class: "New class", no_classes: "No classes yet", no_classes_text: "Make your first class, then give your students your Teacher ID.",
+  class_name: "Class name", class_name_ph: "e.g. Grade 12, Saturday group", subject: "Subject", grade: "Year", create: "Create class",
+  q_lang: "Language of questions", lang_en: "English (language schools)", lang_ar: "Arabic", online_days: "Online lecture days", offline_days: "In-person lecture days",
+  students_n: "{n} students", to_check_n: "{n} to check", followed: "Students by code", all_classes: "All classes", class_gone: "This class does not exist.",
+  tab_overview: "Overview", tab_students: "Students", tab_work: "Homework & exams", tab_sessions: "AI sessions", tab_messages: "Messages", tab_settings: "Schedule & settings",
+  save: "Save", saved: "Saved", saving: "Saving…", cancel: "Cancel", remove: "Delete", edit: "Edit", sure_q: "Are you sure?",
+
+  empty_class: "No students in this class yet", empty_class_text: "Give them your Teacher ID {code}. Once they join, you see their level here.",
+  empty_results: "No results yet", empty_results_text: "Once students answer homework or an exam, or photograph a marked paper, the analysis appears here.",
+  avg_level: "Class level", avg_recent: "Average, last 4 weeks", vs_before: "{n} vs the 4 weeks before", help_n: "Need help", of_students: "of {n} students",
+  sessions_helped: "Sessions that helped", sessions_helped_of: "of {n} measured before and after", refresh: "Update numbers", as_of: "Numbers at {t}",
+  who_needs: "Who needs help", nobody_needs: "Nobody needs special help right now.", hard_topics: "Topics", hard_topics_note: "Weakest first. The average comes from students who answered questions on it.",
+  weak_of: "{a} weak of {b}", common_mistakes: "Common mistakes", mistake_row: "{c} times, {s} students", trend: "Average result per week", no_results_week: "no results",
+  need_recurring: "Same mistake again", need_low: "Low level", need_falling: "Falling", need_missing: "Not handing in", need_quiet: "No results for 3 weeks",
+  make_session: "Set up a session", up: "up", down: "down", same: "same",
+
+  col_name: "Name", col_level: "Level", col_change: "Change", col_work: "Handed in", col_group: "Group", no_group: "No group", groups: "Groups", add_group: "Add group", group_name: "Group name",
+  take_out: "Remove from class", take_out_q: "{name} will leave the class and you won't see their data. Sure?", report: "Report", message: "Message", profile: "Profile",
+  sort_name: "By name", sort_need: "Needs help first",
+
+  new_homework: "New homework", new_exam: "New exam", no_work: "No homework or exams yet", no_work_text: "Make one: let the AI write the questions, or photograph your own paper.",
+  draft: "Draft", sent: "Sent", handed: "{a} of {b} handed in", due: "due {d}", average_is: "average {n}", starts: "starts {d}", questions_n: "{n} questions", marks_n: "{n} marks",
+  title_ph: "Name of the homework or exam", untitled_hw: "Homework", untitled_ex: "Exam",
+  ai_write: "AI writes questions", from_photo: "From a photo", by_hand: "Write one", key_photo: "Photograph the answer key", fill_answers: "Fill in missing answers",
+  topics: "Topics", search_topic: "Search a topic", how_many: "How many of each type?", t_choice: "Multiple choice", t_truefalse: "True or false", t_short: "Short answer", t_long: "Problem or explanation",
+  difficulty: "Difficulty", d_easy: "Easy", d_medium: "Medium", d_hard: "Hard", d_mixed: "Mixed", about: "What exactly should they be about? (optional)", about_ph: "e.g. problems about a braking car",
+  use_mistakes: "Aim at this class's mistakes", write_now: "Write the questions", writing: "Writing and checking the solutions… up to a minute", ai_check: "The AI can be wrong. Check each question and answer before you send.",
+  reading_photos: "Reading the photos… they appear here by themselves", read_failed: "The photos could not be read. Try clearer ones, or try again later.", photos_hint: "Up to 6 photos. The questions are added to the draft and you can edit them.",
+  question: "Question", choices: "Choices (mark the right one)", add_choice: "Add a choice", right_answer: "Model answer", points: "How marks are given", points_ph: "e.g. 1 for the rule, 2 for the solution", solution: "Solution (shown after marking)",
+  marks: "Marks", topic: "Topic", no_topic: "No topic", truth_true: "True", truth_false: "False", move_up: "Move up", preview: "How the student sees it", need_answer: "Needs an answer",
+  no_questions: "No questions yet. Start with the buttons above.", for_whom: "For whom?", whole_class: "The whole class", a_group: "A group", some_students: "Chosen students",
+  due_at: "Due", due_at_exam: "Closes at", starts_at: "Starts at (empty = now)", minutes_l: "Minutes allowed (optional)", lecture_l: "Homework of a lecture (optional)", no_lecture: "Not linked to a lecture", note_l: "Instructions for students (optional)",
+  send: "Send to students", send_q: "It is sent now, and the questions can't be changed afterwards. Send it?", delete_work_q: "It disappears for every student. Marks already returned stay in their records. Sure?", back_class: "Back to the class",
+
+  results_t: "Handed in", approve_all: "Return all the sure ones", approve_all_q: "Every paper the AI is sure about goes back to its student with the suggested marks. Continue?", approved_n: "{a} returned, {b} still need your look.",
+  s_none: "Not yet", s_open: "Working on it", s_submitted: "Handed in, waiting for marking", s_checked: "Check the marks", s_returned: "Returned", late: "Late", unsure_n: "{n} need your look", waiting_ai: "The AI is busy. It tries again by itself, or mark it by hand.",
+  per_question: "Question by question", answered_full: "{a} of {b} got full marks", most_mistake: "Most common mistake: {m}",
+  his_answer_is: "Student's answer", your_answer: "Your model answer", suggested: "Suggested by AI", check_this: "Not sure, please look", feedback_l: "Note to the student", comment_l: "A word about the whole paper (optional)",
+  return_it: "Return to the student", return_again: "Save the change", returned_ok: "Returned, and added to the student's record.", fill_marks: "Give every question a mark, no more than its maximum.", reopen: "Let them answer again", reopen_q: "The student can change the answers and hand in again. Sure?", next_student: "Next student", close_sheet: "Close",
+
+  new_session: "New session", no_sessions: "No sessions yet", no_sessions_text: "Choose the students, the topic and the time. The AI explains, asks and corrects, and brings you a report.",
+  ty_explain: "Lesson from zero, then questions", ty_practice: "Practice", ty_test: "Test without help", ty_explain_n: "A full lesson, then 4 questions that get harder or easier with the answers.", ty_practice_n: "The rule in short, then 4 questions at the student's level.", ty_test_n: "3 new questions, the result at the end.",
+  objective: "Goal: what should they be able to do? (optional)", objective_ph: "e.g. tell speed from velocity in problems", set_up: "Set up the session", done_of: "{a} of {b} finished", opens: "starts {d}", open_now: "Open", closed: "Closed",
+  before_after: "Level in this topic, before and after", before: "Before", after: "After", improved_n: "{a} of {b} improved", not_started: "Not started", going: "Working on it", score: "Score", its_mistakes: "Mistakes", again_for: "Another session for those still weak ({n})",
+  delete_session_q: "The session and its report are deleted. The students' answers stay in their records. Sure?", sessions_back: "All sessions", no_compare: "No student has a level from before and after yet.",
+
+  to_class: "To the whole class", to_group: "To group {g}", write_ph: "Write your message", send_msg: "Send", class_msgs: "Class", no_msgs: "No messages yet.", one_way: "Students can only read these. To talk with one student, choose them from the list.", unread: "new", bad_words: "The message has words that aren't allowed.", you: "You",
+
+  schedule: "Lecture schedule", schedule_note: "Every lecture you add appears by itself for all students of the class, with its homework and topic.", add_lecture: "Add a lecture", lesson: "Lesson (optional)", date: "Date", online: "Online", offline: "In person", link: "Lecture link (optional)", no_lectures_yet: "No lectures in the schedule yet.",
+  remove_lecture_q: "It is taken away from students who have not started it. Sure?", settings: "Settings", open_class: "Open to new students", delete_class: "Delete the class", delete_class_q: "The class, its work, sessions and messages are deleted, and you won't see the students' data. This can't be undone. Sure?",
+
+  rep_title: "Report: {name}", rep_comment: "Your words about the student", rep_comment_ph: "What the student or the parents should know", share_student: "Send to the student", share_parents: "Show to the parents", rep_save: "Save the report", rep_saved: "Saved reports", rep_print: "Print",
+  rep_shared_s: "Student", rep_shared_p: "Parents", rep_private: "Only you", teacher_reports: "Teachers' reports", rep_by: "from {t}", rep_topics: "Topics", rep_results: "Results", rep_sessions: "AI sessions", rep_mistakes: "Why marks were lost", rep_first: "was {n}", rep_work: "handed in {a} of {b}",
+  only_subject: "You see {s} only, because they joined your class.",
+  err_busy: "The AI is busy or today's limit is used up. Try again in a while.", err_ends: "The end has to be in the future and after the start.", err_unfinished: "Every question needs its text and its answer before you send. Look at the marked ones.", err_exam_end: "An exam needs a closing time.", err_topic: "Choose a topic, or write what the questions are about.",
+};

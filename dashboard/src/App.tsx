@@ -3,20 +3,24 @@ import { ApiError, client, type Api, type Session, type Student } from "./api";
 import { auth, type Account } from "./auth";
 import { gradeName, translator, type Key, type Lang, type T } from "./i18n";
 import { StudentPage } from "./StudentPage";
+import { ClassPage } from "./teacher/ClassPage";
+import { TeacherHome } from "./teacher/Home";
+import { ReportPage } from "./teacher/Report";
+import { WorkPage } from "./teacher/Work";
 import { ErrorBox, Loading } from "./ui";
 
 const savedLang = (): Lang => (localStorage.getItem("lang") === "en" ? "en" : "ar");
 
-/** The open student lives in the address (#/s/<uid>), so refresh and the back button work. */
-function useRoute(): [string | null, (uid: string | null) => void] {
-  const read = () => /^#\/s\/(.+)$/.exec(location.hash)?.[1] ?? null;
-  const [uid, setUid] = useState(read);
+/** The open page lives in the address (#/s/<student>, #/c/<class>/<tab>, #/w/<work>), so refresh and the back button work. */
+function useRoute(): string[] {
+  const read = () => location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+  const [parts, setParts] = useState(read);
   useEffect(() => {
-    const on = () => { setUid(read()); window.scrollTo(0, 0); };
+    const on = () => setParts((old) => { const now = read(); if (old[1] !== now[1] || old[0] !== now[0]) window.scrollTo(0, 0); return now; });
     addEventListener("hashchange", on);
     return () => removeEventListener("hashchange", on);
   }, []);
-  return [uid && decodeURIComponent(uid), (v) => { location.hash = v ? `/s/${encodeURIComponent(v)}` : "/"; }];
+  return parts;
 }
 
 export function App() {
@@ -170,30 +174,34 @@ function ChooseRole({ api, t, name, done }: { api: Api; t: T; name: string; done
 
 // ---------------------------------------------------------------- students
 function Home({ api, t, lang, teacher }: { api: Api; t: T; lang: Lang; teacher: boolean }) {
-  const [open, setOpen] = useRoute();
+  const [page, id, tab, extra] = useRoute();
+  const ctx = useMemo(() => ({ api: api.teacher, t, lang }), [api, t, lang]);
+  const setOpen = (uid: string | null) => { location.hash = uid ? `/s/${encodeURIComponent(uid)}` : "/"; };
   const [students, setStudents] = useState<Student[] | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const load = useCallback(() => {
     setError(null);
     return api.students().then(setStudents, setError);
   }, [api]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); }, [load, page]); // a student may have joined a class meanwhile
 
+  if (teacher && page === "c" && id) return tab === "report" && extra ? <ReportPage ctx={ctx} cid={id} uid={extra} /> : <ClassPage key={id} ctx={ctx} id={id} tab={tab} extra={extra} />;
+  if (teacher && page === "w" && id) return <WorkPage key={id} ctx={ctx} id={id} student={tab} />;
   if (error) return <main className="page"><ErrorBox t={t} error={error} retry={load} /></main>;
   if (!students) return <Loading t={t} />;
-  const student = students.find((s) => s.uid === open);
-  if (open && student)
-    return <StudentPage key={open} api={api} t={t} lang={lang} student={student} teacher={teacher}
-      back={() => setOpen(null)} left={() => { setOpen(null); load(); }} />;
+  const student = page === "s" && students.find((s) => s.uid === id);
+  if (student)
+    return <StudentPage key={id} api={api} t={t} lang={lang} student={student} teacher={teacher}
+      back={() => (teacher ? history.back() : setOpen(null))} left={() => { setOpen(null); load(); }} />;
 
-  return (
-    <main className="page">
-      <h1>{t("students")}</h1>
+  const followed = students.filter((s) => !s.subjects.length); // a class's students are inside the class
+  const list = (
+    <>
       <AddStudent api={api} t={t} added={(uid) => load().then(() => setOpen(uid))} />
-      {students.length === 0
-        ? <section className="empty"><h2>{t("no_students")}</h2><p className="muted">{t("no_students_text")}</p></section>
+      {followed.length === 0
+        ? !teacher && <section className="empty"><h2>{t("no_students")}</h2><p className="muted">{t("no_students_text")}</p></section>
         : <ul className="people">
-            {students.map((s) => (
+            {followed.map((s) => (
               <li key={s.uid}>
                 <a href={`#/s/${encodeURIComponent(s.uid)}`}>
                   <span className="avatar" aria-hidden>{s.name.slice(0, 1).toUpperCase()}</span>
@@ -203,6 +211,11 @@ function Home({ api, t, lang, teacher }: { api: Api; t: T; lang: Lang; teacher: 
               </li>
             ))}
           </ul>}
+    </>
+  );
+  return (
+    <main className="page">
+      {teacher ? <TeacherHome ctx={ctx}><details className="followed" open={followed.length > 0}><summary>{t("followed")}</summary>{list}</details></TeacherHome> : <><h1>{t("students")}</h1>{list}</>}
       <p className="foot">
         <a className="link small" href="/privacy">{t("privacy")}</a>
         <button className="link small danger" onClick={async () => {

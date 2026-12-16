@@ -16,9 +16,9 @@ OPEN = ("stuck", "doing", "todo")
 MAX_DONE = 15
 
 
-def overview(uid: str, today: date, lang: str, *, scores: bool = True) -> dict:
+def overview(uid: str, today: date, lang: str, *, scores: bool = True, only: set[str] | None = None) -> dict:
     """`scores=False` for a viewer who may see progress but not results."""
-    subjects = {s["id"]: s for s in db.list_enrollments(uid)}
+    subjects = {s["id"]: s for s in db.list_enrollments(uid) if only is None or s.get("subject_slug") in only}
     by_subject: dict[str, list[dict]] = {}
     for lec in db.list_all_lectures_for_user(uid, list(subjects.values())):
         by_subject.setdefault(lec["enrollment_id"], []).append(lec)

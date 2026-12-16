@@ -24,9 +24,9 @@ def _status(percent: float) -> str:
     return "on_track" if percent >= 50 else "behind"
 
 
-def compute_overall_progress(uid: str) -> OverallProgress:
+def compute_overall_progress(uid: str, only: set[str] | None = None) -> OverallProgress:
     """Uses the per-subject counters kept up to date by lecture_service.recount_subject."""
-    enrollments = db.list_enrollments(uid)
+    enrollments = [e for e in db.list_enrollments(uid) if only is None or e.get("subject_slug") in only]
     subjects: list[SubjectProgress] = []
     total = completed = 0
     for enr in enrollments:
