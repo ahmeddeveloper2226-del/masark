@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Request
 
 from app.core.exceptions import MasarkError
 from app.core.rate_limit import limiter
-from app.core.security import CurrentUser, get_current_user
+from app.core.security import STAFF, CurrentUser, get_current_user
 from app.models.user import OnboardingRequest, UserProfile, UserProfileUpdate
 from app.services import firestore_service as db
 from app.services import (
@@ -131,7 +131,8 @@ def unregister_fcm_token(request: Request, token: str, user: CurrentUser = Depen
 @limiter.limit("3/hour")
 def delete_account(request: Request, user: CurrentUser = Depends(get_current_user)):
     """Permanently delete the account and all its data (required by the App Store and
-    Google Play: in-app account deletion)."""
+    Google Play: in-app account deletion). When the same e-mail also has an account on the other side
+    (student / dashboard), that one stays, and so does the login."""
     from firebase_admin import auth as fb_auth
 
     # community posts / files / comments / votes, leaderboard cards and blocks live outside users/{uid}
@@ -147,8 +148,14 @@ def delete_account(request: Request, user: CurrentUser = Depends(get_current_use
     access.erase(user.uid)
     papers.erase(user.uid)  # the photos; the rest is under users/{uid}
     db.delete_user_data(user.uid)
+    other = user.login if user.uid != user.login else user.login + STAFF
+    kept = db.get_user(other) or {}
+    if kept.get("onboarding_completed") or kept.get("role"):
+        return {"detail": "account deleted"}
+    if kept:
+        db.delete_user_data(other)  # only opened once, never set up
     try:
-        fb_auth.delete_user(user.uid)
+        fb_auth.delete_user(user.login)
     except fb_auth.UserNotFoundError:
         pass
     return {"detail": "account deleted"}

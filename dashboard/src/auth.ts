@@ -33,7 +33,11 @@ function firebaseAuth(): Auth {
     watch: (cb) => onAuthStateChanged(auth, (u) =>
       cb(u && { uid: u.uid, email: u.email, name: u.displayName, token: () => u.getIdToken() })),
     signIn: (e, p) => signInWithEmailAndPassword(auth, e, p),
-    signUp: (e, p) => createUserWithEmailAndPassword(auth, e, p),
+    // the e-mail may already sign in to the student app: the same password opens the (separate) dashboard account
+    signUp: (e, p) => createUserWithEmailAndPassword(auth, e, p).catch((err) => {
+      if (err?.code !== "auth/email-already-in-use") throw err;
+      return signInWithEmailAndPassword(auth, e, p).catch((x) => { throw x?.code === "auth/too-many-requests" ? x : err; });
+    }),
     google: () => signInWithPopup(auth, new GoogleAuthProvider()),
     reset: (e) => sendPasswordResetEmail(auth, e),
     signOut: () => signOut(auth),

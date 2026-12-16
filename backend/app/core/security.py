@@ -17,7 +17,7 @@ import threading
 import time
 
 import structlog
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from firebase_admin import auth as fb_auth
 
@@ -53,13 +53,22 @@ def _verify_cached(token: str) -> dict:
     return decoded
 
 
+STAFF = "~staff"  # never part of a Firebase uid
+
+
 class CurrentUser:
-    """Lightweight, typed view over the decoded Firebase token claims."""
+    """Lightweight, typed view over the decoded Firebase token claims.
 
-    __slots__ = ("uid", "email", "email_verified", "claims")
+    One e-mail is one LOGIN (`login`), but it can hold two separate ACCOUNTS (`uid`): the student in the app, and the
+    teacher / parent on the dashboard. They share nothing but the way to sign in: a student's e-mail never makes
+    someone a teacher, and never stops them from being one. The dashboard says which one it means with the header
+    X-Masark-Side: staff. Both belong to the same person, so the header opens nothing that is not theirs."""
 
-    def __init__(self, claims: dict):
-        self.uid: str = claims["uid"]
+    __slots__ = ("uid", "login", "email", "email_verified", "claims")
+
+    def __init__(self, claims: dict, staff: bool = False):
+        self.login: str = claims["uid"]
+        self.uid: str = self.login + (STAFF if staff else "")
         self.email: str | None = claims.get("email")
         self.email_verified: bool = bool(claims.get("email_verified", False))
         self.claims = claims
@@ -68,6 +77,7 @@ class CurrentUser:
 def get_current_user(  # plain `def`: FastAPI runs it in a worker thread, so the network call never freezes the server
 
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    x_masark_side: str | None = Header(None),
 ) -> CurrentUser:
     if credentials is None or not credentials.credentials:
         raise HTTPException(
@@ -88,15 +98,16 @@ def get_current_user(  # plain `def`: FastAPI runs it in a worker thread, so the
         log.warning("auth.verify_failed", exc_info=True)
         raise HTTPException(status_code=401, detail="Could not validate credentials")
 
-    return CurrentUser(decoded)
+    return CurrentUser(decoded, staff=x_masark_side == "staff")
 
 
 def get_current_user_optional(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    x_masark_side: str | None = Header(None),
 ) -> CurrentUser | None:
     if credentials is None or not credentials.credentials:
         return None
     try:
-        return get_current_user(credentials)  # type: ignore[arg-type]
+        return get_current_user(credentials, x_masark_side)  # type: ignore[arg-type]
     except HTTPException:
         return None

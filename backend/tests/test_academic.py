@@ -279,6 +279,56 @@ def test_students_cannot_become_viewers_and_the_other_way_round(student):
     assert student.get("/api/v1/community/posts").status_code == 404
 
 
+def test_one_email_can_be_a_student_and_a_teacher(student, monkeypatch):
+    """The same Firebase login: the app opens the student, the dashboard (X-Masark-Side) a separate account."""
+    from app.core import security
+    from app.main import app
+    app.dependency_overrides.pop(security.get_current_user, None)
+    monkeypatch.setattr(security, "_verify_cached", lambda token: {"uid": token, "email": "a@b.c", "name": "Ahmed"})
+    app_, dash = {"Authorization": "Bearer u1"}, {"Authorization": "Bearer u1", "X-Masark-Side": "staff"}
+    before = dict(student.fake.users["u1"])
+    s = student.post("/api/v1/auth/session", headers=dash).json()
+    assert s["role"] is None and s["onboarding_completed"] is False      # a new account, not "already a student"
+    assert student.post("/api/v1/me/role", json={"role": "teacher", "full_name": "Mr Ahmed"}, headers=dash).status_code == 200
+    assert student.post("/api/v1/auth/session", headers=dash).json()["role"] == "teacher"
+    assert student.post("/api/v1/auth/session", headers=app_).json()["onboarding_completed"] is True
+    assert student.fake.users["u1"] == before                            # the student did not change
+    # being the same person gives the teacher side nothing: the student must share, as with anybody
+    assert student.get("/api/v1/students/u1/academic", headers=dash).status_code == 404
+    c = student.post("/api/v1/me/access/code", json={"role": "teacher"}, headers=app_).json()["code"]
+    assert student.post("/api/v1/links", json={"code": c}, headers=dash).status_code == 201
+    assert student.get("/api/v1/students/u1/academic", headers=dash).status_code == 200
+    assert student.get("/api/v1/teacher", headers=app_).status_code == 403
+    # another value of the header, or somebody else's login, opens nothing
+    assert student.post("/api/v1/auth/session", headers={**app_, "X-Masark-Side": "admin"}).json()["onboarding_completed"] is True
+    assert student.get("/api/v1/teacher", headers={"Authorization": "Bearer u2", "X-Masark-Side": "staff"}).status_code == 403
+
+
+def test_deleting_one_side_keeps_the_other(student, monkeypatch):
+    from firebase_admin import auth as fb
+    from app.core import security
+    from app.main import app
+    from app.services import firestore_service as real
+    app.dependency_overrides.pop(security.get_current_user, None)
+    monkeypatch.setattr(security, "_verify_cached", lambda token: {"uid": token, "email": "a@b.c"})
+    gone = []
+    monkeypatch.setattr(fb, "delete_user", gone.append)
+    monkeypatch.setattr(real, "delete_user_data", lambda uid: student.fake.users.pop(uid, None))
+    for m in ("community", "moderation", "points"):
+        mod = __import__(f"app.services.{m}", fromlist=["x"])
+        for fn in ("erase_user", "erase"):
+            if hasattr(mod, fn):
+                monkeypatch.setattr(mod, fn, lambda *a: None)
+    app_, dash = {"Authorization": "Bearer u1"}, {"Authorization": "Bearer u1", "X-Masark-Side": "staff"}
+    student.post("/api/v1/auth/session", headers=dash)
+    student.post("/api/v1/me/role", json={"role": "teacher", "full_name": "Mr Ahmed"}, headers=dash)
+    assert student.delete("/api/v1/users/me", headers=dash).status_code == 200
+    assert "u1" in student.fake.users and "u1~staff" not in student.fake.users and gone == []
+    student.post("/api/v1/auth/session", headers=dash)  # opened again, never set up: does not keep the login alive
+    assert student.delete("/api/v1/users/me", headers=app_).status_code == 200
+    assert "u1" not in student.fake.users and "u1~staff" not in student.fake.users and gone == ["u1"]
+
+
 def test_a_viewer_who_changed_role_loses_access(student):
     c = code(student)
     viewer(student, "p1", "parent")

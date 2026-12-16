@@ -65,9 +65,7 @@ def create(uid: str, *, kind: str, title: str, enrollment: dict, lecture: dict |
         raise MasarkError("This photo is too big.", status_code=413)
     if not (today - timedelta(days=730)) <= at <= today:
         raise MasarkError("Check the paper's date.", status_code=422)
-    day = f"users/{uid}/paper_days/{today.isoformat()}"
-    if int((store.get(day) or {}).get("n") or 0) >= cfg.PAPERS_PER_DAY:
-        raise MasarkError("You've added enough papers for today. Try again tomorrow.", status_code=429)
+    _room(uid, today)
     pages = [vision.prepare(p) for p in photos]
     pid = new_id()
     for n, data in enumerate(pages):
@@ -78,11 +76,28 @@ def create(uid: str, *, kind: str, title: str, enrollment: dict, lecture: dict |
         "subject_name": enrollment.get("subject_name") or enrollment.get("subject_slug"),
         "enrollment_id": enrollment["id"], "lecture_id": lecture["id"] if lecture else None,
         "lecture": academic.lecture_ref(lecture) if lecture else None, "at": at.isoformat(), "pages": len(pages),
-        "items": [], "created_at": now_utc(), "updated_at": now_utc(),
+        "items": [], "day": today.isoformat(), "created_at": now_utc(), "updated_at": now_utc(),
     })
-    store.increment(day, {"n": 1})
+    store.increment(_day(uid, today), {"n": 1, "kept": 1})
     start(uid, pid)
     return get(uid, pid)
+
+
+def _day(uid: str, today: date) -> str:
+    return f"users/{uid}/paper_days/{today.isoformat()}"
+
+
+def _room(uid: str, today: date) -> None:
+    """A deleted paper, or one that could not be read, gives its place back. `n` counts every photo set that was sent:
+    reading them uses the AI plan that all students share."""
+    cfg, used = get_settings(), store.get(_day(uid, today)) or {}
+    if int(used.get("kept") or 0) >= cfg.PAPERS_PER_DAY or int(used.get("n") or 0) >= cfg.PAPER_READS_PER_DAY:
+        raise MasarkError("You've added enough papers for today. Try again tomorrow.", status_code=409)
+
+
+def _give_back(uid: str, paper: dict) -> None:
+    if paper.get("day") and paper["status"] != "failed":  # a failed one already gave it back
+        store.increment(f"users/{uid}/paper_days/{paper['day']}", {"kept": -1})
 
 
 def start(uid: str, pid: str) -> None:
@@ -107,6 +122,7 @@ def _read(uid: str, pid: str) -> None:
             _fail(uid, pid, "unreadable")
             return
         rows = rows[:MAX_ITEMS]
+        vision.share_total(rows, got, mx)
         found = _analyse(uid, paper, rows)
         items = [{
             "key": f"q{i}", "page": r["page"], "number": r["number"], "question": r["question"], "answer": r["answer"],
@@ -127,7 +143,9 @@ def _read(uid: str, pid: str) -> None:
 
 
 def _fail(uid: str, pid: str, why: str) -> None:
-    if store.get(_p(uid, pid)):
+    paper = store.get(_p(uid, pid))
+    if paper:
+        _give_back(uid, paper)
         store.set(_p(uid, pid), {"status": "failed", "error": why, "updated_at": now_utc()}, merge=True)
 
 
@@ -396,11 +414,13 @@ def connect(uid: str, pid: str, lecture: dict | None) -> dict:
     return paper
 
 
-def retry(uid: str, pid: str) -> dict:
+def retry(uid: str, pid: str, today: date) -> dict:
     paper = get(uid, pid)
     if paper["status"] != "failed":
         raise MasarkError("This paper was already read.", status_code=409)
-    store.set(_p(uid, pid), {"status": "reading", "error": None, "updated_at": now_utc()}, merge=True)
+    _room(uid, today)
+    store.increment(_day(uid, today), {"n": 1, "kept": 1})
+    store.set(_p(uid, pid), {"status": "reading", "error": None, "day": today.isoformat(), "updated_at": now_utc()}, merge=True)
     start(uid, pid)
     return get(uid, pid)
 
@@ -410,6 +430,7 @@ def delete(uid: str, pid: str) -> None:
     paper = get(uid, pid)
     for n in range(int(paper.get("pages") or 0)):
         photo(pid, n).unlink(missing_ok=True)
+    _give_back(uid, paper)
     store.delete(_p(uid, pid))
     _drop_notes(uid, pid)
     if paper.get("verified") != "teacher":

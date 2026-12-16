@@ -184,7 +184,7 @@ def explain_question(paper_id: str, body: ExplainBody, request: Request, user: C
 @router.post("/papers/{paper_id}/retry")
 @limiter.limit("3/minute")
 def retry_paper(paper_id: str, request: Request, user: CurrentUser = Depends(get_current_user)):
-    return papers.view(user.uid, papers.retry(user.uid, paper_id), _me(user.uid)[1])
+    return papers.view(user.uid, papers.retry(user.uid, paper_id, _me(user.uid)[0]), _me(user.uid)[1])
 
 
 @router.delete("/papers/{paper_id}")

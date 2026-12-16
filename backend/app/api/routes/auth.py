@@ -58,5 +58,5 @@ def bootstrap_session(request: Request, user: CurrentUser = Depends(get_current_
 @router.post("/logout")
 @limiter.limit("20/minute")
 def logout(request: Request, user: CurrentUser = Depends(get_current_user)):
-    fb_auth.revoke_refresh_tokens(user.uid)
+    fb_auth.revoke_refresh_tokens(user.login)
     return {"detail": "signed out everywhere"}

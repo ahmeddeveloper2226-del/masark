@@ -130,6 +130,7 @@ def delete_account_page() -> HTMLResponse:
   <p>E-mail {c} from the address you signed up with, subject "Delete my account". We delete the account within 7 days and confirm.</p>
   <h2>What is deleted</h2>
   <p>Everything, permanently: the account, study profile, subjects and lectures, plans, notes, AI chats, tests and reviews,
-  points, and your community posts, photos, files and comments. Nothing is kept after deletion.</p>
+  points, and your community posts, photos, files and comments. Nothing is kept after deletion. If you use the same
+  e-mail for a teacher or parent account on the dashboard, that is a separate account: delete it there.</p>
 </section>
 """)

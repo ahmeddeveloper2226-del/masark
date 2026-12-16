@@ -96,7 +96,7 @@ function SignIn({ t, toggle }: { t: T; toggle: React.ReactNode }) {
           <button type="button" className="btn ghost" disabled={busy} onClick={() => run(auth.google)}>{t("google")}</button>
           <div className="row between">
             <button type="button" className="link" onClick={() => { setCreating(!creating); setNote(null); }}>{t(creating ? "to_sign_in" : "to_sign_up")}</button>
-            {!creating && <button type="button" className="link" onClick={forgot}>{t("forgot")}</button>}
+            <button type="button" className="link" onClick={forgot}>{t("forgot")}</button>
           </div>
         </form>
         <a className="link small" href="/privacy">{t("privacy")}</a>
@@ -133,8 +133,6 @@ function SignedIn({ account, t, lang, toggle }: { account: Account; t: T; lang: 
   );
   if (error) return <>{bar}<main className="page"><ErrorBox t={t} error={error} retry={load} /></main></>;
   if (!session) return <Loading t={t} />;
-  if (session.role === "student" || session.onboarding_completed)
-    return <>{bar}<main className="page narrow"><h1>{t("student_title")}</h1><p className="muted">{t("student_text")}</p></main></>;
   if (!viewer) return <>{bar}<ChooseRole api={api} t={t} name={session.name ?? account.name ?? ""} done={load} /></>;
   if (synced !== lang) return <>{bar}<Loading t={t} /></>;
   return <>{bar}<Home key={lang} api={api} t={t} lang={lang} teacher={session.role === "teacher"} /></>;

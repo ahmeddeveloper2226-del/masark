@@ -57,7 +57,7 @@ export function client(account: Account) {
   async function send(method: string, path: string, body?: BodyInit, type?: string): Promise<Response> {
     let r: Response;
     try {
-      r = await fetch(`/api/v1${path}`, { method, headers: { Authorization: `Bearer ${await account.token()}`, ...(type ? { "Content-Type": type } : {}) }, body });
+      r = await fetch(`/api/v1${path}`, { method, headers: { Authorization: `Bearer ${await account.token()}`, "X-Masark-Side": "staff", ...(type ? { "Content-Type": type } : {}) }, body });
     } catch {
       throw new ApiError(0, "network");
     }

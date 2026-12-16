@@ -322,6 +322,7 @@ String chatErrorKey(Object e) {
   if (e is ApiException) {
     if (e.network) return 'common.offline';
     if (e.status == 429) return 'common.too_many';
+    if (e.status == 409 && e.message.contains('enough papers')) return 'pap.day_limit';
     if (e.status == 503 || e.status == 502) return 'common.ai_error';
   }
   return 'common.error';

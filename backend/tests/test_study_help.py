@@ -79,6 +79,41 @@ def test_a_page_is_parsed_without_guessing():
     assert vision.parse("UNREADABLE") == ([], None)
 
 
+def test_ticks_and_crosses_are_marks():
+    rows, _ = vision.parse("""1 | Weight of 6 kg? | 0.6 N | CROSS | ? | ? | 60 N
+2 | Unit of force? | newton | TICK | ? | ? | -
+3 | Find a | a = 5 | TICK | ? | 3 | -
+4 | Why? | because | HALF | ? | 2 | -
+5 | Find v | v = 8 | NONE | ? | ? | -
+6 | Find p | p = 14 | CROSS | 2 | 2 | -
+7 | Find W | W = 3 | CROSS | 1 | 4 | -
+8 | Find T | x | y | CROSS | ? | ? | T = 2""")
+    assert [(r["marks"], r["max_marks"]) for r in rows] == [
+        (0, 1), (1, 1), (3, 3), (None, 2),   # a half mark and no sign at all are left to a person
+        (None, None), (None, 2),             # a cross next to full marks does not add up: a person looks
+        (1, 4), (0, 1)]
+    assert rows[7]["answer"] == "x | y" and rows[0]["note"] == "60 N"
+
+
+def test_the_teachers_correction_is_never_the_students_answer():
+    rows, _ = vision.parse("1 | Capital of Egypt? | Cairo | CROSS | ? | ? | Cairo")
+    assert rows[0]["answer"] == "" and rows[0]["marks"] == 0
+    # a notebook without printed questions: what was written is the answer
+    rows, _ = vision.parse("1 | log 100 = 2 | - | TICK | ? | ? | -\n2 | 7 x 8 = 54 | - | CROSS | ? | ? | 56")
+    assert [r["answer"] for r in rows] == ["log 100 = 2", "7 x 8 = 54"]
+
+
+def test_a_total_on_top_says_what_a_tick_is_worth():
+    def page(signs):
+        return vision.parse("\n".join(f"{i} | q{i} | a | {s} | ? | ? | -" for i, s in enumerate(signs)))[0]
+    rows = page(["TICK", "CROSS", "TICK", "TICK", "CROSS"])
+    vision.share_total(rows, 6, 10)
+    assert [(r["marks"], r["max_marks"]) for r in rows] == [(2, 2), (0, 2), (2, 2), (2, 2), (0, 2)]
+    rows = page(["TICK", "CROSS"])
+    vision.share_total(rows, 7, 10)  # does not add up: left alone
+    assert [r["max_marks"] for r in rows] == [1, 1]
+
+
 def test_a_long_page_is_read_in_parts(monkeypatch):
     parts = iter([("1 | a | x | 1 | 1 | -\n2 | b | y | 1 | 2 | -\n3 | c | cut o", False),
                   ("3 | c | z | 0 | 2 | -\nTOTAL | 2 | 5", True)])
@@ -295,10 +330,36 @@ def test_a_failed_reading_says_why_and_can_be_retried(help_, monkeypatch):
     assert help_.post(f"/api/v1/papers/{p['id']}/retry").json()["error"] == "unreadable"
 
 
-def test_paper_limits(help_, reads):
+def test_paper_limits(help_, reads, monkeypatch):
+    from app.core.rate_limit import limiter
+    monkeypatch.setattr(limiter, "enabled", False)  # the per-minute guard is not what is tested here
     eid = add_physics(help_)
     assert send(help_, eid, at=(TODAY + timedelta(days=2)).isoformat()).status_code == 422
-    assert [send(help_, eid).status_code for _ in range(4)] == [201, 201, 201, 429]
+    sent = [send(help_, eid) for _ in range(6)]
+    assert [r.status_code for r in sent] == [201] * 5 + [409]
+    # deleting gives the place back...
+    assert help_.delete(f"/api/v1/papers/{sent[0].json()['id']}").status_code == 200
+    assert send(help_, eid).status_code == 201 and send(help_, eid).status_code == 409
+    # ...but reading is not endless: the AI plan is shared
+    for _ in range(6):
+        pid = help_.get("/api/v1/students/me/papers").json()[0]["id"]
+        help_.delete(f"/api/v1/papers/{pid}")
+        assert send(help_, eid).status_code == 201
+    pid = help_.get("/api/v1/students/me/papers").json()[0]["id"]
+    help_.delete(f"/api/v1/papers/{pid}")
+    assert send(help_, eid).status_code == 409
+
+
+def test_a_paper_that_could_not_be_read_takes_no_place(help_, monkeypatch):
+    eid = add_physics(help_)
+    monkeypatch.setattr(vision, "_ask", lambda *a: ("UNREADABLE", True))
+    p = send(help_, eid).json()
+    day = lambda: next(d["kept"] for d in store.list("users/u1/paper_days"))  # noqa: E731
+    assert p["status"] == "failed" and day() == 0
+    help_.post(f"/api/v1/papers/{p['id']}/retry")
+    assert day() == 0
+    help_.delete(f"/api/v1/papers/{p['id']}")
+    assert day() == 0
 
 
 def test_a_paper_is_not_stuck_after_a_restart(help_, reads):
