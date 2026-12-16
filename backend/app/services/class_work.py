@@ -29,7 +29,7 @@ from app.core.config import get_settings
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
 from app.services import (
     academic, classroom, curriculum, explain_style, groq_service, mathtext, notification_service, papers, plan_sync,
-    subject_catalog, vision,
+    subject_catalog, teaching, vision,
 )
 from app.services import firestore_service as db
 from app.services.docstore import new_id, now_utc, store
@@ -907,7 +907,7 @@ def explain(student: str, wid: str, qid: str, lang: str) -> dict:
               "marks": sub["marks"][q["id"]]["marks"], "max_marks": q["marks"], "topic_ids": [q["topic_id"]] if q["topic_id"] else [],
               "note": f"The teacher's answer: {q['answer'][:600]}"} for i, q in enumerate(w["questions"], 1)]
     paper = {"subject_slug": w["subject_slug"], "subject_name": academic._subject_label(w["subject_slug"], None, "en"), "items": items}
-    return papers.explain_item(student, f"work-{wid}", paper, qid, lang)
+    return teaching.readable(papers.explain_item(student, f"work-{wid}", paper, qid, lang), lang)
 
 
 # ----------------------------------------------------------------------------- the clock (every few minutes)

@@ -40,6 +40,40 @@ void main() {
     expect(find.byType(IntrinsicWidth), findsOneWidget);
   });
 
+  test('English and mathematics inside Arabic are told apart', () {
+    List<String> of(String t, Piece k) => [for (final (x, p) in arabicPieces(t)) if (p == k) x];
+    expect(of('إنت كتبت (c) 6. السؤال من t=2 لـ t=6 s، والـ |v(t)| بـ -4t', Piece.math), ['(c) 6', 't=2', 't=6 s', '|v(t)|', '-4t']);
+    expect(of('الـ net displacement، وبعدها الـ speed (absolute value) والـ constant 16.', Piece.words),
+        ['net displacement', 'speed (absolute value)', 'constant 16']);
+    expect(of('مشي 5 م و 10 م – يعني 15 = كله (6)', Piece.math), isEmpty);
+    for (final t in ['كتب 6\u202Fm و t=2.\n2² = 4، ×2 = 8.', 'كلام بس', '(', '- ) الـ x', 'a', 'أ = ب (c']) {
+      expect([for (final (x, _) in arabicPieces(t)) x].join(), t.replaceAll('\u202F', ' ')); // nothing is lost
+    }
+  });
+
+  test('a long calculation leaves the sentence and breaks at its equals signs', () {
+    expect(liftFormulas('نضرب في `t²`: `∫ 5t dt = 5 × (t²)/(2)`. وخلاص.'),
+        [('نضرب في `t²`:', false), ('∫ 5t dt = 5 × (t²)/(2)', true), ('وخلاص.', false)]);
+    expect(liftFormulas('عند `t = 2` بس'), [('عند `t = 2` بس', false)]);
+    expect(liftFormulas('so `∫ 5t dt = 5 × (t²)/(2)` it is'), hasLength(1)); // English wraps well by itself
+    expect(BoardLine.parts('s = 24 - 24 = 0 m'), ['s = 24 - 24', '= 0 m']);
+    expect(BoardLine.parts('v(t) < 0, so |v(t)| = -(a = b) = 4t'), ['v(t) < 0,', 'so |v(t)|', '= -(a = b)', '= 4t']);
+    expect(BoardLine.parts('= 2t⁴'), ['= 2t⁴']);
+  });
+
+  testWidgets('a formula in an Arabic line is one piece on a narrow phone', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+        home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Align(
+                alignment: Alignment.topRight,
+                child: SizedBox(width: 210, child: MathText('كلام طويل قبل المعادلة `a + b = c + d` وبعدها (c) 6 كمان', style: TextStyle(fontSize: 16)))))));
+    expect(tester.takeException(), isNull);
+    final line = tester.getRect(find.byWidgetPredicate((w) => w is MathLine && w.formula == 'a + b = c + d'));
+    expect(line.height, lessThan(34)); // not broken over two lines
+    expect(find.byWidgetPredicate((w) => w is MathLine && w.formula == '(c) 6'), findsOneWidget);
+  });
+
   testWidgets('several formulas in an Arabic line stay in their places', (tester) async {
     await tester.pumpWidget(const MaterialApp(
         home: Directionality(

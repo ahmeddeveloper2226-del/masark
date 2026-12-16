@@ -422,15 +422,222 @@ List<(String, bool)> splitMath(String text) {
   return out;
 }
 
-/// Text with `formulas` (marked or not) -> spans.
-List<InlineSpan> textWithMath(String text, TextStyle style, {TextStyle? formula}) {
+enum Piece { text, words, math }
+
+const _ops = r'=+×÷·→⇒–—−\-';
+final _ltrRun = RegExp(r'[^\s؀-ۿ\u200E\u200F\u2066-\u2069«»]+(?:[ \u00A0\u2009\u202F]+[^\s؀-ۿ\u200E\u200F\u2066-\u2069«»]+)*');
+final _sentenceEnd = RegExp(r'(?<=[.:;!?])\s+');
+
+/// Arabic text -> what is Arabic, what is an English word, and what is mathematics nobody marked ("t=2", "6 m", "(c) 6",
+/// "-4t"). Left to itself the phone orders these pieces by guessing: "(c) 6" becomes "6 (c)" and "-4t" becomes "4t-".
+List<(String, Piece)> arabicPieces(String raw) {
+  final text = raw.replaceAll(RegExp('[\u00A0\u2009\u202F]'), ' '); // the AI's narrow spaces
+  final out = <(String, Piece)>[];
+  void add(String t, Piece k) {
+    if (t.isEmpty) return;
+    if (k == Piece.text && out.isNotEmpty && out.last.$2 == k) {
+      out.last = (out.last.$1 + t, k);
+    } else {
+      out.add((t, k));
+    }
+  }
+
+  var last = 0;
+  for (final m in _ltrRun.allMatches(text)) {
+    add(text.substring(last, m.start), Piece.text);
+    last = m.end;
+    var from = 0;
+    final run = m[0]!;
+    for (final cut in [..._sentenceEnd.allMatches(run).map((x) => (x.start, x.end)), (run.length, run.length)]) {
+      final part = run.substring(from, cut.$1);
+      final (a, b) = _core(part);
+      add(part.substring(0, a), Piece.text);
+      if (b > a) add(part.substring(a, b), _kind(part.substring(a, b)));
+      add(part.substring(math.max(a, b)), Piece.text);
+      add(run.substring(cut.$1, cut.$2), Piece.text);
+      from = cut.$2;
+    }
+  }
+  add(text.substring(last), Piece.text);
+  return out;
+}
+
+/// Without the punctuation, loose signs and brackets that belong to the Arabic sentence around it.
+(int, int) _core(String t) {
+  var a = 0, b = t.length;
+  while (true) {
+    final s = t.substring(a, b);
+    final front = RegExp('^(?:[\\s.,:;!?"\'…]+|[$_ops]+(?=\\s|\$))').firstMatch(s);
+    if (front != null && front.end > 0) {
+      a += front.end;
+      continue;
+    }
+    final back = RegExp('(?:[\\s.,:;!?"\'…]+|(?<=\\s)[$_ops]+|(?<=^)[$_ops]+)\$').firstMatch(s);
+    if (back != null && back.start < s.length) {
+      b = a + back.start;
+      continue;
+    }
+    if (s.isEmpty) break;
+    final open = '('.allMatches(s).length, close = ')'.allMatches(s).length;
+    if (s.startsWith('(') && open > close) {
+      a++;
+    } else if (s.endsWith(')') && close > open) {
+      b--;
+    } else if (s.endsWith('(')) {
+      b--;
+    } else if (s.startsWith('(') && s.endsWith(')') && RegExp(r'^\((?:[A-Za-z][A-Za-z\-]+(?: [A-Za-z\-]+)*|[\d.]+)\)$').hasMatch(s) && s.length > 3) {
+      a++; // (absolute value): the brackets are part of the sentence
+      b--;
+    } else {
+      break;
+    }
+  }
+  return a < b ? (a, b) : (0, 0);
+}
+
+Piece _kind(String t) {
+  if (RegExp(r'^\(?[\d٠-٩.,%]+\)?$').hasMatch(t) || !RegExp(r'[A-Za-zͰ-Ͽ\d]').hasMatch(t)) return Piece.text;
+  final long = RegExp(r'[A-Za-z]{4,}').hasMatch(t);
+  if (RegExp(r'[=<>≤≥≠≈±×÷+^√∫Σ|²³¹⁰⁴-⁹₀-₉]|[A-Za-z]\(').hasMatch(t) && t.length < 40) return Piece.math;
+  if (!long && (RegExp(r'\d').hasMatch(t) || RegExp(r'^[(\[]*[A-Za-zͰ-Ͽ]{1,2}[)\]]*(?:[ ,/][A-Za-zͰ-Ͽ]{1,2})*$').hasMatch(t))) return Piece.math;
+  return Piece.words;
+}
+
+/// How much room a formula needs, roughly, in letters.
+int _length(String f) => f.replaceAll(RegExp(r'[\s^_{}]|\)/\('), '').length;
+
+/// Too long for the middle of a sentence: it gets a line of its own.
+bool ownLine(String f) {
+  final n = _length(f);
+  return !_arabic.hasMatch(f) && (n > 20 || (n > 12 && RegExp(r'[=<>≤≥→⇒∫Σ]').hasMatch(f)));
+}
+
+/// An Arabic line with long formulas in it -> (text, false) and (formula, true), one under the other.
+List<(String, bool)> liftFormulas(String line) {
+  final parts = line.split('`');
+  if (parts.length.isEven || !_arabic.hasMatch(line)) return [(line, false)];
+  final out = <(String, bool)>[];
+  var text = StringBuffer();
+  void close() {
+    var t = text.toString().trim();
+    if (out.isNotEmpty) t = t.replaceFirst(RegExp(r'^[\s.,،؛;:]+'), '');
+    if ('**'.allMatches(t).length.isOdd) t = t.replaceAll('**', '');
+    if (RegExp(r'[A-Za-z0-9؀-ۿ]').hasMatch(t.replaceAll(RegExp(r'[،؛؟]'), ''))) out.add((t, false));
+    text = StringBuffer();
+  }
+
+  for (int i = 0; i < parts.length; i++) {
+    if (i.isOdd && ownLine(parts[i])) {
+      close();
+      out.add((parts[i], true));
+    } else {
+      text.write(i.isOdd ? '`${parts[i]}`' : parts[i]);
+    }
+  }
+  close();
+  return out;
+}
+
+/// A formula that never breaks and never mixes with the words around it. Wider than the line: drawn smaller.
+/// `after`: the full stop or comma behind it, so that it does not start the next line.
+WidgetSpan _solid(String formula, TextStyle style, {String after = '', TextStyle? plain}) => WidgetSpan(
+    alignment: PlaceholderAlignment.baseline,
+    baseline: TextBaseline.alphabetic,
+    child: FittedBox(fit: BoxFit.scaleDown, child: MathLine(formula, style: style, after: after, plain: plain)));
+
+/// One formula on one line, left to right.
+class MathLine extends StatelessWidget {
+  final String formula;
+  final TextStyle style; // already scaled
+  final String after;
+  final TextStyle? plain;
+  const MathLine(this.formula, {super.key, required this.style, this.after = '', this.plain});
+
+  @override
+  Widget build(BuildContext context) {
+    final spaced = formula.replaceAllMapped(RegExp(r'(?<=[^\s=<>≤≥≠≈])\s*([=≤≥≠≈])\s*(?=[^\s=])'), (m) => ' ${m[1]} ');
+    return _line(
+        TextSpan(style: style, children: [
+          ..._Draw(style, TextDirection.ltr).spans(_Reader(spaced.trim()).read()),
+          if (after.isNotEmpty) TextSpan(text: after, style: plain),
+        ]),
+        TextDirection.ltr,
+        wrap: false);
+  }
+}
+
+/// A calculation on the board. When it is too long for one line it goes on under it, always at an "=".
+class BoardLine extends StatelessWidget {
+  final String formula;
+  final TextStyle style;
+  const BoardLine(this.formula, {super.key, required this.style});
+
+  static List<String> parts(String f) {
+    final out = <String>[];
+    var depth = 0, from = 0;
+    for (int i = 0; i < f.length; i++) {
+      if ('([{'.contains(f[i])) depth++;
+      if (')]}'.contains(f[i])) depth--;
+      if (depth > 0 || i == 0) continue;
+      final rest = f.substring(i);
+      final word = RegExp(r'^, (?:so|then|and) ').hasMatch(rest);
+      if (word || (f[i - 1] == ' ' && RegExp(r'^[=≈→⇒](?: |$)').hasMatch(rest))) {
+        // the left side stays with its first "=": "s" alone on a line says nothing
+        if (out.isEmpty && !word && !RegExp(r'[=≈→⇒]').hasMatch(f.substring(0, i))) continue;
+        final at = word ? i + 1 : i;
+        out.add(f.substring(from, at).trim());
+        from = at;
+      }
+    }
+    out.add(f.substring(from).trim());
+    return out.where((x) => x.isNotEmpty).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = style.copyWith(fontSize: MediaQuery.textScalerOf(context).scale(style.fontSize ?? 16));
+    if (_arabic.hasMatch(formula)) return MathText('`$formula`', style: style);
+    return Wrap(
+        textDirection: TextDirection.ltr,
+        spacing: 7,
+        runSpacing: 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          for (final p in parts(formula))
+            _length(p) > 34
+                ? MathText('`$p`', style: style, textDirection: TextDirection.ltr)
+                : FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: MathLine(p, style: st))
+        ]);
+  }
+}
+
+/// Text with `formulas` (marked or not) -> spans. `arabic`: the line it stands in is Arabic.
+List<InlineSpan> textWithMath(String text, TextStyle style, {TextStyle? formula, bool? arabic}) {
   final parts = text.split('`');
-  if (parts.length.isEven) return textWithMath(text.replaceAll('`', ''), style, formula: formula);
+  if (parts.length.isEven) return textWithMath(text.replaceAll('`', ''), style, formula: formula, arabic: arabic);
+  final ar = arabic ?? _arabic.hasMatch(text);
+  bool solid(String f) => !_arabic.hasMatch(f) && _length(f) <= (ar ? 34 : 16);
+  final ends = List.filled(parts.length, '');
+  for (int i = 1; !ar && i < parts.length; i += 2) {
+    if (!solid(parts[i]) || i + 1 >= parts.length) continue;
+    ends[i] = RegExp(r'^[.,;:?!)]+').stringMatch(parts[i + 1]) ?? '';
+    parts[i + 1] = parts[i + 1].substring(ends[i].length);
+  }
   return [
     for (int i = 0; i < parts.length; i++)
       if (parts[i].isNotEmpty)
         if (i.isOdd)
-          ...mathSpans(parts[i], formula ?? style)
+          ...solid(parts[i]) ? [_solid(parts[i], formula ?? style, after: ends[i], plain: style)] : mathSpans(parts[i], formula ?? style)
+        else if (ar)
+          for (final (t, k) in arabicPieces(parts[i]))
+            switch (k) {
+              Piece.text => TextSpan(
+                  // "then" points the way one reads, and الـ stays with its word
+                  text: t.replaceAll('→', '←').replaceFirst(RegExp(r'(?<=ـ) $'), '\u00A0')),
+              // a short name of two words ("net displacement") is not torn over two lines
+              Piece.words => TextSpan(text: '\u2066${t.length <= 26 ? t.replaceAll(' ', '\u00A0') : t}\u2069'),
+              Piece.math => _solid(t, style),
+            }
         else
           for (final (t, m) in splitMath(parts[i]))
             if (m) ...mathSpans(t, style) else TextSpan(text: t),
@@ -446,8 +653,20 @@ class MathText extends StatelessWidget {
   const MathText(this.text, {super.key, this.style, this.textDirection, this.textAlign});
 
   @override
-  Widget build(BuildContext context) =>
-      RichMath((st) => textWithMath(text, st), style: style, textDirection: textDirection, textAlign: textAlign);
+  Widget build(BuildContext context) {
+    Widget line(String t) =>
+        RichMath((st) => textWithMath(t, st), style: style, textDirection: textDirection, textAlign: textAlign);
+    final lines = liftFormulas(text);
+    if (lines.length < 2) return line(text);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      for (final (t, own) in lines)
+        own
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: BoardLine(t, style: DefaultTextStyle.of(context).style.merge(style).copyWith(fontWeight: FontWeight.w700)))
+            : line(t)
+    ]);
+  }
 }
 
 /// Text.rich() for lines built with [textWithMath].
@@ -469,14 +688,14 @@ class RichMath extends StatelessWidget {
 }
 
 /// One paragraph. Flutter hands the drawn pieces of a line out from left to right, which mixes up the
-/// formulas of a right-to-left line; those paragraphs are laid out by [_RtlMath] instead.
+/// formulas of a right-to-left line, and lets a line end between a formula and its full stop; those paragraphs are laid out by [_RtlMath] instead.
 Widget _line(TextSpan text, TextDirection dir, {TextAlign? align, bool wrap = true}) {
   final pieces = <WidgetSpan>[];
   text.visitChildren((s) {
     if (s is WidgetSpan) pieces.add(s);
     return true;
   });
-  if (pieces.length > 1 && dir == TextDirection.rtl) {
+  if (pieces.isNotEmpty && dir == TextDirection.rtl) {
     return Semantics(
         label: text.toPlainText(includePlaceholders: false),
         child: _RtlMath(text, pieces, align ?? TextAlign.start, wrap));

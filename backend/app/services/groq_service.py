@@ -29,7 +29,7 @@ from groq import (
 
 from app.core.config import get_settings
 from app.core.exceptions import AIServiceError
-from app.services import explain_style, mathtext
+from app.services import ai_budget, explain_style, mathtext
 
 log = structlog.get_logger()
 settings = get_settings()
@@ -153,6 +153,7 @@ def _generate_once(
         kwargs["response_format"] = {"type": "json_object"}
     try:
         response = client.chat.completions.create(**kwargs)
+        ai_budget.used(model_name, response)
         return response.choices[0].message.content or ""
     except Exception as exc:  # noqa: BLE001
         kind = _classify(exc)

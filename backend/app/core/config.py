@@ -82,6 +82,8 @@ class Settings(BaseSettings):
     # Reading photos of marked papers, and turning speech into text (both on the same Groq key).
     # The free Groq plan reads about 100 pages a day in total and 1 page every few seconds.
     GROQ_VISION_MODEL: str = "qwen/qwen3.8-27b"
+    VISION_TOKENS_PER_DAY: int = 200_000       # the free plan of that model; 0 = paid plan, no daily limit
+    EXPLANATIONS_SHARE: float = 0.35           # explanations may use it until this much is spent, the rest is for photos
     GROQ_SPEECH_MODEL: str = "whisper-large-v3"
     PAPERS_PER_DAY: int = 10                   # per student; a deleted one does not count
     PAPER_READS_PER_DAY: int = 20              # per student, deleted ones too: the AI plan is shared by everyone

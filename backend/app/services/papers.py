@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
@@ -24,7 +25,7 @@ import structlog
 
 from app.core.config import get_settings
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
-from app.services import academic, curriculum, explain_style, groq_service, mathtext, plan_sync, teaching, vision
+from app.services import academic, ai_budget, curriculum, explain_style, groq_service, mathtext, plan_sync, teaching, vision
 from app.services import firestore_service as db
 from app.services.docstore import new_id, now_utc, store
 from app.services.schedule_service import to_date
@@ -222,7 +223,7 @@ def _same(item: dict) -> str:
 
 def _draft(saved: dict) -> bool:
     """Written by a stand-in because the AI plan's limit was used up: written again once there is room."""
-    return not saved.get("best", True) and saved["at"] < now_utc() - timedelta(minutes=30)
+    return not saved.get("best", True) and saved["at"] < now_utc() - timedelta(minutes=30) and ai_budget.room_to_talk()
 
 
 def _explain(uid: str, pid: str, paper: dict, item: dict, lang: str) -> dict:
@@ -261,7 +262,7 @@ def _prepare_explanations(uid: str, pid: str, paper: dict, items: list[dict]) ->
 
 
 def explain(uid: str, pid: str, key: str, lang: str) -> dict:
-    return explain_item(uid, pid, get(uid, pid), key, lang)
+    return teaching.readable(explain_item(uid, pid, get(uid, pid), key, lang), lang)
 
 
 def explain_item(uid: str, pid: str, paper: dict, key: str, lang: str) -> dict:
@@ -293,6 +294,11 @@ def explain_item(uid: str, pid: str, paper: dict, key: str, lang: str) -> dict:
 def _drop_notes(uid: str, pid: str) -> None:
     for n in store.list(f"users/{uid}/paper_notes", where=("paper", pid)):
         store.delete(f"users/{uid}/paper_notes/{n['id']}")
+
+
+def _no_result(why: str) -> str:
+    """The short reason says which idea went wrong. The right answer is for the explanation, after the student tried."""
+    return re.sub(r"\s*[،,.]?\s*(?:و?النتيجة|و?الإجابة الصح\w*|و?الناتج|(?:and |so )?the (?:correct |right )?(?:result|answer|value) is)[^.،]*", "", why).strip(" ،,")
 
 
 def _analyse(uid: str, paper: dict, rows: list[dict]) -> list[dict]:
@@ -343,7 +349,7 @@ QUESTIONS
             if _lost(rows[n]):
                 if it.get("mistake") in academic.MISTAKES:
                     out[n]["mistake"] = it["mistake"]
-                why = mathtext.clean(it.get("why"), 400)
+                why = _no_result(mathtext.clean(it.get("why"), 400))
                 out[n]["feedback"] = explain_style.polish(why, lang, slug)
     except (AIServiceError, ValueError):
         log.warning("papers.analysis_failed", exc_info=True)
@@ -380,7 +386,8 @@ def view(uid: str, paper: dict, lang: str, *, items: bool = True) -> dict:
     if items:
         custom = {c["id"]: c.get("name", "") for c in curriculum.custom_for(uid)}
         out["items"] = [{**{k: i.get(k) for k in ("key", "page", "number", "question", "answer", "marks", "max_marks",
-                                                  "read_marks", "read_max", "note", "feedback", "mistake")},
+                                                  "read_marks", "read_max", "note", "mistake")},
+                         "feedback": _no_result(i.get("feedback") or ""),
                          "topics": [{"id": t, "name": curriculum.label(t, lang, custom, out["lecture_title"])}
                                     for t in i.get("topic_ids") or []]} for i in its]
     return out

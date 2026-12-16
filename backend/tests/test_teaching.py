@@ -82,6 +82,49 @@ def test_a_board_line_is_not_said_twice():
     assert teaching._once("ناخد `t³` و: `2 + 2`.", "r = t³") == "ناخد `t³` و: `2 + 2`."
 
 
+def test_the_words_do_not_repeat_the_board_and_stay_readable():
+    e = {"steps": ["`2·6² - 16·6 = 72 - 96 = -24`\nنحط الـ t الأعلى (6): `2·6² - 16·6 = 2·36 - 96 = -24`.",
+                   "`v < 0, so |v| = 4t - 16`\nالإشارة بتتقلب. يبقى `|v| = 4t - 16`."],
+         "how": ["إزاي ندمج ثابت؟ بنخلي الـ t جنبه: `∫ c dt = ct`. مثال: `∫ 7 dt = 7t`.\n`∫ c dt = ct`\n`∫ 7 dt = 7t`"],
+         "idea": "بص على `t³`: الـ 3 بقت 4.", "answer": "`6 m (c)`\n`s = 6 m`. يعني مشى 6 متر.", "n": 1}
+    out = teaching.readable(e, "ar")
+    assert out["steps"] == ["`2·6² - 16·6 = 72 - 96 = -24`\nنحط الـ t الأعلى (6).", "`v < 0, so |v| = 4t - 16`\nالإشارة بتتقلب."]
+    assert out["how"] == ["إزاي نعمل integration لـ ثابت؟ بنخلي الـ t جنبه.\n`∫ c dt = ct`\n`∫ 7 dt = 7t`"]
+    assert out["idea"] == e["idea"] and out["answer"] == "`6 m (c)`\nيعني مشى 6 متر." and out["n"] == 1
+    assert teaching.readable(out, "ar") == out                                   # once is enough
+    assert "نكامل الحد" in teaching.readable({"a": "`∫ t dt`\nندمج الحد الأول."}, "ar_pure")["a"]
+    for talk in model_lesson.TALK.values():                                      # a good talk loses nothing
+        assert teaching._slim(talk) == talk
+
+
+def test_photos_come_before_explanations(monkeypatch):
+    from app.core.config import get_settings
+    from app.services import ai_budget
+    from app.services.docstore import MemoryStore, store
+    monkeypatch.setattr(store, "backend", MemoryStore())
+    best = get_settings().GROQ_VISION_MODEL
+
+    class Answer:
+        class usage:
+            total_tokens = 30_000
+    assert teaching.talkers()[0][0] == best
+    ai_budget.used("openai/gpt-oss-120b", Answer)           # another model has its own limit
+    ai_budget.used(best, object())
+    for _ in range(2):
+        assert ai_budget.room_to_talk()
+        ai_budget.used(best, Answer)
+    assert ai_budget.room_to_talk()                          # 60 of 70 thousand
+    ai_budget.used(best, Answer)
+    assert not ai_budget.room_to_talk() and all(m != best for m, _ in teaching.talkers())
+    assert teaching.retell("نص طويل " * 60, subject="Physics", lang="ar") == "نص طويل " * 60
+    monkeypatch.setattr(get_settings(), "VISION_TOKENS_PER_DAY", 0)      # a paid plan
+    assert ai_budget.room_to_talk()
+    monkeypatch.setattr(get_settings(), "VISION_TOKENS_PER_DAY", 10 ** 9)
+    assert ai_budget.room_to_talk()
+    store.set("paper_queue/p1", {"uid": "u", "at": 1})                   # a photo is waiting right now
+    assert not ai_budget.room_to_talk()
+
+
 def test_history_is_taught_in_arabic_and_points_are_not_formulas():
     assert teaching.board_language("ar", "التاريخ") == teaching.board_language("ar_pure", "Physics") == "Arabic"
     assert teaching.board_language("ar", "Physics") == teaching.board_language("en", "Physics") == "English"

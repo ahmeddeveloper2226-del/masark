@@ -14,7 +14,7 @@ import structlog
 
 from app.core.config import get_settings
 from app.core.exceptions import AIServiceError, MasarkError
-from app.services import groq_service, pen
+from app.services import ai_budget, groq_service, pen
 
 log = structlog.get_logger()
 
@@ -158,6 +158,7 @@ def _ask(image: bytes, after: str, prompt: str = _PROMPT) -> tuple[str, bool]:
                 messages=[{"role": "user", "content": [
                     {"type": "text", "text": prompt.strip().format(after=after)},
                     {"type": "image_url", "image_url": {"url": url}}]}])
+            ai_budget.used(get_settings().GROQ_VISION_MODEL, r)
             return r.choices[0].message.content or "", r.choices[0].finish_reason != "length"
         except Exception as exc:  # noqa: BLE001
             kind = groq_service._classify(exc)

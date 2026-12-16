@@ -403,6 +403,12 @@ def test_marks_are_shown_before_the_explanations_and_a_deleted_paper_stays_delet
     assert seen == ["review"] and store.list("users/u1/papers") == []
 
 
+def test_the_short_reason_does_not_give_the_answer_away():
+    assert papers._no_result("الـ distance في الثانية السادسة لازم تتحسب من 5 ل 6، النتيجة 6 مش 1") == "الـ distance في الثانية السادسة لازم تتحسب من 5 ل 6"
+    assert papers._no_result("You forgot the constant, so the result is 4.") == "You forgot the constant."
+    assert papers._no_result("ضربت بدل ما تقسم.") == "ضربت بدل ما تقسم."
+
+
 def test_paper_limits(help_, reads, monkeypatch):
     from app.core.rate_limit import limiter
     monkeypatch.setattr(limiter, "enabled", False)  # the per-minute guard is not what is tested here

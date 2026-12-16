@@ -23,24 +23,26 @@ class RichAiText extends StatelessWidget {
   final String text;
   final Color? color;
   final bool board; // a line that is only a `formula` is drawn as a line on a board
-  const RichAiText(this.text, {super.key, this.color, this.board = false});
+  final bool large; // an explanation to read slowly: bigger letters, more air between the lines
+  const RichAiText(this.text, {super.key, this.color, this.board = false, this.large = false});
 
   List<InlineSpan> _inline(String line, TextStyle base) {
     final bold = base.copyWith(fontWeight: FontWeight.w800);
     final formula = bold.copyWith(letterSpacing: 0.2);
+    final arabic = _strong.hasMatch(line) && RegExp(r'[\u0600-\u06FF]').hasMatch(line);
     final spans = <InlineSpan>[];
     var last = 0;
     for (final m in RegExp(r'\*\*(.+?)\*\*').allMatches(line)) {
-      spans.addAll(textWithMath(line.substring(last, m.start), base, formula: formula));
-      spans.add(TextSpan(children: textWithMath(m.group(1)!, bold), style: bold));
+      spans.addAll(textWithMath(line.substring(last, m.start), base, formula: formula, arabic: arabic));
+      spans.add(TextSpan(children: textWithMath(m.group(1)!, bold, arabic: arabic), style: bold));
       last = m.end;
     }
-    return spans..addAll(textWithMath(line.substring(last), base, formula: formula));
+    return spans..addAll(textWithMath(line.substring(last), base, formula: formula, arabic: arabic));
   }
 
   @override
   Widget build(BuildContext context) {
-    final base = T.body(context).copyWith(color: color);
+    final base = T.body(context).copyWith(color: color, fontSize: large ? 16.5 : null, height: large ? 1.85 : null);
     final title = T.h3(context).copyWith(color: color ?? context.c.accentStrong);
     final children = <Widget>[];
     final lines = text.split(RegExp(r'\r?\n'));
@@ -83,7 +85,9 @@ class RichAiText extends StatelessWidget {
           ]),
         ));
       } else {
-        children.add(RichMath((st) => _inline(line, st), style: base));
+        for (final (t, own) in liftFormulas(line)) {
+          children.add(own ? _Board([t]) : RichMath((st) => _inline(t, st), style: base));
+        }
       }
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: children);
@@ -115,7 +119,7 @@ class _Board extends StatelessWidget {
           for (final r in rows)
             Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
-                child: MathText('`$r`',
+                child: BoardLine(r,
                     style: T.body(context).copyWith(fontSize: 17.5, fontWeight: FontWeight.w800, height: 1.5))),
         ]),
       ),
