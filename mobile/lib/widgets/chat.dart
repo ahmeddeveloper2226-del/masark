@@ -22,7 +22,8 @@ TextDirection directionOf(String text, BuildContext context) {
 class RichAiText extends StatelessWidget {
   final String text;
   final Color? color;
-  const RichAiText(this.text, {super.key, this.color});
+  final bool board; // a line that is only a `formula` is drawn as a line on a board
+  const RichAiText(this.text, {super.key, this.color, this.board = false});
 
   List<InlineSpan> _inline(String line, TextStyle base) {
     final bold = base.copyWith(fontWeight: FontWeight.w800);
@@ -42,8 +43,18 @@ class RichAiText extends StatelessWidget {
     final base = T.body(context).copyWith(color: color);
     final title = T.h3(context).copyWith(color: color ?? context.c.accentStrong);
     final children = <Widget>[];
-    for (final raw in text.split(RegExp(r'\r?\n'))) {
-      final line = raw.trimRight();
+    final lines = text.split(RegExp(r'\r?\n'));
+    for (int i = 0; i < lines.length; i++) {
+      final line = lines[i].trimRight();
+      if (board && _boardLine.hasMatch(line)) {
+        final rows = <String>[];
+        while (i < lines.length && _boardLine.hasMatch(lines[i])) {
+          rows.add(lines[i++].trim().replaceAll('`', ''));
+        }
+        i--;
+        children.add(_Board(rows));
+        continue;
+      }
       if (line.trim().isEmpty) {
         if (children.isNotEmpty) children.add(const SizedBox(height: 6));
         continue;
@@ -76,6 +87,39 @@ class RichAiText extends StatelessWidget {
       }
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: children);
+  }
+}
+
+final _boardLine = RegExp(r'^\s*`[^`]+`\s*$');
+
+/// Lines of working, written large and left to right like on the classroom board.
+class _Board extends StatelessWidget {
+  final List<String> rows;
+  const _Board(this.rows);
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final arabic = rows.any((r) => RegExp(r'[\u0600-\u06FF]').hasMatch(r));
+    return Directionality(
+      textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: Sp.s3, vertical: 10),
+        decoration: BoxDecoration(
+            color: c.recessed,
+            borderRadius: BorderRadius.circular(Rd.md),
+            border: Border.all(color: c.border)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final r in rows)
+            Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: MathText('`$r`',
+                    style: T.body(context).copyWith(fontSize: 17.5, fontWeight: FontWeight.w800, height: 1.5))),
+        ]),
+      ),
+    );
   }
 }
 
@@ -112,7 +156,7 @@ class ChatBubble extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             fromUser
                 ? MathText(text, style: T.body(context).copyWith(color: Colors.white))
-                : RichAiText(text),
+                : RichAiText(text, board: true),
             if (footer != null) ...[const SizedBox(height: Sp.s2), footer!],
           ]),
         ),

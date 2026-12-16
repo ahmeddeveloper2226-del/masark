@@ -7,6 +7,8 @@ Both are rate-limited more strictly than normal CRUD routes since every
 call costs a Groq API call.
 """
 
+import re
+
 from fastapi import APIRouter, Depends, Request
 
 from app.core.rate_limit import limiter
@@ -15,7 +17,7 @@ from app.models.ai import (
     ChatHistoryResponse, ProcrastinationSessionRequest, ProcrastinationSessionResponse,
     SubjectQARequest, SubjectQAResponse,
 )
-from app.services import coach_context, explain_style
+from app.services import coach_context, explain_style, teaching
 from app.services import firestore_service as db
 from app.services.groq_service import procrastination_chat, subject_qa
 
@@ -92,8 +94,10 @@ def subject_qa_endpoint(
     subject_name = enrollments.get(payload.subject_slug, {}).get("subject_name", payload.subject_slug)
 
     history = db.get_subject_qa_history(user.uid, payload.subject_slug)
-    answer = subject_qa(subject_name=subject_name, history=history, question=payload.question,
-                        style=explain_style.choice(db.get_user(user.uid)))
+    style = explain_style.choice(db.get_user(user.uid))
+    answer = subject_qa(subject_name=subject_name, history=history, question=payload.question, style=style)
+    if re.search(r"[\u0621-\u064A]{3}", answer):  # an English answer stays English
+        answer = teaching.retell(answer, subject=subject_name, lang=style)
 
     db.append_subject_qa_message(user.uid, payload.subject_slug, "user", payload.question)
     db.append_subject_qa_message(user.uid, payload.subject_slug, "model", answer)

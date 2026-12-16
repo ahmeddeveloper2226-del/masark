@@ -109,9 +109,19 @@ def _classify(exc: Exception) -> str:
     return "other"
 
 
+def wait_for(exc: Exception) -> float:
+    """Seconds until a per-minute limit is free again (30 when the answer does not say)."""
+    headers = getattr(getattr(exc, "response", None), "headers", None) or {}
+    try:
+        return float(headers.get("retry-after")) + 1
+    except (TypeError, ValueError):
+        return 30.0
+
+
 def _ai_error(exc: Exception, kind: str) -> AIServiceError:
     err = AIServiceError("The study assistant is unavailable right now, try again shortly.")
     err.kind = kind  # type: ignore[attr-defined]
+    err.wait = wait_for(exc)  # type: ignore[attr-defined]
     return err
 
 
@@ -137,6 +147,8 @@ def _generate_once(
     }
     if _is_reasoning_model(model_name):
         kwargs["reasoning_effort"] = reasoning_effort
+    elif "qwen" in model_name:  # used for talking, not for solving: no hidden thinking
+        kwargs.update(reasoning_effort="none", temperature=0.6)
     if json_mode:
         kwargs["response_format"] = {"type": "json_object"}
     try:

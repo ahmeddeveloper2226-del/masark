@@ -52,6 +52,7 @@ def test_language_school_talk_keeps_subject_words_in_english():
     assert f("القوة بتاعة", "math") == "الـ power بتاعة" and f("القوة هنا", "physics") == "الـ force هنا"
     assert f("جسم كتلته 2 kg اتأثر بقوة", "physics") == "جسم الـ mass بتاعته 2 kg اتأثر بقوة"
     assert f("عليه قوة 10 N وسرعة 5 m/s", "physics") == "عليه force 10 N وspeed 5 m/s"
+    assert f("سرعة نزول المية") == "سرعة نزول المية"                       # a scene from daily life
     assert explain_style.polish("الإزاحة", "ar_pure") == explain_style.polish("الإزاحة", "ar", "تاريخ") == "الإزاحة"
     assert f("ن simplify الكسر") == "نعمل simplify الكسر"
     assert mathtext.clean("الـ `velocity` و `sin θ` و `v`") == "الـ velocity و `sin θ` و `v`"

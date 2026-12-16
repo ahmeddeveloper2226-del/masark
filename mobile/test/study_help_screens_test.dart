@@ -65,18 +65,17 @@ class _Fake extends StudyHelpActions {
     explained.add('$key-$lang');
     final ar = lang != 'en';
     return Explanation(
-        wrong: ar ? 'بص، إنت كتبت (c) `6`. ده غلط عشان السؤال طلب الـ displacement في الفترة `[2, 6]` ولازم تتحسب بالـ `∫₂⁶ v(t) dt`.' : 'You wrote `6`.',
-        idea: ar ? 'الـ velocity لحظة بلحظة، والـ Integration بيجمعها: `s = ∫_a^b v(t) dt`.' : 'The rule is `s = ∫₂⁶ v(t) dt`.',
+        wrong: ar ? 'إنت كتبت 6 m. السؤال عايز الـ displacement، يعني لازم نعمل integration للـ velocity من 2 لـ 6.' : 'You wrote `6 m`.',
+        idea: ar ? 'تخيّل راجل جري 8 متر قدام، وبعدين لف وجري 8 متر ورا. في الآخر فين؟ في نفس مكانه الأول.\n`s = ∫_a^b v(t) dt`\nالـ `a` وقت البداية تحت، والـ `b` وقت النهاية فوق.' : 'The rule:\n`s = ∫₂⁶ v(t) dt`',
         how: [
-          ar ? 'زود واحد على الـ power واقسم على الجديد: `∫ tⁿ dt = (tⁿ⁺¹)/(n + 1)`.' : 'Add one, then divide: `∫ tⁿ dt = (tⁿ⁺¹)/(n + 1)`.',
-          ar ? 'وكمان: `a^b × a^c = a^(b+c)` و `e^(kt/2)` و `√(x² + 1)` و `(v² - u²)/(2a)`.' : 'Also `a^b` and `√(x² + 1)`.',
+          ar ? '**إزاي نعمل integration لأي power؟**\n`∫ tⁿ dt = (tⁿ⁺¹)/(n + 1)`\nزود 1 على الـ power، وبعدين اقسم على الـ power الجديد.\n`∫ 8t³ dt`\n`= 8 × (t⁴)/(4)`\n`= 2t⁴`' : '**How?**\n`∫ tⁿ dt = (tⁿ⁺¹)/(n + 1)`',
         ],
         steps: [
-          ar ? 'نعمل Integration لكل term: `3 × (t³)/(3) - 4 × (t²)/(2) + 2t = t³ - 2t² + 2t`.' : '`3 × (t³)/(3) = t³`',
-          ar ? 'نعوض: `[t³ - 2t² + 2t]₂⁶ = 156 - 4 = 152`، والـ unit هي `m/s`، ومن غير علامات: ∫_2^6 3t^2 dt.' : 'Then `[t³]₂⁶`, find x^2 + 3x now.',
-          if (ar) 'وبالعربي: `س² + ٢س = ٠` و `(س + ١)/(٢)` و `جا² س + جتا² س = ١`.',
+          ar ? '`∫ -4t dt = -4 × (t²)/(2) = -2t²`\nالـ power كان 1، زودنا 1 بقى 2، وقسمنا على 2. والـ `-4` على 2 بـ `-2`.' : '`3 × (t³)/(3) = t³`\nThe 3 cancels.',
+          ar ? '`s = [16t - 2t²]₂⁶`\nنجمع الحتتين جنب بعض ونكتب الـ limits.' : 'Then `[t³]₂⁶`, find x^2 + 3x now.',
+          if (ar) '`س² + ٢س = ٠`\nوبالعربي: `(س + ١)/(٢)` و `جا² س + جتا² س = ١`.',
         ],
-        answer: '`s = 152 m`',
+        answer: ar ? '`s = 0 m`\nيعني الجسم رجع لمكانه الأول بالظبط.' : '`s = 0 m`',
         remember: ar ? 'معاك velocity؟ Integration الأول.' : 'Integrate first.');
   }
 

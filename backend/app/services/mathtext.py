@@ -86,9 +86,11 @@ _WORDS = re.compile(r"(?:[A-Za-z][a-z]{3,})(?:[ -][A-Za-z][a-z]+)*")
 
 
 def formula(t: str) -> str:
+    t = re.sub("[\u2010\u2011\u2012\u2013]", "-", t)
     t = _structure(_latex(t)).replace("{", "(").replace("}", ")").replace("\\", "")
     for a, b in (("<=", "≤"), (">=", "≥"), ("!=", "≠"), ("->", "→"), ("*", "×")):
         t = t.replace(a, b)
+    t = re.sub(r"_(?=[₀-₉₊-₎ₐ-ₜᵢ-ᵥⱼ])|\^(?=[⁰¹²³⁴-ⁿ])", "", t)  # "]_₀³": lowered already
     return re.sub(r"[ \t]{2,}", " ", t).strip()
 
 

@@ -110,27 +110,27 @@ class _ExplainBoxState extends ConsumerState<ExplainBox> {
                 backgroundColor: c.recessed,
                 child: Text('${i + 1}', style: T.tiny(context).copyWith(color: c.accentStrong))),
             const SizedBox(width: Sp.s3),
-            Expanded(child: RichAiText(rows[i])),
+            Expanded(child: RichAiText(rows[i], board: true)),
           ]),
         ),
     ]);
     return Directionality(
       textDirection: widget.lang == 'en' ? TextDirection.ltr : TextDirection.rtl,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        part(Icons.error_outline_rounded, s('exp.wrong'), RichAiText(e.wrong), color: c.bad),
-        part(Icons.lightbulb_outline_rounded, s('exp.idea'), RichAiText(e.idea)),
+        part(Icons.error_outline_rounded, s('exp.wrong'), RichAiText(e.wrong, board: true), color: c.bad),
+        part(Icons.lightbulb_outline_rounded, s('exp.idea'), RichAiText(e.idea, board: true)),
         if (e.how.isNotEmpty) part(Icons.handyman_outlined, s('exp.how'), list(e.how)),
         part(
           Icons.format_list_numbered_rounded,
           s('exp.steps'),
           list(e.steps),
         ),
-        if (e.answer.isNotEmpty) part(Icons.check_circle_outline_rounded, s('exp.answer'), RichAiText(e.answer), color: c.good),
+        if (e.answer.isNotEmpty) part(Icons.check_circle_outline_rounded, s('exp.answer'), RichAiText(e.answer, board: true), color: c.good),
         if (e.remember.isNotEmpty)
           Container(
             padding: const EdgeInsets.all(Sp.s3),
             decoration: BoxDecoration(color: c.recessed, borderRadius: BorderRadius.circular(Rd.md)),
-            child: part(Icons.push_pin_outlined, s('exp.remember'), RichAiText(e.remember)),
+            child: part(Icons.push_pin_outlined, s('exp.remember'), RichAiText(e.remember, board: true)),
           ),
         const SizedBox(height: Sp.s2),
         Text(s('exp.note'), style: T.tiny(context)),

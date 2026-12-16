@@ -180,7 +180,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
               Expanded(child: Text(s('tr.lesson'), style: T.h3(context))),
               Icon(_lesson ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: c.ink500),
             ]),
-            if (_lesson) ...[const SizedBox(height: Sp.s3), Directionality(textDirection: directionOf(x.lesson, context), child: RichAiText(x.lesson))],
+            if (_lesson) ...[const SizedBox(height: Sp.s3), Directionality(textDirection: directionOf(x.lesson, context), child: RichAiText(x.lesson, board: true))],
           ]),
         ),
         const SizedBox(height: Sp.s4),
@@ -260,7 +260,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
           const SizedBox(height: Sp.s3),
           Text(s('tr.model'), style: T.small(context).copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Directionality(textDirection: directionOf(q.modelAnswer!, context), child: RichAiText(q.modelAnswer!)),
+          Directionality(textDirection: directionOf(q.modelAnswer!, context), child: RichAiText(q.modelAnswer!, board: true)),
         ],
       ]);
 

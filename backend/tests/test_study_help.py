@@ -193,31 +193,40 @@ def test_papers_connect_to_a_lecture_or_stay_alone(help_, reads):
 # ----------------------------------------------------------------------------- detailed explanations
 @pytest.fixture
 def teacher_ai(monkeypatch):
-    calls = []
-
-    def made(**kw):
-        calls.append(kw)
-        return {i: {"wrong": f"{kw['lang']}: {q['answer']}", "idea": "`F = m a`", "steps": ["s"], "answer": "5", "remember": "r"}
-                for i, q in enumerate(kw["questions"])}
     from app.services import teaching
-    monkeypatch.setattr(teaching, "explain_mistakes", made)
-    return calls
+    boards, talks = [], []
+
+    def board(**kw):
+        boards.append(kw)
+        return {"answer": kw["question"]["student_answer"]}
+
+    def teach(b, **kw):
+        talks.append(kw)
+        return {"wrong": f"{kw['lang']}: {b['answer']}", "idea": "`F = m a`", "how": [], "steps": ["s"], "answer": "5", "remember": "r"}, len(talks) != 1
+    monkeypatch.setattr(teaching, "make_board", board)
+    monkeypatch.setattr(teaching, "teach", teach)
+    return boards, talks
 
 
 def test_lost_questions_are_explained_in_the_chosen_language(help_, reads, teacher_ai):
+    boards, talks = teacher_ai
     p = send(help_, add_physics(help_)).json()
-    assert [c["questions"][0]["question"] for c in teacher_ai] == [p["items"][1]["question"], p["items"][3]["question"]]
+    assert [b["question"]["question"] for b in boards] == [p["items"][1]["question"], p["items"][3]["question"]]
+    assert len(boards[0]["paper"]) == len(p["items"])                                          # the whole paper is there to look in
     url = f"/api/v1/papers/{p['id']}/explain"
     one = {"key": p["items"][1]["key"], "lang": "en"}
-    assert help_.post(url, json=one).json()["idea"] == "`F = m a`" and len(teacher_ai) == 2     # it was ready
+    assert help_.post(url, json=one).json()["idea"] == "`F = m a`" and len(talks) == 2          # it was ready
     assert help_.post(url, json={**one, "lang": "ar"}).json()["wrong"].startswith("ar")
+    assert len(talks) == 3 and len(boards) == 2                                                # solved once, talked through again
     assert help_.get(f"/api/v1/students/me/papers/{p['id']}").json()["explain_lang"] == "ar"   # remembered
     help_.post(url, json={**one, "lang": "ar"})
-    assert len(teacher_ai) == 3
+    assert len(talks) == 3
+    help_.post(url, json={**one, "lang": "ar_pure"})
+    assert [b["language"] for b in boards] == ["English", "English", "Arabic"]
     fixed = checked(p)
     fixed["items"][1]["answer"] = "a = 7"                        # the reading was corrected: explained afresh
     help_.put(f"/api/v1/students/me/papers/{p['id']}", json=fixed)
-    assert "a = 7" in help_.post(url, json={**one, "lang": "ar"}).json()["wrong"] and len(teacher_ai) == 4
+    assert "a = 7" in help_.post(url, json={**one, "lang": "ar"}).json()["wrong"] and len(boards) == 4
     assert help_.post(url, json={"key": "zz", "lang": "ar"}).status_code == 404
     as_user(help_, "u2")
     assert help_.post(url, json=one).status_code == 404
@@ -226,13 +235,25 @@ def test_lost_questions_are_explained_in_the_chosen_language(help_, reads, teach
     assert store.list("users/u1/paper_notes") == []
 
 
-def test_explanations_are_cleaned_and_checked(monkeypatch):
+def test_a_stand_in_explanation_is_written_again_later(help_, reads, teacher_ai):
+    from datetime import timedelta
+
+    from app.core.exceptions import AIServiceError
     from app.services import teaching
-    good = {"n": 0, "wrong": "بص هنا الغلط كان في القانون اللي استخدمته", "idea": r"\\( F = m a \\)", "steps": ["$v = u + at$", ""], "answer": "5 `N", "remember": ""}
-    monkeypatch.setattr(groq_service, "complete", lambda *a, **k: (json.dumps({"items": [good, {"n": 1, "wrong": "x"}, {"n": 9}]}), "m"))
-    out = teaching.explain_mistakes(subject="Physics", level="", lang="ar", questions=[{"question": "a"}, {"question": "b"}])
-    assert list(out) == [0] and "\\" not in out[0]["idea"] and out[0]["steps"] == ["`v = u + at`"] and out[0]["answer"] == "`5 N`"
-    assert "real-life" in teaching.style() or len(teaching.style()) > 100
+    p = send(help_, add_physics(help_)).json()
+    key = p["items"][1]["key"]
+    ask = lambda: help_.post(f"/api/v1/papers/{p['id']}/explain", json={"key": key, "lang": "en"})  # noqa: E731
+    path = f"users/u1/paper_notes/{p['id']}-{key}-en"
+    assert ask().status_code == 200 and len(teacher_ai[1]) == 2          # fresh: good enough for now
+    store.set(path, {"at": store.get(path)["at"] - timedelta(hours=1)}, merge=True)
+    teach = teaching.teach
+    teaching.teach = lambda *a, **k: (_ for _ in ()).throw(AIServiceError("busy"))
+    assert ask().json()["steps"] == ["s"]                                # no better one to be had: the first one stays
+    teaching.teach = teach
+    ask()
+    assert len(teacher_ai[1]) == 3 and store.get(path)["best"]
+    ask()
+    assert len(teacher_ai[1]) == 3
 
 
 def link(api, viewer, role, scopes=("progress", "results")):  # noqa: F811

@@ -93,7 +93,10 @@ _TERMS = {
     "تفاعل": "reaction", "تفاعلات": "reactions", "أكسدة": "oxidation", "اختزال": "reduction", "مول": "mole", "مولات": "moles",
     "إنزيم": "enzyme", "إنزيمات": "enzymes", "كلوروفيل": "chlorophyll", "بلاستيدات": "chloroplasts", "جلوكوز": "glucose",
     "أكسجين": "oxygen", "اكسجين": "oxygen", "هيدروجين": "hydrogen", "كربون": "carbon", "مقاومة+": "resistance", "القصور الذاتي": "inertia", "احتكاك": "friction", "مشتقات": "derivatives",
-    "دوال": "functions", "زمن+": "time",
+    "دوال": "functions", "زمن+": "time", "إزاحات": "displacements", "سرعات+": "velocities", "تكاملات": "integrals", "تفاضلات": "derivatives",
+    "قوى+": "forces", "كتل+": "masses", "طاقات": "energies", "مساحات+": "areas", "متجهات": "vectors", "دالة خطية": "linear function",
+    "متوسط السرعة": "average velocity", "السرعة المتوسطة": "average velocity", "السرعة الابتدائية": "initial velocity",
+    "السرعة النهائية": "final velocity", "ثابت التكامل": "constant of integration",
 }
 _LETTER = "ء-ْ"
 _PREFIX = {"": "", "ال": "الـ ", "بال": "بالـ ", "كال": "كالـ ", "لل": "للـ ", "ب": "بـ ", "ل": "لـ ", "ك": "كـ "}
@@ -106,10 +109,10 @@ def _term(word: str) -> re.Pattern:
     return re.compile(rf"(?<![{_LETTER}])([وف]?){front}{re.escape(bare)}(?![{_LETTER}])")
 
 
-_FIND = [(_term(ar), en) for ar, en in _TERMS.items()]
+_FIND = [(_term(ar), en) for ar, en in sorted(_TERMS.items(), key=lambda x: -len(x[0]))]  # the longest first
 _SPEED, _FORCE = _term("سرعة+"), _term("قوة+")
 # "سرعة 5 m/s" / "قوة 20 N" without ال: not after ب or ك ("بسرعة" = quickly)
-_BARE_SPEED, _BARE_FORCE = (re.compile(rf"(?<![{_LETTER}])([وف]?)(ل)?{w}(?![{_LETTER}])") for w in ("سرعة", "قوة"))
+_BARE_SPEED, _BARE_FORCE = (re.compile(rf"(?<![{_LETTER}])([وف]?)(ل)?{w}(?=\s*(?:[0-9A-Za-z`.,،؟]|$))") for w in ("سرعة", "قوة"))
 _HIS = re.compile(rf"(?<![{_LETTER}])([وف]?)(كتل|سرع|عجل|طاق|مساح|إزاح|قو)ت(ها|ه)(?![{_LETTER}])")  # "كتلته"
 _HIS_EN = {"كتل": "mass", "عجل": "acceleration", "طاق": "energy", "مساح": "area", "إزاح": "displacement"}
 _VERB = re.compile(rf"(?<![{_LETTER}A-Za-z])([وف]?)ن[ـ]?\s*(?=[a-z]{{4,}})")  # "ن simplify"

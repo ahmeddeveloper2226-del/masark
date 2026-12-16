@@ -159,21 +159,30 @@ def _same(item: dict) -> str:
     return hashlib.sha1(json.dumps([teaching.VERSION, *(item.get(k) for k in ("question", "answer", "marks", "max_marks"))]).encode()).hexdigest()[:12]
 
 
-def _explain(uid: str, pid: str, paper: dict, items: list[dict], lang: str) -> dict[str, dict]:
+def _draft(saved: dict) -> bool:
+    """Written by a stand-in because the AI plan's limit was used up: written again once there is room."""
+    return not saved.get("best", True) and saved["at"] < now_utc() - timedelta(minutes=30)
+
+
+def _explain(uid: str, pid: str, paper: dict, item: dict, lang: str) -> dict:
+    """Solved once per question (the board), then talked through in the student's style."""
     profile = db.get_user(uid) or {}
-    made = teaching.explain_mistakes(
-        subject=paper.get("subject_name") or paper["subject_slug"], lang=lang,
-        paper=[f"{i.get('number') or ''}. {i['question']}" for i in paper.get("items") or []],
-        level=f"{profile.get('academic_level') or 'secondary'} {profile.get('academic_year') or ''}".strip(),
-        questions=[{"question": i["question"], "answer": i.get("answer") or "(nothing written)", "marks": i.get("marks"),
-                    "max": i.get("max_marks"), "teacher_note": i.get("note") or "",
-                    "topic": ", ".join(curriculum.label(t, "en", None, " ") for t in i.get("topic_ids") or []).strip()} for i in items])
-    out = {}
-    for n, text in made.items():
-        key = items[n]["key"]
-        store.set(_note_path(uid, pid, key, lang), {"paper": pid, "of": _same(items[n]), "text": text, "at": now_utc()})
-        out[key] = text
-    return out
+    subject = paper.get("subject_name") or paper["subject_slug"]
+    words = teaching.board_language(lang, subject)
+    path = _note_path(uid, pid, item["key"], f"board-{words.lower()}")
+    saved = store.get(path)
+    board = saved["board"] if saved and saved.get("of") == _same(item) and not _draft(saved) else None
+    if not board:
+        board = teaching.make_board(
+            subject=subject, language=words, paper=[f"{i.get('number') or ''}. {i['question']}" for i in paper.get("items") or []],
+            level=f"{profile.get('academic_level') or 'secondary'} {profile.get('academic_year') or ''}".strip(),
+            question={"question": item["question"], "student_answer": item.get("answer") or "(nothing written)",
+                      "marks": f"{item.get('marks')}/{item.get('max_marks')}", "teacher_note": item.get("note") or "",
+                      "topic": ", ".join(curriculum.label(t, "en", None, " ") for t in item.get("topic_ids") or []).strip()})
+        store.set(path, {"paper": pid, "of": _same(item), "board": board, "best": board.get("best", True), "at": now_utc()})
+    text, best = teaching.teach(board, subject=subject, lang=lang)
+    store.set(_note_path(uid, pid, item["key"], lang), {"paper": pid, "of": _same(item), "text": text, "best": best, "at": now_utc()})
+    return text
 
 
 def explain_language(uid: str) -> str:
@@ -184,8 +193,8 @@ def _prepare_explanations(uid: str, pid: str, paper: dict, items: list[dict]) ->
     """The first explanations are ready when the student opens the paper; the rest are made when asked for."""
     lost = [i for i in items if _lost(i)][:2]
     try:
-        for k in range(0, len(lost), teaching.BATCH):
-            _explain(uid, pid, paper, lost[k:k + teaching.BATCH], explain_language(uid))
+        for item in lost:
+            _explain(uid, pid, {**paper, "items": items}, item, explain_language(uid))
     except (AIServiceError, ValueError):
         log.warning("papers.explanations_failed", exc_info=True)
 
@@ -199,15 +208,20 @@ def explain(uid: str, pid: str, key: str, lang: str) -> dict:
     if explain_language(uid) != lang:
         db.set_user_fields(uid, {"explain_lang": lang})
     saved = store.get(_note_path(uid, pid, key, lang))
-    if saved and saved.get("of") == _same(item):
+    fits = bool(saved) and saved.get("of") == _same(item)
+    if fits and not _draft(saved):
         return saved["text"]
     for _ in range(2):
         try:
-            made = _explain(uid, pid, paper, [item], lang)
+            return _explain(uid, pid, paper, item, lang)
         except ValueError:
             continue
-        if key in made:
-            return made[key]
+        except AIServiceError:
+            if not fits:
+                raise
+            break
+    if fits:
+        return saved["text"]
     raise AIServiceError("The explanation could not be written. Try again shortly.")
 
 
@@ -243,8 +257,8 @@ RULES
 - mistake (only when marks < max, otherwise null): "concept" wrong idea, rule or formula | "calculation" right rule, arithmetic slip |
   "incomplete" missing steps or parts | "unit" missing or wrong unit | "reading" misread the question |
   "blank" not answered | "other".
-- why (only when marks were lost, otherwise ""): one short sentence to the student: what went wrong and what the right
-  idea is. Base it on the teacher's note when there is one. If you are not sure, "". {explain_style.talk(lang)}
+- why (only when marks were lost, otherwise ""): one short sentence to the student: which idea or step went wrong. Never
+  write the right answer, a result or a corrected formula here: it is explained in full elsewhere. Base it on the teacher's note when there is one. If you are not sure, "". {explain_style.talk(lang)}
   {explain_style.MATH}
 - Never change or question a mark.
 - Output ONE JSON object only: {{"items": [{{"n": 0, "topic": "...", "mistake": null, "why": ""}}]}}

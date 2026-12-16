@@ -34,6 +34,7 @@ number | question (max 40 words) | the student's own answer (max 40 words, - if 
 - What the teacher wrote (usually red, or a different pen) goes ONLY in the last field, never in the answer.
 - Never leave out what the question gives: every function, equation, number and unit. When one given (like v(t) = ...) is written once
   for several sub-questions, copy it into the line of each of them.
+- A multiple-choice question: copy its choices too, short: (a) ... (b) ...
 - Keep the paper's own language. Write formulas in plain text: x^2, ∫_2^6 v(t) dt, (a + b)/(c).
 - After the questions write: TOTAL | marks | maximum   (with ? where it is not written)
 - If the photo is not a school paper or cannot be read, write only: UNREADABLE
@@ -103,21 +104,13 @@ def _ask(image: bytes, after: str) -> tuple[str, bool]:
         except Exception as exc:  # noqa: BLE001
             kind = groq_service._classify(exc)
             log.warning("vision.failed", kind=kind, attempt=attempt, error=str(exc)[:200])
-            wait = _wait_for(exc) if kind == "limit" else 3.0
+            wait = groq_service.wait_for(exc) if kind == "limit" else 3.0
             if kind in ("auth", "bad_request") or attempt == TRIES - 1 or wait > MAX_WAIT:
                 err = AIServiceError("Papers can't be read right now. Try again later.")
                 err.kind = kind  # type: ignore[attr-defined]
                 raise err from exc
             time.sleep(wait)
     raise AssertionError("unreachable")
-
-
-def _wait_for(exc: Exception) -> float:
-    headers = getattr(getattr(exc, "response", None), "headers", None) or {}
-    try:
-        return float(headers.get("retry-after")) + 1
-    except (TypeError, ValueError):
-        return 30.0
 
 
 def read_page(image: bytes) -> tuple[list[dict], tuple[float | None, float | None] | None]:
