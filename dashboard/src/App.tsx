@@ -45,7 +45,7 @@ export function App() {
 const AUTH_ERRORS: Record<string, Key> = {
   "auth/invalid-credential": "err_login", "auth/wrong-password": "err_login", "auth/user-not-found": "err_login",
   "auth/email-already-in-use": "err_exists", "auth/weak-password": "err_weak", "auth/invalid-email": "err_email",
-  "auth/unauthorized-domain": "err_google", "auth/operation-not-allowed": "err_google", "auth/popup-blocked": "err_google",
+  "auth/unauthorized-domain": "err_google", "auth/operation-not-allowed": "err_google", "auth/popup-blocked": "err_popup",
   "auth/too-many-requests": "err_many", "auth/network-request-failed": "err_net",
 };
 

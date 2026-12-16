@@ -69,8 +69,8 @@ class PaperItem(BaseModel):
     number: str | None = Field(None, max_length=12)
     question: str = Field(min_length=1, max_length=600)
     answer: str = Field("", max_length=1500)
-    marks: float = Field(ge=0, le=1000)
-    max_marks: float = Field(gt=0, le=1000)
+    marks: float | None = Field(None, ge=0, le=1000)  # optional: a question without a mark counts nowhere
+    max_marks: float | None = Field(None, gt=0, le=1000)
     topic_ids: list[str] = Field(default_factory=list, max_length=3)
     mistake: Literal["concept", "calculation", "incomplete", "unit", "reading", "blank", "other"] | None = None
 

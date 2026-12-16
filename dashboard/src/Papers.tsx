@@ -74,15 +74,17 @@ function Check({ api, t, student, id, done }: { api: Api; t: T; student: Student
 
   if (!paper) return note ? <p className="note bad">{note.text}</p> : <Loading t={t} />;
 
-  const valid = rows.every((r) => r.marks.trim() !== "" && Number(r.max) > 0 && Number(r.marks) >= 0 && Number(r.marks) <= Number(r.max));
+  // marks are optional: a question without one counts nowhere
+  const one = (r: Row) => (r.max.trim() === "" && r.marks.trim() !== "" && Number(r.marks) <= 1 ? { ...r, max: "1" } : r); // no maximum: out of 1
+  const valid = rows.map(one).every((r) => r.marks.trim() === "" ? r.max.trim() === "" || Number(r.max) > 0 : Number(r.max) > 0 && Number(r.marks) >= 0 && Number(r.marks) <= Number(r.max));
   const edit = (i: number, change: Partial<Row>) => { setNote(null); setRows(rows.map((r, k) => (k === i ? { ...r, ...change } : r))); };
 
   const confirm = async () => {
     if (!valid) { setNote({ text: t("pap_bad"), bad: true }); return; }
     setBusy(true);
     try {
-      show(await api.confirmPaper(student.uid, id, rows.map(({ item, marks, max }) => ({
-        key: item.key, question: item.question || "—", answer: item.answer, marks: Number(marks), max_marks: Number(max),
+      show(await api.confirmPaper(student.uid, id, rows.map(one).map(({ item, marks, max }) => ({
+        key: item.key, question: item.question || "—", answer: item.answer, marks: marks.trim() === "" ? null : Number(marks), max_marks: max.trim() === "" ? null : Number(max),
         topic_ids: item.topics.map((x) => x.id), mistake: item.mistake,
       }))));
       setNote({ text: t("pap_saved") });
@@ -110,6 +112,12 @@ function Check({ api, t, student, id, done }: { api: Api; t: T; student: Student
                 </div>
                 <p dir="auto"><span className="muted">{t("his_answer")}: </span>{r.item.answer ? <MathText text={r.item.answer} /> : t("blank")}</p>
                 {r.item.note && <p dir="auto"><span className="muted">{t("pap_note")}: </span><MathText text={r.item.note} /></p>}
+                {r.marks.trim() === "" && (
+                  <p className="row">
+                    <button type="button" className="link" onClick={() => edit(i, { marks: r.max.trim() || "1", max: r.max.trim() || "1" })}>✓ {t("pap_right")}</button>
+                    <button type="button" className="link" onClick={() => edit(i, { marks: "0", max: r.max.trim() || "1" })}>✗ {t("pap_wrong")}</button>
+                  </p>
+                )}
                 <small>{[r.item.mistake && t(`mis_${r.item.mistake}` as Key), ...r.item.topics.map((x) => x.name)].filter(Boolean).join(" · ")}</small>
                 {changed && <small className="warn">{t("pap_changed", { n: n(r.item.read_marks) })}</small>}
               </li>

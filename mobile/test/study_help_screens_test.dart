@@ -46,13 +46,15 @@ List<TrainingQuestion> _qs(int answered, {bool show = true}) => [
             modelAnswer: i < answered && show ? 'a = F/m = **4 m/s²**' : null)
     ];
 
+Paper? _bare; // shown instead of _paper
+
 class _Fake extends StudyHelpActions {
   _Fake(super.ref);
   List<PaperItem>? saved;
   final List<String> answers = [];
 
   @override
-  Future<Paper> paper(String id) async => _paper;
+  Future<Paper> paper(String id) async => _bare ?? _paper;
   @override
   Future<Paper> confirmPaper(String id, String title, List<PaperItem> items) async {
     saved = items;
@@ -236,9 +238,8 @@ void main() {
       await _show(tester, lang, const PaperScreen(paper: _paper));
       expect(find.text(s('mis.concept')), findsOneWidget);
       await _save(tester, 'paper_$lang');
-      // a missing mark stops saving
-      await _tap(tester, find.text(s('pap.save')));
-      expect(_fake.saved, isNull);
+      expect(find.text('3/6'), findsOneWidget); // the total leaves out the question without a mark
+      expect(find.text(s('pap.unmarked', {'n': '1'})), findsOneWidget);
       await _tap(tester, find.textContaining('Why do passengers'));
       await _save(tester, 'paper_edit_$lang');
       await tester.enterText(find.byType(TextField).first, '٤'); // more than the maximum of 3
@@ -249,6 +250,34 @@ void main() {
       await _tap(tester, find.text(s('pap.save')));
       expect(_fake.saved![2].marks, 2.5);
       expect(find.text(s('pap.train')), findsOneWidget);
+    });
+
+    testWidgets('a mark is optional, or just right / wrong ($lang)', (tester) async {
+      await _show(tester, lang, const PaperScreen(paper: _paper));
+      await _tap(tester, find.text(s('pap.save')));
+      expect(_fake.saved![2].marks, isNull);
+
+      const bare = Paper(id: 'p', status: 'review', subjectSlug: 'physics', items: [
+        PaperItem(key: 'q0', number: '1', question: 'First'),
+        PaperItem(key: 'q1', number: '2', question: 'Second'),
+        PaperItem(key: 'q2', number: '3', question: 'Third'),
+      ]);
+      _bare = bare;
+      addTearDown(() => _bare = null);
+      await tester.pumpWidget(const SizedBox());
+      await _show(tester, lang, const PaperScreen(paper: bare));
+      expect(find.text(s('pap.unmarked_all', {'n': '3'})), findsOneWidget);
+      await _save(tester, 'paper_bare_$lang');
+      await _tap(tester, find.text(s('pap.right')).first);
+      expect(find.text('1/1'), findsNWidgets(2)); // the question and the total
+      await _tap(tester, find.text(s('pap.wrong')).first);
+      expect(find.text('0/1'), findsOneWidget);
+      expect(find.text('1/2'), findsOneWidget);
+      await _tap(tester, find.text('3. Third'));
+      await tester.enterText(find.byType(TextField).first, '1'); // no maximum typed: out of 1
+      await _tap(tester, find.text(s('common.done')));
+      await _tap(tester, find.text(s('pap.save')));
+      expect([for (final i in _fake.saved!) (i.marks, i.maxMarks)], [(1, 1), (0, 1), (1, 1)]);
     });
 
     testWidgets('exam and homework tabs ($lang)', (tester) async {

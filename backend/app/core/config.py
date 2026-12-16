@@ -83,8 +83,8 @@ class Settings(BaseSettings):
     # The free Groq plan reads about 100 pages a day in total and 1 page every few seconds.
     GROQ_VISION_MODEL: str = "qwen/qwen3.8-27b"
     GROQ_SPEECH_MODEL: str = "whisper-large-v3"
-    PAPERS_PER_DAY: int = 5                    # per student; a deleted one does not count
-    PAPER_READS_PER_DAY: int = 12              # per student, deleted ones too: the AI plan is shared by everyone
+    PAPERS_PER_DAY: int = 10                   # per student; a deleted one does not count
+    PAPER_READS_PER_DAY: int = 20              # per student, deleted ones too: the AI plan is shared by everyone
     PAPER_MAX_PAGES: int = 4
 
     # --- Rate limiting ---

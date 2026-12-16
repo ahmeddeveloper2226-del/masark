@@ -92,7 +92,7 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
                             PaperStatus(paper: p, s: s),
                           ]),
                         ),
-                        if (p.status == 'confirmed')
+                        if (p.status == 'confirmed' && p.maxMarks != null)
                           Directionality(
                               textDirection: TextDirection.ltr,
                               child: Text('${markText(p.marks)}/${markText(p.maxMarks)}', style: T.h2(context))),

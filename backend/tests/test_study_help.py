@@ -165,7 +165,7 @@ def test_a_paper_counts_only_after_a_person_checked_it(help_, reads):
     r = send(help_, eid)
     assert r.status_code == 201, r.text
     p = r.json()
-    assert p["status"] == "review" and p["count"] == 4 and p["marks"] is None  # one mark is missing
+    assert p["status"] == "review" and p["count"] == 4 and (p["marks"], p["max_marks"]) == (3, 9)  # one mark is missing: not counted
     assert p["read_total"] == 9 and p["items"][0]["topics"][0]["id"] == OHM
     assert p["items"][0]["mistake"] is None            # full marks: no mistake, whatever the AI says
     assert all(t["id"] != "made.up.topic" for i in p["items"] for t in i["topics"])
@@ -188,6 +188,32 @@ def test_a_paper_counts_only_after_a_person_checked_it(help_, reads):
     assert help_.get(url + "/photos/1").status_code == 404
     assert help_.delete(f"/api/v1/papers/{p['id']}").status_code == 200
     assert store.list("users/u1/assessments") == [] and not papers.photo(p["id"], 0).exists()
+
+
+def test_marks_are_optional(help_, reads):
+    eid = add_physics(help_)
+    l = lecture(help_, eid)
+    p = send(help_, eid, kind="homework", lecture_id=l["id"]).json()
+    url, aid = f"/api/v1/students/me/papers/{p['id']}", f"users/u1/assessments/paper-{p['id']}"
+    as_read = checked(p)
+    for mine, read in zip(as_read["items"], p["items"]):
+        mine["marks"] = read["marks"]                       # saved just as it was read: question 3 has no mark
+    done = help_.put(url, json=as_read)
+    assert done.status_code == 200 and (done.json()["marks"], done.json()["max_marks"], done.json()["count"]) == (3, 9, 4)
+    a = store.get(aid)                                      # only what has a mark says something about the student
+    assert a["count"] == 3 and a["score"] == round(3 / 9, 3) and all(i["marks"] is not None for i in a["items"])
+    none = checked(p, marks=None, max_marks=None)
+    none["items"][0]["marks"] = 2                           # 2 out of nothing is no mark
+    done = help_.put(url, json=none).json()
+    assert done["status"] == "confirmed" and done["marks"] is None and store.get(aid) is None
+    assert store.list("users/u1/topic_states") == []
+    hw = help_.get("/api/v1/students/me/homework").json()["done"][0]
+    assert hw["status"] == "done" and hw["score"] is None   # finished, just not marked
+    for i, mine in enumerate(none["items"]):
+        mine["marks"] = i % 2                               # right or wrong, without a maximum: out of 1
+    done = help_.put(url, json=none).json()
+    assert [(i["marks"], i["max_marks"]) for i in done["items"]] == [(0, 1), (1, 1), (0, 1), (1, 1)]
+    assert (done["marks"], done["max_marks"]) == (2, 4) and store.get(aid)["score"] == 0.5
 
 
 def test_marked_homework_gives_the_lecture_its_score(help_, reads):
@@ -335,13 +361,13 @@ def test_paper_limits(help_, reads, monkeypatch):
     monkeypatch.setattr(limiter, "enabled", False)  # the per-minute guard is not what is tested here
     eid = add_physics(help_)
     assert send(help_, eid, at=(TODAY + timedelta(days=2)).isoformat()).status_code == 422
-    sent = [send(help_, eid) for _ in range(6)]
-    assert [r.status_code for r in sent] == [201] * 5 + [409]
+    sent = [send(help_, eid) for _ in range(11)]
+    assert [r.status_code for r in sent] == [201] * 10 + [409]
     # deleting gives the place back...
     assert help_.delete(f"/api/v1/papers/{sent[0].json()['id']}").status_code == 200
     assert send(help_, eid).status_code == 201 and send(help_, eid).status_code == 409
     # ...but reading is not endless: the AI plan is shared
-    for _ in range(6):
+    for _ in range(9):
         pid = help_.get("/api/v1/students/me/papers").json()[0]["id"]
         help_.delete(f"/api/v1/papers/{pid}")
         assert send(help_, eid).status_code == 201

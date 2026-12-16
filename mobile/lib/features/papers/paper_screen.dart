@@ -103,7 +103,7 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
 
   Future<void> _save() async {
     final s = ref.read(stringsProvider);
-    if (_items.any((i) => !i.ready)) return _say(s('pap.fill_marks'));
+    if (_items.any((i) => !i.valid)) return _say(s('pap.bad_mark'));
     await _run(() async {
       _take(await ref.read(studyHelpProvider).confirmPaper(_p.id, _p.title, _items));
       HapticFeedback.mediumImpact();
@@ -150,6 +150,16 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
       } else {
         _items[index] = changed;
       }
+    });
+  }
+
+  /// A question the teacher gave no mark: right = full marks, wrong = 0, out of 1 when the paper says nothing.
+  void _rate(int i, bool right) {
+    final it = _items[i];
+    final max = (it.maxMarks ?? 0) > 0 ? it.maxMarks! : 1.0;
+    setState(() {
+      _dirty = true;
+      _items[i] = it.edited(question: it.question, answer: it.answer, marks: right ? max : 0, maxMarks: max);
     });
   }
 
@@ -232,11 +242,12 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
 
   List<Widget> _review(S s, MasarkColors c) {
     final locked = _p.verified == 'teacher';
-    final all = _items.isNotEmpty && _items.every((i) => i.ready);
-    final got = _items.fold<double>(0, (a, i) => a + (i.marks ?? 0));
-    final max = _items.fold<double>(0, (a, i) => a + (i.maxMarks ?? 0));
+    final marked = [for (final i in _items) if (i.marked) i];
+    final unmarked = _items.length - marked.length;
+    final got = marked.fold<double>(0, (a, i) => a + i.marks!);
+    final max = marked.fold<double>(0, (a, i) => a + i.maxMarks!);
     final written = _p.readTotal;
-    final differs = written != null && all && (got - written).abs() > 0.01;
+    final differs = written != null && marked.isNotEmpty && unmarked == 0 && (got - written).abs() > 0.01;
     final saved = _p.status == 'confirmed' && !_dirty;
     return [
       Container(
@@ -259,12 +270,15 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
             onTap: _busy ? null : _connect),
       ]),
       const SizedBox(height: Sp.s4),
-      Row(children: [
-        Expanded(child: Text(s('pap.total'), style: T.h3(context))),
-        Directionality(
-            textDirection: TextDirection.ltr,
-            child: Text('${all ? markText(got) : '?'}/${all ? markText(max) : '?'}', style: T.h1(context))),
-      ]),
+      if (marked.isNotEmpty)
+        Row(children: [
+          Expanded(child: Text(s('pap.total'), style: T.h3(context))),
+          Directionality(
+              textDirection: TextDirection.ltr, child: Text('${markText(got)}/${markText(max)}', style: T.h1(context))),
+        ]),
+      if (unmarked > 0)
+        Text(s(marked.isEmpty ? 'pap.unmarked_all' : 'pap.unmarked', {'n': '$unmarked'}),
+            style: T.small(context).copyWith(height: 1.5)),
       if (differs)
         Padding(
           padding: const EdgeInsets.only(top: 4),
@@ -299,6 +313,7 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
                         itemKey: _items[i].key!,
                         lang: _lang ?? _p.explainLang)
                     : null,
+                onRate: locked || _busy || _items[i].marked ? null : (right) => _rate(i, right),
                 onEdit: locked || _busy ? null : () => _edit(i))),
       if (!locked) ...[
         BrandButton(
@@ -329,8 +344,9 @@ class _ItemCard extends StatelessWidget {
   final int n;
   final S s;
   final VoidCallback? onEdit;
+  final ValueChanged<bool>? onRate;
   final Widget? explain;
-  const _ItemCard({required this.item, required this.n, required this.s, this.onEdit, this.explain});
+  const _ItemCard({required this.item, required this.n, required this.s, this.onEdit, this.onRate, this.explain});
 
   @override
   Widget build(BuildContext context) {
@@ -357,32 +373,38 @@ class _ItemCard extends StatelessWidget {
               child: MathText('${i.number ?? n}. ${i.question}',
                   textDirection: directionOf(i.question, context),
                   style: T.body(context).copyWith(fontWeight: FontWeight.w700, height: 1.5))),
-          const SizedBox(width: Sp.s3),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-                color: !i.ready ? const Color(0x33F59E0B) : (i.lost ? c.badBg : c.goodBg),
-                borderRadius: BorderRadius.circular(Rd.pill)),
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text('${markText(i.marks)}/${markText(i.maxMarks)}',
-                  style: T
-                      .body(context)
-                      .copyWith(fontWeight: FontWeight.w800, color: !i.ready ? c.ink900 : (i.lost ? c.bad : c.good))),
+          if (i.marked) ...[
+            const SizedBox(width: Sp.s3),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration:
+                  BoxDecoration(color: i.lost ? c.badBg : c.goodBg, borderRadius: BorderRadius.circular(Rd.pill)),
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text('${markText(i.marks)}/${markText(i.maxMarks)}',
+                    style: T.body(context).copyWith(fontWeight: FontWeight.w800, color: i.lost ? c.bad : c.good)),
+              ),
             ),
-          ),
+          ],
         ]),
         line(s('pap.your_answer'), i.answer.isEmpty ? s('pap.blank') : i.answer),
         if (i.note.isNotEmpty) line(s('pap.teacher_note'), i.note),
         if (i.lost && i.feedback.isNotEmpty) line(s('pap.why'), i.feedback),
         const SizedBox(height: Sp.s3),
         Wrap(spacing: 6, runSpacing: 6, children: [
-          if (!i.ready) TagPill(text: s('pap.mark_missing'), color: c.bad, background: c.badBg),
+          if (!i.marked) TagPill(text: s('pap.mark_missing'), color: c.ink500),
           if (i.lost && i.mistake != null)
             TagPill(text: s('mis.${i.mistake}'), color: c.bad, background: c.badBg),
           for (final t in i.topics) TagPill(text: t.name, color: c.ink700),
           if (i.topics.isEmpty) TagPill(text: s('pap.no_topic'), color: c.ink500),
         ]),
+        if (onRate != null) ...[
+          const SizedBox(height: Sp.s3),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            MasarkChip(label: s('pap.right'), icon: Icons.check_rounded, onTap: () => onRate!(true)),
+            MasarkChip(label: s('pap.wrong'), icon: Icons.close_rounded, onTap: () => onRate!(false)),
+          ]),
+        ],
         if (explain != null) ...[const SizedBox(height: Sp.s3), explain!],
         if (onEdit != null)
           Padding(
@@ -433,9 +455,20 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
 
   void _done() {
     final s = ref.read(stringsProvider);
+    final marks = _number(_marks.text);
+    final outOfOne = _max.text.trim().isEmpty && marks != null && marks <= 1;
     final item = widget.item.edited(
-        question: _q.text, answer: _a.text, marks: _number(_marks.text), maxMarks: _number(_max.text), topics: _topics);
-    if (!item.ready) return setState(() => _error = s(_q.text.trim().isEmpty ? 'pap.need_question' : 'pap.bad_mark'));
+        question: _q.text,
+        answer: _a.text,
+        marks: marks,
+        maxMarks: outOfOne ? 1 : _number(_max.text),
+        topics: _topics);
+    if (_q.text.trim().isEmpty) return setState(() => _error = s('pap.need_question'));
+    // the mark may stay empty, but what is typed has to make sense: a number, out of something
+    final typed = _marks.text.trim().isNotEmpty, typedMax = _max.text.trim().isNotEmpty;
+    if (!item.valid || (typed && !item.marked) || (typedMax && (item.maxMarks ?? 0) <= 0)) {
+      return setState(() => _error = s('pap.bad_mark'));
+    }
     Navigator.of(context).pop((item,));
   }
 
@@ -449,7 +482,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
         SheetHeader(icon: Icons.edit_note_rounded, title: s(widget.isNew ? 'pap.add_question' : 'pap.edit')),
         const SizedBox(height: Sp.s3),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: AppTextField(controller: _marks, label: s('pap.mark'), keyboardType: numeric, ltr: true)),
+          Expanded(child: AppTextField(controller: _marks, label: '${s('pap.mark')} (${s('common.optional')})', keyboardType: numeric, ltr: true)),
           const SizedBox(width: Sp.s3),
           Expanded(child: AppTextField(controller: _max, label: s('pap.max'), keyboardType: numeric, ltr: true)),
         ]),

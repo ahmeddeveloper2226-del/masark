@@ -156,8 +156,12 @@ def _tell(uid: str) -> None:
 
 
 # ----------------------------------------------------------------------------- detailed explanations
+def _marked(item: dict) -> bool:
+    return item.get("marks") is not None and bool(item.get("max_marks"))
+
+
 def _lost(item: dict) -> bool:
-    return item.get("marks") is not None and bool(item.get("max_marks")) and item["marks"] < item["max_marks"]
+    return _marked(item) and item["marks"] < item["max_marks"]
 
 
 def _note_path(uid: str, pid: str, key: str, lang: str) -> str:
@@ -255,7 +259,7 @@ def _analyse(uid: str, paper: dict, rows: list[dict]) -> list[dict]:
     out = []
     for r in rows:
         guess = curriculum.suggest(slug, r["question"], 1)
-        blank = not r["answer"] and r["marks"] in (0, None)
+        blank = not r["answer"] and r["marks"] == 0
         out.append({"topic_ids": guess or default[:1], "mistake": "blank" if blank else None, "feedback": ""})
     questions = [{"n": i, "question": r["question"], "answer": r["answer"], "marks": r["marks"], "max": r["max_marks"],
                   "teacher_note": r["note"]} for i, r in enumerate(rows)]
@@ -289,9 +293,7 @@ QUESTIONS
                 continue
             if it.get("topic") in known:
                 out[n]["topic_ids"] = [it["topic"]]
-            r = rows[n]
-            full = r["marks"] is not None and r["max_marks"] and r["marks"] >= r["max_marks"]
-            if not full:
+            if _lost(rows[n]):
                 if it.get("mistake") in academic.MISTAKES:
                     out[n]["mistake"] = it["mistake"]
                 why = mathtext.clean(it.get("why"), 400)
@@ -324,9 +326,9 @@ def view(uid: str, paper: dict, lang: str, *, items: bool = True) -> dict:
     out["subject_name"] = academic._subject_label(paper.get("subject_slug") or "", paper.get("subject_name"), lang)
     out["lecture_title"] = academic._lecture_title(paper, lang)
     its = paper.get("items") or []
-    ready = bool(its) and all(i.get("marks") is not None and i.get("max_marks") for i in its)
-    out["marks"] = sum(i["marks"] for i in its) if ready else None
-    out["max_marks"] = sum(i["max_marks"] for i in its) if ready else None
+    marked = [i for i in its if _marked(i)]
+    out["marks"] = sum(i["marks"] for i in marked) if marked else None
+    out["max_marks"] = sum(i["max_marks"] for i in marked) if marked else None
     out["count"] = len(its)
     if items:
         custom = {c["id"]: c.get("name", "") for c in curriculum.custom_for(uid)}
@@ -351,20 +353,23 @@ def confirm(uid: str, pid: str, *, items: list[dict], title: str | None, by: str
         if key in used:
             raise MasarkError("A question was sent twice.", status_code=422)
         used.add(key)
-        if not 0 <= it["marks"] <= it["max_marks"]:
+        marks, mx = it.get("marks"), it.get("max_marks")
+        if marks is not None and mx is None:  # no maximum: the question is out of 1
+            marks, mx = (marks, 1.0) if marks <= 1 else (None, None)
+        if marks is not None and not 0 <= marks <= mx:
             raise MasarkError("A mark can't be more than the question's maximum.", status_code=422)
         topics = list(dict.fromkeys(it.get("topic_ids") or []))[:3]
         own = f"lec.{paper['lecture_id']}" if paper.get("lecture_id") else None
         if any(t != own and not curriculum.is_valid(uid, t) for t in topics):
             raise MasarkError("Unknown topic.", status_code=422)
         before = old.get(key, {})
-        full = it["marks"] >= it["max_marks"]
+        lost = marks is not None and marks < mx
         clean.append({**{k: before.get(k) for k in ("page", "number", "answer", "note", "read_marks", "read_max")},
                       "key": key, "question": it["question"], "answer": it.get("answer", before.get("answer") or ""),
                       "number": it.get("number") or before.get("number") or str(len(clean) + 1),
-                      "marks": it["marks"], "max_marks": it["max_marks"], "topic_ids": topics,
-                      "mistake": None if full else (it.get("mistake") or before.get("mistake")),
-                      "feedback": "" if full else (before.get("feedback") or "")})
+                      "marks": marks, "max_marks": mx, "topic_ids": topics,
+                      "mistake": (it.get("mistake") or before.get("mistake")) if lost else None,
+                      "feedback": (before.get("feedback") or "") if lost else ""})
     title = " ".join((title if title is not None else paper.get("title") or "").split())[:120]
     store.set(_p(uid, pid), {"status": "confirmed", "verified": by, "title": title, "items": clean,
                              "updated_at": now_utc()}, merge=True)
@@ -374,15 +379,19 @@ def confirm(uid: str, pid: str, *, items: list[dict], title: str | None, by: str
 
 
 def _publish(uid: str, paper: dict) -> None:
-    """A confirmed paper -> the academic record, and the mark of its lecture's homework."""
-    items = paper["items"]
+    """A confirmed paper -> the academic record, and the mark of its lecture's homework. Marks are optional: a
+    question without one stays on the paper but says nothing about the student's level."""
+    items = [i for i in paper["items"] if _marked(i)]
     meta = {"kind": paper["kind"], "source": "student_upload", "verified": paper["verified"], "title": paper.get("title"),
             "subject_slug": paper["subject_slug"], "subject_name": paper.get("subject_name"),
             "enrollment_id": paper["enrollment_id"], "lecture_id": paper.get("lecture_id"), "lecture": paper.get("lecture"),
             "at": to_date(paper["at"])}
-    academic.record(uid, meta, [{**c, "feedback": c["feedback"] or c["note"] or ""} for c in items], f"paper-{paper['id']}")
+    if items:
+        academic.record(uid, meta, [{**c, "feedback": c["feedback"] or c["note"] or ""} for c in items], f"paper-{paper['id']}")
+    else:
+        academic.remove(uid, f"paper-{paper['id']}")  # its marks were all taken away
     if paper["kind"] == "homework":
-        score = round(sum(c["marks"] for c in items) / sum(c["max_marks"] for c in items), 3)
+        score = round(sum(c["marks"] for c in items) / sum(c["max_marks"] for c in items), 3) if items else None
         _score_homework(uid, paper, {"homework_done": True, "homework_score": score})
 
 

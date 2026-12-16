@@ -103,9 +103,10 @@ class PaperItem {
           maxMarks: maxMarks,
           topics: topics ?? this.topics);
 
-  /// Can it be saved? (a mark that could not be read has to be filled in first)
-  bool get ready => question.trim().isNotEmpty && marks != null && (maxMarks ?? 0) > 0 && marks! <= maxMarks!;
-  bool get lost => ready && marks! < maxMarks!;
+  /// Marks are optional: a question without one is saved but counts nowhere.
+  bool get marked => marks != null && (maxMarks ?? 0) > 0;
+  bool get valid => question.trim().isNotEmpty && (!marked || marks! <= maxMarks!);
+  bool get lost => marked && marks! < maxMarks!;
 
   Map<String, dynamic> toJson() => {
         if (key != null) 'key': key,
