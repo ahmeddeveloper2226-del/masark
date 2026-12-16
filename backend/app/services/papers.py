@@ -353,7 +353,19 @@ QUESTIONS
                 out[n]["feedback"] = explain_style.polish(why, lang, slug)
     except (AIServiceError, ValueError):
         log.warning("papers.analysis_failed", exc_info=True)
+    _share_topic(out)
     return out
+
+
+def _share_topic(items: list[dict]) -> None:
+    """A homework is usually about one thing: a question whose topic was not recognised gets the topic of most of its
+    paper. Without any topic its mistake would count nowhere and never be trained."""
+    known = [t for i in items for t in (i.get("topic_ids") or [])[:1]]
+    if known:
+        most = max(dict.fromkeys(known), key=known.count)
+        if known.count(most) * 2 >= len(items):
+            for i in items:
+                i["topic_ids"] = i.get("topic_ids") or [most]
 
 
 # ----------------------------------------------------------------------------- reading + checking

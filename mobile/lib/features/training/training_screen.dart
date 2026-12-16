@@ -53,6 +53,9 @@ class TrainingScreen extends ConsumerWidget {
                 ]),
                 const SizedBox(height: Sp.s2),
                 Text(t.name, style: T.h3(context).copyWith(height: 1.4)),
+                if (!recheck && t.missed > 0)
+                  Text(s(t.missed == 1 ? 'tr.missed_one' : 'tr.missed', {'n': '${t.missed}'}),
+                      style: T.body(context).copyWith(color: c.bad, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
                 Text(
                     waits

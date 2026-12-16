@@ -32,7 +32,7 @@ const _sub = {
 final _arabic = RegExp(r'[؀-ۿ]');
 final _run = RegExp(r'[A-Za-z0-9Ͱ-Ͽ؀-ۿ.½¼¾⅓⅔°′%∞]');
 final _unit = RegExp(
-    r'^(?:m|cm|mm|km|g|kg|mg|N|J|kJ|C|W|V|mol|rad|L|متر|كم|م|جم|كجم)/(?:s|ms|h|min|m|cm|mm|L|g|kg|mol|K|C|A|ث|س|م)$');
+    r'^(?:m|cm|mm|km|g|kg|mg|N|J|kJ|C|W|V|mol|rad|L|متر|كم|م|جم|كجم)/(?:s|sec|ms|h|hr|min|m|cm|mm|L|g|kg|mol|K|C|A|ث|س|م)$');
 
 // ------------------------------------------------------------------------------- reading
 sealed class _Node {}
@@ -479,8 +479,8 @@ List<(String, Piece)> arabicPieces(String raw) {
     }
     if (s.isEmpty) break;
     final open = '('.allMatches(s).length, close = ')'.allMatches(s).length;
-    if (s.startsWith('(') && open > close) {
-      a++;
+    if (s.startsWith(')') || (s.startsWith('(') && open > close)) {
+      a++; // also the end of an Arabic bracket: (ب) 1
     } else if (s.endsWith(')') && close > open) {
       b--;
     } else if (s.endsWith('(')) {
@@ -669,6 +669,52 @@ class MathText extends StatelessWidget {
   }
 }
 
+/// A question as it stands on a paper: its choices (a) (b) (c) under it, not inside the sentence.
+class QuestionText extends StatelessWidget {
+  final String text;
+  final TextStyle? style;
+  final TextDirection? textDirection;
+  const QuestionText(this.text, {super.key, this.style, this.textDirection});
+
+  /// -> [question, choice, choice...]; only [text] when it has no row of choices.
+  static List<String> split(String text) {
+    for (final names in ['abcdef', 'ABCDEF', 'أبجده', 'ابجده']) {
+      final at = <int>[];
+      for (final n in names.split('')) {
+        final from = at.isEmpty ? 0 : at.last + 3;
+        final i = text.indexOf('($n)', from);
+        if (i < 0) break;
+        at.add(i);
+      }
+      if (at.length < 3 || at.first == 0) continue;
+      return [
+        text.substring(0, at.first).trim(),
+        for (int k = 0; k < at.length; k++) text.substring(at[k], k + 1 < at.length ? at[k + 1] : text.length).trim()
+      ];
+    }
+    return [text];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = split(text);
+    final question = MathText(parts.first, style: style, textDirection: textDirection);
+    if (parts.length == 1) return question;
+    final dir = textDirection ?? Directionality.of(context);
+    return Directionality(
+      textDirection: dir,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        question,
+        const SizedBox(height: 6),
+        Wrap(spacing: 18, runSpacing: 2, children: [
+          for (final p in parts.skip(1))
+            MathText(p, style: (style ?? const TextStyle()).copyWith(fontWeight: FontWeight.w500), textDirection: dir)
+        ]),
+      ]),
+    );
+  }
+}
+
 /// Text.rich() for lines built with [textWithMath].
 class RichMath extends StatelessWidget {
   final List<InlineSpan> Function(TextStyle style) spans;
@@ -703,8 +749,7 @@ Widget _line(TextSpan text, TextDirection dir, {TextAlign? align, bool wrap = tr
   return Text.rich(text, textDirection: dir, textAlign: align, softWrap: wrap, textScaler: TextScaler.noScaling);
 }
 
-/// Text in which every drawn piece keeps its place by an invisible character of the same width, so the
-/// text engine orders and wraps the line like any other text.
+/// Text with drawn pieces in it, each put where its own character stands in the line.
 class _RtlMath extends MultiChildRenderObjectWidget {
   final TextSpan text;
   final TextAlign align;
@@ -758,31 +803,29 @@ class _RenderRtlMath extends RenderBox
     if (child.parentData is! _PieceData) child.parentData = _PieceData();
   }
 
-  /// Lays the text out with room for pieces of these sizes; -> where each piece's character is.
-  List<int> _fill(TextPainter painter, double maxWidth, List<(Size, double, bool)> sizes) {
-    final places = <int>[];
+  /// Lays the text out with room for pieces of these sizes; -> the characters (from, to) that keep the room of each.
+  /// The room is a row of ordinary hard spaces, set a little larger or smaller to fit. Not one widened space: Cairo
+  /// ignores the width inside Arabic. Not the engine's own placeholders: it mixes them up in a right-to-left line.
+  List<(int, int)> _fill(TextPainter painter, double maxWidth, List<(Size, double, bool)> sizes, {double minWidth = 0}) {
+    final places = <(int, int)>[];
     var k = 0, length = 0;
     var side = '\u200F';
     InlineSpan walk(InlineSpan s, TextStyle around) {
       if (s is WidgetSpan) {
         final (size, baseline, middle) = sizes[k++];
-        final font = around.copyWith(letterSpacing: 0, height: 1);
-        final one = TextPainter(text: TextSpan(text: '\u00A0', style: font), textDirection: TextDirection.ltr)
-          ..layout();
+        final font = around.copyWith(letterSpacing: 0, wordSpacing: 0, height: 1);
+        final ten = TextPainter(text: TextSpan(text: '\u00A0' * 10, style: font), textDirection: TextDirection.ltr)..layout();
+        final one = math.max(0.5, ten.width / 10), count = math.max(1, (size.width / one).round());
+        final fontSize = (font.fontSize ?? 14) * size.width / (count * one);
         // room above and below the middle of the letters
-        final mid = one.computeDistanceToActualBaseline(TextBaseline.alphabetic) - one.height / 2;
+        final mid = ten.computeDistanceToActualBaseline(TextBaseline.alphabetic) - ten.height / 2;
+        ten.dispose();
         final half = middle ? size.height / 2 : math.max(baseline - mid, size.height - baseline + mid);
         final room = font.copyWith(
-            height: math.max(1.0, 2 * half / (font.fontSize ?? 14)), leadingDistribution: TextLeadingDistribution.even);
-        final gap = size.width - one.width;
-        one.dispose();
-        places.add(length + 1);
-        length += 3;
-        return TextSpan(style: room, children: [
-          TextSpan(text: side),
-          TextSpan(text: '\u00A0', style: TextStyle(letterSpacing: gap)),
-          TextSpan(text: side),
-        ]);
+            fontSize: fontSize, height: math.max(1.0, 2 * half / fontSize), leadingDistribution: TextLeadingDistribution.even);
+        places.add((length + 1, length + 1 + count));
+        length += count + 2;
+        return TextSpan(children: [TextSpan(text: side), TextSpan(text: '\u00A0' * count, style: room), TextSpan(text: side)]);
       }
       final t = s as TextSpan;
       final own = around.merge(t.style);
@@ -797,7 +840,7 @@ class _RenderRtlMath extends RenderBox
     painter
       ..text = walk(text, const TextStyle())
       ..textAlign = align
-      ..layout(maxWidth: wrap ? maxWidth : double.infinity);
+      ..layout(minWidth: minWidth, maxWidth: wrap ? maxWidth : double.infinity);
     return places;
   }
 
@@ -824,15 +867,17 @@ class _RenderRtlMath extends RenderBox
   @override
   void performLayout() {
     final sizes = _measure(_inner(constraints.maxWidth), dry: false);
-    final places = _fill(_painter, constraints.maxWidth, sizes);
+    // as wide as it has to be: the text starts at the right edge, and the pieces are measured from the same edge
+    final places = _fill(_painter, constraints.maxWidth, sizes, minWidth: constraints.minWidth);
     size = constraints.constrain(Size(_painter.width, _painter.height));
     final lines = _painter.computeLineMetrics();
     var k = 0;
     for (var c = firstChild; c != null; c = childAfter(c), k++) {
       final (box, baseline, middle) = sizes[k];
-      final at = _painter.getBoxesForSelection(TextSelection(baseOffset: places[k], extentOffset: places[k] + 1));
+      final (from, to) = places[k];
+      final at = _painter.getBoxesForSelection(TextSelection(baseOffset: from, extentOffset: to));
       if (at.isEmpty) continue;
-      final r = at.first.toRect();
+      final r = [for (final b in at) b.toRect()].reduce((x, y) => x.expandToInclude(y));
       final line = lines.firstWhere((l) => r.center.dy < l.baseline + l.descent, orElse: () => lines.last);
       (c.parentData! as _PieceData).offset =
           Offset(r.center.dx - box.width / 2, middle ? r.center.dy - box.height / 2 : line.baseline - baseline);

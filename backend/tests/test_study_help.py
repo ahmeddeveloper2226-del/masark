@@ -8,7 +8,7 @@ import pytest
 
 from app.core.exceptions import AIServiceError
 from app.services import academic, groq_service, papers, speech, training, vision
-from app.services.docstore import store
+from app.services.docstore import now_utc, store
 from app.services.planner import adaptive
 from tests.test_academic import OHM
 from tests.test_api_v2 import TODAY, add_physics, api  # noqa: F401
@@ -401,6 +401,34 @@ def test_marks_are_shown_before_the_explanations_and_a_deleted_paper_stays_delet
     monkeypatch.setattr(papers, "get", lambda uid, pid, real=papers.get: store.get(f"users/{uid}/papers/{pid}") or {"id": pid, "status": "gone"})
     send(help_, eid)
     assert seen == ["review"] and store.list("users/u1/papers") == []
+
+
+def test_wrong_answers_are_trained_even_when_the_topic_is_fine(help_, monkeypatch):
+    """4 of 6 right is 67%: not a weak topic, but the student still got two questions wrong."""
+    from app.services import academic, training
+    uid, now = "u1", now_utc()
+    meta = {"kind": "homework", "source": "student_upload", "subject_slug": "physics", "title": "hw", "topic_ids": [OHM], "at": now}
+    marks = [1, 0, 1, 0, 1, 1]
+    academic.record(uid, meta, [{"question": f"q{i}", "marks": m, "max_marks": 1, "topic_ids": [OHM]} for i, m in enumerate(marks)], "paper-x")
+    assert store.get(f"users/{uid}/topic_states/{OHM}")["status"] == "ok"
+    weak = help_.get("/api/v1/training").json()["weak"]
+    assert [(t["topic_id"], t["missed"]) for t in weak] == [(OHM, 2)]
+    # trained on it: it leaves the list, and a new mistake brings it back
+    store.set(f"users/{uid}/training/t1", {"status": "done", "kind": "training", "topic_id": OHM, "topic_name": "x", "subject_slug": "physics",
+                                           "subject_name": "Physics", "questions": [], "results": [], "created_at": now_utc(), "finished_at": now_utc()})
+    assert help_.get("/api/v1/training").json()["weak"] == []
+    academic.record(uid, meta, [{"question": "new", "marks": 0, "max_marks": 1, "topic_ids": [OHM]}], "paper-y")
+    assert [t["topic_id"] for t in help_.get("/api/v1/training").json()["weak"]] == [OHM]
+    assert training.academic.missed_by_topic("nobody") == {}
+
+
+def test_a_question_without_a_topic_gets_the_topic_of_its_paper():
+    items = [{"topic_ids": ["a"]}, {"topic_ids": []}, {"topic_ids": ["a"]}, {"topic_ids": ["b"]}]
+    papers._share_topic(items)
+    assert items[1]["topic_ids"] == ["a"] and items[3]["topic_ids"] == ["b"]
+    mixed = [{"topic_ids": ["a"]}, {"topic_ids": []}, {"topic_ids": ["b"]}, {"topic_ids": ["c"]}]
+    papers._share_topic(mixed)
+    assert mixed[1]["topic_ids"] == []                       # no main topic: not guessed
 
 
 def test_the_short_reason_does_not_give_the_answer_away():

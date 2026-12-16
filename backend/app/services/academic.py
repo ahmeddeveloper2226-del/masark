@@ -20,7 +20,7 @@ Status of a topic
 from __future__ import annotations
 
 import hashlib
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import structlog
 
@@ -270,6 +270,21 @@ def missed_items(uid: str, topic_id: str, limit: int = 5) -> list[dict]:
         if len(out) >= limit:
             break
     return out[:limit]
+
+
+def missed_by_topic(uid: str, days: int = 45) -> dict[str, tuple[int, datetime]]:
+    """Topic -> (how many questions were missed lately, when the last of them came in). A topic can be fine on the whole
+    and still hold mistakes nobody has looked at."""
+    since, out = now_utc() - timedelta(days=days), {}
+    for a in store.list(_a(uid), order_by="at", descending=True, limit=40):
+        if a.get("source") == "self_rating" or a.get("kind") in HELPED or a["created_at"] < since:
+            continue
+        for i in a.get("items", []):
+            if i["score"] < 0.85:
+                for t in i.get("topic_ids") or []:
+                    n, last = out.get(t, (0, a["created_at"]))
+                    out[t] = (n + 1, max(last, a["created_at"]))
+    return out
 
 
 def _apply(uid: str, aid: str, doc: dict, remove: list[dict], add: list[dict]) -> None:

@@ -46,7 +46,8 @@ def _r(uid: str, tid: str = "") -> str:
 
 # ----------------------------------------------------------------------------- what to work on
 def agenda(uid: str, today: date, lang: str) -> dict:
-    """What to do next, from the record: re-checks that are due, then the weakest topics."""
+    """What to do next, from the record: re-checks that are due, the weakest topics, then topics that are fine on the whole
+    but hold wrong answers the student has not trained on yet."""
     academic.ensure_backfilled(uid)
     topics = {t["topic_id"]: t for t in academic.topics(uid, lang)}
     sessions = store.list(_s(uid), order_by="created_at", descending=True, limit=30)
@@ -55,7 +56,15 @@ def agenda(uid: str, today: date, lang: str) -> dict:
     brief = lambda t: {k: t.get(k) for k in keep}  # noqa: E731
     rechecks = [{**brief(topics[tid]), "due": due.isoformat(), "ready": due <= today}
                 for tid, due in sorted(waiting.items(), key=lambda x: x[1]) if tid in topics]
-    weak = [brief(t) for t in topics.values() if t["status"] in academic.OPEN and t["topic_id"] not in waiting]
+    missed, trained = academic.missed_by_topic(uid), {}
+    for s in sessions:
+        if s["status"] == "done":
+            trained.setdefault(s["topic_id"], s.get("finished_at") or s["created_at"])
+    fresh = {tid: n for tid, (n, at) in missed.items() if tid not in trained or at > trained[tid]}
+    free = [t for t in topics.values() if t["topic_id"] not in waiting]
+    weak = [{**brief(t), "missed": missed.get(t["topic_id"], (0,))[0]} for t in free if t["status"] in academic.OPEN]
+    weak += sorted(({**brief(t), "missed": fresh[t["topic_id"]]} for t in free if t["status"] not in academic.OPEN and t["topic_id"] in fresh),
+                   key=lambda t: -t["missed"])
     return {
         "open": [view(s, lang) for s in sessions if s["status"] == "open" and s["topic_id"] in topics],
         "rechecks": rechecks, "weak": weak,
@@ -260,7 +269,7 @@ def _finish(uid: str, s: dict, today: date) -> dict:
     if s.get("task") and s["before"] not in academic.OPEN and after not in academic.OPEN:
         pass  # the teacher asked for it and there is no weakness to prove fixed
     elif s["kind"] == "training":
-        if score >= 0.5 and after in (*academic.OPEN, "resolved"):  # learned enough to be tested on it
+        if score >= 0.5:  # learned enough to be tested on it
             due = today + timedelta(days=RECHECK_AFTER)
     elif score >= PASS and after in academic.OPEN:
         due = today + timedelta(days=RECHECK_AGAIN)  # good, but one good day is not proof

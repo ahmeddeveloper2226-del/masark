@@ -74,6 +74,28 @@ void main() {
     expect(find.byWidgetPredicate((w) => w is MathLine && w.formula == '(c) 6'), findsOneWidget);
   });
 
+  test('the choices of a question are told from its text', () {
+    expect(QuestionText.split('5. s = ... m. (a) 0 (b) 1 (c) 6 (d) 16'), ['5. s = ... m.', '(a) 0', '(b) 1', '(c) 6', '(d) 16']);
+    expect(QuestionText.split('If f(a) = 2 and g(b) = 3, find f(a) + g(b)'), hasLength(1));
+    expect(QuestionText.split('وحدة القوة؟ (أ) نيوتن (ب) جول (ج) وات'), hasLength(4));
+    expect(arabicPieces('إنت اخترت (ب) 1. تمام').where((p) => p.$2 != Piece.text), isEmpty);
+  });
+
+  testWidgets('pieces keep their order and their room, also where the line fills a card', (tester) async {
+    Widget page(Widget child) => MaterialApp(home: Directionality(textDirection: TextDirection.rtl, child: Align(alignment: Alignment.topRight, child: child)));
+    for (final width in [900.0, 330.0]) {
+      await tester.pumpWidget(page(SizedBox(width: width, child: const MathText('بين r(6) و r(5) من t = 5 لـ t = 6 بس', style: TextStyle(fontSize: 16)))));
+      Rect at(String f) => tester.getRect(find.byWidgetPredicate((w) => w is MathLine && w.formula == f));
+      final all = [at('r(6)'), at('r(5)'), at('t = 5'), at('t = 6')];
+      for (int i = 0; i + 1 < all.length; i++) {
+        final sameLine = (all[i].center.dy - all[i + 1].center.dy).abs() < 8;
+        expect(sameLine ? all[i].left > all[i + 1].right : all[i].bottom <= all[i + 1].top + 4, isTrue, reason: '$width $i ${all[i]} ${all[i + 1]}');
+      }
+      // the text starts at the right edge of its card: three letters and a space, then the first piece
+      expect(800 - all.first.right, closeTo(4 * 16, 1));
+    }
+  });
+
   testWidgets('several formulas in an Arabic line stay in their places', (tester) async {
     await tester.pumpWidget(const MaterialApp(
         home: Directionality(

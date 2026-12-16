@@ -200,6 +200,7 @@ class WorkTopic {
   final double estimate;
   final String? due; // re-checks only
   final bool ready;
+  final int missed; // questions answered wrong lately
   const WorkTopic(
       {required this.id,
       required this.name,
@@ -208,7 +209,8 @@ class WorkTopic {
       this.status = 'weak',
       this.estimate = 0,
       this.due,
-      this.ready = false});
+      this.ready = false,
+      this.missed = 0});
   factory WorkTopic.fromJson(Map<String, dynamic> j) => WorkTopic(
         id: _s(j['topic_id']),
         name: _s(j['name']),
@@ -218,6 +220,7 @@ class WorkTopic {
         estimate: _dn(j['estimate']) ?? 0,
         due: j['due'] as String?,
         ready: j['ready'] == true,
+        missed: _i(j['missed']),
       );
 }
 

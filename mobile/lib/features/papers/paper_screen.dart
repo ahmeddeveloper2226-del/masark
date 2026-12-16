@@ -359,7 +359,7 @@ class _ItemCard extends StatelessWidget {
           padding: const EdgeInsets.only(top: Sp.s2),
           child: RichMath(
             (st) => [
-              TextSpan(text: '$label ', style: T.small(context).copyWith(fontWeight: FontWeight.w800)),
+              TextSpan(text: '$label ', style: T.small(context).copyWith(fontWeight: FontWeight.w800, fontSize: (st.fontSize ?? 15) * 0.87)),
               if (directionOf(text, context) == TextDirection.ltr) const TextSpan(text: '\u2066'),
               ...textWithMath(text, st),
               if (directionOf(text, context) == TextDirection.ltr) const TextSpan(text: '\u2069'),
@@ -373,7 +373,7 @@ class _ItemCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
-              child: MathText('${i.number ?? n}. ${i.question}',
+              child: QuestionText('${i.number ?? n}. ${i.question}',
                   textDirection: directionOf(i.question, context),
                   style: T.body(context).copyWith(fontWeight: FontWeight.w700, height: 1.5))),
           if (i.marked) ...[
