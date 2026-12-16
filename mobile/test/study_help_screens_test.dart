@@ -252,6 +252,16 @@ void main() {
       expect(find.text(s('pap.train')), findsOneWidget);
     });
 
+    testWidgets('a paper that waits for its turn says so ($lang)', (tester) async {
+      const p = Paper(id: 'p', status: 'reading', waiting: true, subjectSlug: 'physics');
+      _bare = p;
+      addTearDown(() => _bare = null);
+      await _show(tester, lang, const PaperScreen(paper: p));
+      expect(find.text(s('pap.waiting')), findsOneWidget);
+      expect(find.text(s('pap.waiting_text')), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('a mark is optional, or just right / wrong ($lang)', (tester) async {
       await _show(tester, lang, const PaperScreen(paper: _paper));
       await _tap(tester, find.text(s('pap.save')));

@@ -57,6 +57,16 @@ def test_print_and_other_pens_are_not_signs():
     assert pen.find(photo(im)) == []
 
 
+def test_a_picture_on_the_page_is_not_a_sign_and_a_curved_cross_is():
+    im = page([])
+    d = ImageDraw.Draw(im)
+    tick(d, 700, 600, 50, (170, 110, 70), 8)                        # a brown arm in a cartoon
+    d.ellipse([560, 560, 700, 700], fill=(60, 45, 40))
+    d.line([(400, 900), (414, 899), (424, 905), (452, 930)], fill=PALE, width=5)  # starts with a hook
+    d.line([(446, 892), (412, 940)], fill=PALE, width=5)
+    assert [k for k, _ in pen.find(photo(im))] == ["cross"]
+
+
 def test_the_table_around_the_paper_is_cut_away():
     im = Image.new("RGB", (2000, 2600), (50, 40, 35))
     im.paste(page(SIGNS), (450, 500))

@@ -118,9 +118,9 @@ def reminder_tick(now_utc: datetime | None = None) -> int:
 
 
 def classroom_tick() -> None:
-    """What teachers scheduled: start, remind, end, and marking that waited for the AI."""
-    from app.services import ai_tasks, class_work
-    for job in (class_work.tick, ai_tasks.tick):
+    """What teachers scheduled: start, remind, end, and marking and papers that waited for the AI."""
+    from app.services import ai_tasks, class_work, papers
+    for job in (class_work.tick, ai_tasks.tick, papers.tick):
         try:
             job()
         except Exception:  # noqa: BLE001

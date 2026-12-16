@@ -145,6 +145,7 @@ class Paper {
   final String explainLang; // a key of kExplainNames
   final String id, status, kind, title, subjectSlug, subjectName, lectureTitle, at; // reading review confirmed failed
   final String? error, verified;
+  final bool waiting; // the AI's daily limit is used up: it is read later, by itself
   final int pages;
   final double? marks, maxMarks, readTotal, readMaxTotal;
   final List<PaperItem> items;
@@ -162,6 +163,7 @@ class Paper {
       this.at = '',
       this.error,
       this.verified,
+      this.waiting = false,
       this.pages = 1,
       this.marks,
       this.maxMarks,
@@ -180,6 +182,7 @@ class Paper {
         subjectName: _s(j['subject_name']),
         lectureTitle: _s(j['lecture_title']),
         at: _s(j['at']),
+        waiting: j['waiting'] == true,
         error: j['error'] as String?,
         verified: j['verified'] as String?,
         pages: _i(j['pages']),

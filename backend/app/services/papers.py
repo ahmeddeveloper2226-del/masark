@@ -8,6 +8,7 @@ Marked papers (exam or homework) the student photographs.
 Nothing reaches the record before a person has checked it.
 
   users/{uid}/papers/{id}     status: reading | review | confirmed | failed
+  paper_queue/{id}            {uid, at}: papers that wait because the AI plan's limit is used up (`tick` goes on with them)
   users/{uid}/paper_notes/{id}-{question}-{lang}   the detailed explanation of one lost question
   UPLOAD_DIR/papers/{id}-{n}.jpg   the photos: only served to the student and their linked teachers
 """
@@ -32,6 +33,7 @@ log = structlog.get_logger()
 
 KINDS = ("exam", "homework")
 MAX_ITEMS = 60
+MAX_WAITING = timedelta(hours=30)  # the limit is per day
 MAX_PHOTO_BYTES = 12 * 1024 * 1024
 
 # One page at a time: the free plan has a per-minute limit, and a queue is fair to everyone.
@@ -111,8 +113,15 @@ def _read(uid: str, pid: str) -> None:
         if not paper:
             return
         rows, got, mx = [], None, None
+        done = dict(paper.get("done_pages") or {})  # read before the limit was reached: not paid for twice
         for n in range(int(paper["pages"])):
-            part, total = vision.read_page(photo(pid, n).read_bytes())
+            if str(n) not in done:
+                part, total = vision.read_page(photo(pid, n).read_bytes())
+                done[str(n)] = {"rows": part, "total": list(total) if total else None}
+                if not store.get(_p(uid, pid)):
+                    return  # deleted while it was being read
+                store.set(_p(uid, pid), {"done_pages": done}, merge=True)
+            part, total = done[str(n)]["rows"], done[str(n)]["total"]
             rows += [{**r, "page": n} for r in part]
             if total:
                 got, mx = total[0] if total[0] is not None else got, total[1] if total[1] is not None else mx
@@ -129,11 +138,18 @@ def _read(uid: str, pid: str) -> None:
             "marks": r["marks"], "max_marks": r["max_marks"], "read_marks": r["marks"], "read_max": r["max_marks"],
             "note": r["note"], **found[i],
         } for i, r in enumerate(rows)]
-        _prepare_explanations(uid, pid, paper, items)
-        store.set(_p(uid, pid), {"status": "review", "items": items, "read_total": got, "read_max_total": mx,
-                                 "error": None, "updated_at": now_utc()}, merge=True)
+        if not store.get(_p(uid, pid)):
+            return
+        store.set(_p(uid, pid), {"status": "review", "items": items, "read_total": got, "read_max_total": mx, "done_pages": None,
+                                 "waiting": False, "error": None, "updated_at": now_utc()}, merge=True)
+        store.delete(f"paper_queue/{pid}")
         _tell(uid)
+        _prepare_explanations(uid, pid, paper, items)  # takes minutes: the student already sees the marks
+        if not store.get(_p(uid, pid)):
+            _drop_notes(uid, pid)
     except AIServiceError as exc:
+        if getattr(exc, "kind", "") == "limit" and _wait(uid, pid):
+            return
         _fail(uid, pid, "busy" if getattr(exc, "kind", "") in ("limit", "transient") else "unavailable")
     except Exception:  # noqa: BLE001
         log.error("papers.read_failed", exc_info=True)
@@ -142,11 +158,42 @@ def _read(uid: str, pid: str) -> None:
         _working.discard(pid)
 
 
+def _wait(uid: str, pid: str) -> bool:
+    """The AI plan's limit is used up: the paper keeps its place and is read when there is room. False = it waited too long."""
+    paper = store.get(_p(uid, pid))
+    if not paper:
+        return True
+    place = store.get(f"paper_queue/{pid}")
+    if place and place["at"] < now_utc() - MAX_WAITING:
+        return False
+    if not place:
+        store.set(f"paper_queue/{pid}", {"uid": uid, "at": now_utc()})
+    store.set(_p(uid, pid), {"waiting": True, "updated_at": now_utc()}, merge=True)
+    return True
+
+
+def tick() -> None:
+    """Every few minutes: the paper that has waited longest is tried again, and the next one once that worked."""
+    if _working:
+        return
+    for place in store.list("paper_queue", order_by="at", limit=5):
+        uid, pid = place["uid"], place["id"]
+        paper = store.get(_p(uid, pid))
+        if not paper or paper["status"] != "reading":
+            store.delete(f"paper_queue/{pid}")
+            continue
+        _working.add(pid)
+        _read(uid, pid)
+        if store.get(f"paper_queue/{pid}"):
+            return  # still no room
+
+
 def _fail(uid: str, pid: str, why: str) -> None:
+    store.delete(f"paper_queue/{pid}")
     paper = store.get(_p(uid, pid))
     if paper:
         _give_back(uid, paper)
-        store.set(_p(uid, pid), {"status": "failed", "error": why, "updated_at": now_utc()}, merge=True)
+        store.set(_p(uid, pid), {"status": "failed", "error": why, "waiting": False, "updated_at": now_utc()}, merge=True)
 
 
 def _tell(uid: str) -> None:
@@ -309,7 +356,7 @@ def get(uid: str, pid: str) -> dict:
     if not paper:
         raise NotFoundError("Paper not found")
     # the server restarted while it was reading: say so instead of waiting forever
-    if paper["status"] == "reading" and pid not in _working and paper["updated_at"] < now_utc() - timedelta(minutes=1):
+    if paper["status"] == "reading" and not paper.get("waiting") and pid not in _working and paper["updated_at"] < now_utc() - timedelta(minutes=1):
         _fail(uid, pid, "unavailable")
         paper = store.get(_p(uid, pid))
     return paper
@@ -322,7 +369,7 @@ def listing(uid: str, lang: str) -> list[dict]:
 
 def view(uid: str, paper: dict, lang: str, *, items: bool = True) -> dict:
     out = {k: paper.get(k) for k in ("id", "status", "kind", "title", "subject_slug", "enrollment_id", "lecture_id",
-                                     "at", "pages", "error", "read_total", "read_max_total", "verified")}
+                                     "at", "pages", "error", "waiting", "read_total", "read_max_total", "verified")}
     out["subject_name"] = academic._subject_label(paper.get("subject_slug") or "", paper.get("subject_name"), lang)
     out["lecture_title"] = academic._lecture_title(paper, lang)
     its = paper.get("items") or []
@@ -440,6 +487,7 @@ def delete(uid: str, pid: str) -> None:
     for n in range(int(paper.get("pages") or 0)):
         photo(pid, n).unlink(missing_ok=True)
     _give_back(uid, paper)
+    store.delete(f"paper_queue/{pid}")
     store.delete(_p(uid, pid))
     _drop_notes(uid, pid)
     if paper.get("verified") != "teacher":
@@ -450,5 +498,6 @@ def delete(uid: str, pid: str) -> None:
 
 def erase(uid: str) -> None:
     for paper in store.list(_p(uid)):
+        store.delete(f"paper_queue/{paper['id']}")
         for n in range(int(paper.get("pages") or 0)):
             photo(paper["id"], n).unlink(missing_ok=True)

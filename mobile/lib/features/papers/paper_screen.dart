@@ -67,7 +67,7 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
       _dirty = false;
     });
     if (p.status == 'reading') {
-      _poll = Timer(const Duration(seconds: 3), _load);
+      _poll = Timer(Duration(seconds: p.waiting ? 30 : 3), _load);
     } else if (wasReading) {
       ref.invalidate(papersProvider);
     }
@@ -231,11 +231,14 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
   List<Widget> _reading(S s, MasarkColors c) => [
         GlassCard(
           child: Column(children: [
-            SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: c.accent)),
+            if (_p.waiting)
+              Icon(Icons.schedule_rounded, size: 38, color: c.accentStrong)
+            else
+              SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: c.accent)),
             const SizedBox(height: Sp.s4),
-            Text(s('pap.reading'), style: T.h3(context), textAlign: TextAlign.center),
+            Text(s(_p.waiting ? 'pap.waiting' : 'pap.reading'), style: T.h3(context), textAlign: TextAlign.center),
             const SizedBox(height: Sp.s2),
-            Text(s('pap.reading_text'), style: T.muted(context), textAlign: TextAlign.center),
+            Text(s(_p.waiting ? 'pap.waiting_text' : 'pap.reading_text'), style: T.muted(context), textAlign: TextAlign.center),
           ]),
         ),
       ];

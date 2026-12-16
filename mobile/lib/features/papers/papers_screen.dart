@@ -114,7 +114,7 @@ class PaperStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.c;
     final (key, fg, bg) = switch (paper.status) {
-      'reading' => ('pap.st_reading', c.accentStrong, c.recessed),
+      'reading' => (paper.waiting ? 'pap.st_waiting' : 'pap.st_reading', c.accentStrong, c.recessed),
       'review' => ('pap.st_review', const Color(0xFFB45309), const Color(0x22F59E0B)),
       'failed' => ('pap.st_failed', c.bad, c.badBg),
       _ => (paper.verified == 'teacher' ? 'pap.st_teacher' : 'pap.st_confirmed', c.good, c.goodBg),

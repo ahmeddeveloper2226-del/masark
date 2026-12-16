@@ -18,6 +18,7 @@ REDNESS = 4        # how much redder than the paper around it ink has to be (pal
 PRINT = 0.1         # the edge of dark print is up to this red for how dark it is
 PEN = 0.16         # red / dark: red pens measure 0.2 and more, print and stickers 0.14 and less
 BESIDE = 0.35       # this much of a sign may touch darker print
+BROWN = 0.5         # blue lost / red gained: a red pen 0.05-0.35, skin, wood and yellow in a picture 0.7 and more
 MAX_SIGNS = 60
 Box = tuple[int, int, int, int]
 
@@ -133,7 +134,7 @@ def shape(points: list[tuple[int, int]], box: Box) -> str | None:
     a, b = min(points, key=lambda p: p[0] / w + p[1] / h), max(points, key=lambda p: p[0] / w + p[1] / h)
     c, d = min(points, key=lambda p: p[0] / w - p[1] / h), max(points, key=lambda p: p[0] / w - p[1] / h)
     if min(w, h) >= 18 and 0.45 < w / h < 2.2 and min(hypot(b[0] - a[0], b[1] - a[1]), hypot(d[0] - c[0], d[1] - c[1])) > 0.5 * hypot(w, h) and _meet(a, b, c, d) \
-            and _along(points, [(a, b), (c, d)], max(2.0, 0.13 * min(w, h))):
+            and _along(points, [(a, b), (c, d)], max(2.0, 0.17 * min(w, h))):
         return "cross"
 
     low = [p for p in points if p[1] >= y1 - 0.08 * h]
@@ -162,6 +163,7 @@ def find(img: Image.Image) -> list[tuple[str, Box]]:
     # print is much darker than it is red: leaving it out pixel by pixel parts a sign from the text it touches
     own = ImageChops.subtract(redder, dark.point(lambda v: int(v * PRINT)))
     ink = own.point(lambda v: 255 if v >= REDNESS - 1 else 0)
+    less_blue = ImageChops.subtract(paper[1], blue).tobytes()
     darker, red_by, own_by, ink_by = dark.tobytes(), redder.tobytes(), own.tobytes(), ink.tobytes()
 
     side = max(w, h)
@@ -194,15 +196,11 @@ def find(img: Image.Image) -> list[tuple[str, Box]]:
             kind = shape([(p % w, p // w) for p in stroke], b)
             # the reddish edge of a printed letter runs along dark print; a pen stands on paper and crosses it at most
             if kind and sum(any(0 <= q < w * h and not own_by[q] and darker[q] > 1.25 * strong for q in
-                                (p - 2, p + 2, p - 2 * w, p + 2 * w)) for p in stroke) < BESIDE * len(stroke):
+                                (p - 2, p + 2, p - 2 * w, p + 2 * w)) for p in stroke) < BESIDE * len(stroke) \
+                    and sum(less_blue[p] for p in stroke) < BROWN * sum(red_by[p] for p in stroke) \
+                    and _alone(stroke, darker, 0.55 * strong, w, h):
                 kinds.add(kind)
                 first = b
-        if first and kinds:                                 # a piece of a sticker or a picture: dark all around it
-            a, t = int((first[2] - first[0]) * 0.5), int((first[3] - first[1]) * 0.5)
-            around = [darker[y * w + x] for y in range(max(0, first[1] - t), min(h, first[3] + t), 2)
-                      for x in range(max(0, first[0] - a), min(w, first[2] + a), 2)]
-            if sum(v > 1.1 * strong for v in around) > 0.22 * len(around):
-                kinds.clear()
         if first:
             marks[first] = kinds.pop() if len(kinds) == 1 else None
 
@@ -213,6 +211,13 @@ def find(img: Image.Image) -> list[tuple[str, Box]]:
         return []  # a page printed in red: nothing can be told apart
     k = img.width / w
     return [(kind, (int(b[0] * k), int(b[1] * k), int((b[2] + 1) * k), int((b[3] + 1) * k))) for kind, b in out]
+
+
+def _alone(stroke: list[int], darker: bytes, bar: float, w: int, h: int) -> bool:
+    """Paper all around it? A piece of a picture or of a frame goes on in some direction."""
+    own = set(stroke)
+    around = {q for p in stroke for j in (-4, 0, 4) for i in (-4, 0, 4) if 0 <= (q := p + i + j * w) < w * h} - own
+    return sum(darker[q] > bar for q in around) < 0.3 * len(around)
 
 
 def _over(a: Box, b: Box) -> bool:

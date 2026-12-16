@@ -348,12 +348,59 @@ def test_only_a_linked_teacher_sees_and_confirms_papers(help_, reads):
 def test_a_failed_reading_says_why_and_can_be_retried(help_, monkeypatch):
     eid = add_physics(help_)
     def busy(*a):
-        e = AIServiceError("x"); e.kind = "limit"; raise e  # noqa: E702
+        e = AIServiceError("x"); e.kind = "transient"; raise e  # noqa: E702
     monkeypatch.setattr(vision, "_ask", busy)
     p = send(help_, eid).json()
     assert p["status"] == "failed" and p["error"] == "busy"
     monkeypatch.setattr(vision, "_ask", lambda *a: ("UNREADABLE", True))
     assert help_.post(f"/api/v1/papers/{p['id']}/retry").json()["error"] == "unreadable"
+
+
+def test_a_paper_waits_for_the_ai_limit_and_is_read_by_itself(help_, monkeypatch):
+    from app.services.docstore import now_utc
+    eid = add_physics(help_)
+    room, asked = [1], []
+
+    def ask(*a):
+        if not room[0]:
+            e = AIServiceError("x"); e.kind = "limit"; raise e  # noqa: E702
+        room[0] -= 1
+        asked.append(1)
+        return f"{len(asked)} | q{len(asked)} | a | TICK | ? | ? | -", True
+    monkeypatch.setattr(vision, "_ask", ask)
+    two = [("photos", (f"{i}.jpg", jpg(), "image/jpeg")) for i in range(2)]
+    p = help_.post("/api/v1/papers", files=two, data={"enrollment_id": eid}).json()
+    url = f"/api/v1/students/me/papers/{p['id']}"
+    assert p["status"] == "reading" and p["waiting"]                    # one page was read, then the limit came
+    store.set(f"users/u1/papers/{p['id']}", {"updated_at": now_utc() - timedelta(hours=2)}, merge=True)
+    papers.tick()
+    assert help_.get(url).json()["waiting"]                             # still no room, and not given up
+    room[0] = 1
+    papers.tick()
+    done = help_.get(url).json()
+    assert done["status"] == "review" and not done["waiting"] and len(asked) == 2  # the first page was not read again
+    assert [(i["page"], i["marks"]) for i in done["items"]] == [(0, 1), (1, 1)] and store.list("paper_queue") == []
+
+    p = help_.post("/api/v1/papers", files=two, data={"enrollment_id": eid}).json()
+    store.set(f"paper_queue/{p['id']}", {"at": now_utc() - timedelta(hours=40)}, merge=True)
+    papers.tick()
+    assert help_.get(f"/api/v1/students/me/papers/{p['id']}").json()["error"] == "busy" and store.list("paper_queue") == []
+    p = help_.post("/api/v1/papers", files=two, data={"enrollment_id": eid}).json()
+    help_.delete(f"/api/v1/papers/{p['id']}")
+    papers.tick()
+    assert store.list("paper_queue") == [] and len(store.list("users/u1/papers")) == 2
+
+
+def test_marks_are_shown_before_the_explanations_and_a_deleted_paper_stays_deleted(help_, reads, monkeypatch):
+    eid, seen = add_physics(help_), []
+
+    def slow(uid, pid, paper, items):
+        seen.append(store.get(f"users/{uid}/papers/{pid}")["status"])
+        papers.delete(uid, pid)                                         # the student does not want it after all
+    monkeypatch.setattr(papers, "_prepare_explanations", slow)
+    monkeypatch.setattr(papers, "get", lambda uid, pid, real=papers.get: store.get(f"users/{uid}/papers/{pid}") or {"id": pid, "status": "gone"})
+    send(help_, eid)
+    assert seen == ["review"] and store.list("users/u1/papers") == []
 
 
 def test_paper_limits(help_, reads, monkeypatch):
