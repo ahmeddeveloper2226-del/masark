@@ -51,3 +51,17 @@ def _checked(monkeypatch):
     """What the fakes of the AI write counts as checked; the checker has tests of its own."""
     from app.services import checker
     monkeypatch.setattr(checker, "check", lambda questions, *, lesson="", **kw: (questions, lesson))
+
+
+@pytest.fixture(autouse=True)
+def _lessons_at_once(monkeypatch):
+    """What is written in the background is there when the request comes back."""
+    from app.services import lesson_library
+
+    def now(fn, *args):
+        try:
+            fn(*args)
+        except Exception:  # noqa: BLE001 - like the real one: logged, never raised
+            pass
+    monkeypatch.setattr(lesson_library, "later", now)
+    monkeypatch.setattr(lesson_library, "teaches", lambda slug: True)

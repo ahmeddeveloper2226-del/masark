@@ -111,8 +111,25 @@ class _Fake extends StudyHelpActions {
       questions: _qs(n, show: kind == 'training' || n == 2));
   String _kind = 'training';
 
+  /// A live session: the first look finds one part, the second everything.
+  final List<int> again = [];
+  static const _parts = [
+    LessonPart(title: 'ليه محتاج الـ integration؟', text: 'بص على عداد العربية. بيقولك ماشي بسرعة قد إيه، بس مش مشيت قد إيه.'),
+    LessonPart(title: 'إزاي نجمع الحتت الصغيرة؟', text: 'كل ثانية ليها حتة.\n`1 + 2 + 3 = 6 m`\nأول ثانية 1، والتانية 2، والتالتة 3.', ask: 'لو زودنا ثانية بـ 4 m؟', answer: 'تبقى `10 m` عشان زودنا 4.'),
+  ];
+  TrainingSession _live(int n) => TrainingSession(
+      id: 's', kind: 'training', status: 'open', topicId: 't', topicName: _topic.name, total: 2, parts: _parts.sublist(0, n),
+      lessonState: n == 2 ? 'ready' : 'writing', questionsState: n == 2 ? 'ready' : 'writing', questions: n == 2 ? _qs(0, show: true) : const []);
   @override
-  Future<TrainingSession> startTraining(String topicId, String kind) async => _session(_kind = kind, 0);
+  Future<TrainingSession> session(String id) async => _live(2);
+  @override
+  Future<String> simpler(String id, int part) async {
+    again.add(part);
+    return 'تخيل إنك بتعد خطواتك. خطوة، واتنين، وتلاتة.';
+  }
+
+  @override
+  Future<TrainingSession> startTraining(String topicId, String kind) async => _liveSession ? _live(1) : _session(_kind = kind, 0);
   @override
   Future<TrainingSession> answer(String id, int index, String text, bool spoken) async {
     answers.add(text);
@@ -123,6 +140,7 @@ class _Fake extends StudyHelpActions {
 // 2 x 3 pixels: enough to be a photo
 final _photo = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAFUlEQVR4nGM8cekOAwMDEwMDA4ICAC8CAnxuQnsAAAAAAElFTkSuQmCC');
 late _Fake _fake;
+bool _liveSession = false;
 final _shot = GlobalKey();
 
 Future<void> _show(WidgetTester tester, String lang, Widget home) async {
@@ -384,6 +402,26 @@ void main() {
       await _tap(tester, find.text(s('rev.see_result')));
       expect(find.text(s('tr.done')), findsOneWidget);
       await _save(tester, 'session_done_$lang');
+    });
+
+    testWidgets('a lesson is read part by part while it is written ($lang)', (tester) async {
+      _liveSession = true;
+      addTearDown(() => _liveSession = false);
+      await _show(tester, lang, const SessionScreen(topicId: 't', topicName: 'Forces', kind: 'training'));
+      await _tap(tester, find.text(s('les.got_it')));
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text(s('les.try')), findsOneWidget);
+      await _tap(tester, find.text(s('les.show_answer')));
+      await _tap(tester, find.text(s('les.simpler')));
+      expect(_fake.again, [1]);
+      expect(find.text(s('les.another_way')), findsOneWidget);
+      expect(find.text(s('les.simpler')), findsNothing);
+      await _save(tester, 'lesson_$lang');
+      await _tap(tester, find.text(s('les.to_questions')));
+      expect(find.text(s('rev.question', {'i': '1', 'n': '2'})), findsOneWidget);
+      await _tap(tester, find.text(s('les.read_again')));
+      expect(find.text(s('les.skip')), findsOneWidget);
     });
 
     testWidgets('a re-check shows nothing before the end ($lang)', (tester) async {

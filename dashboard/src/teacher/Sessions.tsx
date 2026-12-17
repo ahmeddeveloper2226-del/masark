@@ -4,7 +4,7 @@ import MathText from "../MathText";
 import { ErrorBox, Loading, Meter } from "../ui";
 import type { ClassData, SessionType, Target } from "./api";
 import { go } from "./Home";
-import { Act, Empty, pct, targetReady, toIso, Topics, useLoad, when, Who, type Ctx } from "./parts";
+import { Act, Empty, pct, targetReady, toIso, Topics, useLoad, when, Who, why, type Ctx } from "./parts";
 
 /** #/c/<class>/sessions · …/sessions/new:<topic> · …/sessions/<id> */
 export function Sessions({ ctx, cls, extra }: { ctx: Ctx; cls: ClassData; extra?: string }) {
@@ -34,23 +34,41 @@ function NewSession({ ctx, cls, topic, target: first, close }: { ctx: Ctx; cls: 
   const [type, setType] = useState<SessionType>("explain");
   const [objective, setObjective] = useState("");
   const [target, setTarget] = useState<Target>(first ?? { type: "class" });
+  const [page, setPage] = useState("");
+  const [reading, setReading] = useState(false);
+  const [pageNote, setPageNote] = useState<string | null>(null);
   const [starts, setStarts] = useState("");
   const [due, setDue] = useState("");
   return (
     <form className="panel" onSubmit={(e) => e.preventDefault()}>
       <h2>{t("new_session")}</h2>
       <Who ctx={ctx} cls={cls} value={target} onChange={setTarget} />
-      <Topics ctx={ctx} subject={cls.subject_slug} value={topics} onChange={setTopics} single />
+      <Topics ctx={ctx} cls={cls} value={topics} onChange={setTopics} single />
       <div className="choices three">{(["explain", "practice", "test"] as const).map((k) => (
         <label key={k} className="choice"><input type="radio" name="type" checked={type === k} onChange={() => setType(k)} /><span><b>{t(`ty_${k}`)}</b><small>{t(`ty_${k}_n`)}</small></span></label>
       ))}</div>
       <label>{t("objective")}<input maxLength={300} placeholder={t("objective_ph")} value={objective} onChange={(e) => setObjective(e.target.value)} /></label>
+      <fieldset>
+        <legend>{t("book_page")}</legend>
+        <p className="muted small">{t("book_page_note")}</p>
+        <input type="file" accept="image/*" aria-label={t("book_page")} disabled={reading} onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (!file) return;
+          setReading(true);
+          setPageNote(null);
+          try { setPage(await api.bookPage(cls.id, file)); } catch (x) { setPageNote(why(x, t)); } finally { setReading(false); }
+        }} />
+        {reading && <p className="note" role="status"><span className="spin" aria-hidden />{t("reading_page")}</p>}
+        {pageNote && <p className="note bad" role="status">{pageNote}</p>}
+        {page && <label>{t("page_notes")}<textarea dir="auto" rows={8} maxLength={2500} value={page} onChange={(e) => setPage(e.target.value)} /></label>}
+      </fieldset>
       <div className="fields">
         <label>{t("starts_at")}<input type="datetime-local" value={starts} onChange={(e) => setStarts(e.target.value)} /></label>
         <label>{t("due_at")}<input type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} /></label>
       </div>
       <div className="row wrap">
-        <Act t={t} disabled={!topics.length || !targetReady(target)} run={async () => { await api.newSession(cls.id, { topic_id: topics[0], type, objective, target, starts_at: toIso(starts), due_at: toIso(due) }); close(); }}>{t("set_up")}</Act>
+        <Act t={t} disabled={reading || !topics.length || !targetReady(target)} run={async () => { await api.newSession(cls.id, { topic_id: topics[0], type, objective, page, target, starts_at: toIso(starts), due_at: toIso(due) }); close(); }}>{t("set_up")}</Act>
         <button type="button" className="link" onClick={close}>{t("cancel")}</button>
       </div>
     </form>

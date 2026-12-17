@@ -274,3 +274,6 @@ form + section, form + .no-print { margin-block-start: 2rem; }
   .cols { grid-template-columns: 1fr; }
   .list > li, section { break-inside: avoid; }
 }
+.own-topic { display: grid; gap: .4rem; justify-items: start; margin-block: .6rem; }
+.own-topic p, .topics .note p { margin: 0; }
+.own-topic .btn { white-space: normal; text-align: start; }

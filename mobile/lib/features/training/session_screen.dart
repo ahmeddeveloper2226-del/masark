@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +21,7 @@ import '../../widgets/math_text.dart';
 import '../../widgets/voice_button.dart';
 import '../academic/academic_screen.dart' show StatusPill;
 import '../review/review_screen.dart' show ScoreRing, VerdictCard;
+import 'lesson_view.dart';
 
 /// A training session (lesson, then questions corrected one by one) or a re-check (new questions, no
 /// help, the result at the end). An unfinished session carries on where it stopped.
@@ -34,7 +37,9 @@ class SessionScreen extends ConsumerStatefulWidget {
 class _SessionScreenState extends ConsumerState<SessionScreen> {
   TrainingSession? _x;
   int _i = 0; // the question on screen
-  bool _busy = false, _hint = false, _spoken = false, _lesson = true, _result = false;
+  bool _busy = false, _hint = false, _spoken = false, _lesson = true, _result = false, _reading = false;
+  Timer? _poll;
+  int _missed = 0; // looks for news that failed, one after another
   String? _error;
   final _answer = TextEditingController();
 
@@ -46,8 +51,25 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
 
   @override
   void dispose() {
+    _poll?.cancel();
     _answer.dispose();
     super.dispose();
+  }
+
+  /// A lesson and its questions are written while the student already reads: look every few seconds how far they are.
+  void _watch() {
+    _poll?.cancel();
+    if (_x?.writing != true) return;
+    _poll = Timer(const Duration(seconds: 4), () async {
+      try {
+        final x = await ref.read(studyHelpProvider).session(_x!.id);
+        _missed = 0;
+        if (mounted) setState(() => _x = x);
+      } catch (_) {
+        if (++_missed > 8 && mounted) return setState(() => _error = 'common.offline');
+      }
+      if (mounted) _watch();
+    });
   }
 
   Future<void> _start() async {
@@ -65,7 +87,10 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
           _i = x.answered;
           _lesson = x.answered == 0;
           _result = x.done;
+          _reading = !x.done && x.answered == 0 && (x.parts.isNotEmpty || x.lessonWriting);
+          _missed = 0;
         });
+        _watch();
       }
     } catch (e) {
       if (mounted) setState(() => _error = chatErrorKey(e));
@@ -143,20 +168,38 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                     ? _preparing(s, c)
                     : _result
                         ? _done(x, s, c)
-                        : _question(x, s, c),
+                        : _reading && x.parts.isNotEmpty
+                            ? LessonView(
+                                session: x,
+                                onDone: () => setState(() => _reading = _lesson = false),
+                                onSimpler: (i, text) => setState(() => _x = _x!.withSimpler(i, text)))
+                            : _reading && x.lessonWriting
+                                ? _preparing(s, c, 'les.preparing')
+                                : _i < x.questions.length
+                                    ? _question(x, s, c)
+                                    : x.questionsState == 'writing'
+                                        ? _preparing(s, c, 'les.questions_coming')
+                                        : ListView(padding: const EdgeInsets.all(Sp.s4), children: [
+                                            StateCard(
+                                                icon: Icons.refresh_rounded,
+                                                title: s('tr.not_ready'),
+                                                text: s('les.failed'),
+                                                actionLabel: s('common.retry'),
+                                                onAction: _start),
+                                          ]),
           ),
         ]),
       ),
     );
   }
 
-  Widget _preparing(S s, MasarkColors c) => Center(
+  Widget _preparing(S s, MasarkColors c, [String? what]) => Center(
         child: Padding(
           padding: const EdgeInsets.all(Sp.s5),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             SizedBox(width: 30, height: 30, child: CircularProgressIndicator(strokeWidth: 2.6, color: c.accent)),
             const SizedBox(height: Sp.s4),
-            Text(s(widget.kind == 'mock' ? 'ex.preparing' : 'tr.preparing'), style: T.muted(context), textAlign: TextAlign.center),
+            Text(s(what ?? (widget.kind == 'mock' ? 'ex.preparing' : 'tr.preparing')), style: T.muted(context), textAlign: TextAlign.center),
           ]),
         ),
       );
@@ -178,7 +221,11 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
           ),
       ]),
       const SizedBox(height: Sp.s4),
-      if (x.lesson.isNotEmpty) ...[
+      if (x.parts.isNotEmpty) ...[
+        OutlinedButton.icon(
+            onPressed: () => setState(() => _reading = true), icon: const Icon(Icons.menu_book_rounded, size: 20), label: Text(s('les.read_again'))),
+        const SizedBox(height: Sp.s4),
+      ] else if (x.lesson.isNotEmpty) ...[
         GlassCard(
           padding: const EdgeInsets.all(Sp.s4),
           onTap: () => setState(() => _lesson = !_lesson),

@@ -100,6 +100,9 @@ class Settings(BaseSettings):
     # Default for users who have not chosen a timezone/reminder time yet.
     APP_TIMEZONE: str = "Africa/Cairo"
     UPLOAD_DIR: str = "./uploads"  # community photos / PDFs (a Docker volume in production)
+    # Subjects (slugs, comma separated, or "all") whose sessions teach a lesson from zero, part by part (services/lesson.py).
+    # A subject is added after real lessons of it were read and found right.
+    LESSONS_FROM_ZERO: str = ""
     ERROR_REPORTS: bool = True
     BACKUP_DIR: str = "/app/backups"           # daily copies of the uploads (jobs/backup.py); no such folder = no copies
     SCHEDULER_ENABLED: bool = True  # in-process reminder job (turn off if Cloud Scheduler drives it)

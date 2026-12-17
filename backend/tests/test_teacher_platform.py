@@ -386,7 +386,7 @@ def test_a_teachers_session_follows_the_student_and_reports_back(school, monkeyp
     as_user(school, "u1")
     assert ok(school.get(f"{P}/classes"))["sessions"][0]["status"] == "none"
     x = ok(school.post(f"{P}/ai-sessions/{t}/start"))
-    assert "use R = V/I both ways" in prompts[0] and x["total"] == 4 and [q["question"] for q in x["questions"]] == ["L1-1"]
+    assert any("use R = V/I both ways" in p for p in prompts) and x["total"] == 4 and [q["question"] for q in x["questions"]] == ["L1-1"]
     assert "L1-2" not in json.dumps(x) and x["questions"][0]["model_answer"] is None
     assert ok(school.post(f"{P}/ai-sessions/{t}/start"))["id"] == x["id"]                             # carries on
     for i in range(4):

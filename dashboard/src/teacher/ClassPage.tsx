@@ -202,7 +202,7 @@ function Settings({ ctx, cls, reload }: { ctx: Ctx; cls: ClassData; reload: () =
         <label>{t("lesson")}<input maxLength={120} value={f.title} onChange={(e) => set({ ...f, title: e.target.value })} /></label>
         {f.type === "online" && <label>{t("link")}<input dir="ltr" type="url" placeholder="https://" value={f.url} onChange={(e) => set({ ...f, url: e.target.value })} /></label>}
       </div>
-      <Topics ctx={ctx} subject={cls.subject_slug} value={f.topic_ids} onChange={(topic_ids) => set({ ...f, topic_ids: topic_ids.slice(0, 5) })} />
+      <Topics ctx={ctx} cls={cls} value={f.topic_ids} onChange={(topic_ids) => set({ ...f, topic_ids: topic_ids.slice(0, 5) })} />
       <div className="row wrap">
         <Act t={t} disabled={!f.lecture_date || (!!f.url && !/^https?:\/\//.test(f.url))} run={async () => {
           await api.saveLecture(cls.id, { ...f, title: f.title.trim() || null, url: f.url.trim() || null }, open === "new" ? undefined : open!);

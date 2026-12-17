@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ApiError } from "../api";
 import type { Key, Lang, T } from "../i18n";
-import type { ClassData, Target, TeacherApi, TopicUnit } from "./api";
+import type { ClassData, FoundTopic, Target, TeacherApi, TopicUnit } from "./api";
 
 export interface Ctx { api: TeacherApi; t: T; lang: Lang }
 
@@ -26,7 +26,8 @@ export function why(error: unknown, t: T): string {
   if (x?.status === 429) return t("err_many");
   if (x?.status === 503 || x?.status === 502) return t("err_busy");
   const known: [string, Key][] = [["end date", "err_exam_end"], ["after the start", "err_ends"], ["already passed", "err_ends"], ["needs its answer", "err_unfinished"], ["question is empty", "err_unfinished"],
-    ["two choices", "err_unfinished"], ["at least one question", "no_questions"], ["Choose a topic", "err_topic"], ["respectful", "bad_words"]];
+    ["two choices", "err_unfinished"], ["at least one question", "no_questions"], ["Choose a topic", "err_topic"], ["respectful", "bad_words"],
+    ["page limit", "err_page_limit"], ["page unreadable", "err_page"], ["too big", "err_photo_big"]];
   return t(known.find(([part]) => x?.message?.includes(part))?.[1] ?? "err_any");
 }
 
@@ -79,20 +80,54 @@ export function Days({ value, onChange, label, lang }: { value: number[]; onChan
   );
 }
 
-/** Choose topics of the subject: search, units, chosen ones first. */
-export function Topics({ ctx, subject, value, onChange, single }: { ctx: Ctx; subject: string; value: string[]; onChange: (v: string[]) => void; single?: boolean }) {
-  const units = useTopics(ctx.api, subject);
+/** Choose topics of the subject: search, units, chosen ones first. What is not on the list is typed, and the AI finds out what is meant. */
+export function Topics({ ctx, cls, value, onChange, single }: { ctx: Ctx; cls: { id: string; subject_slug: string }; value: string[]; onChange: (v: string[]) => void; single?: boolean }) {
+  const { t, api } = ctx;
+  const units = useTopics(api, cls.subject_slug);
   const [find, setFind] = useState("");
+  const [own, setOwn] = useState<(FoundTopic & { text: string }) | null>(null);
+  const [named, setNamed] = useState<Record<string, string>>({}); // topics found just now
+  const words = find.trim();
   const all = units.flatMap((u) => u.topics);
-  const shown = units.map((u) => ({ ...u, topics: u.topics.filter((x) => !find.trim() || x.name.toLowerCase().includes(find.trim().toLowerCase())) })).filter((u) => u.topics.length);
+  const shown = units.map((u) => ({ ...u, topics: u.topics.filter((x) => !words || x.name.toLowerCase().includes(words.toLowerCase())) })).filter((u) => u.topics.length);
   const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : single ? [id] : [...value, id]);
+  const look = (text: string, asItIs: boolean) => async () => {
+    setOwn(null);
+    const found = await api.findTopic(cls.id, text, asItIs);
+    setOwn({ ...found, text });
+    if (!found.topic) return;
+    const { id, name } = found.topic;
+    if (found.found === "new") cache.clear(); // the list has one more now
+    setNamed((old) => ({ ...old, [id]: name }));
+    if (!value.includes(id)) onChange(single ? [id] : [...value, id]);
+    setFind("");
+  };
   return (
     <fieldset className="topics">
-      <legend>{ctx.t("topics")}</legend>
+      <legend>{t("topics")}</legend>
       {value.length > 0 && (
-        <div className="chips">{value.map((id) => <button key={id} type="button" className="chip" aria-pressed onClick={() => toggle(id)}>{all.find((x) => x.id === id)?.name ?? id} ✕</button>)}</div>
+        <div className="chips">{value.map((id) => <button key={id} type="button" className="chip" aria-pressed onClick={() => { toggle(id); setOwn(null); }}>{all.find((x) => x.id === id)?.name ?? named[id] ?? id} ✕</button>)}</div>
       )}
-      <input type="search" aria-label={ctx.t("search_topic")} placeholder={ctx.t("search_topic")} value={find} onChange={(e) => setFind(e.target.value)} />
+      <input type="search" maxLength={200} aria-label={t("search_topic")} placeholder={t("search_topic")} value={find} onChange={(e) => { setFind(e.target.value); setOwn(null); }}
+        onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
+      {words.length > 1 && (
+        <div className="own-topic">
+          <p className="muted small">{t(shown.length ? "own_topic_more" : "own_topic_none")}</p>
+          <Act t={t} kind="btn ghost" run={look(words, false)}>{t("own_topic_use", { n: words })}</Act>
+        </div>
+      )}
+      {own && (
+        <div className="note" role="status">
+          {own.topic ? <>
+            <b>{t(own.found === "list" ? "own_topic_known" : "own_topic_new", { n: own.topic.name })}</b>
+            {own.about && <p className="small"><bdi>{own.about}</bdi></p>}
+            {own.found === "new" && <p className="muted small">{t("own_topic_wrong")}</p>}
+          </> : <>
+            <p>{t(own.found === "other" ? "own_topic_other" : "own_topic_unclear")}</p>
+            <Act t={t} kind="link" run={look(own.text, true)}>{t("own_topic_anyway", { n: own.text })}</Act>
+          </>}
+        </div>
+      )}
       <div className="topic-list">
         {shown.map((u) => (
           <div key={u.id}>

@@ -18,7 +18,8 @@ Phase 1, student intelligence.
   Training
     GET    /training                              what to work on: due re-checks, weak topics, sessions
     POST   /training                              {topic_id, kind: training | recheck}
-    GET    /training/{id}
+    GET    /training/{id}                         also while its lesson is being written (lesson_state, questions_state)
+    POST   /training/{id}/simpler                 {part}: the same part of the lesson in another, simpler way
     POST   /training/{id}/answer                  {index, answer, spoken}
 """
 from datetime import date
@@ -235,6 +236,7 @@ def delete_paper(paper_id: str, request: Request, user: CurrentUser = Depends(ge
 class StartBody(BaseModel):
     topic_id: str = Field(min_length=3, max_length=120)
     kind: Literal["training", "recheck"] = "training"
+    live: bool = False  # open at once and read the lesson while it is written (apps from 1.7)
 
 
 class AnswerBody(BaseModel):
@@ -256,13 +258,23 @@ def start_training(body: StartBody, request: Request, user: CurrentUser = Depend
     today, lang = _me(user.uid)
     if "/" in body.topic_id:
         raise MasarkError("Unknown topic.", status_code=422)
-    return training.start(user.uid, body.topic_id, body.kind, today, lang)
+    return training.start(user.uid, body.topic_id, body.kind, today, lang, live=body.live)
 
 
 @router.get("/training/{session_id}")
-@limiter.limit("60/minute")
+@limiter.limit("120/minute")
 def get_training(session_id: str, request: Request, user: CurrentUser = Depends(get_current_user)):
-    return training.view(training.load(user.uid, session_id), _me(user.uid)[1])
+    return training.view(training._with_lesson(user.uid, training.load(user.uid, session_id)), _me(user.uid)[1])
+
+
+class PartBody(BaseModel):
+    part: int = Field(ge=0, le=20)
+
+
+@router.post("/training/{session_id}/simpler")
+@limiter.limit("10/minute")
+def explain_simpler(session_id: str, body: PartBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    return training.simpler(user.uid, session_id, body.part)
 
 
 @router.post("/training/{session_id}/answer")

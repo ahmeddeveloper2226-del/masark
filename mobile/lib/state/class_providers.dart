@@ -90,7 +90,7 @@ class ClassActions {
   }
 
   Future<TrainingSession> startSession(String id) async {
-    final x = TrainingSession.fromJson(_map(await ref.read(apiProvider).post('/ai-sessions/$id/start')));
+    final x = TrainingSession.fromJson(_map(await ref.read(apiProvider).post('/ai-sessions/$id/start?live=true')));
     _reload();
     return x;
   }

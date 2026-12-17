@@ -158,10 +158,17 @@ class StudyHelpActions {
   }
 
   Future<TrainingSession> startTraining(String topicId, String kind) async {
-    final j = await ref.read(apiProvider).post('/training', body: {'topic_id': topicId, 'kind': kind});
+    final j = await ref.read(apiProvider).post('/training', body: {'topic_id': topicId, 'kind': kind, 'live': true});
     ref.invalidate(trainingProvider);
     return TrainingSession.fromJson(_map(j));
   }
+
+  /// How far a session is that is still being written.
+  Future<TrainingSession> session(String id) async => TrainingSession.fromJson(_map(await ref.read(apiProvider).get('/training/$id')));
+
+  /// The same part of the lesson once more, in another and simpler way.
+  Future<String> simpler(String id, int part) async =>
+      '${_map(await ref.read(apiProvider).post('/training/$id/simpler', body: {'part': part}))['text'] ?? ''}';
 
   Future<TrainingSession> answer(String id, int index, String text, bool spoken) async {
     final r = TrainingSession.fromJson(_map(await ref

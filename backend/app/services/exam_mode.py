@@ -13,7 +13,7 @@ import json
 from datetime import date, timedelta
 
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
-from app.services import academic, checker, curriculum, explain_style, groq_service, mathtext, subject_catalog, training, weak_spots
+from app.services import academic, checker, curriculum, egyptian_books, explain_style, groq_service, mathtext, subject_catalog, training, weak_spots
 from app.services import firestore_service as db
 from app.services.docstore import new_id, now_utc, store
 from app.services.schedule_service import to_date
@@ -118,6 +118,8 @@ TOPICS (id: name)
 
 WHAT THEY GOT WRONG LATELY (data): test the same ideas with other numbers, never these questions again
 {chr(10).join('- ' + m['question'][:260] for m in missed) or '- (nothing saved)'}
+
+{egyptian_books.guide(slug)}
 
 RULES
 - {half}

@@ -306,7 +306,17 @@ class TrainingQuestion {
       );
 }
 
+/// One small part of a lesson from zero. `simpler`: the same once more in another way, when the student asked for it.
+class LessonPart {
+  final String title, text, ask, answer, simpler;
+  const LessonPart({required this.title, required this.text, this.ask = '', this.answer = '', this.simpler = ''});
+  factory LessonPart.fromJson(Map<String, dynamic> j) =>
+      LessonPart(title: _s(j['title']), text: _s(j['text']), ask: _s(j['ask']), answer: _s(j['answer']), simpler: _s(j['simpler']));
+}
+
 class TrainingSession {
+  final List<LessonPart> parts; // the lesson part by part; empty for short lessons (`lesson`)
+  final String lessonState, questionsState; // writing | ready | failed
   final String id, kind, status, topicId, topicName, subjectSlug, subjectName, lesson, before; // training | recheck
   final String? after, recheckOn;
   final double score;
@@ -328,6 +338,9 @@ class TrainingSession {
       this.total = 0,
       this.answered = 0,
       this.points = 0,
+      this.parts = const [],
+      this.lessonState = 'ready',
+      this.questionsState = 'ready',
       this.questions = const []});
   factory TrainingSession.fromJson(Map<String, dynamic> j) => TrainingSession(
         id: _s(j['id']),
@@ -346,7 +359,22 @@ class TrainingSession {
         answered: _i(j['answered']),
         points: _i(j['points']),
         questions: _l(j['questions']).map(TrainingQuestion.fromJson).toList(),
+        parts: _l(j['parts']).map(LessonPart.fromJson).toList(),
+        lessonState: _s(j['lesson_state'], 'ready'),
+        questionsState: _s(j['questions_state'], 'ready'),
       );
+  bool get lessonWriting => lessonState == 'writing';
+  bool get writing => lessonWriting || questionsState == 'writing';
+
+  /// The same session with one part explained again.
+  TrainingSession withSimpler(int part, String text) => TrainingSession(
+      id: id, kind: kind, status: status, topicId: topicId, topicName: topicName, subjectSlug: subjectSlug, subjectName: subjectName,
+      lesson: lesson, before: before, after: after, recheckOn: recheckOn, score: score, total: total, answered: answered, points: points,
+      questions: questions, lessonState: lessonState, questionsState: questionsState,
+      parts: [
+        for (final (i, p) in parts.indexed)
+          i == part ? LessonPart(title: p.title, text: p.text, ask: p.ask, answer: p.answer, simpler: text) : p
+      ]);
   bool get isMock => kind == 'mock';
   bool get isRecheck => kind == 'recheck' || isMock; // no help, corrected at the end
   bool get done => status == 'done';

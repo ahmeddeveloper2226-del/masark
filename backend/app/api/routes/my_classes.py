@@ -182,9 +182,9 @@ def similar_question(wid: str, body: SimilarBody, request: Request, user: Curren
 # ----------------------------------------------------------------------------- AI sessions + reports
 @router.post("/ai-sessions/{tid}/start")
 @limiter.limit("6/minute")
-def start_session(tid: str, request: Request, user: CurrentUser = Depends(get_current_user)):
+def start_session(tid: str, request: Request, live: bool = False, user: CurrentUser = Depends(get_current_user)):
     today, lang = _me(user.uid)
-    return ai_tasks.begin(user.uid, tid, today, lang)
+    return ai_tasks.begin(user.uid, tid, today, lang, live=live)
 
 
 @router.get("/students/{student}/reports")

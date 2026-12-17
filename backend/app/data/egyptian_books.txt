@@ -1,0 +1,30 @@
+# How the study books Egyptian students use (the kind of El-Moasser, Selah El-Telmeez and the ministry's own book) teach and ask.
+# Added to every lesson, question and exam the AI writes (services/egyptian_books.py). Lines starting with # are ignored.
+# Only the METHOD is described, in our own words. Never put pages, sentences or exercises of a book in here: they belong to
+# their publishers. "[slug slug]" starts the notes of those subjects; "[all]" is for every subject.
+
+[all]
+- Order of a lesson: the idea, the rule in a box, a solved example at once, a similar one to try, a note on what to watch out for, a harder example, then questions from easy to exam level.
+- Teach one small idea, then let the student try it immediately, before the next idea.
+- Levels of questions: remember, understand, apply, higher thinking. The exam has many multiple-choice questions that test understanding, not copying.
+- Use the words, symbols and order of the Egyptian ministry's textbook of this school year. Leave out what is not taught in Egypt in this year.
+
+[math]
+- Solved examples carry the lesson: given, required, then the solution one line at a time, with the reason beside the line.
+- After an example comes its twin with other numbers. Then a word problem, then one where two ideas meet.
+- Show the shortcut or the calculator check only after the full way is understood.
+
+[physics chemistry biology geology science]
+- For a quantity: what it is, its law, its unit, what makes it bigger or smaller, and what a given value of it means ("what is meant by: the velocity of a body = 5 m/s").
+- Typical questions: give a reason, what happens when, compare, what is meant by, mention the factors, a problem with a law, reading a graph in words.
+- A problem: write what is given with its units, convert the units, the law, substitute, the result with its unit.
+
+[arabic]
+- Grammar: example sentences first, the rule found from them, full parsing of one sentence, then find, correct the mistake, and change what is needed.
+- Texts: the meaning of words, the idea, the beauty of an expression and its effect, then a question of opinion.
+
+[english french]
+- Grammar: form, use, key words that show the tense, a common mistake, then choose, correct the mistake, rewrite. Vocabulary always inside a sentence.
+
+[history geography philosophy psychology economics religion]
+- Give a reason, what were the results of, compare, what would happen if, prove that. An answer is numbered points with a key word in each.

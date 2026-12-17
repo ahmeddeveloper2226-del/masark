@@ -20,6 +20,8 @@ Phase 2, the teacher's side (the web dashboard). Every path checks that the clas
   GET    /teacher/work/{id}/students/{uid}/photos/{n}
   POST   /teacher/work/{id}/approve-all            return everything the AI was sure about
 
+  POST   /teacher/classes/{cid}/topics             {text}: a topic in the teacher's own words -> one of the list, or a new one
+  POST   /teacher/classes/{cid}/book-page          a photographed page of their book -> notes a session follows
   GET    /teacher/classes/{cid}/sessions           POST: an AI session;  GET, DELETE /teacher/sessions/{id}
   GET    /teacher/classes/{cid}/members/{uid}/report    the numbers;  POST /reports  saves and shares it
   DELETE /teacher/reports/{id}
@@ -37,7 +39,8 @@ from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
 from app.models.subject import _clean_days
 from app.services import (
-    academic, ai_tasks, class_insights, class_messages, class_reports, class_work, classroom, curriculum, papers, subject_catalog,
+    academic, ai_tasks, class_insights, class_messages, class_reports, class_work, classroom, curriculum, egyptian_books, papers, subject_catalog,
+    topic_finder,
 )
 from app.services import firestore_service as db
 from app.services.docstore import store
@@ -419,11 +422,38 @@ def sheet_photo(wid: str, student: str, n: int, request: Request, user: Teacher 
                         headers={"Cache-Control": "private, max-age=3600"})
 
 
+# ----------------------------------------------------------------------------- topics in the teacher's words, book pages
+class FindTopic(BaseModel):
+    text: str = Field(min_length=2, max_length=200)
+    as_it_is: bool = False
+
+
+@router.post("/classes/{cid}/topics")
+@limiter.limit("15/minute")
+def find_topic(cid: str, body: FindTopic, request: Request, user: Teacher = Depends(teacher)):
+    found = topic_finder.find(user.uid, classroom.get_class(user.uid, cid), body.text, body.as_it_is)
+    if found["topic"] and not found["topic"]["name"]:
+        found["topic"]["name"] = curriculum.label(found["topic"]["id"], _lang(user))
+    return found
+
+
+@router.post("/classes/{cid}/book-page")
+@limiter.limit("6/minute")
+async def book_page(cid: str, request: Request, photo: UploadFile = File(...), user: Teacher = Depends(teacher)):
+    """A page of the teacher's own book -> notes on what it teaches and how. The photo is not kept."""
+    await run_in_threadpool(classroom.get_class, user.uid, cid)
+    data = await photo.read(papers.MAX_PHOTO_BYTES + 1)
+    if len(data) > papers.MAX_PHOTO_BYTES:
+        raise MasarkError("This photo is too big.", status_code=413)
+    return {"notes": await run_in_threadpool(egyptian_books.page_notes, user.uid, data, _today(user))}
+
+
 # ----------------------------------------------------------------------------- AI sessions
 class SessionBody(BaseModel):
     topic_id: str = Field(min_length=3, max_length=120, pattern=r"^[^/]+$")
     type: Literal["explain", "practice", "test"] = "explain"
     objective: str = Field("", max_length=300)
+    page: str = Field("", max_length=2500)  # notes from a page of the teacher's book (POST /book-page), as the teacher left them
     target: Target = Target()
     starts_at: AwareDatetime | None = None
     due_at: AwareDatetime | None = None

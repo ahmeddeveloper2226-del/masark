@@ -19,7 +19,10 @@ from datetime import date
 import structlog
 
 from app.core.exceptions import MasarkError, NotFoundError
-from app.services import academic, classroom, curriculum, notification_service, subject_catalog, training
+from app.services import (
+    academic, classroom, curriculum, egyptian_books, explain_style, lesson_library, notification_service, subject_catalog, training,
+)
+from app.services import firestore_service as db
 from app.services.docstore import new_id, now_utc, store
 
 log = structlog.get_logger()
@@ -64,12 +67,38 @@ def create(teacher: str, cls: dict, data: dict) -> dict:
         raise MasarkError("The end has to be after the start.", status_code=422)
     tid, waits = new_id(), starts > now_utc()
     store.set(_t(tid), {"teacher": teacher, "class_id": cls["id"], "subject_slug": cls["subject_slug"], "topic_id": data["topic_id"],
-                        "custom_topics": topic["custom_topics"], "type": data["type"], "objective": data.get("objective") or "",
+                        "custom_topics": topic["custom_topics"], "about": curriculum.about(teacher, data["topic_id"]),
+                        "page": (data.get("page") or "").strip()[:egyptian_books.MAX_NOTES],
+                        "level": (cls.get("grade") or "secondary:year_3").replace(":", " "), "type": data["type"], "objective": data.get("objective") or "",
                         "target": classroom.clean_target(cls, data.get("target")), "starts_at": starts, "due_at": data.get("due_at"),
                         "announced": not waits, "watch": waits, "created_at": now_utc()})
     if not waits:
         classroom.later(announce, tid)
+    if data["type"] == "explain" and lesson_library.teaches(cls["subject_slug"]):
+        lesson_library.later(_write_lessons, tid)
     return get(teacher, tid)
+
+
+def lesson_path(t: dict, style: str) -> str:
+    """The shared lesson of the topic, unless the teacher said something that makes this one different."""
+    if t.get("objective") or t.get("page") or not curriculum.get(t["topic_id"]):
+        return lesson_library.task_path(t["id"], style)
+    return lesson_library.shared_path(t["topic_id"], style, t.get("level") or "secondary year_3")
+
+
+def _write_lessons(tid: str) -> None:
+    """Before the first student opens the session, in every style its students chose."""
+    t = store.get(_t(tid))
+    if not t:
+        return
+    slug, unit = t["subject_slug"], curriculum.get(t["topic_id"])
+    styles = Counter(explain_style.choice(db.get_user(m["student"]), slug) for m in classroom.members(t["class_id"]) if classroom.targeted(t["target"], m))
+    for style, _n in styles.most_common():
+        path = lesson_path(t, style)
+        lesson_library.ensure(path, {
+            "subject": academic._subject_label(slug, None, "en"), "slug": slug, "level": t["level"], "topic": topic_name(t, "en"),
+            "unit": unit["unit_en"] if unit else "", "lang": style, **{k: t.get(k) or "" for k in ("about", "objective", "page")}},
+            {"task": tid} if path == lesson_library.task_path(tid, style) else None)
 
 
 def delete(teacher: str, tid: str) -> None:
@@ -77,6 +106,7 @@ def delete(teacher: str, tid: str) -> None:
     get(teacher, tid)
     for r in store.list("ai_runs", where=("task", tid)):
         store.delete(f"ai_runs/{r['id']}")
+    lesson_library.forget_task(tid)
     store.delete(_t(tid))
 
 
@@ -154,7 +184,7 @@ def list_for(student: str, lang: str, only_class: str | None = None) -> list[dic
     return out
 
 
-def begin(student: str, tid: str, today: date, lang: str) -> dict:
+def begin(student: str, tid: str, today: date, lang: str, live: bool = False) -> dict:
     """Starts the session, or carries on / shows the finished one."""
     t = store.get(_t(tid)) if "/" not in tid else None
     m = classroom.member(t["class_id"], student) if t else None
@@ -162,18 +192,22 @@ def begin(student: str, tid: str, today: date, lang: str) -> dict:
         raise NotFoundError("Not found")
     run = store.get(_r(tid, student))
     if run:
-        return training.view(training.load(student, run["training"]), lang)
+        return training.view(training._revive(student, training.load(student, run["training"])), lang)
     state = brief(t, lang)["state"]
     if state != "open":
         raise MasarkError("This has not started yet." if state == "waiting" else "The time is over.", status_code=409)
     classroom.give_topics(student, t.get("custom_topics"))
+    if t.get("about"):
+        curriculum.add_custom(student, t["subject_slug"], topic_name(t, lang), t["about"])
     before = _topic_state(student, t["topic_id"])
     unit = curriculum.get(t["topic_id"])
     topic = {"topic_id": t["topic_id"], "name": topic_name(t, lang), "unit": unit["unit_en"] if unit else None, "is_lecture": False,
              "subject_slug": t["subject_slug"], "subject_name": academic._subject_label(t["subject_slug"], None, lang),
              "enrollment_id": m.get("enrollment_id"), "lecture_id": None, "status": before["status"] or "ok"}
     view = training.start(student, t["topic_id"], TYPES[t["type"]], today, lang,
-                          task={"id": tid, "type": t["type"], "objective": t["objective"], "topic": topic})
+                          task={"id": tid, "type": t["type"], "objective": t["objective"], "topic": topic, "about": t.get("about") or "",
+                                "page": t.get("page") or "", "level": t.get("level") or "secondary year_3",
+                                "lesson": lambda style: lesson_path(t, style)}, live=live)
     store.set(_r(tid, student), {"task": tid, "student": student, "training": view["id"], "status": "open", "before": before,
                                  "started_at": now_utc()})
     return view

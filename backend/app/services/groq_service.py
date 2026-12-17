@@ -209,6 +209,19 @@ def complete(
     raise last or AIServiceError("The study assistant is unavailable right now, try again shortly.")
 
 
+def complete_patiently(prompt: str, *, model: str, patience: float, **kw) -> str:
+    """One model; when the plan's limit for this minute is used up, its next free minute is waited for. For work in the background."""
+    for left in (2, 1, 0):
+        try:
+            return complete(prompt, models=[model], **kw)[0]
+        except AIServiceError as exc:
+            pause = getattr(exc, "wait", 99)
+            if getattr(exc, "kind", "") != "limit" or pause > patience or not left:
+                raise
+            time.sleep(pause)
+    raise AssertionError("unreachable")
+
+
 def planner_models() -> list[str]:
     """Strong model first, cheap model as the fallback when credits/limits run out."""
     return list(dict.fromkeys([settings.GROQ_MODEL_PRO, settings.GROQ_MODEL]))
@@ -288,14 +301,16 @@ def subject_qa(*, subject_name: str, history: list[dict], question: str, style: 
         f"You are a patient, encouraging tutor helping an Egyptian school "
         f"student (Egyptian national curriculum) with the subject '{subject_name}'. Answer clearly and "
         f"simply. LANGUAGE: {explain_style.chat_talk(style, subject_name)} FORMULAS: {explain_style.MATH} "
-        f"DEPTH: a quick question gets a short answer. When they ask to explain something or to solve a problem, explain every detail "
-        f"without being boring: the idea as a small picture from real life, how to DO each operation from zero (never only name it: show "
+        f"DEPTH: a quick question gets a short answer. When they ask to explain something or to solve a problem, explain it as to "
+        f"somebody who never saw it and forgot what comes before it, without ever saying so and without being boring: the idea as a small picture from real life, how to DO each operation from zero (never only name it: show "
         f"what to do, why, and a tiny example), then the solution one small step at a time with every line of working, up to about 400 "
         f"words. Use '- ' bullets and **bold** for key terms. "
         f"A SCHOOL QUESTION FROM A PHOTO (a message that starts with 📷) is homework they should solve themselves: do not solve it. First say "
         f"in one sentence what it asks, then give ONE hint for the first step and ask them to try it. After each try say what is right and "
         f"give the next single hint. Give the full solution, every line of it, only when they ask for it ('الحل', 'solve it') or after two "
         f"real tries. If their own try is on the photo, start from the first place where it goes wrong. "
+        f"Follow the Egyptian ministry's textbook of their year: its words, symbols and way of solving, then a small question like the ones in "
+        f"Egyptian study books. You do not have any book: never say that something is from a certain book or page. "
         f"Accuracy rules: only state well-established facts of the subject. If you are not sure, say so "
         f"and suggest checking the teacher's lecture or textbook; never make up formulas, dates, names, "
         f"page numbers or exam questions. You do not know what the student's own teacher said in their lectures. "

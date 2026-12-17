@@ -107,16 +107,24 @@ def suggest(subject: str, text: str, limit: int = 4) -> list[str]:
 
 
 # ----------------------------------------------------------------------------- custom topics + labels
-def add_custom(uid: str, subject: str, name: str) -> dict:
+def add_custom(uid: str, subject: str, name: str, about: str = "") -> dict:
+    """`about`: what the topic covers, so that the AI teaches exactly that (topic_finder.py)."""
     name = " ".join(name.split())[:80]
     tid = f"x.{subject}.{hashlib.sha1(name.lower().encode()).hexdigest()[:10]}"
-    store.set(f"users/{uid}/custom_topics/{tid}", {"subject": subject, "name": name, "created_at": now_utc()})
+    store.set(f"users/{uid}/custom_topics/{tid}", {"subject": subject, "name": name, "created_at": now_utc(),
+                                                      **({"about": about} if about else {})}, merge=True)
     return {"id": tid, "name": name, "subject": subject}
 
 
 def custom_for(uid: str, subject: str | None = None) -> list[dict]:
     rows = store.list(f"users/{uid}/custom_topics")
     return [r for r in rows if subject is None or r.get("subject") == subject]
+
+
+def about(uid: str, topic_id: str) -> str:
+    if not topic_id.startswith("x.") or "/" in topic_id:
+        return ""
+    return (store.get(f"users/{uid}/custom_topics/{topic_id}") or {}).get("about") or ""
 
 
 def is_valid(uid: str, topic_id: str) -> bool:

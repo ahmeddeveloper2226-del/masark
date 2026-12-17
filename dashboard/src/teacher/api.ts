@@ -56,6 +56,7 @@ export interface ReportData {
 }
 export interface SavedReport { id: string; comment: string; at: string; share_student: boolean; share_parents: boolean; data: ReportData }
 export interface SharedReport { id: string; name: string; teacher_name: string; class_name: string; subject_name: string; data: ReportData; comment: string; at: string }
+export interface FoundTopic { found: "list" | "new" | "other" | "unclear"; topic: { id: string; name: string } | null; about: string }
 export interface TopicUnit { id: string; name: string; topics: { id: string; name: string }[] }
 export interface CatalogSubject { subject_slug: string; name_ar: string; name_en: string }
 
@@ -65,6 +66,12 @@ export const teacherApi = (call: Call, form: <T>(path: string, data: FormData) =
   home: () => call<HomeData>("GET", "/teacher"),
   catalog: () => call<CatalogSubject[]>("GET", "/subjects/catalog"),
   topics: (subject: string) => call<{ units: TopicUnit[] }>("GET", `/curriculum/${e(subject)}`).then((r) => r.units),
+  findTopic: (cid: string, text: string, as_it_is: boolean) => call<FoundTopic>("POST", `/teacher/classes/${e(cid)}/topics`, { text, as_it_is }),
+  bookPage: (cid: string, file: File) => {
+    const data = new FormData();
+    data.append("photo", file);
+    return form<{ notes: string }>(`/teacher/classes/${e(cid)}/book-page`, data).then((r) => r.notes);
+  },
   createClass: (body: object) => call<ClassInfo>("POST", "/teacher/classes", body),
   class: (id: string) => call<ClassData>("GET", `/teacher/classes/${e(id)}`),
   editClass: (id: string, body: object) => call<ClassInfo>("PATCH", `/teacher/classes/${e(id)}`, body),

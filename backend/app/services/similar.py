@@ -11,7 +11,7 @@ import hashlib
 from datetime import date
 
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
-from app.services import academic, checker, curriculum, explain_style, groq_service, mathtext, teaching, training, weak_spots
+from app.services import academic, checker, curriculum, egyptian_books, explain_style, groq_service, mathtext, teaching, training, weak_spots
 from app.services import firestore_service as db
 from app.services.docstore import now_utc, store
 
@@ -49,6 +49,8 @@ def _write(item: dict, subject: str, slug: str, lang: str, profile: dict, asked:
     prompt = f"""
 A school student ({subject}, {profile.get('academic_level') or 'secondary'} {profile.get('academic_year') or ''}) lost marks on QUESTION and has just read
 how it is solved. Write ONE new question that shows whether they really understood it.
+
+{egyptian_books.guide(slug)}
 
 RULES
 - The same idea and the same steps as QUESTION, the same difficulty or a little easier, with OTHER numbers or another situation. Somebody who

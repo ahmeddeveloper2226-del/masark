@@ -172,7 +172,7 @@ function AskAi({ ctx, cls, w, add }: { ctx: Ctx; cls: ClassData; w: Work; add: (
   const n = TYPES.reduce((s, k) => s + counts[k], 0);
   return (
     <div className="panel">
-      <Topics ctx={ctx} subject={cls.subject_slug} value={topics} onChange={setTopics} />
+      <Topics ctx={ctx} cls={cls} value={topics} onChange={setTopics} />
       <fieldset><legend>{t("how_many")}</legend>
         <div className="fields four">{TYPES.map((k) => <label key={k}>{t(`t_${k}`)}<input type="number" min={0} max={18} value={counts[k]} onChange={(e) => setCounts({ ...counts, [k]: Math.max(0, Math.min(18, Number(e.target.value) || 0)) })} /></label>)}</div>
       </fieldset>

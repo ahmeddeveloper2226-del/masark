@@ -28,7 +28,7 @@ import structlog
 from app.core.config import get_settings
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
 from app.services import (
-    academic, classroom, curriculum, explain_style, groq_service, mathtext, notification_service, papers, plan_sync,
+    academic, classroom, curriculum, egyptian_books, explain_style, groq_service, mathtext, notification_service, papers, plan_sync,
     subject_catalog, teaching, vision, weak_spots,
 )
 from app.services import firestore_service as db
@@ -97,7 +97,7 @@ def clean_question(q: dict, known: set[str], *, draft: bool = True) -> dict:
 def _known(teacher: str, subject: str) -> dict[str, str]:
     """Topics of the subject: id -> name."""
     return {t["id"]: t["en"] for t in curriculum.all_for(subject)} | \
-        {c["id"]: c["name"] for c in curriculum.custom_for(teacher, subject)}
+        {c["id"]: c["name"] + (f" ({c['about'][:200]})" if c.get("about") else "") for c in curriculum.custom_for(teacher, subject)}
 
 
 def _clean_all(teacher: str, subject: str, questions: list[dict], *, draft: bool) -> list[dict]:
@@ -175,6 +175,8 @@ MISTAKES THIS CLASS MAKES, aim some questions at them (data):
 {chr(10).join("- " + str(m)[:200] for m in (spec.get("mistakes") or [])[:8]) or "- (none known)"}
 ALREADY ASKED, never repeat these or just change their numbers:
 {chr(10).join("- " + a for a in avoid + [q["q"][:160] for q in out]) or "- (nothing)"}
+
+{egyptian_books.guide(subject)}
 
 RULES
 - Only what this school level teaches, only well-established facts. Every number that is needed is given, with its unit. No drawing or figure is needed.
