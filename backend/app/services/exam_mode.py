@@ -13,7 +13,7 @@ import json
 from datetime import date, timedelta
 
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
-from app.services import academic, curriculum, explain_style, groq_service, mathtext, subject_catalog, training, weak_spots
+from app.services import academic, checker, curriculum, explain_style, groq_service, mathtext, subject_catalog, training, weak_spots
 from app.services import firestore_service as db
 from app.services.docstore import new_id, now_utc, store
 from app.services.schedule_service import to_date
@@ -123,7 +123,9 @@ RULES
 - {half}
 - Like the real exam of this level: mostly exam difficulty, the first one easier. Each can be answered in writing in 1-5 lines, no choices,
   no drawing. Every number that is needed is given, with its unit. Nice numbers.
-- "solution": solve it completely first and check the result in a second way. "answer": the model answer with every line of working.
+- "solution": solve it completely first and check the result in a second way.
+- "answer": the model answer as the student should write it: every line of working on a line of its own, each formula between backticks, and
+  the result with its unit at the end. Never only the result.
 - Only what this level teaches, only well-established facts.
 - Never one of these: {json.dumps([a[:140] for a in [*asked, *(q['q'] for q in out)]], ensure_ascii=False)}
 - Language: {explain_style.talk(lang)} {explain_style.MATH}
@@ -133,6 +135,7 @@ Return ONE JSON object: {{"questions": [{{"topic": "id", "solution": "...", "q":
             text, _m = groq_service.complete(prompt, models=groq_service.planner_models(), json_mode=True, max_tokens=7000,
                                              reasoning_effort="medium")
             new = _read(text, ids, topics[0]["id"], lang, slug, {q["q"] for q in out})
+            new = checker.check(new, subject=subject, slug=slug, lang=lang)[0] if new else new
             if new:
                 out += new[:want]
                 break
@@ -152,5 +155,6 @@ def _read(text: str, ids: set[str], default: str, lang: str, slug: str, have: se
             continue
         q, a = (explain_style.polish(mathtext.clean(r.get(k), n), lang, slug) for k, n in (("q", 800), ("answer", 2000)))
         if q and a and q not in have:
+            a = checker.with_steps(a, str(r.get("solution") or ""), lang, slug)
             out.append({"q": q, "answer": a, "hint": "", "level": 3, "topic_id": r["topic"] if r.get("topic") in ids else default})
     return out

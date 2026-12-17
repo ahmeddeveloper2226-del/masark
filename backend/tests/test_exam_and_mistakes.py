@@ -111,6 +111,23 @@ def test_wrong_gives_a_hint_first_and_never_the_answer(help_, reads, ai):  # noq
     assert help_.post(f"/api/v1/papers/{p['id']}/similar", json={"key": key}).status_code == 404
 
 
+def test_the_checker_drops_wrong_answers_and_corrects_the_lesson(ai, monkeypatch):
+    import importlib
+
+    from app.services import checker
+    real = importlib.reload(checker)
+    qs = [{"q": "2 + 2?", "answer": "4"}, {"q": "3 + 3?", "answer": "7"}]
+    lesson = "المسافة = `r(b) - r(a)` دايما. وبعدين نكمل."
+    ai[0][:] = [{"results": [{"n": 0, "mine": "4", "ok": True}, {"n": 1, "mine": "6", "ok": False}],
+                 "fixes": [{"find": "المسافة = `r(b) - r(a)` دايما.", "put": "الـ displacement = `r(b) - r(a)`."}, {"find": "not there", "put": "x"}, 5]}]
+    good, text = real.check(qs, subject="Math", slug="math", lang="ar", lesson=lesson)
+    assert good == qs[:1] and text == "الـ displacement = `r(b) - r(a)`. وبعدين نكمل."
+    ai[0][:] = ["no json"]
+    assert real.check(qs, subject="Math", slug="math", lang="ar", lesson=lesson) == (qs, lesson)   # nobody to check: as it was
+    assert real.with_steps("الناتج 4 م", "`s = t⁴ - 3t²` from 0 to 2 = 16 - 12 = 4", "ar", "math").endswith("\nالناتج 4 م")
+    assert real.with_steps("`a = F/m = 5`", "long solution of the question here", "ar", "math") == "`a = F/m = 5`"
+
+
 # ----------------------------------------------------------------------------- exam mode
 def exam_in(api, eid, days):  # noqa: F811
     d = (api.state["today"] + timedelta(days=days)).isoformat()
@@ -183,20 +200,18 @@ def test_a_photographed_question_goes_into_the_chat(help_, ai, monkeypatch):  # 
 
 # ----------------------------------------------------------------------------- the second look
 FIRST = "5 | r(5) = ... (a) 5 (b) 15 (c) 33 | (c) 33 | TICK | ? | ? | -\n6 | v = 3t² - 2t then (a) 6t - 2 (b) 3t³ - 2t² + 1 | (b) 3t³ - 2t² + 1 | CROSS | ? | ? | -\n" \
-        "7 | State the law | F = ma | TICK | ? | ? | -"
-CLOSE = "5 | r(5) = ... (a) 3 (b) 13 (c) 33\n6 | v = 3t^2 - 2t then (a) 6t - 2 (b) 3t^2 - 2t + 1\n7 | State the law.\n9 | not there"
+        "7 | State the law | F = ma | TICK | ? | ? | -\n8 | s = ... (a) 0 (b) 1 (c) 6 | (a) 0 | TICK | ? | ? | -"
+CLOSE = "5 r(5) = ...\n(a) 3\n(b) 13\n(c) 33\ns = ...\n(a) 0 (b) 1 (c) 6\n6 If v = 3t^2 - 2t then\n(a) 6t - 2\n(b) 3t^2 - 2t + 1\nSolution:"
 
 
-def test_the_second_look_corrects_small_copying_mistakes(help_, monkeypatch):  # noqa: F811
+def test_the_second_look_corrects_the_choices_and_marks_them(help_, monkeypatch):  # noqa: F811
     monkeypatch.setattr(ai_budget, "room_for_a_second_look", lambda: True)
-    seen = []
-    monkeypatch.setattr(vision, "_ask", lambda img, after="", prompt="": seen.append(prompt) or ((CLOSE, True) if prompt else (FIRST, True)))
+    monkeypatch.setattr(vision, "_ask", lambda img, after="", prompt="": (CLOSE, True) if prompt else (FIRST, True))
     rows, _ = vision.read_page(jpg())
-    assert "5, 6, 7" in seen[1]
-    assert "(a) 3 (b) 13" in rows[0]["question"] and rows[0]["check"] and rows[0]["answer"] == "(c) 33"
-    assert "3t² - 2t + 1" in rows[1]["question"] and rows[1]["answer"] == "(b) 3t² - 2t + 1"
-    assert rows[2]["question"] == "State the law" and not rows[2].get("check")       # other words, the same question
-    assert [r["marks"] for r in rows] == [1, 0, 1]                                    # marks are never touched
+    assert rows[0]["question"] == "r(5) = ... (a) 3 (b) 13 (c) 33" and rows[0]["check"] and rows[0]["answer"] == "(c) 33"
+    assert rows[1]["question"].endswith("(a) 6t - 2 (b) 3t² - 2t + 1") and rows[1]["answer"] == "(b) 3t² - 2t + 1"
+    assert not rows[2].get("check") and not rows[3].get("check")                      # no choices; read the same twice
+    assert [r["marks"] for r in rows] == [1, 0, 1, 1]                                 # marks are never touched
     # the limit is reached between the two: what was read stays
     calls = []
 
@@ -206,21 +221,16 @@ def test_the_second_look_corrects_small_copying_mistakes(help_, monkeypatch):  #
             raise AIServiceError("limit")
         return FIRST, True
     monkeypatch.setattr(vision, "_ask", limited)
-    assert len(vision.read_page(jpg())[0]) == 3 and len(calls) == 2
+    assert len(vision.read_page(jpg())[0]) == 4 and len(calls) == 2
     p = send(help_, add_physics(help_)).json()
     assert p["status"] == "review" and p["items"][0]["check"] is False
 
 
-def test_the_close_up_never_replaces_a_question_by_another_one():
-    rows = [{"number": "1", "question": "Find the weight of 6 kg", "answer": ""}]
-    vision_ask = vision._ask
-    try:
-        vision._ask = lambda *a: ("1 | A car moves 120 m in 8 s, find its speed", True)
-        vision.look_again(jpg(), rows)
-    finally:
-        vision._ask = vision_ask
-    assert rows[0]["question"] == "Find the weight of 6 kg" and "check" not in rows[0]
-    assert vision.choice_of("x (a) 2 (b) f(x) + 1 (c) 3", "b") == "f(x) + 1" and vision.choice_of("no choices", "b") is None
+def test_the_close_up_never_puts_other_choices_in(monkeypatch):
+    rows = [{"number": "1", "question": "Find it (a) 12 kg (b) 15 kg (c) 18 kg", "answer": "(a) 12 kg"}]
+    monkeypatch.setattr(vision, "_ask", lambda *a: ("(a) red (b) blue (c) green", True))
+    vision.look_again(jpg(), rows)
+    assert rows[0]["question"] == "Find it (a) 12 kg (b) 15 kg (c) 18 kg" and "check" not in rows[0]
 
 
 # ----------------------------------------------------------------------------- failures report themselves

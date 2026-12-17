@@ -351,11 +351,11 @@ def _slim(text: str) -> str:
 def _integrate(text: str, lang: str) -> str:
     """"ندمج" is merging companies, not what one does to 3t²."""
     if lang == "ar_pure":
-        return re.sub(r"(?<![ء-ي])(و|ف)?(ن|ا|إ|أ)دمج(?![ء-ي])", lambda m: (m[1] or "") + ("نكامل" if m[2] == "ن" else "كامل"), text)
+        return re.sub(r"(?<![ء-ي])(و|ف)?(ن|ا|إ|أ|ت)دمج(?![ء-ي])", lambda m: (m[1] or "") + {"ن": "نكامل", "ت": "تكامل"}.get(m[2], "كامل"), text)
     def put(m):
-        verb = "نعمل" if m[2] == "ن" else "اعمل"
+        verb = {"ن": "نعمل", "ت": "تعمل"}.get(m[2], "اعمل")
         return f"{m[1] or ''}{verb} integration {'للـ ' if m[3] else 'لـ '}"
-    text = re.sub(r"(?<![ء-ي])(و|ف)?(ن|ا|إ|أ)دمج\s+(الـ\s*)?", put, text)
+    text = re.sub(r"(?<![ء-ي])(و|ف)?(ن|ا|إ|أ|ت)دمج\s+(الـ\s*)?", put, text)
     return re.sub(r"لـ ال(?=[ء-ي])", "لل", text)            # لـ الحد -> للحد
 
 

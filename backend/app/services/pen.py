@@ -89,15 +89,21 @@ def squeeze(img: Image.Image) -> Image.Image:
     return out
 
 
-def halves(img: Image.Image) -> list[Image.Image]:
-    """A tall page in two pieces, cut where nothing is written; each can then be shown twice as large."""
-    if img.height < 0.55 * img.width:
+def strips(img: Image.Image, most: int = 5) -> list[Image.Image]:
+    """A page in low strips, cut where the least is written: only in a strip are small print and powers large enough to be
+    read as they are."""
+    count = min(most, max(1, round(img.height / (0.32 * img.width))))
+    if count == 1:
         return [img]
-    rows = _written_rows(img)
-    best = min(range(130, 270), key=lambda y: (sum(rows[max(0, y - 3):y + 4]), abs(y - 200)))
-    cut = best * img.height // 400
-    over = 0 if not any(rows[best - 2:best + 3]) else img.height // 25   # no empty place: a strip is shown on both
-    return [img.crop((0, 0, img.width, cut + over)), img.crop((0, cut - over, img.width, img.height))]
+    rows, step = _written_rows(img), 400 / count
+    cuts, out = [0], []
+    for k in range(1, count):
+        around = range(max(cuts[-1] + 20, int((k - 0.4) * step)), min(390, int((k + 0.4) * step)))
+        cuts.append(min(around, key=lambda y: (sum(rows[max(0, y - 2):y + 3]), abs(y - k * step))))
+    for top, bottom in zip(cuts, [*cuts[1:], 400]):
+        over = 0 if not any(rows[max(0, top - 2):top + 2]) else 8          # no empty place: a little is shown on both
+        out.append(img.crop((0, max(0, top - over) * img.height // 400, img.width, bottom * img.height // 400)))
+    return out
 
 
 def _pieces(mask: Image.Image) -> list[tuple[Box, list[int]]]:

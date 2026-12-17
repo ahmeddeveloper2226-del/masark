@@ -23,7 +23,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
-from app.services import academic, curriculum, explain_style, groq_service, material, mathtext, plan_sync, points, teaching
+from app.services import academic, checker, curriculum, explain_style, groq_service, material, mathtext, plan_sync, points, teaching
 from app.services import firestore_service as db
 from app.services.docstore import new_id, now_utc, store
 from app.services.schedule_service import to_date
@@ -158,6 +158,9 @@ RULES
 {chr(10).join("  - " + a[:160] for a in asked) or "  - (none)"}
 - Exactly {n} questions, {"two of level 1 (one step), two of level 2, two of level 3 (exam level)" if kind == "training" else "all at exam level, covering different sides of the topic"}.
   Each can be answered in writing in 1-4 lines, with no drawing and no choices. Give every number that is needed.
+- The example solved in the lesson has OTHER numbers and another function than any of THEIR MISTAKES: those they will solve themselves.
+- A rule that holds only sometimes is said with its condition (r(b) - r(a) is the displacement; it is the distance only when the direction
+  does not change).
 - Every question has "answer": the correct model answer with its key steps, and "hint": one short push that does
   not give the answer away. The model answer shows every line of working and says why, it never just names an operation.
 - Language: {language}.
@@ -179,6 +182,11 @@ RULES
                   for q in data.get("questions") or [] if isinstance(q, dict) and str(q.get("q") or "").strip() and str(q.get("answer") or "").strip()]
             less = tidy(data.get("lesson"), 5000)
             if len(qs) >= 2 and (less or kind == "recheck"):
+                good, less = checker.check(qs, subject=topic["subject_name"], slug=topic["subject_slug"], lang=lang, lesson=less)
+                if len(good) < 2:
+                    last = ValueError("the answers did not hold")
+                    continue
+                qs = good
                 less = teaching.retell(less, subject=topic["subject_name"], lang=lang) if less else ""
                 return {"lesson": less if kind == "training" else "", "questions": qs[:n]}
             last = ValueError("incomplete session")

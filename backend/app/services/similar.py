@@ -11,7 +11,7 @@ import hashlib
 from datetime import date
 
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
-from app.services import academic, curriculum, explain_style, groq_service, mathtext, training, weak_spots
+from app.services import academic, checker, curriculum, explain_style, groq_service, mathtext, teaching, training, weak_spots
 from app.services import firestore_service as db
 from app.services.docstore import now_utc, store
 
@@ -55,7 +55,8 @@ RULES
   only remembers the old answer must not be able to answer it.
 - It can be answered in writing in 1-4 lines. No choices, no drawing. Every number that is needed is given, with its unit.
 - "solution": solve it completely first, then check the result in a second way. If the result is ugly (like 17/23), change the numbers.
-- "answer": the model answer, every line of working and the final result with its unit.
+- "answer": the model answer as the student should write it: every line of working on a line of its own, each formula between backticks, and
+  the result with its unit at the end. Never only the result.
 - "hint": one short push towards the first step they need. It does not contain the result.
 - Only well-established facts of this school level.
 - Never one of these again: {' / '.join(a[:120] for a in asked) or '-'}
@@ -73,10 +74,12 @@ Their answer: {item.get('answer') or '-'}
             raw = groq_service._parse_json(text)
         except ValueError:
             continue
-        q, answer_, hint = (explain_style.polish(mathtext.clean(raw.get(k), n), lang, slug)
+        q, answer_, hint = (explain_style.polish(teaching._integrate(mathtext.clean(raw.get(k), n), lang) if lang != "en" else mathtext.clean(raw.get(k), n), lang, slug)
                             for k, n in (("q", 800), ("answer", 1800), ("hint", 300)))
         if q and answer_ and q not in asked:
-            return {"q": q, "answer": answer_, "hint": hint}
+            made = {"q": q, "answer": checker.with_steps(answer_, str(raw.get("solution") or ""), lang, slug), "hint": hint}
+            if checker.check([made], subject=subject, slug=slug, lang=lang)[0]:
+                return made
     raise AIServiceError("The question could not be written. Try again shortly.")
 
 

@@ -203,62 +203,65 @@ def _jpeg(img) -> bytes:
 
 
 _AGAIN = """
-This is an enlarged part of a school paper. Copy what is PRINTED: every question with its choices, one line for each, two fields separated by " | ":
-name | question and choices, (a) ... (b) ...
-
-The questions of this paper have these names: {names}. Use the same name; leave out a question that is not on this part.
-- Letter for letter. The choices are wrong on purpose: never correct one. Look at every small raised number, every sign and every digit on its own.
-- Not the handwriting, the circles, the ticks or the yellow boxes. [?] for what you cannot read for certain.
-- Formulas in plain text: x^2, ∫_2^6 v(t) dt, (a + b)/(c).
-{after}"""
+This is an enlarged part of a school paper. Copy every formula, choice and number that is printed, line by line, exactly letter for letter.
+The choices are wrong on purpose: never correct one. Not the handwriting. Write nothing else.{after}"""
+_CHOICE = re.compile(r"\(([a-fA-F]|[أابجده])\)\s*")
 
 
 def _bones(t: str) -> str:
-    return re.sub(r"[\s.…_·]+", "", mathtext.formula(t)).lower()
+    return re.sub(r"[\s.…_·×`()]+", "", mathtext.clean(t, 2000)).lower().replace("−", "-")
 
 
-def choice_of(question: str, letter: str) -> str | None:
-    """The text of choice (b) in "... (a) 0 (b) 1 (c) 6"."""
-    m = re.search(rf"\({re.escape(letter)}\)\s*(.*?)\s*(?=\((?:[a-eA-E]|[أابجده])\)|$)", question)
-    return m[1].strip() if m and m[1].strip() else None
+def choices_of(text: str) -> tuple[str, list[tuple[str, str]]]:
+    """"Find x (a) 0 (b) 1" -> ("Find x", [("a", "0"), ("b", "1")])."""
+    found = list(_CHOICE.finditer(text))
+    if len(found) < 2 or found[0][1] not in "aAأا":
+        return text, []
+    ends = [m.start() for m in found[1:]] + [len(text)]
+    return text[:found[0].start()].strip(), [(m[1], text[m.end():end].strip()) for m, end in zip(found, ends)]
+
+
+def _blocks(raw: str) -> list[list[tuple[str, str]]]:
+    """Every row of choices (a) (b) (c) ... in what was copied, however it is spread over the lines."""
+    out: list[list[tuple[str, str]]] = []
+    for line in raw.splitlines():
+        for m in re.finditer(r"\(([a-fA-F]|[أابجده])\)\s*(.*?)\s*(?=\((?:[a-fA-F]|[أابجده])\)|$)", line.strip()):
+            if m[1] in "aAأا":
+                out.append([])
+            if out and m[2]:
+                out[-1].append((m[1], m[2]))
+    return [b for b in out if len(b) > 1]
 
 
 def look_again(image: bytes, rows: list[dict]) -> None:
-    """The second check: the questions are copied once more from close-ups. A page as a whole is where "3t²" turns into the
-    "3t³" that would be right and a 3 into a 5; a close-up is read as it is. Where both differ the close-up counts, and the
-    question is marked (`check`), so that the student looks at it. Never touches marks or signs."""
-    names = [r["number"] for r in rows]
-    if len(set(names)) < len(names):
-        return  # two questions with one name: nobody knows which is which
+    """The second check: the choices and formulas are copied once more from enlarged strips. On a whole page a 3 turns into a 5
+    and the printed "3t²" into the "3t³" that would be right. Where both readings differ, the close-up counts and the question is
+    marked (`check`): small powers stay uncertain on a small photo, so the student looks at it next to the photo. Marks and
+    signs are never touched."""
     img, _ = _paper(image)
-    found: dict[str, str] = {}
-    for part in pen.halves(pen.squeeze(img)):
-        raw, _done = _ask(_jpeg(pen.fit(part)), "", _AGAIN.replace("{names}", ", ".join(names).replace("{", "(").replace("}", ")")))
-        for line in raw.splitlines():
-            name, sep, text = line.strip().strip("`").partition(" | ")
-            name = _text(name)[:12]
-            if sep and name in names and len(text) > len(found.get(name, "")):
-                found[name] = _text(text)
+    blocks: list[list[tuple[str, str]]] = []
+    for part in pen.strips(pen.squeeze(img)):
+        blocks += _blocks(_ask(_jpeg(pen.fit(part)), "", _AGAIN)[0])
+    bones = lambda block: [_bones(t) for _, t in block]  # noqa: E731
+    mine = [choices_of(r["question"]) for r in rows]
+    exact = [bones(c) for _, c in mine]
     changed = 0
-    for r in rows:
-        new = mathtext.clean(found.get(r["number"]), 900)
-        if not new or "[?]" in new or not r["question"]:
+    for r, (stem, choices) in zip(rows, mine):
+        if not choices or any(bones(b) == bones(choices) for b in blocks):
+            continue                                        # nothing to compare, or read the same twice
+        close = [(sum(difflib.SequenceMatcher(None, x, y).ratio() for x, y in zip(bones(b), bones(choices))) / len(b), b)
+                 for b in blocks if len(b) == len(choices) and bones(b) not in exact]
+        score, best = max(close, default=(0, None), key=lambda x: x[0])
+        if best is None or score < 0.45 or any("[?]" in t for _, t in best):
             continue
-        old_bones, new_bones = _bones(r["question"]), _bones(new)
-        # only small differences are a correction; another text is another question, or a half one
-        if old_bones == new_bones or difflib.SequenceMatcher(None, old_bones, new_bones, autojunk=False).ratio() < 0.8:
-            continue
-        if _digits(old_bones) == _digits(new_bones):
-            continue  # other words for the same: not worth a change
-        r["question"], r["check"], changed = new[:600], True, changed + 1
+        blocks.remove(best)
+        best = [(name, mathtext.clean(t, 200).replace("`", "")) for name, t in best]
+        r["question"], r["check"] = f"{stem} {' '.join(f'({n}) {t}' for n, t in best)}"[:600], True
+        changed += 1
         letter = re.match(r"\(([A-Za-zء-ي])\)", r["answer"])
-        if letter and (right := choice_of(new, letter[1])):
-            r["answer"] = f"({letter[1]}) {right}"[:1500]
-    log.info("vision.looked_again", questions=len(rows), found=len(found), changed=changed)
-
-
-def _digits(t: str) -> str:
-    return re.sub(r"[^0-9⁰¹²³⁴-⁹₀-₉+\-−×÷/=]", "", t)
+        if letter and letter[1] in dict(best):
+            r["answer"] = f"({letter[1]}) {dict(best)[letter[1]]}"[:1500]
+    log.info("vision.looked_again", questions=len(rows), blocks=len(blocks), changed=changed)
 
 
 def _places(photo: bytes, names: dict[int, str]) -> dict[int, float]:
