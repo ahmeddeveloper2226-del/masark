@@ -47,6 +47,9 @@ dashboard/dist/
 .DS_Store
 Thumbs.db
 
+# daily copies of the students' photos: private, never on GitHub
+backups/
+
 # community files when running the backend outside Docker
 backend/uploads/
 

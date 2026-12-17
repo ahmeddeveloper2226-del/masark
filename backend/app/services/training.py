@@ -5,6 +5,8 @@ Working on a weakness, and proving it is gone.
   recheck    2 days later: 3 NEW questions, no lesson and no help, the result shown at the end
              passed but not yet certain -> once more 4 days later; failed -> back to training
 
+  mock       exam mode (services/exam_mode.py): questions on several topics, no help, the result at the end
+
   A teacher can ask for a session too (services/ai_tasks.py): on any topic, with an objective.
 
 In a training the questions follow the student: six are prepared from easy to exam level, four are asked. A right
@@ -58,7 +60,7 @@ def agenda(uid: str, today: date, lang: str) -> dict:
                 for tid, due in sorted(waiting.items(), key=lambda x: x[1]) if tid in topics]
     missed, trained = academic.missed_by_topic(uid), {}
     for s in sessions:
-        if s["status"] == "done":
+        if s["status"] == "done" and s["kind"] != "mock":
             trained.setdefault(s["topic_id"], s.get("finished_at") or s["created_at"])
     fresh = {tid: n for tid, (n, at) in missed.items() if tid not in trained or at > trained[tid]}
     free = [t for t in topics.values() if t["topic_id"] not in waiting]
@@ -68,7 +70,7 @@ def agenda(uid: str, today: date, lang: str) -> dict:
     return {
         "open": [view(s, lang) for s in sessions if s["status"] == "open" and s["topic_id"] in topics],
         "rechecks": rechecks, "weak": weak,
-        "recent": [view(s, lang, brief=True) for s in sessions if s["status"] == "done"][:10],
+        "recent": [view(s, lang, brief=True) for s in sessions if s["status"] == "done" and s["kind"] != "mock"][:10],
     }
 
 
@@ -229,14 +231,15 @@ def answer(uid: str, sid: str, index: int, text: str, spoken: bool, today: date,
     q = s["questions"][index]
     verdict, feedback, mistake = _grade(s, q, text, explain_style.choice(db.get_user(uid), s["subject_slug"]))
     s["results"].append({"answer": text[:2000], "verdict": verdict, "feedback": feedback, "mistake": mistake, "spoken": spoken})
+    topic_ids = [q.get("topic_id") or s["topic_id"]]
     academic.add_item(uid, f"train-{sid}", {
         "kind": "training" if s["kind"] == "training" else "reassessment",
         "source": "masark_practice" if s["kind"] == "training" else "masark_test",
         "title": s["topic_name"], "subject_slug": s["subject_slug"], "subject_name": s["subject_name"],
         "enrollment_id": s.get("enrollment_id"), "lecture_id": s.get("lecture_id"), "lecture": _lecture(uid, s),
-        "topic_ids": [s["topic_id"]]},
+        "topic_ids": topic_ids},
         {"key": f"q{index}", "number": index + 1, "question": q["q"], "answer": text, "verdict": verdict,
-         "feedback": feedback, "mistake": mistake, "spoken": spoken, "topic_ids": [s["topic_id"]]})
+         "feedback": feedback, "mistake": mistake, "spoken": spoken, "topic_ids": topic_ids})
     update: dict = {"results": s["results"]}
     if len(s["results"]) >= _total(s):
         update |= _finish(uid, s, today)
@@ -264,6 +267,10 @@ def _lecture(uid: str, s: dict) -> dict | None:
 def _finish(uid: str, s: dict, today: date) -> dict:
     tid = s["topic_id"]
     score = sum(academic.VERDICT_SCORE[r["verdict"]] for r in s["results"]) / len(s["results"])
+    if s["kind"] == "mock":
+        worth = points.POINTS["training_done"]
+        return {"status": "done", "score": round(score, 3), "after": None, "recheck_on": None, "finished_at": now_utc(),
+                "points": worth if points.award(uid, f"mock:{tid}:{today.isoformat()}", worth, "training_done", today) else 0}
     after = (store.get(f"users/{uid}/topic_states/{tid}") or {}).get("status") or s["before"]
     due: date | None = None
     if s.get("task") and s["before"] not in academic.OPEN and after not in academic.OPEN:

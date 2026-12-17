@@ -1,3 +1,4 @@
+import 'dart:convert';
 // Draws the Phase 1 screens at a small phone size in both languages (an overflow fails), and walks
 // through checking a paper and a training session.
 // Set SHOTS=<folder> to also save pictures of every screen.
@@ -16,6 +17,7 @@ import 'package:masark/data/models/study_help.dart';
 import 'package:masark/features/academic/study_help_row.dart';
 import 'package:masark/features/academic/timeline_screen.dart';
 import 'package:masark/features/homework/homework_screen.dart';
+import 'package:masark/features/exam/exam_screen.dart';
 import 'package:masark/features/papers/paper_screen.dart';
 import 'package:masark/features/papers/papers_screen.dart';
 import 'package:masark/features/training/session_screen.dart';
@@ -29,7 +31,7 @@ const _topic = TopicRef('physics.motion.forces', 'Forces and Newton\'s laws of m
 const _items = [
   PaperItem(key: 'q0', number: '1', question: 'عرّف السرعة المتجهة', answer: 'معدل تغير الإزاحة بالنسبة للزمن', marks: 2, maxMarks: 2, topics: [_topic]),
   PaperItem(key: 'q1', number: '2', question: 'A 4 kg body is pushed with 20 N. Find its acceleration.', answer: 'a = F x m = 80',
-      marks: 1, maxMarks: 4, note: 'a = F/m', feedback: 'You multiplied instead of dividing the force by the mass.', mistake: 'concept', topics: [_topic]),
+      marks: 1, maxMarks: 4, note: 'a = F/m', at: 0.4, check: true, feedback: 'You multiplied instead of dividing the force by the mass.', mistake: 'concept', topics: [_topic]),
   PaperItem(key: 'q2', number: '3', question: 'Why do passengers move forward when a car stops?', maxMarks: 3),
 ];
 const _paper = Paper(
@@ -60,6 +62,19 @@ class _Fake extends StudyHelpActions {
     saved = items;
     return Paper(id: 'p', status: 'confirmed', title: title, subjectSlug: 'physics', items: items, marks: 5, maxMarks: 9);
   }
+
+  int tried = 0;
+  static const _q = 'A 6 kg body is pushed with 30 N. Find its acceleration.';
+  @override
+  Future<SimilarQuestion> similar(String id, String key) async => const SimilarQuestion(id: 's', question: _q);
+  @override
+  Future<SimilarQuestion> answerSimilar(String id, String text) async => ++tried == 1
+      ? const SimilarQuestion(id: 's', question: _q, hint: 'أنهي قانون بيربط الـ force بالـ acceleration؟', tries: 1, verdict: 'wrong')
+      : text.contains('5')
+          ? const SimilarQuestion(id: 's', question: _q, tries: 2, done: true, verdict: 'correct', solution: '`a = 5 m/s²`')
+          : const SimilarQuestion(id: 's', question: _q, tries: 2, done: true, verdict: 'wrong', solution: 'نقسم:\n`a = F/m = 30/6 = 5 m/s²`');
+  @override
+  Future<TrainingSession> startMock(String enrollmentId) async => _session('mock', 0);
 
   final List<String> explained = [];
   @override
@@ -105,6 +120,8 @@ class _Fake extends StudyHelpActions {
   }
 }
 
+// 2 x 3 pixels: enough to be a photo
+final _photo = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAFUlEQVR4nGM8cekOAwMDEwMDA4ICAC8CAnxuQnsAAAAAAElFTkSuQmCC');
 late _Fake _fake;
 final _shot = GlobalKey();
 
@@ -139,6 +156,11 @@ Future<void> _show(WidgetTester tester, String lang, Widget home) async {
           ],
           weak: [weak],
           recent: [TrainingSession(id: 'x', kind: 'training', status: 'done', topicId: 't', topicName: 'Ohm\'s law', subjectName: 'Physics', score: 0.75)])),
+      paperPhotoProvider.overrideWith((ref, k) async => _photo),
+      examModeProvider.overrideWith((ref) async => const [
+            ExamSubject(enrollmentId: 'e', subjectName: 'Physics', daysLeft: 9, mistakesLeft: 3, mistakesFixed: 4, next: 'mistakes', topics: [weak], mockResults: [0.6, 0.45]),
+            ExamSubject(enrollmentId: 'f', subjectName: 'Math', daysLeft: 1, next: 'rest', mistakesFixed: 5, mockOpen: true),
+          ]),
       timelineProvider.overrideWith((ref) async => [
             for (final (type, st) in [('topic', 'weak'), ('topic', 'improving'), ('topic', 'resolved'), ('topic', 'recurring'), ('lecture', null)])
               TimelineEvent(type: type, title: 'Electric circuits', subjectName: 'Physics', status: st, at: DateTime(2026, 12, 1)),
@@ -320,6 +342,32 @@ void main() {
       await _tap(tester, find.text('English'));
       expect(_fake.explained.last, 'q1-en'); // stays open, in the other language
       expect(find.text(const S('en')('exp.steps')), findsOneWidget);
+    });
+
+    testWidgets('try one like it: a hint, another go, then it is right ($lang)', (tester) async {
+      await _show(tester, lang, const PaperScreen(paper: _paper));
+      await _tap(tester, find.text(s('pap.explain')));
+      await _tap(tester, find.text(s('try.start')));
+      await tester.enterText(find.byType(TextField), '180');
+      await tester.pump();
+      await _tap(tester, find.text(s('rev.check')));
+      expect(find.text(s('try.again')), findsOneWidget);
+      expect(find.text(s('try.solution')), findsNothing);
+      await _save(tester, 'try_$lang');
+      await tester.enterText(find.byType(TextField), 'a = 5');
+      await tester.pump();
+      await _tap(tester, find.text(s('rev.check')));
+      expect(find.text(s('try.right')), findsOneWidget);
+    });
+
+    testWidgets('exam mode leads from mistakes to a mock exam ($lang)', (tester) async {
+      await _show(tester, lang, const ExamScreen());
+      expect(find.text(s('ex.mistakes_left', {'n': '3', 'fixed': '4'})), findsOneWidget);
+      expect(find.text(s('ex.rest_last')), findsOneWidget);
+      await _save(tester, 'exam_$lang');
+      await _tap(tester, find.text(s('ex.mock_again')));
+      expect(find.text(s('ex.rules')), findsOneWidget);
+      expect(find.text(s('tr.hint')), findsNothing);
     });
 
     testWidgets('a training session ($lang)', (tester) async {

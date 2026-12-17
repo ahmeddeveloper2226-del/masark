@@ -81,7 +81,9 @@ def privacy() -> HTMLResponse:
     <li><b>Study profile:</b> school stage and year, study hours, and your phone number if you enter it (optional).</li>
     <li><b>Studying:</b> subjects, lectures and your progress, your plan, notes, your explanations and answers in tests and reviews, photos of marked exams and homework you add (sent to Groq to be read), and your points.</li>
     <li><b>Community:</b> the summaries, explanations, photos, PDFs and comments you post, your votes and reports.</li>
-    <li><b>Device:</b> a notification token (to send study reminders).</li>
+    <li><b>Device:</b> a notification token (to send study reminders). When the app fails it reports the kind of error, its place in the code and the
+    app's version: never who you are or what you wrote.</li>
+    <li><b>Photos of a question</b> you ask about in the chat are read once and not kept; the question stays in your chat as text.</li>
   </ul>
   <h2>How we use it</h2>
   <p>Only to run the app: organising your studies, the plan, reminders, reviews, the AI assistant, the community and the
@@ -130,7 +132,8 @@ def delete_account_page() -> HTMLResponse:
   <p>E-mail {c} from the address you signed up with, subject "Delete my account". We delete the account within 7 days and confirm.</p>
   <h2>What is deleted</h2>
   <p>Everything, permanently: the account, study profile, subjects and lectures, plans, notes, AI chats, tests and reviews,
-  points, and your community posts, photos, files and comments. Nothing is kept after deletion. If you use the same
+  points, and your community posts, photos, files and comments. Nothing is kept after deletion, except that our
+  daily safety copies of photos and files are overwritten within 14 days. If you use the same
   e-mail for a teacher or parent account on the dashboard, that is a separate account: delete it there.</p>
 </section>
 """)

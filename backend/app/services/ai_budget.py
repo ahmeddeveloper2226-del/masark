@@ -34,6 +34,15 @@ def used(model: str, response) -> None:
 
 def room_to_talk() -> bool:
     """May an explanation use the model that also reads the photos?"""
+    return _room(get_settings().EXPLANATIONS_SHARE)
+
+
+def room_for_a_second_look() -> bool:
+    """A paper is read twice (vision.look_again) while that does not take the first reading away from another one."""
+    return _room(get_settings().SECOND_LOOK_SHARE)
+
+
+def _room(share: float) -> bool:
     cfg = get_settings()
     if cfg.VISION_TOKENS_PER_DAY <= 0:
         return True  # a paid plan: no daily limit to share
@@ -42,7 +51,7 @@ def room_to_talk() -> bool:
             return False
         since = (now_utc() - timedelta(hours=24)).strftime("%Y%m%d%H")
         spent = sum(int(d.get("vision") or 0) for d in store.list("ai_usage", order_by="hour", descending=True, limit=25) if d["hour"] > since)
-        return spent < cfg.VISION_TOKENS_PER_DAY * cfg.EXPLANATIONS_SHARE
+        return spent < cfg.VISION_TOKENS_PER_DAY * share
     except Exception:  # noqa: BLE001
         log.warning("ai_budget.unknown", exc_info=True)
         return True

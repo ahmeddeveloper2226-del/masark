@@ -25,7 +25,7 @@ import structlog
 
 from app.core.config import get_settings
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
-from app.services import academic, ai_budget, curriculum, explain_style, groq_service, mathtext, plan_sync, teaching, vision
+from app.services import academic, ai_budget, curriculum, explain_style, groq_service, mathtext, plan_sync, teaching, vision, weak_spots
 from app.services import firestore_service as db
 from app.services.docstore import new_id, now_utc, store
 from app.services.schedule_service import to_date
@@ -137,7 +137,7 @@ def _read(uid: str, pid: str) -> None:
         items = [{
             "key": f"q{i}", "page": r["page"], "number": r["number"], "question": r["question"], "answer": r["answer"],
             "marks": r["marks"], "max_marks": r["max_marks"], "read_marks": r["marks"], "read_max": r["max_marks"],
-            "note": r["note"], **found[i],
+            "note": r["note"], "at": r.get("at"), "check": bool(r.get("check")), **found[i],
         } for i, r in enumerate(rows)]
         if not store.get(_p(uid, pid)):
             return
@@ -398,7 +398,7 @@ def view(uid: str, paper: dict, lang: str, *, items: bool = True) -> dict:
     if items:
         custom = {c["id"]: c.get("name", "") for c in curriculum.custom_for(uid)}
         out["items"] = [{**{k: i.get(k) for k in ("key", "page", "number", "question", "answer", "marks", "max_marks",
-                                                  "read_marks", "read_max", "note", "mistake")},
+                                                  "read_marks", "read_max", "note", "mistake", "at", "check")},
                          "feedback": _no_result(i.get("feedback") or ""),
                          "topics": [{"id": t, "name": curriculum.label(t, lang, custom, out["lecture_title"])}
                                     for t in i.get("topic_ids") or []]} for i in its]
@@ -430,7 +430,7 @@ def confirm(uid: str, pid: str, *, items: list[dict], title: str | None, by: str
             raise MasarkError("Unknown topic.", status_code=422)
         before = old.get(key, {})
         lost = marks is not None and marks < mx
-        clean.append({**{k: before.get(k) for k in ("page", "number", "answer", "note", "read_marks", "read_max")},
+        clean.append({**{k: before.get(k) for k in ("page", "number", "answer", "note", "read_marks", "read_max", "at")},
                       "key": key, "question": it["question"], "answer": it.get("answer", before.get("answer") or ""),
                       "number": it.get("number") or before.get("number") or str(len(clean) + 1),
                       "marks": marks, "max_marks": mx, "topic_ids": topics,
@@ -452,6 +452,7 @@ def _publish(uid: str, paper: dict) -> None:
             "subject_slug": paper["subject_slug"], "subject_name": paper.get("subject_name"),
             "enrollment_id": paper["enrollment_id"], "lecture_id": paper.get("lecture_id"), "lecture": paper.get("lecture"),
             "at": to_date(paper["at"])}
+    weak_spots.sync(uid, f"paper-{paper['id']}", meta, items)
     if items:
         academic.record(uid, meta, [{**c, "feedback": c["feedback"] or c["note"] or ""} for c in items], f"paper-{paper['id']}")
     else:
@@ -511,6 +512,7 @@ def delete(uid: str, pid: str) -> None:
     _drop_notes(uid, pid)
     if paper.get("verified") != "teacher":
         academic.remove(uid, f"paper-{pid}")
+        weak_spots.sync(uid, f"paper-{pid}", {}, [])
         if paper["status"] == "confirmed" and paper["kind"] == "homework":
             _score_homework(uid, paper, {"homework_score": None})
 

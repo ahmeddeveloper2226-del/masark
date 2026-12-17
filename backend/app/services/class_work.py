@@ -29,7 +29,7 @@ from app.core.config import get_settings
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
 from app.services import (
     academic, classroom, curriculum, explain_style, groq_service, mathtext, notification_service, papers, plan_sync,
-    subject_catalog, teaching, vision,
+    subject_catalog, teaching, vision, weak_spots,
 )
 from app.services import firestore_service as db
 from app.services.docstore import new_id, now_utc, store
@@ -825,15 +825,18 @@ def _record(w: dict, sub: dict, student: str) -> None:
     classroom.give_topics(student, w.get("custom_topics"))
     m = classroom.member(w["class_id"], student) or {}
     lec = classroom.student_lecture(m, w.get("lecture_id")) if m else None
-    academic.record(student, {
+    meta = {
         "kind": w["kind"], "source": "teacher", "verified": "teacher", "title": w["title"], "subject_slug": w["subject_slug"],
         "subject_name": academic._subject_label(w["subject_slug"], None, "en"), "enrollment_id": m.get("enrollment_id"),
         "lecture_id": lec["id"] if lec else None, "lecture": academic.lecture_ref(lec) if lec else None, "at": sub.get("submitted_at"),
         "topic_ids": academic.lecture_topics(lec) if lec else [],
-    }, [{"key": q["id"], "number": str(i), "question": q["q"] + "".join(f"\n- {c}" for c in q["choices"]), "answer": sub["answers"].get(q["id"], ""),
+    }
+    items = [{"key": q["id"], "number": str(i), "question": q["q"] + "".join(f"\n- {c}" for c in q["choices"]), "answer": sub["answers"].get(q["id"], ""),
          "feedback": sub["marks"][q["id"]]["feedback"], "marks": sub["marks"][q["id"]]["marks"], "max_marks": q["marks"],
          "mistake": sub["marks"][q["id"]]["mistake"], "topic_ids": [q["topic_id"]] if q["topic_id"] else []}
-        for i, q in enumerate(w["questions"], 1)], f"work-{w['id']}")
+        for i, q in enumerate(w["questions"], 1)]
+    academic.record(student, meta, items, f"work-{w['id']}")
+    weak_spots.sync(student, f"work-{w['id']}", meta, items)
 
 
 def approve_all(teacher: str, wid: str) -> dict:
@@ -899,6 +902,11 @@ def results(teacher: str, wid: str) -> dict:
 
 def explain(student: str, wid: str, qid: str, lang: str) -> dict:
     """The detailed explanation of one lost question, like on a marked paper."""
+    return teaching.readable(papers.explain_item(student, f"work-{wid}", as_paper(student, wid), qid, lang), lang)
+
+
+def as_paper(student: str, wid: str) -> dict:
+    """Returned work in the shape of a marked paper."""
     w, _ = for_student(student, wid)
     sub = store.get(_s(wid, student))
     if not sub or sub["status"] != "returned":
@@ -906,8 +914,8 @@ def explain(student: str, wid: str, qid: str, lang: str) -> dict:
     items = [{"key": q["id"], "number": str(i), "question": q["q"] + "".join(f"\n- {c}" for c in q["choices"]), "answer": sub["answers"].get(q["id"], ""),
               "marks": sub["marks"][q["id"]]["marks"], "max_marks": q["marks"], "topic_ids": [q["topic_id"]] if q["topic_id"] else [],
               "note": f"The teacher's answer: {q['answer'][:600]}"} for i, q in enumerate(w["questions"], 1)]
-    paper = {"subject_slug": w["subject_slug"], "subject_name": academic._subject_label(w["subject_slug"], None, "en"), "items": items}
-    return teaching.readable(papers.explain_item(student, f"work-{wid}", paper, qid, lang), lang)
+    return {"subject_slug": w["subject_slug"], "subject_name": academic._subject_label(w["subject_slug"], None, "en"), "items": items,
+            "enrollment_id": (classroom.member(w["class_id"], student) or {}).get("enrollment_id")}
 
 
 # ----------------------------------------------------------------------------- the clock (every few minutes)

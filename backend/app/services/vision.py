@@ -6,6 +6,7 @@ stays empty and the student (or teacher) fills it in before anything is saved to
 from __future__ import annotations
 
 import base64
+import difflib
 import io
 import re
 import time
@@ -14,7 +15,7 @@ import structlog
 
 from app.core.config import get_settings
 from app.core.exceptions import AIServiceError, MasarkError
-from app.services import ai_budget, groq_service, pen
+from app.services import ai_budget, groq_service, mathtext, pen
 
 log = structlog.get_logger()
 
@@ -45,6 +46,8 @@ answer can have a tick and a right answer a cross. A circle around the letter of
   for several sub-questions, copy it into the line of each of them.
 - A multiple-choice question: copy its choices too, short: (a) ... (b) ...
 - Small or blurry print: write [?] in place of every word or number you cannot read for certain. Never fill in what would fit.
+- The choices of a question, and the student's answer, are often mathematically WRONG on purpose. Copy every power, sign and number exactly
+  as printed: if t² is printed write t², also when t³ would be the right one.
 - Keep the paper's own language. Write formulas in plain text: x^2, ∫_2^6 v(t) dt, (a + b)/(c).
 - After the questions write: TOTAL | marks | maximum   (with ? where it is not written)
 - Only if the photo shows no school paper at all, or no word can be read, write just: UNREADABLE
@@ -175,29 +178,113 @@ def _ask(image: bytes, after: str, prompt: str = _PROMPT) -> tuple[str, bool]:
 def _view(image: bytes, signs: bool = False) -> tuple[bytes, dict[int, str]]:
     """What the AI gets to see: only the paper, as large as it can look at, its signs replaced by numbers.
     A small, far away page is where it starts to invent text."""
-    from PIL import Image
-    img = pen.trim(Image.open(io.BytesIO(image)).convert("RGB"))
+    img, _ = _paper(image)
     names: dict[int, str] = {}
     if signs:
         try:
             img, names = pen.label(img, pen.find(img))
         except Exception:  # noqa: BLE001 - the AI can still read the signs itself
             log.error("vision.pen_failed", exc_info=True)
+    return _jpeg(pen.fit(pen.squeeze(img))), names
+
+
+def _paper(image: bytes):
+    """-> (the paper cut out of the photo, its box in the photo)."""
+    from PIL import Image
+    img = Image.open(io.BytesIO(image)).convert("RGB")
+    box = pen.paper_box(img)
+    return img.crop(box), box
+
+
+def _jpeg(img) -> bytes:
     out = io.BytesIO()
-    pen.fit(img).save(out, "JPEG", quality=88)
-    return out.getvalue(), names
+    img.save(out, "JPEG", quality=90)
+    return out.getvalue()
 
 
-def _one_each(rows: list[dict]) -> None:
-    """A numbered sign belongs to one question. Given to two, nobody knows whose it is: a person looks."""
+_AGAIN = """
+This is an enlarged part of a school paper. Copy what is PRINTED: every question with its choices, one line for each, two fields separated by " | ":
+name | question and choices, (a) ... (b) ...
+
+The questions of this paper have these names: {names}. Use the same name; leave out a question that is not on this part.
+- Letter for letter. The choices are wrong on purpose: never correct one. Look at every small raised number, every sign and every digit on its own.
+- Not the handwriting, the circles, the ticks or the yellow boxes. [?] for what you cannot read for certain.
+- Formulas in plain text: x^2, ∫_2^6 v(t) dt, (a + b)/(c).
+{after}"""
+
+
+def _bones(t: str) -> str:
+    return re.sub(r"[\s.…_·]+", "", mathtext.formula(t)).lower()
+
+
+def choice_of(question: str, letter: str) -> str | None:
+    """The text of choice (b) in "... (a) 0 (b) 1 (c) 6"."""
+    m = re.search(rf"\({re.escape(letter)}\)\s*(.*?)\s*(?=\((?:[a-eA-E]|[أابجده])\)|$)", question)
+    return m[1].strip() if m and m[1].strip() else None
+
+
+def look_again(image: bytes, rows: list[dict]) -> None:
+    """The second check: the questions are copied once more from close-ups. A page as a whole is where "3t²" turns into the
+    "3t³" that would be right and a 3 into a 5; a close-up is read as it is. Where both differ the close-up counts, and the
+    question is marked (`check`), so that the student looks at it. Never touches marks or signs."""
+    names = [r["number"] for r in rows]
+    if len(set(names)) < len(names):
+        return  # two questions with one name: nobody knows which is which
+    img, _ = _paper(image)
+    found: dict[str, str] = {}
+    for part in pen.halves(pen.squeeze(img)):
+        raw, _done = _ask(_jpeg(pen.fit(part)), "", _AGAIN.replace("{names}", ", ".join(names).replace("{", "(").replace("}", ")")))
+        for line in raw.splitlines():
+            name, sep, text = line.strip().strip("`").partition(" | ")
+            name = _text(name)[:12]
+            if sep and name in names and len(text) > len(found.get(name, "")):
+                found[name] = _text(text)
+    changed = 0
+    for r in rows:
+        new = mathtext.clean(found.get(r["number"]), 900)
+        if not new or "[?]" in new or not r["question"]:
+            continue
+        old_bones, new_bones = _bones(r["question"]), _bones(new)
+        # only small differences are a correction; another text is another question, or a half one
+        if old_bones == new_bones or difflib.SequenceMatcher(None, old_bones, new_bones, autojunk=False).ratio() < 0.8:
+            continue
+        if _digits(old_bones) == _digits(new_bones):
+            continue  # other words for the same: not worth a change
+        r["question"], r["check"], changed = new[:600], True, changed + 1
+        letter = re.match(r"\(([A-Za-zء-ي])\)", r["answer"])
+        if letter and (right := choice_of(new, letter[1])):
+            r["answer"] = f"({letter[1]}) {right}"[:1500]
+    log.info("vision.looked_again", questions=len(rows), found=len(found), changed=changed)
+
+
+def _digits(t: str) -> str:
+    return re.sub(r"[^0-9⁰¹²³⁴-⁹₀-₉+\-−×÷/=]", "", t)
+
+
+def _places(photo: bytes, names: dict[int, str]) -> dict[int, float]:
+    """Number of a sign -> where it stands, 0 = top of the photo, 1 = bottom. The numbers are given from top to bottom."""
+    if not names:
+        return {}
+    from PIL import Image
+    paper, (_, top, _, _) = _paper(photo)
+    whole = Image.open(io.BytesIO(photo)).height
+    signs = sorted((b for _, b in pen.find(paper)), key=lambda b: (b[1], b[0]))
+    return {n: round((top + (b[1] + b[3]) / 2) / whole, 3) for n, b in enumerate(signs, 1)} if len(signs) == len(names) else {}
+
+
+def _one_each(rows: list[dict], places: dict[int, float] | None = None) -> None:
+    """A numbered sign belongs to one question. Given to two, nobody knows whose it is: a person looks. `places`: how far
+    down the photo each sign stands, so the app can show that part next to the question."""
     used = [r["box"] for r in rows if r.get("box")]
     for r in rows:
+        r["at"] = (places or {}).get(r.get("box"))
         if r.pop("box", None) in {b for b in used if used.count(b) > 1}:
             r["sign"], r["marks"] = None, None
 
 
 def read_page(image: bytes) -> tuple[list[dict], tuple[float | None, float | None] | None]:
     """One page -> (rows, (total, maximum) if the page shows them). No rows = it could not be read."""
+    photo = image
     image, names = _view(image, signs=True)
     labels = _LABELS.format(names=", ".join(f"#{n}" for n in names)) if names else ""
     rows: list[dict] = []
@@ -216,7 +303,12 @@ def read_page(image: bytes) -> tuple[list[dict], tuple[float | None, float | Non
             break
         last = rows[-1]
         after = f"\nYou already copied up to question {last['number']} (\"{last['question'][:80]}\"). Continue with the question after it."
-    _one_each(rows)
+    _one_each(rows, _places(photo, names))
+    if rows and ai_budget.room_for_a_second_look():
+        try:
+            look_again(photo, rows)
+        except AIServiceError:
+            log.warning("vision.second_look_skipped")  # what was read stays
     log.info("vision.page_read", questions=len(rows), signs_found=len(names), signs_used=sum(bool(r["sign"]) for r in rows))
     return rows, total
 

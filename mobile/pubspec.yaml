@@ -1,7 +1,7 @@
 name: masark
 description: "Masark (مسارك) - study organiser for Egyptian students."
 publish_to: "none"
-version: 1.5.5+11
+version: 1.6.0+12
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -48,6 +48,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/fonts/ # Cairo, under the names google_fonts looks for: nothing is downloaded at the first start
     # website tools served to the WebView. Sub-folders are not included automatically: list each one.
     # Filled by tools/sync_web_tools.ps1 (which warns if a folder is missing here).
     - assets/web/

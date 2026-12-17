@@ -21,12 +21,13 @@ and call POST /api/v1/admin/jobs/run-reminders every 15 minutes with the X-Admin
 """
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import structlog
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.interval import IntervalTrigger
 
+from app.jobs import backup
 from app.services import firestore_service as db
 from app.services import notification_service, reminders
 from app.services.planner.today_view import plan_today_view
@@ -136,6 +137,10 @@ def start_scheduler() -> None:
         reminder_tick, IntervalTrigger(minutes=TICK_MINUTES),
         id="reminder_tick", replace_existing=True, max_instances=1, coalesce=True,
         misfire_grace_time=300,
+    )
+    scheduler.add_job(  # looks every hour, makes one copy a day: the laptop is not always on at night
+        backup.run, IntervalTrigger(hours=1), next_run_time=datetime.now(scheduler.timezone) + timedelta(minutes=2),
+        id="backup", replace_existing=True, max_instances=1, coalesce=True, misfire_grace_time=3600,
     )
     scheduler.start()
     log.info("scheduler.started")

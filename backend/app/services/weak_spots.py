@@ -1,7 +1,7 @@
 """
-Weak spots: every question a student got wrong or only half right (in "Test your understanding" or a
-spaced review) is kept, per subject. The student can practise them again; answering the same point
-right twice in a row closes it ("fixed"). One wrong answer resets the count.
+Weak spots: every question a student got wrong or only half right is kept, per subject, wherever it happened: "Test your
+understanding", a spaced review, a photographed paper, work a teacher marked. The student can practise them again;
+answering the same point right twice in a row closes it ("fixed"). One wrong answer resets the count.
 
   users/{uid}/weak_spots/{id}: subject, lecture, question, the student's answer, the feedback,
                                hits (right answers in a row), resolved
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import hashlib
 
-from app.services import points
+from app.services import points, subject_catalog
 from app.services.docstore import now_utc, store
 from app.services.schedule_service import display_title
 
@@ -50,6 +50,44 @@ def record(uid: str, *, enrollment: dict, lecture: dict, question: str, answer: 
         "updated_at": now_utc(),
         "misses": int((old or {}).get("misses") or 0) + 1,
     })
+
+
+def work_id(source: str, key: str) -> str:
+    return hashlib.sha1(f"{source}|{key}".encode()).hexdigest()[:20]
+
+
+def sync(uid: str, source: str, meta: dict, items: list[dict]) -> None:
+    """The wrong answers of one marked paper or work (`source` = its id in the academic record) on the list: new ones are
+    added, corrected ones leave, and what was already practised keeps its place. No items = the paper is gone."""
+    lost = {work_id(source, i["key"]): i for i in items
+            if i.get("marks") is not None and i.get("max_marks") and i["marks"] < i["max_marks"] and i.get("question")}
+    for old in store.list(_coll(uid), where=("source", source)):
+        if old["id"] not in lost:
+            store.delete(f"{_coll(uid)}/{old['id']}")
+    title = display_title(meta["lecture"]) if meta.get("lecture") else meta.get("title") or ""
+    for sid, i in lost.items():
+        path = f"{_coll(uid)}/{sid}"
+        old = store.get(path)
+        same = bool(old) and old.get("question") == i["question"][:900]
+        fresh = {"answer": (i.get("answer") or "")[:800], "feedback": (i.get("feedback") or "")[:600], "hits": 0, "resolved": False,
+                 "misses": 1, "created_at": now_utc(), "updated_at": now_utc()}
+        store.set(path, {
+            "source": source, "work_kind": meta.get("kind"), "enrollment_id": meta.get("enrollment_id"), "subject_slug": meta.get("subject_slug"),
+            "subject_name": meta.get("subject_name") or meta.get("subject_slug"),
+            "color_accent": subject_catalog.color_for(meta.get("subject_slug") or ""), "lecture_id": meta.get("lecture_id"),
+            "lecture_title": title, "topic_ids": i.get("topic_ids") or [], "question": i["question"][:900],
+            "verdict": "partial" if i["marks"] else "wrong", **({} if same else fresh)}, merge=same)
+
+
+def everything(uid: str) -> list[dict]:
+    return store.list(_coll(uid))
+
+
+def hit(uid: str, sid: str) -> None:
+    """A question just like this one was solved: it counts as once right."""
+    spot = get(uid, sid)
+    if spot and not spot.get("resolved"):
+        apply_answer(uid, sid, spot.get("answer") or "", "correct", spot.get("feedback") or "")
 
 
 def list_open(uid: str, enrollment_id: str | None = None) -> list[dict]:

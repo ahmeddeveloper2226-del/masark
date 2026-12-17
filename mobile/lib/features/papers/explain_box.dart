@@ -10,6 +10,7 @@ import '../../state/study_help_providers.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/chat.dart';
 import '../../widgets/math_text.dart';
+import 'try_one.dart';
 
 /// Which explanations are open, so switching the language keeps them open.
 final _openProvider = StateProvider.autoDispose.family<bool, (String, String)>((ref, k) => false);
@@ -130,6 +131,7 @@ class _ExplainBoxState extends ConsumerState<ExplainBox> {
         if (e.remember.isNotEmpty)
           note(Icons.push_pin_outlined, s('exp.remember'), e.remember, c.accentStrong, c.recessed),
         Text(s('exp.note'), style: T.tiny(context)),
+        TryOne(paperId: widget.paperId, itemKey: widget.itemKey),
       ]),
     );
   }

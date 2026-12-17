@@ -6,6 +6,8 @@ import sys
 
 import structlog
 
+from app.services import error_reports
+
 
 def configure_logging(debug: bool = False) -> None:
     level = logging.DEBUG if debug else logging.INFO
@@ -20,6 +22,7 @@ def configure_logging(debug: bool = False) -> None:
         processors=[
             structlog.contextvars.merge_contextvars,
             structlog.processors.add_log_level,
+            error_reports.from_log,
             structlog.processors.TimeStamper(fmt="iso"),
             structlog.processors.StackInfoRenderer(),
             structlog.dev.ConsoleRenderer() if debug else structlog.processors.JSONRenderer(),

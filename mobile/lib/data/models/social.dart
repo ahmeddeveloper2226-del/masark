@@ -144,6 +144,7 @@ class GradeResult {
 class WeakSpot {
   final String id, enrollmentId, subjectName, subjectSlug, color, lectureId, lectureTitle;
   final String question, answer, feedback, verdict;
+  final String workKind; // exam | homework when it comes from marked work
   final int hits, misses, needed;
   const WeakSpot({
     required this.id,
@@ -160,6 +161,7 @@ class WeakSpot {
     this.hits = 0,
     this.misses = 1,
     this.needed = 2,
+    this.workKind = '',
   });
   factory WeakSpot.fromJson(Map<String, dynamic> j) => WeakSpot(
         id: _s(j['id']),
@@ -176,6 +178,7 @@ class WeakSpot {
         hits: _i(j['hits']),
         misses: _i(j['misses'], 1),
         needed: _i(j['needed'], 2),
+        workKind: _s(j['work_kind']),
       );
 }
 

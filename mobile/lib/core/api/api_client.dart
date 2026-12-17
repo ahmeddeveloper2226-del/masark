@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../config.dart';
+import '../error_reporter.dart';
 import 'offline_store.dart';
 
 /// Any failure of an API call, already turned into something we can show.
@@ -161,6 +162,9 @@ class ApiClient {
     } on DioException catch (e) {
       final ex = _toException(e);
       if (ex.network) _markOffline();
+      if ((ex.status ?? 0) >= 500 && ex.status != 503) {
+        ErrorReporter.report('${e.requestOptions.method} ${e.requestOptions.path}', 'server ${ex.status}');
+      }
       throw ex;
     }
   }

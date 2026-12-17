@@ -25,6 +25,11 @@ Box = tuple[int, int, int, int]
 
 def trim(img: Image.Image) -> Image.Image:
     """Cuts away the dark table, or the black bars of a screenshot, around the paper."""
+    return img.crop(paper_box(img))
+
+
+def paper_box(img: Image.Image) -> Box:
+    whole = (0, 0, img.width, img.height)
     small = img.convert("L")
     small.thumbnail((240, 240))
     w, h = small.size
@@ -35,14 +40,64 @@ def trim(img: Image.Image) -> Image.Image:
     mask = small.filter(ImageFilter.MedianFilter(5)).point(lambda v: 255 if v > level * 0.5 else 0)
     parts = _pieces(mask)
     if not parts:
-        return img
+        return whole
     (x0, y0, x1, y1), _ = max(parts, key=lambda p: len(p[1]))
     share = (x1 - x0 + 1) * (y1 - y0 + 1) / (w * h)
     if not 0.12 < share < 0.92:
-        return img
+        return whole
     k, pad = img.width / w, 3
-    return img.crop((int(max(0, x0 - pad) * k), int(max(0, y0 - pad) * k),
-                     int(min(w, x1 + 1 + pad) * k), int(min(h, y1 + 1 + pad) * k)))
+    return (int(max(0, x0 - pad) * k), int(max(0, y0 - pad) * k),
+            min(img.width, int(min(w, x1 + 1 + pad) * k)), min(img.height, int(min(h, y1 + 1 + pad) * k)))
+
+
+def _written_rows(img: Image.Image) -> list[bool]:
+    """For every 1/400 of the height: is anything written there? Shade, folds and what shines through the paper is not."""
+    small = img.convert("L").resize((300, 400), Image.BOX)
+    detail = img.convert("L").resize((min(1200, img.width), 400 * 3), Image.LANCZOS)
+    strokes = ImageChops.subtract(detail.filter(ImageFilter.GaussianBlur(9)), detail)            # darker than its surroundings
+    strong = strokes.point(lambda v: 255 if v > 18 else 0).resize((300, 400), Image.BOX).tobytes()
+    del small
+    return [sum(1 for v in strong[y * 300:(y + 1) * 300] if v > 20) >= 3 for y in range(400)]
+
+
+def squeeze(img: Image.Image) -> Image.Image:
+    """Takes out the empty strips of a page ("Solution: ......"), so that what is written can be shown larger."""
+    rows = _written_rows(img)
+    if not any(rows):
+        return img
+    margin, keep = 7, [False] * 400                         # a little air stays around everything
+    for y, full in enumerate(rows):
+        if full:
+            for i in range(max(0, y - margin), min(400, y + margin + 1)):
+                keep[i] = True
+    if sum(keep) > 350:
+        return img
+    parts, y = [], 0
+    while y < 400:
+        if keep[y]:
+            end = y
+            while end < 400 and keep[end]:
+                end += 1
+            parts.append(img.crop((0, y * img.height // 400, img.width, end * img.height // 400)))
+            y = end
+        y += 1
+    out = Image.new("RGB", (img.width, sum(p.height for p in parts)))
+    top = 0
+    for p in parts:
+        out.paste(p, (0, top))
+        top += p.height
+    return out
+
+
+def halves(img: Image.Image) -> list[Image.Image]:
+    """A tall page in two pieces, cut where nothing is written; each can then be shown twice as large."""
+    if img.height < 0.55 * img.width:
+        return [img]
+    rows = _written_rows(img)
+    best = min(range(130, 270), key=lambda y: (sum(rows[max(0, y - 3):y + 4]), abs(y - 200)))
+    cut = best * img.height // 400
+    over = 0 if not any(rows[best - 2:best + 3]) else img.height // 25   # no empty place: a strip is shown on both
+    return [img.crop((0, 0, img.width, cut + over)), img.crop((0, cut - over, img.width, img.height))]
 
 
 def _pieces(mask: Image.Image) -> list[tuple[Box, list[int]]]:

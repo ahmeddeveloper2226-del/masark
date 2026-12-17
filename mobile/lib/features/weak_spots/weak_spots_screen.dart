@@ -11,6 +11,7 @@ import '../../data/models/social.dart';
 import '../../state/providers.dart';
 import '../../state/social_providers.dart';
 import '../../widgets/brand_button.dart';
+import '../../widgets/chat.dart' show directionOf;
 import '../../widgets/common.dart';
 import '../../widgets/entrance.dart';
 import '../../widgets/glass_card.dart';
@@ -134,12 +135,12 @@ class _SpotCard extends ConsumerWidget {
           TagPill(text: spot.subjectName, color: color, background: color.withAlpha(34)),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(spot.lectureTitle, style: T.tiny(context), maxLines: 1, overflow: TextOverflow.ellipsis),
+            child: Text(spot.lectureTitle.isEmpty && spot.workKind.isNotEmpty ? s('aca.kind_${spot.workKind}') : spot.lectureTitle, style: T.tiny(context), maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
           _Dots(hits: spot.hits, needed: spot.needed),
         ]),
         const SizedBox(height: Sp.s3),
-        MathText(spot.question, style: T.h3(context).copyWith(height: 1.5)),
+        QuestionText(spot.question, textDirection: directionOf(spot.question, context), style: T.h3(context).copyWith(height: 1.5)),
         if (spot.feedback.isNotEmpty) ...[
           const SizedBox(height: Sp.s2),
           Container(
@@ -259,7 +260,7 @@ class _PracticeSheetState extends ConsumerState<_PracticeSheet> {
           SheetHeader(icon: Icons.fitness_center_rounded, title: s('weak.practice'), subtitle: widget.spot.subjectName),
           const SizedBox(height: Sp.s3),
           Row(children: [
-            Expanded(child: MathText(widget.spot.question, style: T.h3(context).copyWith(height: 1.5))),
+            Expanded(child: QuestionText(widget.spot.question, textDirection: directionOf(widget.spot.question, context), style: T.h3(context).copyWith(height: 1.5))),
             _Dots(hits: _hits, needed: widget.spot.needed),
           ]),
           const SizedBox(height: Sp.s3),

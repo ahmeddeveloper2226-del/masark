@@ -170,7 +170,7 @@ def list_weak_spots(request: Request, enrollment_id: str | None = Query(default=
     return {
         "subjects": sorted(subjects.values(), key=lambda r: -r["count"]),
         "spots": [{k: s.get(k) for k in ("id", "enrollment_id", "subject_name", "subject_slug", "color_accent",
-                                         "lecture_id", "lecture_title", "question", "answer", "feedback",
+                                         "lecture_id", "lecture_title", "work_kind", "question", "answer", "feedback",
                                          "verdict", "hits", "misses")} | {"needed": weak_spots.FIX_AFTER}
                   for s in spots],
     }
@@ -197,6 +197,13 @@ def answer_weak_spot(spot_id: str, body: AnswerBody, request: Request,
                         academic.lecture_meta(enrollment, lecture, kind="practice", source="masark_practice"),
                         {"question": spot.get("question") or "", "answer": body.answer, "verdict": verdict,
                          "feedback": feedback})
+    elif spot.get("topic_ids"):  # from a paper that belongs to no lecture
+        today = _ctx(user.uid)[1]
+        academic.safely(academic.add_item, user.uid, f"practice-{spot['source']}-{today.isoformat()}", {
+            "kind": "practice", "source": "masark_practice", "title": spot.get("lecture_title") or "", "subject_slug": spot.get("subject_slug"),
+            "subject_name": spot.get("subject_name"), "enrollment_id": eid, "topic_ids": spot["topic_ids"]},
+            {"question": spot.get("question") or "", "answer": body.answer, "verdict": verdict, "feedback": feedback,
+             "topic_ids": spot["topic_ids"]})
     return weak_spots.apply_answer(user.uid, spot_id, body.answer, verdict, feedback)
 
 

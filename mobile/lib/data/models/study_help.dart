@@ -54,6 +54,8 @@ class PaperItem {
   final String question, answer, note, feedback;
   final double? marks, maxMarks;
   final int page;
+  final double? at; // how far down the photo its sign stands, 0..1
+  final bool check; // the two readings differed: look at it
   final List<TopicRef> topics;
   const PaperItem(
       {this.key,
@@ -66,6 +68,8 @@ class PaperItem {
       this.marks,
       this.maxMarks,
       this.page = 0,
+      this.at,
+      this.check = false,
       this.topics = const []});
   factory PaperItem.fromJson(Map<String, dynamic> j) => PaperItem(
         key: j['key'] as String?,
@@ -78,6 +82,8 @@ class PaperItem {
         marks: _dn(j['marks']),
         maxMarks: _dn(j['max_marks']),
         page: _i(j['page']),
+        at: _dn(j['at']),
+        check: j['check'] == true,
         topics: _l(j['topics']).map((t) => TopicRef(_s(t['id']), _s(t['name']))).toList(),
       );
 
@@ -97,6 +103,7 @@ class PaperItem {
           note: note,
           feedback: feedback,
           page: page,
+          at: at,
           question: question,
           answer: answer,
           marks: marks,
@@ -137,6 +144,66 @@ class Explanation {
         how: (j['how'] as List? ?? const []).map((e) => '$e').toList(),
         steps: (j['steps'] as List? ?? const []).map((e) => '$e').toList(),
       );
+}
+
+/// One new question like a lost one, to try right after its explanation.
+class SimilarQuestion {
+  final String id, question, hint, solution;
+  final String? verdict;
+  final int tries;
+  final bool done;
+  const SimilarQuestion(
+      {required this.id, required this.question, this.hint = '', this.solution = '', this.verdict, this.tries = 0, this.done = false});
+  factory SimilarQuestion.fromJson(Map<String, dynamic> j) => SimilarQuestion(
+        id: _s(j['id']),
+        question: _s(j['question']),
+        hint: _s(j['hint']),
+        solution: _s(j['solution']),
+        verdict: j['verdict'] as String?,
+        tries: _i(j['tries']),
+        done: j['done'] == true,
+      );
+  bool get right => verdict == 'correct';
+}
+
+/// A subject whose exam is at most two weeks away.
+class ExamSubject {
+  final String enrollmentId, subjectName, color, next; // mistakes | topics | mock | rest: what helps most now
+  final int daysLeft, mistakesLeft, mistakesFixed, mockQuestions, mockMinutes;
+  final bool mockOpen;
+  final List<double> mockResults; // newest first
+  final List<WorkTopic> topics;
+  const ExamSubject(
+      {required this.enrollmentId,
+      required this.subjectName,
+      this.color = '#14B8A2',
+      this.next = 'mistakes',
+      this.daysLeft = 0,
+      this.mistakesLeft = 0,
+      this.mistakesFixed = 0,
+      this.mockQuestions = 8,
+      this.mockMinutes = 40,
+      this.mockOpen = false,
+      this.mockResults = const [],
+      this.topics = const []});
+  factory ExamSubject.fromJson(Map<String, dynamic> j) {
+    final mistakes = Map<String, dynamic>.from(j['mistakes'] as Map? ?? const {});
+    final mock = Map<String, dynamic>.from(j['mock'] as Map? ?? const {});
+    return ExamSubject(
+      enrollmentId: _s(j['enrollment_id']),
+      subjectName: _s(j['subject_name']),
+      color: _s(j['color'], '#14B8A2'),
+      next: _s(j['next'], 'mistakes'),
+      daysLeft: _i(j['days_left']),
+      mistakesLeft: _i(mistakes['left']),
+      mistakesFixed: _i(mistakes['fixed']),
+      mockQuestions: _i(mock['questions']),
+      mockMinutes: _i(mock['minutes']),
+      mockOpen: mock['open'] == true,
+      mockResults: [for (final r in _l(mock['results'])) _dn(r['score']) ?? 0],
+      topics: _l(j['topics']).map(WorkTopic.fromJson).toList(),
+    );
+  }
 }
 
 class Paper {
@@ -280,7 +347,8 @@ class TrainingSession {
         points: _i(j['points']),
         questions: _l(j['questions']).map(TrainingQuestion.fromJson).toList(),
       );
-  bool get isRecheck => kind == 'recheck';
+  bool get isMock => kind == 'mock';
+  bool get isRecheck => kind == 'recheck' || isMock; // no help, corrected at the end
   bool get done => status == 'done';
 }
 

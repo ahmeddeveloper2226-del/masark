@@ -9,17 +9,20 @@ call costs a Groq API call.
 
 import re
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 
+from app.core.exceptions import MasarkError
 from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
 from app.models.ai import (
     ChatHistoryResponse, ProcrastinationSessionRequest, ProcrastinationSessionResponse,
     SubjectQARequest, SubjectQAResponse,
 )
-from app.services import coach_context, explain_style, teaching
+from app.services import coach_context, explain_style, papers, photo_question, teaching
 from app.services import firestore_service as db
 from app.services.groq_service import procrastination_chat, subject_qa
+from app.services.schedule_service import today_in_tz
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 
@@ -90,16 +93,34 @@ def subject_qa_endpoint(
     request: Request,
     user: CurrentUser = Depends(get_current_user),
 ):
-    enrollments = {e["subject_slug"]: e for e in db.list_enrollments(user.uid)}
-    subject_name = enrollments.get(payload.subject_slug, {}).get("subject_name", payload.subject_slug)
+    return SubjectQAResponse(answer=_ask(user.uid, payload.subject_slug, payload.question), subject_slug=payload.subject_slug)
 
-    history = db.get_subject_qa_history(user.uid, payload.subject_slug)
-    style = explain_style.choice(db.get_user(user.uid))
-    answer = subject_qa(subject_name=subject_name, history=history, question=payload.question, style=style)
+
+@router.post("/photo-question")
+@limiter.limit("6/minute")
+async def ask_with_photo(request: Request, photo: UploadFile = File(...), subject_slug: str = Form(..., max_length=60),
+                         user: CurrentUser = Depends(get_current_user)):
+    """-> {question, answer}: what was read from the photo, and the first push towards solving it."""
+    data = await photo.read(papers.MAX_PHOTO_BYTES + 1)
+    if len(data) > papers.MAX_PHOTO_BYTES:
+        raise MasarkError("This photo is too big.", status_code=413)
+
+    def work() -> dict:
+        question = photo_question.read(user.uid, data, today_in_tz((db.get_user(user.uid) or {}).get("timezone")))
+        return {"question": question, "answer": _ask(user.uid, subject_slug, question)}
+    return await run_in_threadpool(work)
+
+
+def _ask(uid: str, slug: str, question: str) -> str:
+    enrollments = {e["subject_slug"]: e for e in db.list_enrollments(uid)}
+    subject_name = enrollments.get(slug, {}).get("subject_name", slug)
+
+    history = db.get_subject_qa_history(uid, slug)
+    style = explain_style.choice(db.get_user(uid))
+    answer = subject_qa(subject_name=subject_name, history=history, question=question, style=style)
     if re.search(r"[\u0621-\u064A]{3}", answer):  # an English answer stays English
         answer = teaching.retell(answer, subject=subject_name, lang=style)
 
-    db.append_subject_qa_message(user.uid, payload.subject_slug, "user", payload.question)
-    db.append_subject_qa_message(user.uid, payload.subject_slug, "model", answer)
-
-    return SubjectQAResponse(answer=answer, subject_slug=payload.subject_slug)
+    db.append_subject_qa_message(uid, slug, "user", question)
+    db.append_subject_qa_message(uid, slug, "model", answer)
+    return answer

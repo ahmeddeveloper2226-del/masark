@@ -15,7 +15,7 @@ export const teacherAr = {
   who_needs: "مين محتاج مساعدة", nobody_needs: "مفيش حد محتاج مساعدة خاصة دلوقتي.", hard_topics: "الموضوعات", hard_topics_note: "الأضعف الأول. المتوسط من إجابات الطلاب اللي اتحلت فيها أسئلة.",
   weak_of: "{a} ضعاف من {b}", common_mistakes: "الأخطاء المتكررة", mistake_row: "{c} مرة عند {s} طالب", trend: "متوسط النتايج كل أسبوع", no_results_week: "مفيش نتايج",
   need_recurring: "غلط بيتكرر", need_low: "مستواه ضعيف", need_falling: "بينزل", need_missing: "مبيسلمش", need_quiet: "مفيش نتايج بقاله 3 أسابيع",
-  make_session: "اعمل جلسة عليه", up: "طالع", down: "نازل", same: "ثابت",
+  make_session: "اعمل جلسة عليه", make_homework: "اعمل واجب على الموضوع ده", homework_on: "واجب: {n}", up: "طالع", down: "نازل", same: "ثابت",
 
   col_name: "الاسم", col_level: "المستوى", col_change: "التغير", col_work: "سلّم", col_group: "المجموعة", no_group: "من غير مجموعة", groups: "المجموعات", add_group: "ضيف مجموعة", group_name: "اسم المجموعة",
   take_out: "شيله من الفصل", take_out_q: "{name} مش هيفضل في الفصل ومش هتشوف بياناته. متأكد؟", report: "تقرير", message: "رسالة", profile: "ملفه",
@@ -74,7 +74,7 @@ export const teacherEn: Record<keyof typeof teacherAr, string> = {
   who_needs: "Who needs help", nobody_needs: "Nobody needs special help right now.", hard_topics: "Topics", hard_topics_note: "Weakest first. The average comes from students who answered questions on it.",
   weak_of: "{a} weak of {b}", common_mistakes: "Common mistakes", mistake_row: "{c} times, {s} students", trend: "Average result per week", no_results_week: "no results",
   need_recurring: "Same mistake again", need_low: "Low level", need_falling: "Falling", need_missing: "Not handing in", need_quiet: "No results for 3 weeks",
-  make_session: "Set up a session", up: "up", down: "down", same: "same",
+  make_session: "Set up a session", make_homework: "Make homework on this", homework_on: "Homework: {n}", up: "up", down: "down", same: "same",
 
   col_name: "Name", col_level: "Level", col_change: "Change", col_work: "Handed in", col_group: "Group", no_group: "No group", groups: "Groups", add_group: "Add group", group_name: "Group name",
   take_out: "Remove from class", take_out_q: "{name} will leave the class and you won't see their data. Sure?", report: "Report", message: "Message", profile: "Profile",

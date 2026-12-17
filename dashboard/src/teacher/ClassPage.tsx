@@ -49,6 +49,13 @@ function OverviewTab({ ctx, cls }: { ctx: Ctx; cls: ClassData }) {
   if (!o) return <Loading t={t} />;
   if (o.summary.with_results === 0 && o.weeks.every((w) => !w.results))
     return <Empty title={t("empty_results")} text={t("empty_results_text")}><a className="btn" href={`#/c/${cls.id}/work`}>{t("new_homework")}</a></Empty>;
+  // the questions are written first: no empty homework is left behind when the AI is busy
+  const homeworkOn = (topic: { topic_id: string; name: string }) => async () => {
+    const questions = await api.writeQuestions(cls.id, { kind: "homework", topics: [topic.topic_id], counts: { choice: 3, short: 2, long: 1 }, use_mistakes: true });
+    const work = await api.newWork(cls.id, "homework", t("homework_on", { n: topic.name }));
+    await api.saveWork(work.id, { questions });
+    go(`/w/${work.id}`);
+  };
   const s = o.summary, help = o.students.filter((x) => x.needs_help.length > 0);
   return (
     <>
@@ -77,6 +84,7 @@ function OverviewTab({ ctx, cls }: { ctx: Ctx; cls: ClassData }) {
               <li key={x.topic_id}>
                 <div className="row between top"><b>{x.name}</b>
                   {x.weak > 0 && <a className="link tight" href={`#/c/${cls.id}/sessions/new:${encodeURIComponent(x.topic_id)}`}>{t("make_session")}</a>}</div>
+                {x.weak > 0 && <Act t={t} kind="link tight" run={homeworkOn(x)}>{t("make_homework")}</Act>}
                 <div className="row meter-row"><Meter value={x.average} label={x.name} /><span className="num">{pct(x.average)}</span></div>
                 <small>{t("weak_of", { a: x.weak, b: x.students })}</small>
               </li>

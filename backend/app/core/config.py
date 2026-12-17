@@ -84,6 +84,7 @@ class Settings(BaseSettings):
     GROQ_VISION_MODEL: str = "qwen/qwen3.8-27b"
     VISION_TOKENS_PER_DAY: int = 200_000       # the free plan of that model; 0 = paid plan, no daily limit
     EXPLANATIONS_SHARE: float = 0.35           # explanations may use it until this much is spent, the rest is for photos
+    SECOND_LOOK_SHARE: float = 0.6             # papers are read a second time, in close-ups, until this much is spent
     GROQ_SPEECH_MODEL: str = "whisper-large-v3"
     PAPERS_PER_DAY: int = 10                   # per student; a deleted one does not count
     PAPER_READS_PER_DAY: int = 20              # per student, deleted ones too: the AI plan is shared by everyone
@@ -99,6 +100,8 @@ class Settings(BaseSettings):
     # Default for users who have not chosen a timezone/reminder time yet.
     APP_TIMEZONE: str = "Africa/Cairo"
     UPLOAD_DIR: str = "./uploads"  # community photos / PDFs (a Docker volume in production)
+    ERROR_REPORTS: bool = True
+    BACKUP_DIR: str = "/app/backups"           # daily copies of the uploads (jobs/backup.py); no such folder = no copies
     SCHEDULER_ENABLED: bool = True  # in-process reminder job (turn off if Cloud Scheduler drives it)
 
     @field_validator("SECRET_KEY", "GROQ_API_KEY")

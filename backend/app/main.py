@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import traceback
 from contextlib import asynccontextmanager
 
 import structlog
@@ -13,7 +14,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.api.routes import (
-    academic, ai, app_config, auth, community, downloads, learning, legal, lecture_study, lectures, my_classes, notifications, study_help,
+    academic, ai, app_config, auth, client_errors, community, downloads, learning, legal, lecture_study, lectures, my_classes, notifications, study_help,
     study_plan, subjects, teacher, users,
 )
 from app.core.config import get_settings
@@ -22,6 +23,7 @@ from app.core.firebase import init_firebase
 from app.core import dashboard
 from app.core.logging_config import configure_logging
 from app.core.rate_limit import limiter
+from app.services import error_reports
 from app.jobs.scheduler import start_scheduler, stop_scheduler
 
 settings = get_settings()
@@ -32,6 +34,8 @@ log = structlog.get_logger()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_firebase()
+    if settings.ERROR_REPORTS:
+        error_reports.start()
     if settings.SCHEDULER_ENABLED:
         start_scheduler()
     log.info("app.startup", environment=settings.ENVIRONMENT)
@@ -94,6 +98,14 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
     )
 
 
+@app.exception_handler(Exception)
+async def crash_handler(request: Request, exc: Exception):
+    route = request.scope.get("route")
+    frames = "\n".join(f"{f.filename.split('/app/')[-1]}:{f.lineno} {f.name}" for f in traceback.extract_tb(exc.__traceback__)[-12:][::-1])
+    error_reports.note(source="server", where=f"{request.method} {getattr(route, 'path', '?')}", kind=type(exc).__name__, stack=frames)
+    return JSONResponse(status_code=500, content={"detail": "Something went wrong"})
+
+
 @app.get("/health", tags=["ops"])
 async def health():
     return {"status": "ok"}
@@ -106,6 +118,7 @@ dashboard.mount(app)  # the parent / teacher web dashboard at /dashboard (no pre
 prefix = settings.API_V1_PREFIX
 app.include_router(app_config.router, prefix=prefix)
 app.include_router(auth.router, prefix=prefix)
+app.include_router(client_errors.router, prefix=prefix)
 app.include_router(users.router, prefix=prefix)
 app.include_router(subjects.router, prefix=prefix)
 app.include_router(lectures.router, prefix=prefix)

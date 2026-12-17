@@ -17,6 +17,7 @@ import '../classes/classes_screen.dart' show TeacherHomeCard;
 import '../academic/study_help_row.dart';
 import '../catch_up/catch_up_screen.dart';
 import '../community/community_screen.dart';
+import '../exam/exam_screen.dart' show ExamHomeCard;
 import '../profile/profile_screen.dart';
 import '../review/review_screen.dart';
 
@@ -38,6 +39,7 @@ class LearningCards extends ConsumerWidget {
     final showCatchUp = catchUp != null && ((plan != null && !plan.completed) || (plan == null && catchUp.behind));
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const ExamHomeCard(),
       AnimatedSize(
         duration: Motion.base,
         curve: Motion.easeOut,

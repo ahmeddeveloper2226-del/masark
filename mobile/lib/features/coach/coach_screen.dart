@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/l10n/strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/models/models.dart';
 import '../../state/providers.dart';
+import '../../state/study_help_providers.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/chat.dart';
 import '../../widgets/masark_chip.dart';
+import '../../widgets/sheet.dart';
 import '../../widgets/skeleton_box.dart';
 
 /// The AI tab: (1) the study coach, which sees the student's real subjects/lectures/plan and never
@@ -90,6 +93,45 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
       });
       _input.text = text;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s(chatErrorKey(e)))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      _toBottom();
+    }
+  }
+
+  /// A photo of one question: it goes into the subject's chat as text, and the tutor gives the first push.
+  Future<void> _photo() async {
+    final s = ref.read(stringsProvider);
+    final slug = _slug;
+    if (_busy || slug == null) return;
+    final from = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => SheetShell(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          SheetHeader(icon: Icons.photo_camera_rounded, title: s('pq.title'), subtitle: s('pq.text')),
+          const SizedBox(height: Sp.s4),
+          BrandButton(label: s('pap.camera'), icon: Icons.photo_camera_rounded, onPressed: () => Navigator.of(ctx).pop(ImageSource.camera)),
+          const SizedBox(height: Sp.s2),
+          BrandButton(
+              label: s('com.add_photos'),
+              icon: Icons.photo_library_rounded,
+              kind: BrandButtonKind.ghost,
+              onPressed: () => Navigator.of(ctx).pop(ImageSource.gallery)),
+        ]),
+      ),
+    );
+    if (from == null) return;
+    try {
+      final file = await ImagePicker().pickImage(source: from, maxWidth: 2000, maxHeight: 2000, imageQuality: 88);
+      if (file == null || !mounted) return;
+      setState(() => _busy = true);
+      _toBottom();
+      final (question, answer) = await ref.read(studyHelpProvider).photoQuestion(file.path, slug);
+      if (!mounted) return;
+      setState(() => _subjectChats[slug] = [...?_subjectChats[slug], ChatMsg('user', question), ChatMsg('model', answer)]);
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s(chatErrorKey(e)))));
     } finally {
       if (mounted) setState(() => _busy = false);
       _toBottom();
@@ -275,6 +317,12 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
               hint: s('coach.input_hint'),
               busy: _busy,
               onSend: _send,
+              leading: _mode == 1 && _slug != null
+                  ? IconButton(
+                      tooltip: s('pq.title'),
+                      onPressed: _busy ? null : _photo,
+                      icon: Icon(Icons.photo_camera_rounded, color: c.accentStrong))
+                  : null,
             ),
           ]),
         ),

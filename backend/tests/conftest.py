@@ -37,3 +37,10 @@ def _memory_store(monkeypatch, tmp_path):
     monkeypatch.setenv("UPLOAD_DIR", str(tmp_path / "uploads"))
     points._cache.clear()
     yield mem
+
+
+@pytest.fixture(autouse=True)
+def _one_look(monkeypatch):
+    """Papers are read once, as the fakes of the AI expect; the second look has tests of its own."""
+    from app.services import ai_budget
+    monkeypatch.setattr(ai_budget, "room_for_a_second_look", lambda: False)

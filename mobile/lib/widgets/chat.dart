@@ -327,6 +327,10 @@ String chatErrorKey(Object e) {
     if (e.network) return 'common.offline';
     if (e.status == 429) return 'common.too_many';
     if (e.status == 409 && e.message.contains('enough papers')) return 'pap.day_limit';
+    if (e.message.startsWith('photo limit')) return 'pq.limit';
+    if (e.message.startsWith('photo rest')) return 'pq.rest';
+    if (e.message.startsWith('photo unreadable')) return 'pap.err_unreadable';
+    if (e.message.startsWith('Nothing to test yet')) return 'ex.no_topics';
     if (e.status == 503 || e.status == 502) return 'common.ai_error';
   }
   return 'common.error';

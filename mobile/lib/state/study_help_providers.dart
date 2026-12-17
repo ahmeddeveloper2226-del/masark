@@ -30,6 +30,13 @@ final trainingProvider = FutureProvider.autoDispose<TrainingAgenda>((ref) async 
   return TrainingAgenda.fromJson(_map(await ref.watch(apiProvider).get('/training')));
 });
 
+/// Exams in the next two weeks, the nearest first.
+final examModeProvider = FutureProvider.autoDispose<List<ExamSubject>>((ref) async {
+  ref.watch(subjectsProvider); // the exam date is set on the subject
+  ref.watch(uidProvider);
+  return _list(await ref.watch(apiProvider).get('/exam-mode')).map(ExamSubject.fromJson).toList();
+});
+
 final timelineProvider = FutureProvider.autoDispose<List<TimelineEvent>>((ref) async {
   ref.watch(uidProvider);
   return _list(await ref.watch(apiProvider).get('/students/me/timeline', query: {'limit': 80}))
@@ -53,6 +60,8 @@ class StudyHelpActions {
   void _results() {
     ref.invalidate(academicProvider);
     ref.invalidate(trainingProvider);
+    ref.invalidate(examModeProvider);
+    ref.invalidate(weakSpotsProvider);
     ref.invalidate(timelineProvider);
     ref.invalidate(planChangesProvider);
   }
@@ -115,6 +124,28 @@ class StudyHelpActions {
   Future<Explanation> explain(String id, String key, String lang) async {
     final path = id.startsWith('work:') ? '/work/${id.substring(5)}' : '/papers/$id';
     return Explanation.fromJson(_map(await ref.read(apiProvider).post('$path/explain', body: {'key': key, 'lang': lang})));
+  }
+
+  static String _of(String id) => id.startsWith('work:') ? '/work/${id.substring(5)}' : '/papers/$id';
+
+  Future<SimilarQuestion> similar(String id, String key) async =>
+      SimilarQuestion.fromJson(_map(await ref.read(apiProvider).post('${_of(id)}/similar', body: {'key': key})));
+
+  Future<SimilarQuestion> answerSimilar(String id, String text) async {
+    final q = SimilarQuestion.fromJson(_map(await ref.read(apiProvider).post('/similar/$id/answer', body: {'answer': text})));
+    if (q.done) _results();
+    return q;
+  }
+
+  Future<TrainingSession> startMock(String enrollmentId) async =>
+      TrainingSession.fromJson(_map(await ref.read(apiProvider).post('/exam-mode/$enrollmentId/mock')));
+
+  /// A photo of one question -> (what was read, the first push towards solving it).
+  Future<(String, String)> photoQuestion(String path, String subjectSlug) async {
+    final j = _map(await ref
+        .read(apiProvider)
+        .uploadForm('/ai/photo-question', fields: {'subject_slug': subjectSlug}, files: [('photo', path, 'question.jpg')]));
+    return ('${j['question'] ?? ''}', '${j['answer'] ?? ''}');
   }
 
   Future<Paper> retryPaper(String id) async =>

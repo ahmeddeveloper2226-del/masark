@@ -32,7 +32,7 @@ from pydantic import BaseModel, Field
 from app.core.exceptions import MasarkError, NotFoundError
 from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
-from app.services import access, homework, papers, speech, training
+from app.services import access, exam_mode, homework, papers, similar, speech, training
 from app.services import firestore_service as db
 from app.services.schedule_service import today_in_tz
 
@@ -179,6 +179,43 @@ class ExplainBody(BaseModel):
 @limiter.limit("20/minute")
 def explain_question(paper_id: str, body: ExplainBody, request: Request, user: CurrentUser = Depends(get_current_user)):
     return papers.explain(user.uid, paper_id, body.key, body.lang)
+
+
+class SimilarBody(BaseModel):
+    key: str = Field(min_length=1, max_length=20)
+
+
+class TryBody(BaseModel):
+    answer: str = Field("", max_length=2000)  # empty = "I don't know"
+    spoken: bool = False
+
+
+@router.post("/papers/{paper_id}/similar")
+@limiter.limit("10/minute")
+def similar_question(paper_id: str, body: SimilarBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    """One new question like this one, to try right after its explanation."""
+    return similar.make(user.uid, f"paper-{paper_id}", papers.get(user.uid, paper_id), body.key, _me(user.uid)[0])
+
+
+@router.post("/similar/{similar_id}/answer")
+@limiter.limit("20/minute")
+def answer_similar(similar_id: str, body: TryBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    return similar.answer(user.uid, similar_id, body.answer, body.spoken)
+
+
+@router.get("/exam-mode")
+@limiter.limit("60/minute")
+def exam_overview(request: Request, user: CurrentUser = Depends(get_current_user)):
+    today, lang = _me(user.uid)
+    return exam_mode.overview(user.uid, today, lang)
+
+
+@router.post("/exam-mode/{enrollment_id}/mock", status_code=201)
+@limiter.limit("4/minute")
+def start_mock(enrollment_id: str, request: Request, user: CurrentUser = Depends(get_current_user)):
+    """Answered like any session: POST /training/{id}/answer."""
+    today, lang = _me(user.uid)
+    return exam_mode.start_mock(user.uid, enrollment_id, today, lang)
 
 
 @router.post("/papers/{paper_id}/retry")

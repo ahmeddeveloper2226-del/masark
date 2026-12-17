@@ -23,7 +23,7 @@ import '../review/review_screen.dart' show ScoreRing, VerdictCard;
 /// A training session (lesson, then questions corrected one by one) or a re-check (new questions, no
 /// help, the result at the end). An unfinished session carries on where it stopped.
 class SessionScreen extends ConsumerStatefulWidget {
-  final String topicId, topicName, kind; // training | recheck
+  final String topicId, topicName, kind; // training | recheck | mock (topicId = the subject)
   final String? taskId; // a session the teacher set up
   const SessionScreen({super.key, required this.topicId, required this.topicName, required this.kind, this.taskId});
 
@@ -54,7 +54,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     if (_error != null) setState(() => _error = null);
     try {
       final task = widget.taskId;
-      final x = task == null
+      final x = widget.kind == 'mock'
+          ? await ref.read(studyHelpProvider).startMock(widget.topicId)
+          : task == null
           ? await ref.read(studyHelpProvider).startTraining(widget.topicId, widget.kind)
           : await ref.read(classActionsProvider).startSession(task);
       if (mounted) {
@@ -120,7 +122,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                   onPressed: () => Navigator.of(context).pop()),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s(widget.kind == 'recheck' ? 'aca.kind_reassessment' : 'aca.kind_training'),
+                  Text(s(switch (widget.kind) { 'mock' => 'ex.mock', 'recheck' => 'aca.kind_reassessment', _ => 'aca.kind_training' }),
                       style: T.tiny(context).copyWith(color: c.accentStrong, fontWeight: FontWeight.w800)),
                   Text(widget.topicName, style: T.h3(context), maxLines: 1, overflow: TextOverflow.ellipsis),
                 ]),
@@ -154,7 +156,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             SizedBox(width: 30, height: 30, child: CircularProgressIndicator(strokeWidth: 2.6, color: c.accent)),
             const SizedBox(height: Sp.s4),
-            Text(s('tr.preparing'), style: T.muted(context), textAlign: TextAlign.center),
+            Text(s(widget.kind == 'mock' ? 'ex.preparing' : 'tr.preparing'), style: T.muted(context), textAlign: TextAlign.center),
           ]),
         ),
       );
@@ -193,7 +195,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         const SizedBox(height: Sp.s4),
       ],
       if (x.isRecheck && _i == 0) ...[
-        Text(s('tr.recheck_rules'), style: T.muted(context).copyWith(height: 1.6)),
+        Text(s(x.isMock ? 'ex.rules' : 'tr.recheck_rules'), style: T.muted(context).copyWith(height: 1.6)),
         const SizedBox(height: Sp.s4),
       ],
       Text(s('rev.question', {'i': '${_i + 1}', 'n': '${x.total}'}),
@@ -236,7 +238,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         ]),
         const SizedBox(height: Sp.s2),
         Wrap(alignment: WrapAlignment.center, spacing: Sp.s3, children: [
-          if (q.hint.isNotEmpty && !_hint)
+          if (q.hint.isNotEmpty && !_hint && !x.isRecheck)
             TextButton.icon(
                 onPressed: () => setState(() => _hint = true),
                 icon: const Icon(Icons.lightbulb_outline_rounded, size: 18),
@@ -274,7 +276,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   Widget _done(TrainingSession x, S s, MasarkColors c) {
     final after = x.after ?? x.before;
     final fixed = after == 'resolved' || after == 'strong' || after == 'ok';
-    final text = x.recheckOn != null
+    final text = x.isMock
+        ? s(x.score >= 0.75 ? 'ex.done_good' : 'ex.done_more')
+        : x.recheckOn != null
         ? s(x.isRecheck ? 'tr.again_on' : 'tr.next_recheck', {'day': relativeDay(x.recheckOn!, s)})
         : fixed
             ? s('tr.fixed')
@@ -283,9 +287,9 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       const SizedBox(height: Sp.s3),
       Center(child: ScoreRing(score: x.score, color: x.score >= 0.7 ? c.good : (x.score >= 0.5 ? c.accent : c.bad))),
       const SizedBox(height: Sp.s4),
-      Text(s(x.isRecheck ? 'tr.recheck_done' : 'tr.done'), style: T.h1(context), textAlign: TextAlign.center),
+      Text(s(x.isMock ? 'ex.mock_done' : x.isRecheck ? 'tr.recheck_done' : 'tr.done'), style: T.h1(context), textAlign: TextAlign.center),
       const SizedBox(height: Sp.s3),
-      Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
+      if (!x.isMock) Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
         StatusPill(status: x.before, s: s),
         if (after != x.before) ...[
           Icon(Icons.arrow_forward_rounded, size: 18, color: c.ink500),

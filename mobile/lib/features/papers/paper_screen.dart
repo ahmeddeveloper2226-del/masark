@@ -137,7 +137,7 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _EditSheet(item: index == null ? const PaperItem() : _items[index], isNew: index == null, slug: _p.subjectSlug),
+      builder: (_) => _EditSheet(item: index == null ? const PaperItem() : _items[index], isNew: index == null, slug: _p.subjectSlug, paperId: _p.id),
     );
     if (item == null || !mounted) return;
     setState(() {
@@ -395,6 +395,7 @@ class _ItemCard extends StatelessWidget {
         if (i.lost && i.feedback.isNotEmpty) line(s('pap.why'), i.feedback),
         const SizedBox(height: Sp.s3),
         Wrap(spacing: 6, runSpacing: 6, children: [
+          if (i.check) TagPill(text: s('pap.check_this'), color: const Color(0xFFB45309), background: const Color(0x22F59E0B)),
           if (!i.marked) TagPill(text: s('pap.mark_missing'), color: c.ink500),
           if (i.lost && i.mistake != null)
             TagPill(text: s('mis.${i.mistake}'), color: c.bad, background: c.badBg),
@@ -433,8 +434,8 @@ double? _number(String v) {
 class _EditSheet extends ConsumerStatefulWidget {
   final PaperItem item;
   final bool isNew;
-  final String slug;
-  const _EditSheet({required this.item, required this.isNew, required this.slug});
+  final String slug, paperId;
+  const _EditSheet({required this.item, required this.isNew, required this.slug, required this.paperId});
 
   @override
   ConsumerState<_EditSheet> createState() => _EditSheetState();
@@ -484,6 +485,10 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SheetHeader(icon: Icons.edit_note_rounded, title: s(widget.isNew ? 'pap.add_question' : 'pap.edit')),
         const SizedBox(height: Sp.s3),
+        if (!widget.isNew) ...[
+          _PhotoBeside(id: widget.paperId, page: widget.item.page, at: widget.item.at),
+          const SizedBox(height: Sp.s3),
+        ],
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(child: AppTextField(controller: _marks, label: '${s('pap.mark')} (${s('common.optional')})', keyboardType: numeric, ltr: true)),
           const SizedBox(width: Sp.s3),
@@ -516,6 +521,72 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
               child: Text(s('pap.remove_question'), style: TextStyle(color: c.bad, fontWeight: FontWeight.w700))),
         ],
       ]),
+    );
+  }
+}
+
+/// The part of the photo a question was read from, above its text: a copying mistake is seen at once. Can be moved and zoomed.
+class _PhotoBeside extends ConsumerStatefulWidget {
+  final String id;
+  final int page;
+  final double? at;
+  const _PhotoBeside({required this.id, required this.page, this.at});
+
+  @override
+  ConsumerState<_PhotoBeside> createState() => _PhotoBesideState();
+}
+
+class _PhotoBesideState extends ConsumerState<_PhotoBeside> {
+  static const _height = 210.0, _zoom = 1.6;
+  TransformationController? _view;
+  double? _shape; // height / width of the photo
+
+  @override
+  void dispose() {
+    _view?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _measure(Uint8List bytes) async {
+    try {
+      final image = await decodeImageFromList(bytes);
+      if (mounted) setState(() => _shape = image.height / image.width);
+      image.dispose();
+    } catch (_) {
+      // not a picture: the text can be fixed without it
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(stringsProvider);
+    final c = context.c;
+    final photo = ref.watch(paperPhotoProvider((widget.id, widget.page)));
+    final bytes = photo.valueOrNull;
+    if (photo.hasError) return const SizedBox.shrink(); // the photo is extra: the text can be fixed without it
+    if (bytes != null && _shape == null) _measure(bytes);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(Rd.md),
+      child: Container(
+        height: _height,
+        color: c.recessed,
+        child: bytes == null || _shape == null
+            ? Center(child: Text(s('common.loading'), style: T.small(context)))
+            : LayoutBuilder(builder: (context, box) {
+                final h = box.maxWidth * _shape! * _zoom;
+                _view ??= TransformationController(Matrix4.identity()
+                  ..translateByDouble(-box.maxWidth * (_zoom - 1) / 2,
+                      -((widget.at ?? 0.15) * h - _height / 2).clamp(0.0, h > _height ? h - _height : 0.0).toDouble(), 0, 1)
+                  ..scaleByDouble(_zoom, _zoom, 1, 1));
+                return InteractiveViewer(
+                  transformationController: _view,
+                  constrained: false,
+                  minScale: 1,
+                  maxScale: 6,
+                  child: Image.memory(bytes, width: box.maxWidth, fit: BoxFit.fitWidth),
+                );
+              }),
+      ),
     );
   }
 }

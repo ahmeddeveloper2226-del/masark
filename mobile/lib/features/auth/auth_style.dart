@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/l10n/strings.dart';
 
 /// Shared look of the opening + sign-in screens (ported from the design's Tailwind classes).
-/// Fonts like the design: Plus Jakarta Sans in English, Cairo in Arabic.
+/// Cairo in both languages: it is the one that comes with the app.
 TextStyle authFont(
   S s, {
   double size = 14,
@@ -13,10 +13,7 @@ TextStyle authFont(
   double? height,
   double? letterSpacing,
 }) {
-  return s.isAr
-      ? GoogleFonts.cairo(fontSize: size, fontWeight: weight, color: color, height: height, letterSpacing: letterSpacing)
-      : GoogleFonts.plusJakartaSans(
-          fontSize: size, fontWeight: weight, color: color, height: height, letterSpacing: letterSpacing);
+  return GoogleFonts.cairo(fontSize: size, fontWeight: weight, color: color, height: height, letterSpacing: letterSpacing);
 }
 
 /// The design's ease curves.
@@ -59,9 +56,7 @@ class LangPill extends StatelessWidget {
               const SizedBox(width: 6),
               // the label is always the OTHER language, like the design
               Text(s.isAr ? 'English' : 'العربية',
-                  style: s.isAr
-                      ? GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white)
-                      : GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white)),
+                  style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white)),
             ]),
           ),
         ),

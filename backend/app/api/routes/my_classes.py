@@ -23,12 +23,12 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from app.api.routes.study_help import ExplainBody, _me
+from app.api.routes.study_help import ExplainBody, SimilarBody, _me
 from app.api.routes.teacher import _class_out
 from app.core.exceptions import NotFoundError
 from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
-from app.services import academic, access, ai_tasks, class_messages, class_reports, class_work, classroom, papers
+from app.services import academic, access, ai_tasks, class_messages, class_reports, class_work, classroom, papers, similar
 from app.services.docstore import store
 
 router = APIRouter(tags=["my classes"])
@@ -171,6 +171,12 @@ def submit_work(wid: str, request: Request, user: CurrentUser = Depends(get_curr
 @limiter.limit("20/minute")
 def explain_question(wid: str, body: ExplainBody, request: Request, user: CurrentUser = Depends(get_current_user)):
     return class_work.explain(user.uid, wid, body.key, body.lang)
+
+
+@router.post("/work/{wid}/similar")
+@limiter.limit("10/minute")
+def similar_question(wid: str, body: SimilarBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    return similar.make(user.uid, f"work-{wid}", class_work.as_paper(user.uid, wid), body.key, _me(user.uid)[0])
 
 
 # ----------------------------------------------------------------------------- AI sessions + reports
