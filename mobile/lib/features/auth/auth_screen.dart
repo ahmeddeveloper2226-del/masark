@@ -393,7 +393,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with TickerProviderStat
         curve: kOutEase,
         alignment: Alignment.topCenter,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (_mode != AuthMode.forgot) ...[_tabs(s), const SizedBox(height: 20)],
+          if (_mode != AuthMode.forgot) ...[_tabs(s), const SizedBox(height: 10), _side(s), const SizedBox(height: 20)],
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 180),
             transitionBuilder: (child, a) => FadeTransition(
@@ -456,6 +456,37 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with TickerProviderStat
         tab(s('au.create'), AuthMode.signup),
       ]),
     );
+  }
+
+  /// Student or parent: the same sign-in opens a different side of the app.
+  Widget _side(S s) {
+    final parent = ref.watch(parentSideProvider);
+    Widget option(String key, bool value) => Expanded(
+          child: Semantics(
+            button: true,
+            selected: parent == value,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: _busy ? null : () => ref.read(parentSideProvider.notifier).set(value),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 40),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(parent == value ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                      size: 16, color: parent == value ? const Color(0xFF2CE6CE) : const Color(0xFFA7DFCD)),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(s(key),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: authFont(s,
+                            size: 12.5, weight: FontWeight.w600, color: parent == value ? Colors.white : const Color(0xFFB5EBDC))),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        );
+    return Row(children: [option('fam.im_student', false), const SizedBox(width: 6), option('fam.im_parent', true)]);
   }
 
   Widget _formError(S s) {

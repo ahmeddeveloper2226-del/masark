@@ -128,9 +128,16 @@ def end_link(by: str, other: str) -> None:
         link = store.get(path)
         if link:
             store.delete(path)
+            forget_alerts(link["viewer"], link["student"])
             log(link["student"], link["viewer"], "ended", by=by)
             return
     raise NotFoundError("Not found")
+
+
+def forget_alerts(viewer: str, student: str) -> None:
+    """What a parent was told about a student goes with the sharing (services/family.py)."""
+    for a in store.list(f"users/{viewer}/alerts", where=("student", student)):
+        store.delete(f"users/{viewer}/alerts/{a['id']}")
 
 
 # ----------------------------------------------------------------------------- checking + the log
@@ -162,5 +169,6 @@ def erase(uid: str) -> None:
     """Account deletion: links in both directions and unused codes (the log is under users/{uid})."""
     for link in links_of_student(uid) + links_of_viewer(uid):
         store.delete(f"links/{link['id']}")
+        forget_alerts(link["viewer"], link["student"])
     for c in store.list("link_codes", where=("student", uid)):
         store.delete(f"link_codes/{c['id']}")

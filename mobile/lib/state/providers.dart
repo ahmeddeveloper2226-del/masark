@@ -15,8 +15,27 @@ import 'social_providers.dart';
 // --------------------------------------------------------------------------- basics
 final sharedPrefsProvider = Provider<SharedPreferences>((ref) => throw UnimplementedError('overridden in main'));
 final apiProvider = Provider<ApiClient>((ref) => ApiClient(
-      offline: OfflineStore(ref.watch(sharedPrefsProvider), () => FirebaseAuth.instance.currentUser?.uid ?? ''),
+      offline: OfflineStore(ref.watch(sharedPrefsProvider), () {
+        final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
+        return uid.isEmpty || !ref.read(parentSideProvider) ? uid : '$uid~staff';
+      }),
+      parentSide: () => ref.read(parentSideProvider),
     ));
+
+/// Which side of the app this phone shows: the student's, or the parent's. One sign-in can have both; the server keeps
+/// them as two separate accounts (X-Masark-Side).
+class ParentSideNotifier extends StateNotifier<bool> {
+  final SharedPreferences _prefs;
+  ParentSideNotifier(this._prefs) : super(_prefs.getBool('parent_side') ?? false);
+
+  Future<void> set(bool parent) async {
+    await _prefs.setBool('parent_side', parent);
+    state = parent;
+  }
+}
+
+final parentSideProvider =
+    StateNotifierProvider<ParentSideNotifier, bool>((ref) => ParentSideNotifier(ref.watch(sharedPrefsProvider)));
 
 /// Language: 'ar' | 'en'. Saved on the phone; also sent to the backend (push texts follow it).
 class LocaleNotifier extends StateNotifier<String> {
@@ -57,7 +76,11 @@ final coachSubjectRequestProvider = StateProvider<String?>((ref) => null);
 
 // --------------------------------------------------------------------------- auth + session
 final authStateProvider = StreamProvider<User?>((ref) => FirebaseAuth.instance.idTokenChanges());
-final uidProvider = Provider<String?>((ref) => ref.watch(authStateProvider).valueOrNull?.uid);
+/// The open account: everything loaded belongs to it and reloads when it changes.
+final uidProvider = Provider<String?>((ref) {
+  final uid = ref.watch(authStateProvider).valueOrNull?.uid;
+  return uid != null && ref.watch(parentSideProvider) ? '$uid~staff' : uid;
+});
 
 /// GET /app/config: never blocks the app. Offline or failing -> permissive defaults.
 final remoteConfigProvider = FutureProvider<RemoteConfig>((ref) async {

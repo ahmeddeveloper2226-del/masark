@@ -10,12 +10,14 @@ import '../../core/api/api_client.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/utils/version.dart';
 import '../../data/models/models.dart';
+import '../../state/family_providers.dart';
 import '../../state/providers.dart';
 import '../../widgets/path_stage.dart';
 import '../../widgets/common.dart';
 import '../auth/auth_service.dart';
 import '../auth/login_screen.dart';
 import '../auth/opening_screen.dart' show OpeningGridPainter;
+import '../family/family_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../shell/main_shell.dart';
 
@@ -103,9 +105,12 @@ class _SignedInState extends ConsumerState<_SignedIn> {
               ),
             ),
           ),
-          data: (session) => session.isViewer
-              ? const _ViewerAccount()
-              : session.onboardingCompleted ? const MainShell() : OnboardingScreen(session: session),
+          data: (session) => switch (session.role) {
+            'teacher' => const _ViewerAccount(),
+            'parent' => const FamilyShell(),
+            _ when ref.watch(parentSideProvider) => ParentSetup(name: session.name ?? ''),
+            _ => session.onboardingCompleted ? const MainShell() : OnboardingScreen(session: session),
+          },
         );
   }
 }
@@ -153,7 +158,7 @@ class _Splash extends StatelessWidget {
   }
 }
 
-/// A parent / teacher signed in here: the app is the student's, their place is the web dashboard.
+/// A teacher signed in here: their place is the web dashboard.
 class _ViewerAccount extends ConsumerWidget {
   const _ViewerAccount();
 
@@ -175,6 +180,9 @@ class _ViewerAccount extends ConsumerWidget {
                     launchUrl(Uri.parse(ApiClient.fileUrl('/dashboard')), mode: LaunchMode.externalApplication),
               ),
               const SizedBox(height: Sp.s3),
+              if (ref.watch(parentSideProvider))
+                TextButton(
+                    onPressed: () => ref.read(familyActionsProvider).switchSide(false), child: Text(s('fam.im_student'))),
               TextButton(onPressed: AuthService.signOut, child: Text(s('profile.logout'))),
             ]),
           ),

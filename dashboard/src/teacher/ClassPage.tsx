@@ -111,7 +111,7 @@ function OverviewTab({ ctx, cls }: { ctx: Ctx; cls: ClassData }) {
 const signed = (v: number) => `\u2066${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(Math.round(v * 100))}%\u2069`; // the sign stays on its left in Arabic
 
 /** One bar a week, the value written on it; a week without results stays empty, never a zero. */
-function Weeks({ weeks, ctx: { t, lang } }: { weeks: Overview["weeks"]; ctx: Ctx }) {
+export function Weeks({ weeks, ctx: { t, lang } }: { weeks: Overview["weeks"]; ctx: Pick<Ctx, "t" | "lang"> }) {
   return (
     <ol className="weeks" dir="ltr">
       {weeks.map((w) => {

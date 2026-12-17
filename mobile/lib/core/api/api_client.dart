@@ -44,7 +44,10 @@ class ApiClient {
     return base.replace(path: path, query: null).toString();
   }
 
-  ApiClient({this.offline}) {
+  /// true while the phone shows the parent's side (see parentSideProvider).
+  final bool Function()? parentSide;
+
+  ApiClient({this.offline, this.parentSide}) {
     pending.value = offline?.outbox.length ?? 0;
     _dio = Dio(BaseOptions(
       baseUrl: AppConfig.apiBaseUrl,
@@ -56,6 +59,7 @@ class ApiClient {
 
     _dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
+        if (parentSide?.call() ?? false) options.headers['X-Masark-Side'] = 'staff';
         final user = FirebaseAuth.instance.currentUser;
         if (user != null) {
           try {

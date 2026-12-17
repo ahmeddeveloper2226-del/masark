@@ -17,11 +17,12 @@ class BrandLogo extends StatefulWidget {
 
 class _BrandLogoState extends State<BrandLogo> with SingleTickerProviderStateMixin {
   // sheenSweep: 2.4s cubic-bezier(0.16, 1, 0.3, 1), delay 1.15s, once
-  late final AnimationController _sheen = AnimationController(vsync: this, duration: const Duration(milliseconds: 3550));
+  late final AnimationController _sheen;
 
   @override
   void initState() {
     super.initState();
+    _sheen = AnimationController(vsync: this, duration: const Duration(milliseconds: 3550)); // made here: dispose() is too late for it
     if (widget.showSheen) _sheen.forward();
   }
 

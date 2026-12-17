@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ApiError, client, type Api, type Session, type Student } from "./api";
 import { auth, type Account } from "./auth";
 import { gradeName, translator, type Key, type Lang, type T } from "./i18n";
+import { ChildPage, FamilyHomePage } from "./parent/Family";
 import { StudentPage } from "./StudentPage";
 import { ClassPage } from "./teacher/ClassPage";
 import { TeacherHome } from "./teacher/Home";
@@ -172,7 +173,7 @@ function ChooseRole({ api, t, name, done }: { api: Api; t: T; name: string; done
 
 // ---------------------------------------------------------------- students
 function Home({ api, t, lang, teacher }: { api: Api; t: T; lang: Lang; teacher: boolean }) {
-  const [page, id, tab, extra] = useRoute();
+  const [page, id, tab, extra, on] = useRoute();
   const ctx = useMemo(() => ({ api: api.teacher, t, lang }), [api, t, lang]);
   const setOpen = (uid: string | null) => { location.hash = uid ? `/s/${encodeURIComponent(uid)}` : "/"; };
   const [students, setStudents] = useState<Student[] | null>(null);
@@ -188,17 +189,18 @@ function Home({ api, t, lang, teacher }: { api: Api; t: T; lang: Lang; teacher: 
   if (error) return <main className="page"><ErrorBox t={t} error={error} retry={load} /></main>;
   if (!students) return <Loading t={t} />;
   const student = page === "s" && students.find((s) => s.uid === id);
+  if (student && !teacher)
+    return <ChildPage key={id} ctx={{ api, t, lang }} student={student} brothers={students} tab={tab} extra={extra} on={on} left={() => { setOpen(null); load(); }} />;
   if (student)
     return <StudentPage key={id} api={api} t={t} lang={lang} student={student} teacher={teacher}
-      back={() => (teacher ? history.back() : setOpen(null))} left={() => { setOpen(null); load(); }} />;
+      back={() => history.back()} left={() => { setOpen(null); load(); }} />;
 
   const followed = students.filter((s) => !s.subjects.length); // a class's students are inside the class
+  const add = <AddStudent api={api} t={t} label={t(teacher ? "add" : "fam_add")} added={(uid) => load().then(() => setOpen(uid))} />;
   const list = (
     <>
-      <AddStudent api={api} t={t} added={(uid) => load().then(() => setOpen(uid))} />
-      {followed.length === 0
-        ? !teacher && <section className="empty"><h2>{t("no_students")}</h2><p className="muted">{t("no_students_text")}</p></section>
-        : <ul className="people">
+      {add}
+      {followed.length > 0 && <ul className="people">
             {followed.map((s) => (
               <li key={s.uid}>
                 <a href={`#/s/${encodeURIComponent(s.uid)}`}>
@@ -213,7 +215,7 @@ function Home({ api, t, lang, teacher }: { api: Api; t: T; lang: Lang; teacher: 
   );
   return (
     <main className="page">
-      {teacher ? <TeacherHome ctx={ctx}><details className="followed" open={followed.length > 0}><summary>{t("followed")}</summary>{list}</details></TeacherHome> : <><h1>{t("students")}</h1>{list}</>}
+      {teacher ? <TeacherHome ctx={ctx}><details className="followed" open={followed.length > 0}><summary>{t("followed")}</summary>{list}</details></TeacherHome> : <FamilyHomePage ctx={{ api, t, lang }} add={add} />}
       <p className="foot">
         <a className="link small" href="/privacy">{t("privacy")}</a>
         <button className="link small danger" onClick={async () => {
@@ -225,7 +227,7 @@ function Home({ api, t, lang, teacher }: { api: Api; t: T; lang: Lang; teacher: 
   );
 }
 
-function AddStudent({ api, t, added }: { api: Api; t: T; added: (uid: string) => void }) {
+function AddStudent({ api, t, label, added }: { api: Api; t: T; label: string; added: (uid: string) => void }) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Key | null>(null);
@@ -243,7 +245,7 @@ function AddStudent({ api, t, added }: { api: Api; t: T; added: (uid: string) =>
         setError(s === 0 ? "err_net" : s === 422 ? "err_code" : s === 429 ? "err_many" : "err_any");
       } finally { setBusy(false); }
     }}>
-      <label>{t("add")}
+      <label>{label}
         <input dir="ltr" className="code" required minLength={8} maxLength={12} autoComplete="off" autoCapitalize="characters"
           spellCheck={false} placeholder="ABCD2345" value={code} onChange={(e) => setCode(e.target.value)} />
       </label>

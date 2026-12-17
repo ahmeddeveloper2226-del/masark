@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/models/study_help.dart' show kExplainNames;
 import '../../data/models/models.dart';
+import '../../state/family_providers.dart';
 import '../../state/providers.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/brand_button.dart';
@@ -171,6 +172,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                   ),
                 ),
+                if (_step == 0) // a parent who signed in as a student by mistake
+                  TextButton(
+                      onPressed: _saving ? null : () => ref.read(familyActionsProvider).switchSide(true),
+                      child: Text(s('fam.im_parent'))),
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: Sp.s4),

@@ -15,6 +15,8 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 def _ensure_schedule(uid: str, profile: dict) -> None:
     """Profiles created before reminders existed (or migrated) get their first reminder time."""
+    if access.role_of(profile) in access.VIEWER_ROLES:
+        return  # the daily study reminder is for students
     if profile.get("notifications_enabled", True) and not profile.get("next_daily_at"):
         db.set_user_fields(uid, reminders.schedule_fields(profile))
 

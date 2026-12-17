@@ -32,6 +32,9 @@ def create(teacher: str, cid: str, student: str, *, comment: str, share_student:
     if share_student:
         name = classroom.teacher_name(teacher)
         classroom.later(notification_service.tell, student, ("تقرير جديد من مدرسك", name), ("A new report from your teacher", name), "report")
+    if share_parents:
+        from app.services import family
+        classroom.later(family.teacher_report, student, rid, classroom.teacher_name(teacher))
     return store.get(f"class_reports/{rid}")
 
 

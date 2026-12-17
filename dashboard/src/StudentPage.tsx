@@ -8,9 +8,9 @@ import type { SharedReport } from "./teacher/api";
 import { SharedReports } from "./teacher/Report";
 
 interface Data { progress?: Progress; homework?: Homework; academic?: Academic; timeline?: Event[]; plan?: Plan; reports?: SharedReport[] }
-interface Props { api: Api; t: T; lang: Lang; student: Student; teacher: boolean; back: () => void; left: () => void }
+interface Props { api: Api; t: T; lang: Lang; student: Student; teacher: boolean; back: () => void; left: () => void; embedded?: boolean }
 
-export function StudentPage({ api, t, lang, student, teacher, back, left }: Props) {
+export function StudentPage({ api, t, lang, student, teacher, back, left, embedded }: Props) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const shares = (s: Student["scopes"][number]) => student.scopes.includes(s);
@@ -19,9 +19,9 @@ export function StudentPage({ api, t, lang, student, teacher, back, left }: Prop
     setError(null);
     const want = <V,>(scope: Student["scopes"][number], get: (uid: string) => Promise<V>) =>
       student.scopes.includes(scope) ? get(student.uid) : Promise.resolve(undefined);
-    Promise.all([want("progress", api.progress), want("progress", api.homework), want("results", api.academic), want("results", api.timeline), want("plan", api.plan), teacher ? Promise.resolve(undefined) : want("results", api.sharedReports)])
+    Promise.all([want("progress", api.progress), want("progress", api.homework), want("results", api.academic), want("results", api.timeline), want("plan", api.plan), teacher || embedded ? Promise.resolve(undefined) : want("results", api.sharedReports)])
       .then(([progress, homework, academic, timeline, plan, reports]) => setData({ progress, homework, academic, timeline, plan, reports }), setError);
-  }, [api, student, teacher]);
+  }, [api, student, teacher, embedded]);
   useEffect(load, [load]);
 
   const stop = async () => {
@@ -29,18 +29,7 @@ export function StudentPage({ api, t, lang, student, teacher, back, left }: Prop
     try { await api.unfollow(student.uid); left(); } catch { alert(t("err_any")); }
   };
 
-  return (
-    <main className="page">
-      <button className="link back" onClick={back}><span className="chev flip" aria-hidden />{t("back")}</button>
-      <div className="head">
-        <div className="grow">
-          <h1><bdi>{student.name}</bdi></h1>
-          <p className="muted">{gradeName(student.grade, lang, t)}</p>
-          {student.subjects.length > 0 && data?.academic && <p className="muted small">{t("only_subject", { s: data.academic.subjects[0]?.subject_name ?? data.progress?.progress.subjects[0]?.subject_name ?? t("subject") })}</p>}
-        </div>
-        <button className="link danger" onClick={stop}>{t("unfollow")}</button>
-      </div>
-      {error?.status === 404
+  const body = error?.status === 404
         ? <div className="empty"><p>{t("gone")}</p><button className="btn" onClick={left}>{t("back")}</button></div>
         : error ? <ErrorBox t={t} error={error} retry={load} />
         : !data ? <Loading t={t} />
@@ -97,7 +86,21 @@ export function StudentPage({ api, t, lang, student, teacher, back, left }: Prop
                 {data.plan ? <Week p={data.plan} t={t} lang={lang} /> : <NotShared t={t} />}
               </section>}
             </div>
-          </div>}
+          </div>;
+  if (embedded) return body; // a parent's page has its own head (parent/Family.tsx)
+
+  return (
+    <main className="page">
+      <button className="link back" onClick={back}><span className="chev flip" aria-hidden />{t("back")}</button>
+      <div className="head">
+        <div className="grow">
+          <h1><bdi>{student.name}</bdi></h1>
+          <p className="muted">{gradeName(student.grade, lang, t)}</p>
+          {student.subjects.length > 0 && data?.academic && <p className="muted small">{t("only_subject", { s: data.academic.subjects[0]?.subject_name ?? data.progress?.progress.subjects[0]?.subject_name ?? t("subject") })}</p>}
+        </div>
+        <button className="link danger" onClick={stop}>{t("unfollow")}</button>
+      </div>
+      {body}
     </main>
   );
 }

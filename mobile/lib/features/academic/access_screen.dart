@@ -220,9 +220,9 @@ class _CodeSheetState extends ConsumerState<_CodeSheet> {
                 onTap: () => setState(() => _share.contains(x) ? _share.remove(x) : _share.add(x)),
               ),
           ]),
-          if (_role == 'teacher' && _share.contains('results')) ...[
+          if (_role == 'parent' || _share.contains('results')) ...[
             const SizedBox(height: Sp.s3),
-            Text(s('acc.teacher_note'), style: T.small(context)),
+            Text(s('acc.${_role}_note'), style: T.small(context)),
           ],
           if (_error != null) ...[
             const SizedBox(height: Sp.s3),

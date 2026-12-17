@@ -128,6 +128,12 @@ def classroom_tick() -> None:
             log.warning("classroom.tick_failed", job=job.__module__, exc_info=True)
 
 
+def family_tick() -> None:
+    """Every evening, what parents should know about their children (services/family.py)."""
+    from app.services import family
+    family.tick()
+
+
 def start_scheduler() -> None:
     scheduler.add_job(
         classroom_tick, IntervalTrigger(minutes=CLASS_TICK_MINUTES),
@@ -137,6 +143,10 @@ def start_scheduler() -> None:
         reminder_tick, IntervalTrigger(minutes=TICK_MINUTES),
         id="reminder_tick", replace_existing=True, max_instances=1, coalesce=True,
         misfire_grace_time=300,
+    )
+    scheduler.add_job(  # every hour; each child is looked at once, in their own evening
+        family_tick, IntervalTrigger(hours=1), next_run_time=datetime.now(scheduler.timezone) + timedelta(minutes=5),
+        id="family_tick", replace_existing=True, max_instances=1, coalesce=True, misfire_grace_time=900,
     )
     scheduler.add_job(  # looks every hour, makes one copy a day: the laptop is not always on at night
         backup.run, IntervalTrigger(hours=1), next_run_time=datetime.now(scheduler.timezone) + timedelta(minutes=2),
