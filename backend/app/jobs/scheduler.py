@@ -133,6 +133,8 @@ def family_tick() -> None:
     from app.services import family
     family.tick()
     family.students_tick()
+    from app.services import partners
+    partners.tick()
 
 
 def start_scheduler() -> None:

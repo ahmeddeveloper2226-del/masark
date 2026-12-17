@@ -76,6 +76,11 @@ export interface ClassReport {
   new_weak: { topic_id: string; name: string; students: number }[]; fixed: { topic_id: string; name: string; students: number }[];
   mistakes: { mistake: string; count: number }[]; questions: { question: string; average: number; answers: number }[];
 }
+export interface PartnerClass {
+  enabled: boolean; name: { ar: string; en: string }; connected: boolean; since: string | null;
+  members: { student: string; name: string; taken: boolean }[];
+  rows: { id: string; name: string; state: "teacher" | "student" | "active" | "declined"; student: string | null; suggested: string | null }[];
+}
 export interface InboxItem { id: string; kind: string; title: string; body: string; seen: boolean; at: string }
 
 const e = encodeURIComponent;
@@ -131,6 +136,10 @@ export const teacherApi = (call: Call, form: <T>(path: string, data: FormData) =
     call<ClassCommunity>("POST", `/teacher/classes/${e(id)}/community/${e(pid)}`, { action, text, comment_id }),
   ranking: (id: string, by: "progress" | "community") => call<Ranked[]>("GET", `/teacher/classes/${e(id)}/ranking?by=${by}`),
   classReport: (id: string, period: "week" | "month", on?: string) => call<ClassReport>("GET", `/teacher/classes/${e(id)}/report?period=${period}${on ? `&on=${on}` : ""}`),
+  partner: (id: string) => call<PartnerClass>("GET", `/teacher/classes/${e(id)}/partners/sahahly`),
+  partnerCode: (id: string) => call<{ code: string }>("POST", `/teacher/classes/${e(id)}/partners/sahahly/code`),
+  partnerMatch: (id: string, row: string, student: string | null) => call<PartnerClass>("PUT", `/teacher/classes/${e(id)}/partners/sahahly/rows/${e(row)}`, { student }),
+  partnerEnd: (id: string) => call("DELETE", `/teacher/classes/${e(id)}/partners/sahahly`),
   inbox: () => call<{ items: InboxItem[]; unseen: number }>("GET", "/users/me/inbox"),
   inboxSeen: () => call("POST", "/users/me/inbox/seen"),
 

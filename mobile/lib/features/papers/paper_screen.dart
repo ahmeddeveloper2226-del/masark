@@ -193,7 +193,7 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
             Expanded(
                 child: Text(_p.title.isEmpty ? '${s('aca.kind_${_p.kind}')} · ${_p.subjectName}' : _p.title,
                     style: T.h2(context))),
-            IconButton(
+            if (_p.source == null) IconButton(
                 tooltip: s('pap.delete'),
                 icon: Icon(Icons.delete_outline_rounded, color: c.ink500),
                 onPressed: _busy ? null : _delete),
@@ -257,7 +257,7 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
         padding: const EdgeInsets.all(Sp.s4),
         decoration: BoxDecoration(
             color: saved ? c.goodBg : const Color(0x22F59E0B), borderRadius: BorderRadius.circular(Rd.md)),
-        child: Text(s(locked ? 'pap.by_teacher' : (saved ? 'pap.is_saved' : 'pap.check')),
+        child: Text(s(_p.source != null ? 'con.by_${_p.source}' : locked ? 'pap.by_teacher' : (saved ? 'pap.is_saved' : 'pap.check')),
             style: T.body(context).copyWith(height: 1.6)),
       ),
       const SizedBox(height: Sp.s3),
@@ -267,7 +267,7 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
               label: _p.pages == 1 ? s('pap.photo') : '${s('pap.photo')} ${i + 1}',
               icon: Icons.image_rounded,
               onTap: () => _photo(i)),
-        MasarkChip(
+        if (_p.source == null || _p.enrollmentId.isNotEmpty) MasarkChip(
             label: _p.lectureTitle.isEmpty ? s('pap.connect') : _p.lectureTitle,
             icon: _p.lectureTitle.isEmpty ? Icons.add_link_rounded : Icons.link_rounded,
             onTap: _busy ? null : _connect),

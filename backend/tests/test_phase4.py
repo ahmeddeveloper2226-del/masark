@@ -336,7 +336,7 @@ def test_what_rings_what_waits_and_what_is_only_kept(world, monkeypatch):
 
 def test_a_teacher_has_other_groups_than_a_student(school):
     as_user(school, "t1")
-    assert set(ok(school.get(f"{P}/users/me/notify"))) == {"sessions", "messages", "community"}
+    assert set(ok(school.get(f"{P}/users/me/notify"))) == {"sessions", "results", "messages", "community"}
     as_user(school, "u1")
     assert "work" in ok(school.get(f"{P}/users/me/notify"))
 

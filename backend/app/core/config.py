@@ -103,6 +103,10 @@ class Settings(BaseSettings):
     # Subjects (slugs, comma separated, or "all") whose sessions teach a lesson from zero, part by part (services/lesson.py).
     # A subject is added after real lessons of it were read and found right.
     LESSONS_FROM_ZERO: str = ""
+    # Partners that may send results (services/partners.py). Empty = the connection does not exist. At least 32 characters,
+    # made with `python scripts/sahahly.py key`. _OLD keeps the previous one valid while the partner changes to the new one.
+    PARTNER_SAHAHLY_SECRET: str = ""
+    PARTNER_SAHAHLY_SECRET_OLD: str = ""
     ERROR_REPORTS: bool = True
     BACKUP_DIR: str = "/app/backups"           # daily copies of the uploads (jobs/backup.py); no such folder = no copies
     SCHEDULER_ENABLED: bool = True  # in-process reminder job (turn off if Cloud Scheduler drives it)

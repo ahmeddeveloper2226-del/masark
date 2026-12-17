@@ -21,6 +21,12 @@ final papersProvider = FutureProvider.autoDispose<List<Paper>>((ref) async {
   return _list(await ref.watch(apiProvider).get('/students/me/papers')).map(Paper.fromJson).toList();
 });
 
+/// The partners that are switched on; empty = nothing is shown.
+final partnersProvider = FutureProvider.autoDispose<List<PartnerLink>>((ref) async {
+  ref.watch(uidProvider);
+  return _list(await ref.watch(apiProvider).get('/connections')).map(PartnerLink.fromJson).toList();
+});
+
 /// (paper id, page)
 final paperPhotoProvider = FutureProvider.autoDispose.family<Uint8List, (String, int)>(
     (ref, k) => ref.watch(apiProvider).bytes('/students/me/papers/${k.$1}/photos/${k.$2}'));
@@ -64,6 +70,21 @@ class StudyHelpActions {
     ref.invalidate(weakSpotsProvider);
     ref.invalidate(timelineProvider);
     ref.invalidate(planChangesProvider);
+  }
+
+  Future<String> partnerCode(String partner) async =>
+      '${_map(await ref.read(apiProvider).post('/connections/$partner/code', body: <String, dynamic>{}))['code']}';
+
+  Future<void> answerInvite(String invite, bool yes) async {
+    await ref.read(apiProvider).post('/connections/invites/$invite', body: {'accept': yes});
+    ref.invalidate(partnersProvider);
+  }
+
+  Future<void> endPartner(String partner, {required bool deleteResults}) async {
+    await ref.read(apiProvider).delete('/connections/$partner', query: {'delete_results': deleteResults});
+    ref.invalidate(partnersProvider);
+    ref.invalidate(papersProvider);
+    _results();
   }
 
   Future<void> setHomework(String enrollmentId, String lectureId, String status) async {

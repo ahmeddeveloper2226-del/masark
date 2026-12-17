@@ -58,6 +58,10 @@ export const teacherAr = {
   schedule: "جدول المحاضرات", schedule_note: "كل محاضرة تضيفها بتنزل لوحدها عند كل طلاب الفصل، ومعاها واجبها وموضوعها.", add_lecture: "ضيف محاضرة", lesson: "الدرس (اختياري)", date: "التاريخ", online: "أونلاين", offline: "حضوري", link: "لينك المحاضرة (اختياري)", no_lectures_yet: "لسه مفيش محاضرات في الجدول.",
   remove_lecture_q: "المحاضرة هتتشال من عند الطلاب اللي لسه مبدأوش فيها. متأكد؟", settings: "الإعدادات", open_class: "الفصل مفتوح لطلاب جداد", delete_class: "احذف الفصل", delete_class_q: "الفصل وواجباته وجلساته ورسايله هيتمسحوا، ومش هتشوف بيانات الطلاب. مفيش رجوع. متأكد؟",
 
+  pt_title: "نتايج {n}", pt_note: "لو بتصحح بـ{n}، ورق طلابك يوصل مسارك لوحده بعد ما يتراجع. كل طالب بيوافق من التطبيق الأول، ومسارك مش بيبعت بياناتهم.",
+  pt_connect: "اربط الفصل بـ{n}", pt_code: "اكتب الكود ده في {n}. بيشتغل مرة واحدة ولمدة 48 ساعة.", pt_waiting_list: "اتربط يوم {d}. مستنيين {n} يبعت أسماء الفصل.",
+  pt_who: "مين فيهم مين؟", pt_nobody: "مش في الفصل", pt_ask: "اسأل الطلاب دول ({c})", pt_student: "مستني موافقته", pt_active: "متوصل", pt_declined: "رفض", pt_undo: "اختيار غلط", pt_check: "اتربط؟ حدّث",
+  pt_end: "افصل الربط", pt_end_q: "مش هيوصل حاجة جديدة من {n} للفصل ده. النتايج اللي وصلت هتفضل عند الطلاب. متأكد؟",
   cm_note: "منشورات طلاب الفصل ده في مادتك بس. اللي عليه بلاغات بيظهر الأول.", cm_to_look: "محتاج نظرة منك: {n}", cm_none: "لسه مفيش منشورات", cm_none_text: "لما طالب في الفصل ينشر ملخص أو سؤال في مادتك هيظهر هنا.",
   cm_improved: "الأكتر تحسن الشهر ده", cm_improved_note: "كل طالب مقارنة بنفسه، مش بأعلى الدرجات.", cm_nobody: "لسه محدش.", cm_helpers: "بيساعدوا زمايلهم",
   cm_posts: "منشورات: {n}", cm_helpful: "قالوا مفيد: {n}", cm_picked: "رشحتها: {n}", cm_is_picked: "مرشّح", cm_is_hidden: "مخفي", cm_reported: "بلاغات", cm_read: "اقرا المنشور",
@@ -131,6 +135,10 @@ export const teacherEn: Record<keyof typeof teacherAr, string> = {
   schedule: "Lecture schedule", schedule_note: "Every lecture you add appears by itself for all students of the class, with its homework and topic.", add_lecture: "Add a lecture", lesson: "Lesson (optional)", date: "Date", online: "Online", offline: "In person", link: "Lecture link (optional)", no_lectures_yet: "No lectures in the schedule yet.",
   remove_lecture_q: "It is taken away from students who have not started it. Sure?", settings: "Settings", open_class: "Open to new students", delete_class: "Delete the class", delete_class_q: "The class, its work, sessions and messages are deleted, and you won't see the students' data. This can't be undone. Sure?",
 
+  pt_title: "{n} results", pt_note: "If you correct with {n}, your students' papers arrive in Masark by themselves once reviewed. Each student agrees in the app first, and Masark sends none of their data.",
+  pt_connect: "Connect the class to {n}", pt_code: "Type this code in {n}. It works once, for 48 hours.", pt_waiting_list: "Connected on {d}. Waiting for {n} to send the class list.",
+  pt_who: "Who is who?", pt_nobody: "Not in the class", pt_ask: "Ask these students ({c})", pt_student: "Waiting for their yes", pt_active: "Connected", pt_declined: "Said no", pt_undo: "Wrong choice", pt_check: "Connected? Refresh",
+  pt_end: "Disconnect", pt_end_q: "Nothing new will arrive from {n} for this class. What arrived stays with the students. Sure?",
   cm_note: "Only what this class's students publish in your subject. What was reported comes first.", cm_to_look: "Needs a look from you: {n}", cm_none: "No posts yet", cm_none_text: "When a student of this class publishes a summary or a question in your subject, it appears here.",
   cm_improved: "Most improved this month", cm_improved_note: "Each student compared with themselves, not with the highest marks.", cm_nobody: "Nobody yet.", cm_helpers: "Helping their classmates",
   cm_posts: "Posts: {n}", cm_helpful: "Found helpful: {n}", cm_picked: "You recommended: {n}", cm_is_picked: "Recommended", cm_is_hidden: "Hidden", cm_reported: "Reports", cm_read: "Read the post",

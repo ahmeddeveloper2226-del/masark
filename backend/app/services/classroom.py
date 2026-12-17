@@ -131,6 +131,8 @@ def delete_class(teacher: str, cid: str) -> None:
     get_class(teacher, cid)
     for m in members(cid):
         remove_member(cid, m["student"])
+    from app.services import partners
+    partners.class_gone(cid)
     for part_ in ("lectures", "messages"):
         for d in store.list(f"classes/{cid}/{part_}"):
             store.delete(f"classes/{cid}/{part_}/{d['id']}")
@@ -222,6 +224,8 @@ def remove_member(cid: str, student: str) -> None:
         raise NotFoundError("Student not found")
     store.delete(_m(cid, student))
     _share(student, m["teacher"])
+    from app.services import partners
+    partners.left_class(student, cid)
 
 
 def part(a: str, b: str) -> bool:

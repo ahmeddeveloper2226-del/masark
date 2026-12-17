@@ -5,6 +5,7 @@ import type { ClassData, Lecture, Overview, StudentRow } from "./api";
 import { Community } from "./Community";
 import { go, GradeSelect, LangSelect, TeacherId } from "./Home";
 import { Messages } from "./Messages";
+import { Partner } from "./Partner";
 import { Period } from "./Period";
 import { Act, Days, Empty, pct, Topics, useLoad, type Ctx } from "./parts";
 import { Sessions } from "./Sessions";
@@ -37,7 +38,7 @@ export function ClassPage({ ctx, id, tab: wanted, extra }: { ctx: Ctx; id: strin
           {tab === "period" && <Period ctx={ctx} cls={cls} />}
           {tab === "community" && <Community ctx={ctx} cls={cls} />}
           {tab === "messages" && <Messages ctx={ctx} cls={cls} with={extra} read={reload} />}
-          {tab === "settings" && <Settings ctx={ctx} cls={cls} reload={reload} />}
+          {tab === "settings" && <><Settings ctx={ctx} cls={cls} reload={reload} /><Partner ctx={ctx} cls={cls} /></>}
         </>
       )}
     </main>

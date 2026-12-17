@@ -7,6 +7,9 @@ Marked papers (exam or homework) the student photographs.
 
 Nothing reaches the record before a person has checked it.
 
+A corrected paper that a partner sent (services/partners.py) is a paper too, with `source`: it has no photos, it arrives
+reviewed, and only the partner changes it. `replaced_by`: the student photographed a paper that then came from the partner.
+
   users/{uid}/papers/{id}     status: reading | review | confirmed | failed
   paper_queue/{id}            {uid, at}: papers that wait because the AI plan's limit is used up (`tick` goes on with them)
   users/{uid}/paper_notes/{id}-{question}-{lang}   the detailed explanation of one lost question
@@ -381,13 +384,13 @@ def get(uid: str, pid: str) -> dict:
 
 
 def listing(uid: str, lang: str) -> list[dict]:
-    rows = store.list(_p(uid), order_by="created_at", descending=True, limit=40)
+    rows = [r for r in store.list(_p(uid), order_by="created_at", descending=True, limit=60) if not r.get("replaced_by")][:40]
     return [view(uid, get(uid, r["id"]) if r["status"] == "reading" else r, lang, items=False) for r in rows]
 
 
 def view(uid: str, paper: dict, lang: str, *, items: bool = True) -> dict:
     out = {k: paper.get(k) for k in ("id", "status", "kind", "title", "subject_slug", "enrollment_id", "lecture_id",
-                                     "at", "pages", "error", "waiting", "read_total", "read_max_total", "verified")}
+                                     "at", "pages", "error", "waiting", "read_total", "read_max_total", "verified", "source", "reviewed_by")}
     out["subject_name"] = academic._subject_label(paper.get("subject_slug") or "", paper.get("subject_name"), lang)
     out["lecture_title"] = academic._lecture_title(paper, lang)
     its = paper.get("items") or []
@@ -408,6 +411,7 @@ def view(uid: str, paper: dict, lang: str, *, items: bool = True) -> dict:
 def confirm(uid: str, pid: str, *, items: list[dict], title: str | None, by: str) -> dict:
     """A person checked the paper: `by` = "student" or "teacher". Saves it to the academic record."""
     paper = get(uid, pid)
+    _ours(paper)
     if paper["status"] not in ("review", "confirmed"):
         raise MasarkError("This paper is not ready yet.", status_code=409)
     if by == "student" and paper.get("verified") == "teacher":
@@ -440,15 +444,21 @@ def confirm(uid: str, pid: str, *, items: list[dict], title: str | None, by: str
     store.set(_p(uid, pid), {"status": "confirmed", "verified": by, "title": title, "items": clean,
                              "updated_at": now_utc()}, merge=True)
     paper = get(uid, pid)
-    _publish(uid, paper)
+    if not paper.get("replaced_by"):
+        publish(uid, paper)
     return paper
 
 
-def _publish(uid: str, paper: dict) -> None:
+def _ours(paper: dict) -> None:
+    if paper.get("source"):
+        raise MasarkError("This paper comes from another platform and can only be changed there.", status_code=409)
+
+
+def publish(uid: str, paper: dict) -> None:
     """A confirmed paper -> the academic record, and the mark of its lecture's homework. Marks are optional: a
     question without one stays on the paper but says nothing about the student's level."""
     items = [i for i in paper["items"] if _marked(i)]
-    meta = {"kind": paper["kind"], "source": "student_upload", "verified": paper["verified"], "title": paper.get("title"),
+    meta = {"kind": paper["kind"], "source": paper.get("source") or "student_upload", "external": paper.get("external"), "verified": paper["verified"], "title": paper.get("title"),
             "subject_slug": paper["subject_slug"], "subject_name": paper.get("subject_name"),
             "enrollment_id": paper["enrollment_id"], "lecture_id": paper.get("lecture_id"), "lecture": paper.get("lecture"),
             "at": to_date(paper["at"])}
@@ -485,8 +495,8 @@ def connect(uid: str, pid: str, lecture: dict | None) -> dict:
     store.set(_p(uid, pid), {"lecture_id": new, "lecture": academic.lecture_ref(lecture) if lecture else None,
                              **({"items": items} if items else {}), "updated_at": now_utc()}, merge=True)
     paper = get(uid, pid)
-    if confirmed:
-        _publish(uid, paper)
+    if confirmed and not paper.get("replaced_by"):
+        publish(uid, paper)
     return paper
 
 
@@ -504,6 +514,7 @@ def retry(uid: str, pid: str, today: date) -> dict:
 def delete(uid: str, pid: str) -> None:
     """The photos always go. The result goes too, unless a teacher confirmed it."""
     paper = get(uid, pid)
+    _ours(paper)
     for n in range(int(paper.get("pages") or 0)):
         photo(pid, n).unlink(missing_ok=True)
     _give_back(uid, paper)

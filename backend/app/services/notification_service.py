@@ -29,9 +29,9 @@ log = structlog.get_logger()
 
 # kind -> the group the user can switch off
 KINDS = {"class_work": "work", "schedule": "work", "ai_task": "sessions", "marked": "results", "paper": "results", "report": "results",
-         "message": "messages", "answer": "community", "community": "community", "moderation": "community", "badge": "community",
+         "message": "messages", "answer": "community", "community": "community", "moderation": "community", "badge": "community", "partner": "results",
          "family": "family"}
-GROUPS = {"student": ("work", "sessions", "results", "messages", "community"), "teacher": ("sessions", "messages", "community")}
+GROUPS = {"student": ("work", "sessions", "results", "messages", "community"), "teacher": ("sessions", "results", "messages", "community")}
 DAY_FROM, DAY_UNTIL = 8, 22
 KEPT = 60
 

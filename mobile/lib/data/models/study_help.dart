@@ -206,7 +206,33 @@ class ExamSubject {
   }
 }
 
+/// A company whose corrected papers can arrive by themselves (Sahahly), and whether I said yes.
+class PartnerLink {
+  final String id, name;
+  final bool connected;
+  final DateTime? since;
+  final int results;
+  final List<PartnerInvite> invites;
+  const PartnerLink(
+      {required this.id, required this.name, this.connected = false, this.since, this.results = 0, this.invites = const []});
+  factory PartnerLink.fromJson(Map<String, dynamic> j) => PartnerLink(
+        id: _s(j['id']),
+        name: _s(j['name']),
+        connected: j['connected'] == true,
+        since: j['since'] is String ? DateTime.tryParse(j['since'] as String)?.toLocal() : null,
+        results: _i(j['results']),
+        invites: _l(j['invites']).map((x) => PartnerInvite(_s(x['id']), _s(x['teacher']), _s(x['class']))).toList(),
+      );
+}
+
+/// My teacher connected the class and asks me.
+class PartnerInvite {
+  final String id, teacher, className;
+  const PartnerInvite(this.id, this.teacher, this.className);
+}
+
 class Paper {
+  final String? source; // sahahly: it came by itself, reviewed there; null = I photographed it
   final String enrollmentId;
   final String? lectureId; // null = not connected to a lecture
   final String explainLang; // a key of kExplainNames
@@ -219,6 +245,7 @@ class Paper {
   const Paper(
       {required this.id,
       required this.status,
+      this.source,
       this.enrollmentId = '',
       this.lectureId,
       this.explainLang = 'ar',
@@ -240,6 +267,7 @@ class Paper {
   factory Paper.fromJson(Map<String, dynamic> j) => Paper(
         id: _s(j['id']),
         status: _s(j['status']),
+        source: j['source'] as String?,
         enrollmentId: _s(j['enrollment_id']),
         lectureId: j['lecture_id'] as String?,
         explainLang: _s(j['explain_lang'], 'ar'),

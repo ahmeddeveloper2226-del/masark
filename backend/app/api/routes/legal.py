@@ -65,6 +65,7 @@ def privacy() -> HTMLResponse:
     <li>منشوراتك في المجتمع وتعليقاتك بتظهر لطلاب نفس سنتك باسمك الأول وأول حرف من اسم العيلة. نفس الاسم بيظهر في لوحة المتصدرين، وتقدر تخفي نفسك منها.</li>
     <li>ولي أمرك أو مدرسك، <b>بس لو إنت اديته كود من التطبيق</b>: بيشوف اللي اخترته (تقدمك، نتايجك ونقط ضعفك، خطة الأسبوع)، والمدرس بيشوف كمان إجاباتك في الاختبارات. ملاحظاتك ومحادثات المساعد ونشاطك في المجتمع ورقمك وإيميلك مش بيتشاركوا. صور الامتحانات والواجبات اللي بتضيفها بيشوفها المدرس اللي اديته صلاحية النتايج بس، مش ولي الأمر. ولي الأمر بيوصله كمان، <b>من اللي اخترت تشاركه بس</b>، تقرير كل أسبوع وكل شهر، وإشعار لو واجب فات أو مستواك اتغير كتير. من <b>حسابي ← مين يشوف بياناتي</b> تقدر تعرف مين شاف إيه وتوقف أي حد في أي وقت.</li>
     <li>مدرس فصلك، <b>بس لو إنت انضميت لفصله بكود المدرس</b>: بيشوف اسمك، وفي <b>مادته بس</b> تقدمك ونتايجك وإجاباتك وصور ورقك المتصحح وصور حلولك اللي بتسلمها، وتقدروا تكتبوا لبعض رسايل. وبيشوف كمان <b>منشوراتك في المجتمع في مادته</b> وتعليقات الطلاب عليها، عشان يرشّحها أو يصححها أو يخفي اللي مينفعش. باقي المواد والملاحظات والشاتات مش بيشوفها. لما تخرج من الفصل بيقف ده فوراً.</li>
+    <li>صححلي (شركة تانية لتصحيح الورق)، <b>بس لو الربط متاح وإنت وافقت عليه من التطبيق</b>: بتبعت لمسارك ورقك اللي اتصحح واتراجع. لو مدرسك ربط فصله، أسماء الفصل اللي صححلي بعتتها بيشوفها المدرس بس عشان يعرف مين مين، واللي ميتوصلش بيتمسح اسمه بعد 30 يوم. <b>مسارك مش بيبعت لها أي بيانات عنك.</b> تقدر تفصل في أي وقت وتمسح اللي وصل.</li>
     <li>خدمات بنعتمد عليها: Google Firebase (تسجيل الدخول، قاعدة البيانات، التنبيهات) و Groq (معالجة رسائلك للمساعد الذكي — النص بيتبعت للمعالجة بس). لو جاوبت بصوتك، التسجيل بيتبعت لـ Groq عشان يتحول لنص ومش بنحفظه.</li>
   </ul>
   <h2>حذف بياناتك</h2>
@@ -97,6 +98,9 @@ def privacy() -> HTMLResponse:
     weaknesses, weekly plan); a teacher also sees your test answers and the photos of marked papers you add (a parent never sees the photos). <b>Only from what you chose to share</b>, a parent also gets a report every week and month,
     and an alert when work is missed or your level changes a lot. Notes, AI chats, community activity, phone number and
     e-mail are never shared. <b>My account → Who can see my data</b> shows who saw what and lets you stop anyone, any time.</li>
+    <li>Sahahly (a separate company that corrects papers), <b>only where the connection is on and you agreed to it in the app</b>: it sends Masark your papers once
+    they are corrected and reviewed. If your teacher connects a class, only the teacher sees the names Sahahly sent, to say who is who, and a name that was never connected is deleted
+    after 30 days. <b>Masark sends it nothing about you.</b> You can disconnect any time and delete what arrived.</li>
     <li>Services we rely on: Google Firebase (sign-in, database, notifications) and Groq (processing your messages to the AI
     assistant — the text is sent only to be processed). When you answer by voice, the recording is sent to Groq to be turned into
     text and we do not keep it.</li>

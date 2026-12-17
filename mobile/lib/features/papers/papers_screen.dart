@@ -21,6 +21,7 @@ import '../../widgets/glass_card.dart';
 import '../../widgets/masark_chip.dart';
 import '../../widgets/pill_tabs.dart';
 import '../../widgets/sheet.dart';
+import 'connection_screen.dart';
 import 'paper_screen.dart';
 
 const kMaxPages = 4; // the server's PAPER_MAX_PAGES
@@ -56,6 +57,7 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
             label: s('pap.add_$_kind'),
             icon: Icons.add_a_photo_rounded,
             onPressed: () => open(AddPaperScreen(kind: _kind))),
+        const PartnerCards(),
       ]),
       builder: (all) {
         final list = [
@@ -117,6 +119,7 @@ class PaperStatus extends StatelessWidget {
       'reading' => (paper.waiting ? 'pap.st_waiting' : 'pap.st_reading', c.accentStrong, c.recessed),
       'review' => ('pap.st_review', const Color(0xFFB45309), const Color(0x22F59E0B)),
       'failed' => ('pap.st_failed', c.bad, c.badBg),
+      _ when paper.source != null => ('con.st_${paper.source}', c.good, c.goodBg),
       _ => (paper.verified == 'teacher' ? 'pap.st_teacher' : 'pap.st_confirmed', c.good, c.goodBg),
     };
     return TagPill(text: s(key), color: fg, background: bg);
