@@ -12,6 +12,10 @@ Homework and exams a teacher gives a class.
   submissions/{work}:{student}     answers, photos, marks, status: open | submitted | checked | returned
 
 A question: {id, type: choice | truefalse | short | long, q, choices, answer, scheme, marks, topic_id, difficulty}
+
+FILES: a teacher can add PDFs and photos. Next to questions they are something to read or look at. Without any question
+the file IS the homework: it is sent as one question of type "file" with a total mark, students hand in photos of their
+solution, and the teacher marks it by eye (the AI neither reads nor marks it).
 """
 from __future__ import annotations
 
@@ -28,7 +32,7 @@ import structlog
 from app.core.config import get_settings
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
 from app.services import (
-    academic, classroom, curriculum, egyptian_books, explain_style, groq_service, mathtext, notification_service, papers, plan_sync,
+    academic, classroom, curriculum, egyptian_books, explain_style, file_store, groq_service, mathtext, notification_service, papers, plan_sync,
     subject_catalog, teaching, vision, weak_spots,
 )
 from app.services import firestore_service as db
@@ -41,6 +45,7 @@ TYPES = ("choice", "truefalse", "short", "long")
 LEVELS = ("easy", "medium", "hard")
 DEFAULT_MARKS = {"choice": 1, "truefalse": 1, "short": 2, "long": 5}
 MAX_QUESTIONS, MAX_AI_QUESTIONS, MAX_PHOTOS, MAX_WORK = 60, 18, 6, 300
+MAX_FILES, MAX_FILE_PHOTOS = 5, 12    # files of the teacher; photos of the solution when the file is the homework
 AI_BATCH = 6                          # questions written / marked in one AI request
 GRACE = timedelta(minutes=2)          # a slow connection at the end of an exam
 TRUE, FALSE = "true", "false"
@@ -106,6 +111,17 @@ def _clean_all(teacher: str, subject: str, questions: list[dict], *, draft: bool
     if len({q["id"] for q in out}) != len(out):
         raise MasarkError("A question was sent twice.", status_code=422)
     return out
+
+
+def is_file(w: dict) -> bool:
+    """The file itself is the homework."""
+    return len(w["questions"]) == 1 and w["questions"][0]["type"] == "file"
+
+
+def _the_file(w: dict, known: dict[str, str]) -> dict:
+    topic = w.get("file_topic")
+    return {"id": "file", "type": "file", "q": w["title"], "choices": [], "answer": "", "scheme": "", "marks": float(w.get("file_marks") or 10),
+            "topic_id": topic if topic in known else None, "difficulty": "medium"}
 
 
 def question_language(cls: dict) -> str:
@@ -271,6 +287,7 @@ def create(teacher: str, cls: dict, data: dict) -> dict:
     store.set(_w(wid), {"teacher": teacher, "class_id": cls["id"], "subject_slug": cls["subject_slug"], "status": "draft",
                         "kind": data["kind"], "title": data["title"], "note": "", "questions": [], "target": {"type": "class"},
                         "starts_at": None, "due_at": None, "minutes": None, "lecture_id": None, "reading": None,
+                        "files": [], "file_marks": 10, "file_topic": None,
                         "created_at": now_utc(), "updated_at": now_utc()})
     return store.get(_w(wid))
 
@@ -280,9 +297,9 @@ def update(teacher: str, wid: str, data: dict) -> dict:
     what students are already answering."""
     w = get(teacher, wid)
     cls = classroom.get_class(teacher, w["class_id"])
-    changes = {k: data[k] for k in ("title", "note", "starts_at", "due_at", "minutes", "lecture_id", "kind") if k in data}
+    changes = {k: data[k] for k in ("title", "note", "starts_at", "due_at", "minutes", "lecture_id", "kind", "file_marks", "file_topic") if k in data}
     if w["status"] != "draft":
-        for k in ("starts_at", "minutes", "lecture_id", "kind"):
+        for k in ("starts_at", "minutes", "lecture_id", "kind", "file_marks", "file_topic"):
             changes.pop(k, None)
     elif data.get("questions") is not None:
         changes["questions"] = _clean_all(teacher, w["subject_slug"], data["questions"], draft=True)
@@ -296,6 +313,34 @@ def update(teacher: str, wid: str, data: dict) -> dict:
         changes["watch"] = merged["status"] == "sent"
     store.set(_w(wid), {**changes, "updated_at": now_utc()}, merge=True)
     return get(teacher, wid)
+
+
+def add_file(teacher: str, wid: str, data: bytes, name: str) -> dict:
+    """A PDF or a photo (checked by its content, not its name) next to the questions, or instead of them."""
+    w = get(teacher, wid)
+    if w["status"] != "draft":
+        raise MasarkError("This was already sent.", status_code=409)
+    if len(w.get("files") or []) >= MAX_FILES:
+        raise MasarkError(f"You can add up to {MAX_FILES} files.", status_code=422)
+    f = file_store.save(teacher, data, name, f"{now_utc():%Y-%m-%d}")
+    file_store.attach(f["id"], f"work:{wid}")  # it belongs to this work now and nowhere else
+    store.set(_w(wid), {"files": [*(w.get("files") or []), {k: f[k] for k in ("id", "type", "name", "size")}], "updated_at": now_utc()}, merge=True)
+    return get(teacher, wid)
+
+
+def drop_file(teacher: str, wid: str, fid: str) -> dict:
+    w = get(teacher, wid)
+    if w["status"] != "draft":
+        raise MasarkError("This was already sent.", status_code=409)
+    if any(f["id"] == fid for f in w.get("files") or []):
+        file_store.remove(fid)
+        store.set(_w(wid), {"files": [f for f in w["files"] if f["id"] != fid], "updated_at": now_utc()}, merge=True)
+    return get(teacher, wid)
+
+
+def files_out(w: dict) -> list[dict]:
+    """The address holds a random 128-bit number and is given only to who may open the work (an exam: once it started)."""
+    return [file_store.public(f["id"], {"kind": f["type"], "name": f["name"], "size": f["size"]}) for f in w.get("files") or []]
 
 
 def _check_dates(w: dict, *, sending: bool) -> None:
@@ -315,6 +360,8 @@ def send(teacher: str, wid: str) -> dict:
     if w.get("reading") == "reading":
         raise MasarkError("The photos are still being read.", status_code=409)
     questions = _clean_all(teacher, w["subject_slug"], w["questions"], draft=False)
+    if not questions and w.get("files"):
+        questions = [_the_file(w, _known(teacher, w["subject_slug"]))]
     if not questions:
         raise MasarkError("Add at least one question.", status_code=422)
     _check_dates(w, sending=True)
@@ -331,9 +378,11 @@ def send(teacher: str, wid: str) -> dict:
 
 def delete(teacher: str, wid: str) -> None:
     """Takes the work away from everybody. Marks that were returned stay in the students' records."""
-    get(teacher, wid)
+    w = get(teacher, wid)
     for s in store.list("submissions", where=("work_id", wid)):
         _drop_submission(s)
+    for f in w.get("files") or []:
+        file_store.remove(f["id"])
     store.delete(_w(wid))
 
 
@@ -527,7 +576,7 @@ def brief(w: dict, sub: dict | None, lang: str) -> dict:
     done = st == "returned"
     return {"id": w["id"], "kind": w["kind"], "title": w["title"], "class_id": w["class_id"], "state": st,
             "subject_slug": w["subject_slug"], "subject_name": academic._subject_label(w["subject_slug"], None, lang),
-            "color": subject_catalog.color_for(w["subject_slug"]), "count": len(w["questions"]), "minutes": w.get("minutes"),
+            "color": subject_catalog.color_for(w["subject_slug"]), "count": 0 if is_file(w) else len(w["questions"]), "minutes": w.get("minutes"), "has_files": bool(w.get("files")),
             "starts_at": w.get("starts_at"), "due_at": w.get("due_at"), "total": w.get("total"),
             "late": bool(w.get("due_at") and w["due_at"] < now_utc() and st in ("todo", "doing")),
             "marks": sub["result"]["marks"] if done else None, "ends_at": ends_at(w, sub)}
@@ -553,15 +602,19 @@ def view(student: str, wid: str, lang: str) -> dict:
     w, _ = for_student(student, wid)
     sub = store.get(_s(wid, student))
     out = {**brief(w, sub, lang), "note": w.get("note") or "", "now": now_utc(), "teacher": classroom.teacher_name(w["teacher"]),
-           "photos": len((sub or {}).get("photos") or []), "comment": "", "questions": [],
+           "photos": len((sub or {}).get("photos") or []), "comment": "", "questions": [], "files": [],
+           "max_photos": MAX_FILE_PHOTOS if is_file(w) else MAX_PHOTOS,
            "explain_lang": explain_style.choice(db.get_user(student))}
     if out["state"] in ("waiting", "missed") or (w["kind"] == "exam" and not sub):
         return out
+    out["files"] = files_out(w)
     returned = out["state"] == "returned"
     if returned:
         out["comment"] = sub.get("comment") or ""
     for q in w["questions"]:
         row = {k: q[k] for k in ("id", "type", "q", "choices", "marks")} | {"answer": ((sub or {}).get("answers") or {}).get(q["id"], "")}
+        if q["type"] == "file":  # read only by apps from before 1.11, which cannot show files
+            row["q"] += "\n\nحدّث تطبيق مسارك عشان تفتح ملف الواجب. Update the Masark app to open the file."
         if returned:
             r = sub["marks"].get(q["id"]) or {}
             row |= {"got": r.get("marks"), "feedback": r.get("feedback") or "", "right": q["answer"],
@@ -612,9 +665,10 @@ def photo_path(pid: str) -> Path:
 
 
 def add_photo(student: str, wid: str, data: bytes) -> int:
-    _, _, sub = _open(student, wid)
-    if len(sub["photos"]) >= MAX_PHOTOS:
-        raise MasarkError(f"You can add up to {MAX_PHOTOS} photos.", status_code=422)
+    w, _, sub = _open(student, wid)
+    most = MAX_FILE_PHOTOS if is_file(w) else MAX_PHOTOS
+    if len(sub["photos"]) >= most:
+        raise MasarkError(f"You can add up to {most} photos.", status_code=422)
     if len(data) > papers.MAX_PHOTO_BYTES:
         raise MasarkError("This photo is too big.", status_code=413)
     page, pid = vision.prepare(data), new_id() + new_id()
@@ -668,6 +722,10 @@ def mark(wid: str, student: str) -> None:
     (the job tries again) and the teacher can always mark it by hand."""
     w, sub = store.get(_w(wid)), store.get(_s(wid, student))
     if not w or not sub or sub["status"] != "submitted":
+        return
+    if is_file(w):  # for the teacher's own eyes
+        blank = {"file": {"marks": None, "feedback": "", "mistake": None, "sure": False}}
+        store.set(_s(wid, student), {"status": "checked", "suggested": None, "marks": blank, "waiting": False, "checked_at": now_utc()}, merge=True)
         return
     try:
         answers = dict(sub["answers"])
@@ -809,7 +867,7 @@ def approve(teacher: str, wid: str, student: str, marks: dict[str, dict] | None 
         old = before.get(q["id"]) or {}
         mistake = new.get("mistake") or old.get("mistake")
         final[q["id"]] = {"marks": got, "feedback": mathtext.clean(new.get("feedback", old.get("feedback")), 800), "sure": True,
-                          "mistake": None if got >= q["marks"] else mistake if mistake in academic.MISTAKES else "other"}
+                          "mistake": None if got >= q["marks"] or q["type"] == "file" else mistake if mistake in academic.MISTAKES else "other"}
     total, best = sum(m["marks"] for m in final.values()), sum(q["marks"] for q in w["questions"])
     first = sub["status"] != "returned"
     store.set(_s(wid, student), {"status": "returned", "marks": final, "comment": (comment if comment is not None else sub.get("comment") or "")[:800],
@@ -838,7 +896,7 @@ def _record(w: dict, sub: dict, student: str) -> None:
          "mistake": sub["marks"][q["id"]]["mistake"], "topic_ids": [q["topic_id"]] if q["topic_id"] else []}
         for i, q in enumerate(w["questions"], 1)]
     academic.record(student, meta, items, f"work-{w['id']}")
-    weak_spots.sync(student, f"work-{w['id']}", meta, items)
+    weak_spots.sync(student, f"work-{w['id']}", meta, [] if is_file(w) else items)  # "the whole sheet" is no question to practise
 
 
 def approve_all(teacher: str, wid: str) -> dict:
@@ -874,7 +932,7 @@ def summary(w: dict) -> dict:
     subs = submissions(w) if w["status"] == "sent" else []
     back = [s["result"] for s in subs if s["status"] == "returned" and s["result"]["max"]]
     return {**{k: w.get(k) for k in ("id", "kind", "title", "status", "starts_at", "due_at", "minutes", "target", "created_at", "total")},
-            "count": len(w["questions"]), "students": len(students_of(w)) if w["status"] == "sent" else 0,
+            "count": 0 if is_file(w) else len(w["questions"]), "file_count": len(w.get("files") or []), "students": len(students_of(w)) if w["status"] == "sent" else 0,
             "handed_in": sum(s["status"] in _DONE for s in subs), "to_check": sum(s["status"] in ("submitted", "checked") for s in subs),
             "returned": len(back), "average": round(sum(r["marks"] / r["max"] for r in back) / len(back), 3) if back else None}
 
@@ -894,7 +952,7 @@ def results(teacher: str, wid: str) -> dict:
     marked = [s for s in subs.values() if s["status"] in ("checked", "returned")]
     stats = []
     for q in w["questions"]:
-        got = [s["marks"][q["id"]] for s in marked if q["id"] in s["marks"]]
+        got = [s["marks"][q["id"]] for s in marked if q["id"] in s["marks"] and s["marks"][q["id"]]["marks"] is not None]
         lost = Counter(g["mistake"] for g in got if g.get("mistake"))
         stats.append({"id": q["id"], "average": round(sum(g["marks"] for g in got) / len(got) / q["marks"], 3) if got else None,
                       "full": sum(g["marks"] >= q["marks"] for g in got), "answers": len(got),
@@ -911,7 +969,7 @@ def as_paper(student: str, wid: str) -> dict:
     """Returned work in the shape of a marked paper."""
     w, _ = for_student(student, wid)
     sub = store.get(_s(wid, student))
-    if not sub or sub["status"] != "returned":
+    if not sub or sub["status"] != "returned" or is_file(w):
         raise NotFoundError("Not found")
     items = [{"key": q["id"], "number": str(i), "question": q["q"] + "".join(f"\n- {c}" for c in q["choices"]), "answer": sub["answers"].get(q["id"], ""),
               "marks": sub["marks"][q["id"]]["marks"], "max_marks": q["marks"], "topic_ids": [q["topic_id"]] if q["topic_id"] else [],

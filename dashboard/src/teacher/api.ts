@@ -1,7 +1,7 @@
 import type { Call } from "../api";
 import type { Status } from "../api";
 
-export type QType = "choice" | "truefalse" | "short" | "long";
+export type QType = "choice" | "truefalse" | "short" | "long" | "file"; // file: the uploaded sheet itself
 export type Level = "easy" | "medium" | "hard";
 export interface ClassInfo {
   id: string; name: string; subject_slug: string; subject_name: string; color: string; grade: string; lang: "ar" | "en";
@@ -13,11 +13,12 @@ export interface Lecture { id: string; type: "online" | "offline"; lecture_date:
 export interface ClassData extends ClassInfo { code: string; members: Member[]; lectures: Lecture[] }
 export interface Target { type: "class" | "group" | "students"; group?: string | null; students?: string[] }
 export interface Question { id: string; type: QType; q: string; choices: string[]; answer: string; scheme: string; marks: number; topic_id: string | null; difficulty: Level }
+export interface WorkFile { id: string; type: string; name: string; size: number; url: string }
 export interface WorkSummary {
   id: string; kind: "homework" | "exam"; title: string; status: "draft" | "sent"; starts_at: string | null; due_at: string | null; minutes: number | null;
-  target: Target; total: number | null; count: number; students: number; handed_in: number; to_check: number; returned: number; average: number | null;
+  target: Target; total: number | null; count: number; file_count: number; students: number; handed_in: number; to_check: number; returned: number; average: number | null;
 }
-export interface Work extends WorkSummary { class_id: string; subject_slug: string; subject_name: string; note: string; questions: Question[]; lecture_id: string | null; reading: "reading" | "failed" | "unreadable" | null }
+export interface Work extends WorkSummary { class_id: string; subject_slug: string; subject_name: string; note: string; questions: Question[]; files: WorkFile[]; file_marks: number | null; file_topic: string | null; from_partner: string | null; lecture_id: string | null; reading: "reading" | "failed" | "unreadable" | null }
 export type SheetStatus = "none" | "open" | "submitted" | "checked" | "returned";
 export interface Results {
   students: { student: string; name: string; status: SheetStatus; late: boolean; marks: number | null; waiting: boolean; unsure: number }[];
@@ -81,6 +82,12 @@ export interface PartnerClass {
   members: { student: string; name: string; taken: boolean }[];
   rows: { id: string; name: string; state: "teacher" | "student" | "active" | "declined"; student: string | null; suggested: string | null }[];
 }
+export interface Order {
+  id: string; service: "materials" | "assistants"; kind: string; state: "sent" | "accepted" | "working" | "delivered" | "active" | "ended" | "declined" | "cancelled";
+  message: string; works: string[]; created_at: string; spec: { topic_names?: string[]; tasks?: string[] };
+  team: { assistants: { name: string; role: string }[]; office_hours: { day: number; from: string; to: string }[]; contact: string } | null;
+}
+export interface OrderPage { name: { ar: string; en: string }; materials: boolean; assistants: boolean; orders: Order[] }
 export interface InboxItem { id: string; kind: string; title: string; body: string; seen: boolean; at: string }
 
 const e = encodeURIComponent;
@@ -119,6 +126,15 @@ export const teacherApi = (call: Call, form: <T>(path: string, data: FormData) =
     files.forEach((f) => data.append("photos", f));
     return form<Work>(`/teacher/work/${e(id)}/photos`, data);
   },
+  addFile: (id: string, file: File) => {
+    const data = new FormData();
+    data.append("file", file);
+    return form<Work>(`/teacher/work/${e(id)}/files`, data);
+  },
+  dropFile: (id: string, fid: string) => call<Work>("DELETE", `/teacher/work/${e(id)}/files/${e(fid)}`),
+  orders: (cid: string) => call<OrderPage>("GET", `/teacher/classes/${e(cid)}/orders`),
+  order: (cid: string, body: object) => call<OrderPage>("POST", `/teacher/classes/${e(cid)}/orders`, body),
+  cancelOrder: (id: string) => call("DELETE", `/teacher/orders/${e(id)}`),
   results: (id: string) => call<Results>("GET", `/teacher/work/${e(id)}/results`),
   approveAll: (id: string) => call<{ returned: number; left: number }>("POST", `/teacher/work/${e(id)}/approve-all`),
   sheet: (id: string, uid: string) => call<Sheet>("GET", `/teacher/work/${e(id)}/students/${e(uid)}`),

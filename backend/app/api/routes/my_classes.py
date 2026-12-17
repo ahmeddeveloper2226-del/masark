@@ -28,7 +28,7 @@ from app.api.routes.teacher import _class_out
 from app.core.exceptions import NotFoundError
 from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
-from app.services import academic, access, ai_tasks, class_messages, class_reports, class_work, classroom, papers, similar
+from app.services import academic, access, ai_tasks, class_messages, class_reports, class_work, classroom, papers, partner_orders, similar
 from app.services.docstore import store
 
 router = APIRouter(tags=["my classes"])
@@ -94,7 +94,7 @@ def one_class(cid: str, request: Request, user: CurrentUser = Depends(get_curren
     m, c = _mine(user.uid, cid)
     lang = _me(user.uid)[1]
     out = {**_brief(m, c, lang), "work": class_work.list_for(user.uid, lang, cid), "sessions": ai_tasks.list_for(user.uid, lang, cid),
-           "messages": class_messages.of_class(cid, m)}
+           "messages": class_messages.of_class(cid, m), "support": partner_orders.support_of(cid)}
     class_messages.seen(m)
     return out
 

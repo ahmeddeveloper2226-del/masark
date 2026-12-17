@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/l10n/strings.dart';
@@ -58,6 +59,26 @@ class ClassScreen extends ConsumerWidget {
               icon: Icons.chat_bubble_outline_rounded,
               kind: BrandButtonKind.outline,
               onPressed: () => openPage(context, ClassChatScreen(id: id, teacher: k.info.teacher))),
+          for (final h in k.support) ...[
+            SectionTitle(s('cls.support')),
+            GlassCard(
+              padding: const EdgeInsets.all(Sp.s4),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(h.assistants.join(s.isAr ? '، ' : ', '), style: T.h3(context)),
+                Text(s('cls.support_text'), style: T.small(context).copyWith(height: 1.6)),
+                const SizedBox(height: Sp.s2),
+                for (final x in h.hours)
+                  Text('${s.dayLong(x.day)}  \u2066${x.from} – ${x.to}\u2069', style: T.body(context)),
+                const SizedBox(height: Sp.s3),
+                BrandButton(
+                    label: s('cls.support_open'),
+                    icon: Icons.support_agent_rounded,
+                    small: true,
+                    kind: BrandButtonKind.outline,
+                    onPressed: () => launchUrl(Uri.parse(h.contact.startsWith('https://') ? h.contact : 'tel:${h.contact}'), mode: LaunchMode.externalApplication)),
+              ]),
+            ),
+          ],
           if (k.messages.isNotEmpty) ...[
             SectionTitle(s('cls.messages')),
             GlassCard(

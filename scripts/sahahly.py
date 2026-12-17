@@ -7,6 +7,11 @@ The connection with Sahahly, from this PC. Needs only Python (nothing to install
   python scripts/sahahly.py class CODE "Name one" "Name two"     play Sahahly: use a TEACHER's code and send a class list
   python scripts/sahahly.py undo           take the demo paper back
 
+  python scripts/sahahly.py services materials assistants    what teachers can order (either, both, or nothing = none)
+  python scripts/sahahly.py orders                           play Sahahly: see the open orders
+  python scripts/sahahly.py deliver ORDER [file.pdf]         play Sahahly: deliver a small homework (and a file)
+  python scripts/sahahly.py team ORDER                       play Sahahly: start a team of assistants
+
 `sign` and `call` below are also the example for Sahahly's developers (docs/SAHAHLY_INTEGRATION.md).
 The secret opens the door for sending results: give it to Sahahly privately, never in a chat group or by e-mail.
 """
@@ -18,6 +23,7 @@ import secrets
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import date, datetime, timezone
 
@@ -25,6 +31,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 ENV = pathlib.Path(__file__).resolve().parents[1] / "backend" / ".env"
 URL = "http://localhost:8001"
 NAME = "PARTNER_SAHAHLY_SECRET"
+SERVICES = "PARTNER_SAHAHLY_SERVICES"
 STATE = pathlib.Path.home() / ".masark-sahahly-demo.json"
 RESTART = "Now restart Masark:\n  docker compose -f E:\\masark\\docker-compose.yml restart api"
 
@@ -44,11 +51,11 @@ def sign(secret: str, stamp: str, method: str, path: str, body: bytes) -> str:
     return "v1=" + hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
 
 
-def call(method: str, path: str, data: dict | None = None):
+def call(method: str, path: str, data: dict | bytes | None = None):
     secret = read_env().get(NAME, "").strip()
     if not secret:
         sys.exit("The connection is off. Run: python scripts/sahahly.py key")
-    path, body, stamp = "/partner/v1" + path, json.dumps(data).encode() if data is not None else b"", str(int(time.time()))
+    path, body, stamp = "/partner/v1" + path, data if isinstance(data, bytes) else json.dumps(data).encode() if data is not None else b"", str(int(time.time()))
     request = urllib.request.Request(URL + path, data=body or None, method=method, headers={
         "Content-Type": "application/json", "X-Partner": "sahahly", "X-Timestamp": stamp, "X-Signature": sign(secret, stamp, method, path, body)})
     try:
@@ -89,6 +96,24 @@ def main() -> None:
     elif what == "off":
         write_env({NAME: "", f"{NAME}_OLD": ""})
         print("Switched off. Connections are kept, but nothing can arrive.\n" + RESTART)
+    elif what == "services" and set(rest) <= {"materials", "assistants"}:
+        write_env({SERVICES: ",".join(rest)})
+        print(("Teachers can order: " + " and ".join(rest) if rest else "Teachers can order nothing.") + "\n" + RESTART)
+        if rest and not read_env().get(NAME, "").strip():
+            print("\nThe connection itself is still off. It also needs: python scripts/sahahly.py key")
+    elif what == "orders":
+        print(json.dumps(call("GET", "/orders"), indent=2, ensure_ascii=False))
+    elif what == "deliver" and rest:
+        if len(rest) > 1:
+            file = pathlib.Path(rest[1])
+            call("POST", f"/orders/{rest[0]}/files?name={urllib.parse.quote(file.name)}", file.read_bytes())
+        print(json.dumps(call("PUT", f"/orders/{rest[0]}/delivery", {"title": "Ohm's law, classified (demo)", "questions": [
+            {"type": "choice", "question": "The unit of resistance is", "choices": ["ohm", "volt", "ampere"], "answer": "ohm", "topic": "0625:4.2", "difficulty": "easy"},
+            {"type": "long", "question": "A 12 V battery drives 0.5 A through a resistor. Calculate its resistance.", "answer": "R = V / I = 12 / 0.5 = 24 ohm",
+             "points": "1 formula, 1 value, 1 unit", "marks": 3, "topic": "0625:4.2"}]}), indent=2, ensure_ascii=False))
+    elif what == "team" and rest:
+        print(call("PUT", f"/orders/{rest[0]}/team", {"assistants": [{"name": "Nour (demo)", "role": "Physics"}], "contact": "https://wa.me/201000000000",
+                                                      "office_hours": [{"day": 5, "from": "18:00", "to": "20:00"}, {"day": 0, "from": "19:00", "to": "21:00"}]}))
     elif what == "demo" and rest:
         link = call("POST", "/links", {"code": rest[0], "student_ref": "demo-student"})["link"]
         result = "demo-" + secrets.token_hex(4)

@@ -19,6 +19,7 @@ Phase 2, the teacher's side (the web dashboard). Every path checks that the clas
   POST   /teacher/classes/{cid}/questions          the AI writes questions (nothing is saved)
   POST   /teacher/work/{id}/answers                the AI fills in missing answers (nothing is saved)
   POST   /teacher/work/{id}/photos                 a photographed paper or answer key -> into the draft
+  POST   /teacher/work/{id}/files                  a PDF or photo to send with the questions, or as the homework itself;  DELETE .../{fid}
   GET    /teacher/work/{id}/results                who handed in what, question by question
   GET    /teacher/work/{id}/students/{uid}         one answer sheet;   PUT approves it;  POST .../reopen
   GET    /teacher/work/{id}/students/{uid}/photos/{n}
@@ -44,7 +45,7 @@ from app.core.security import CurrentUser, get_current_user
 from app.models.subject import _clean_days
 from app.services import (
     academic, ai_tasks, class_insights, class_messages, class_period, class_reports, class_work, classroom, community, curriculum, egyptian_books,
-    papers, points, subject_catalog, topic_finder,
+    file_store, papers, points, subject_catalog, topic_finder,
 )
 from app.services import firestore_service as db
 from app.services.docstore import store
@@ -271,6 +272,8 @@ class WorkBody(BaseModel):
     title: str | None = Field(None, min_length=1, max_length=120)
     note: str | None = Field(None, max_length=1000)
     questions: list[Question] | None = Field(None, max_length=class_work.MAX_QUESTIONS)
+    file_marks: float | None = Field(None, gt=0, le=500)
+    file_topic: str | None = Field(None, max_length=120)
     target: Target | None = None
     starts_at: AwareDatetime | None = None
     due_at: AwareDatetime | None = None
@@ -293,7 +296,8 @@ class FillAnswers(BaseModel):
 
 
 def _work_out(w: dict, lang: str) -> dict:
-    return {**class_work.summary(w), **{k: w.get(k) for k in ("class_id", "subject_slug", "note", "questions", "lecture_id", "reading")},
+    return {**class_work.summary(w), **{k: w.get(k) for k in ("class_id", "subject_slug", "note", "questions", "lecture_id", "reading", "file_marks", "file_topic", "from_partner")},
+            "files": class_work.files_out(w),
             "subject_name": academic._subject_label(w["subject_slug"], None, lang)}
 
 
@@ -370,6 +374,19 @@ async def add_photos(wid: str, request: Request, photos: list[UploadFile] = File
     return _work_out(w, _lang(user))
 
 
+@router.post("/work/{wid}/files", status_code=201)
+@limiter.limit("20/minute")
+async def add_file(wid: str, request: Request, file: UploadFile = File(...), user: Teacher = Depends(teacher)):
+    data = await file.read(file_store.MAX_PDF_BYTES + 1)
+    return _work_out(await run_in_threadpool(class_work.add_file, user.uid, wid, data, file.filename or ""), _lang(user))
+
+
+@router.delete("/work/{wid}/files/{fid}")
+@limiter.limit("30/minute")
+def drop_file(wid: str, fid: str, request: Request, user: Teacher = Depends(teacher)):
+    return _work_out(class_work.drop_file(user.uid, wid, fid), _lang(user))
+
+
 @router.get("/work/{wid}/results")
 @limiter.limit("60/minute")
 def work_results(wid: str, request: Request, user: Teacher = Depends(teacher)):
@@ -391,7 +408,7 @@ def answer_sheet(wid: str, student: str, request: Request, user: Teacher = Depen
 
 
 class Mark(BaseModel):
-    marks: float = Field(ge=0, le=100)
+    marks: float = Field(ge=0, le=500)  # a whole sheet can be worth more than one question
     feedback: str = Field("", max_length=800)
     mistake: Literal["concept", "calculation", "incomplete", "unit", "reading", "blank", "other"] | None = None
 

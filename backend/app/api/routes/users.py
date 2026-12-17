@@ -7,7 +7,7 @@ from app.models.user import OnboardingRequest, UserProfile, UserProfileUpdate
 from app.services import firestore_service as db
 from app.services import (
     access, ai_tasks, class_messages, class_reports, class_work, classroom, community, explain_style, moderation,
-    notification_service, papers, partners, points, reminders,
+    notification_service, papers, partner_orders, partners, points, reminders,
 )
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -174,6 +174,7 @@ def delete_account(request: Request, user: CurrentUser = Depends(get_current_use
     ai_tasks.erase(user.uid)
     class_reports.erase(user.uid)
     partners.erase(user.uid)
+    partner_orders.erase(user.uid)
     classroom.erase(user.uid)  # last of the class data: the others need the memberships
     access.erase(user.uid)
     papers.erase(user.uid)  # the photos; the rest is under users/{uid}

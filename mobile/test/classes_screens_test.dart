@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masark/features/papers/explain_box.dart';
 import 'package:masark/core/l10n/strings.dart';
 import 'package:masark/data/models/classes.dart';
 import 'package:masark/features/classes/class_screen.dart';
@@ -54,6 +55,13 @@ class _Fake extends ClassActions {
   Future<void> join(String classId, String code) async => did.add('join $classId $code');
   @override
   Future<Work> work(String id) async => switch (id) {
+        'sheet' => Work(
+            item: WorkItem(id: 'sheet', kind: 'homework', title: 'x', dueAt: _soon, total: 20, hasFiles: true), teacher: 'Mr Samir', maxPhotos: 12, photos: did.contains('photo') ? 2 : 0,
+            files: const [WorkFile('Sheet 4 - Ohm.pdf', '/f/1'), WorkFile('رسمة الدايرة.png', '/f/2', isPdf: false)],
+            questions: const [WorkQuestion(id: 'file', type: 'file', q: 'OLD APP TEXT', marks: 20)]),
+        'sheet_done' => const Work(
+            item: WorkItem(id: 'sheet_done', kind: 'homework', title: 'x', state: 'returned', marks: 17, total: 20), teacher: 'Mr Samir', files: [WorkFile('Sheet 4 - Ohm.pdf', '/f/1')],
+            questions: [WorkQuestion(id: 'file', type: 'file', q: 'OLD APP TEXT', marks: 20, got: 17, feedback: 'راجع سؤال 3.')]),
         'done' => const Work(
             item: WorkItem(id: 'done', kind: 'homework', title: 'x', state: 'returned', marks: 2.5, total: 5), teacher: 'Mr Samir', comment: 'Good work, check your units.', questions: _marked),
         'exam' => Work(item: WorkItem(id: 'exam', kind: 'exam', title: 'x', minutes: 45, dueAt: _soon, count: 3, total: 5), teacher: 'Mr Samir', now: DateTime.now()),
@@ -83,7 +91,9 @@ Future<void> _show(WidgetTester tester, String lang, Widget home, {double height
       stringsProvider.overrideWithValue(S(lang)),
       classActionsProvider.overrideWith((ref) => _fake = _Fake(ref)),
       myClassesProvider.overrideWith((ref) async => _mine),
-      oneClassProvider.overrideWith((ref, id) async => _class),
+      oneClassProvider.overrideWith((ref, id) async => id == 'helped'
+          ? OneClass(info: _class.info, support: const [ClassSupport(contact: 'https://wa.me/201001234567', assistants: ['Nour', 'Ali'], hours: [(day: 5, from: '18:00', to: '20:00')])])
+          : _class),
       classChatProvider.overrideWith((ref, id) async => [ClassMessage('برافو يا عمر', at: _soon), ClassMessage('Thank you', mine: true, at: _soon)]),
       teacherReportsProvider.overrideWith((ref) async => [
             TeacherReport(teacher: 'أستاذ سمير عادل', className: '3A', subjectName: 'Physics', comment: 'عمر بيتحسن.', at: _soon, level: 0.7, recent: 0.74, given: 3, missing: 1,
@@ -112,6 +122,40 @@ Future<void> _save(WidgetTester tester, String name) async {
 }
 
 void main() {
+  for (final lang in ['ar', 'en']) {
+    testWidgets('a homework that is a file: open it, hand in photos ($lang)', (tester) async {
+      final s = S(lang);
+      await _show(tester, lang, const WorkScreen(id: 'sheet', title: 'Sheet 4'));
+      expect(find.text('Sheet 4 - Ohm.pdf'), findsOneWidget);
+      expect(find.text(s('cls.solution_text', {'n': '12'})), findsOneWidget);
+      expect(find.textContaining('OLD APP TEXT'), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+      await _save(tester, 'sheet_$lang');
+      await tester.tap(find.text(s('cls.hand_in')));
+      await tester.pump();
+      expect(find.text(s('cls.need_photos')), findsOneWidget); // nothing to hand in yet
+      expect(_fake.did, isEmpty);
+    });
+
+    testWidgets('a marked file shows the mark and the note, not a question ($lang)', (tester) async {
+      await _show(tester, lang, const WorkScreen(id: 'sheet_done', title: 'Sheet 4'));
+      expect(find.text('17/20'), findsOneWidget);
+      expect(find.textContaining('راجع سؤال 3'), findsOneWidget);
+      expect(find.textContaining('OLD APP TEXT'), findsNothing);
+      expect(find.byType(ExplainBox), findsNothing);
+      await _save(tester, 'sheet_done_$lang');
+    });
+
+    testWidgets('the assistants of a class ($lang)', (tester) async {
+      final s = S(lang);
+      await _show(tester, lang, const ClassScreen(id: 'helped', name: 'Physics'));
+      expect(find.textContaining('18:00'), findsOneWidget);
+      expect(find.textContaining(lang == 'ar' ? 'السبت' : 'Saturday'), findsOneWidget); // 5 is Saturday: 0 is Monday
+      expect(find.text(s('cls.support_open')), findsOneWidget);
+      await _save(tester, 'support_$lang');
+    });
+  }
+
   setUpAll(() async {
     if (Platform.environment['SHOTS'] == null) return;
     for (final (family, files) in [

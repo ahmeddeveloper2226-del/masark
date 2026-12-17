@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/l10n/strings.dart';
@@ -183,6 +184,7 @@ class _WorkScreenState extends ConsumerState<WorkScreen> with WidgetsBindingObse
     final s = ref.read(stringsProvider), w = _w!;
     if (_busy) return;
     FocusScope.of(context).unfocus();
+    if (!timeUp && w.isFile && _photos == 0) return _say(s('cls.need_photos'));
     if (!timeUp) {
       final empty = w.questions.where((q) => _answer(q).trim().isEmpty).length;
       final ok = await showDialog<bool>(
@@ -298,7 +300,7 @@ class _WorkScreenState extends ConsumerState<WorkScreen> with WidgetsBindingObse
         padding: const EdgeInsets.all(Sp.s4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${i.subjectName} · ${w.teacher}', style: T.body(context)),
-          Text('${s('cls.count', {'n': '${i.count}'})} · ${s('cls.marks', {'n': markText(i.total)})}', style: T.small(context)),
+          Text('${i.count > 0 ? s('cls.count', {'n': '${i.count}'}) : s('cls.file')} · ${s('cls.marks', {'n': markText(i.total)})}', style: T.small(context)),
           if (i.dueAt != null) Text(s('cls.due', {'d': whenText(i.dueAt!, s)}), style: T.small(context)),
           if (w.note.isNotEmpty) ...[const SizedBox(height: Sp.s2), Text(w.note, style: T.body(context).copyWith(height: 1.6))],
         ]),
@@ -310,6 +312,29 @@ class _WorkScreenState extends ConsumerState<WorkScreen> with WidgetsBindingObse
     ];
   }
 
+  /// What the teacher uploaded; opens in the phone's own PDF reader or gallery.
+  Widget _files(Work w, S s, MasarkColors c) => Padding(
+        padding: const EdgeInsets.only(bottom: Sp.s4),
+        child: GlassCard(
+          padding: const EdgeInsets.all(Sp.s4),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(s('cls.files_t'), style: T.h3(context)),
+            if (w.isFile && w.item.open) Text(s('cls.file_text'), style: T.small(context).copyWith(height: 1.6)),
+            for (final f in w.files)
+              Material(type: MaterialType.transparency, child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(f.isPdf ? Icons.picture_as_pdf_outlined : Icons.image_outlined, color: c.accentStrong),
+                title: Text(f.name, textDirection: directionOf(f.name, context), maxLines: 2, overflow: TextOverflow.ellipsis, style: T.body(context).copyWith(fontWeight: FontWeight.w700)),
+                trailing: Icon(Icons.open_in_new_rounded, size: 20, color: c.ink500, semanticLabel: s('cls.file_open')),
+                onTap: () async {
+                  final ok = await launchUrl(Uri.parse(ApiClient.fileUrl(f.url)), mode: LaunchMode.externalApplication).catchError((_) => false);
+                  if (!ok && mounted) _say(s('common.error'));
+                },
+              )),
+          ]),
+        ),
+      );
+
   List<Widget> _answering(Work w, S s, MasarkColors c) => [
         Text(
             [
@@ -319,12 +344,13 @@ class _WorkScreenState extends ConsumerState<WorkScreen> with WidgetsBindingObse
             style: T.small(context).copyWith(color: w.item.late ? c.bad : null, fontWeight: FontWeight.w700)),
         if (w.note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: Sp.s2), child: Text(w.note, style: T.body(context).copyWith(height: 1.6))),
         const SizedBox(height: Sp.s3),
-        for (final (i, q) in w.questions.indexed) _question(i + 1, q, w, s, c),
+        if (w.files.isNotEmpty) _files(w, s, c),
+        if (!w.isFile) for (final (i, q) in w.questions.indexed) _question(i + 1, q, w, s, c),
         GlassCard(
           padding: const EdgeInsets.all(Sp.s4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(s('cls.photos_t'), style: T.h3(context)),
-            Text(s('cls.photos_text'), style: T.small(context).copyWith(height: 1.6)),
+            Text(s(w.isFile ? 'cls.solution_t' : 'cls.photos_t'), style: T.h3(context)),
+            Text(w.isFile ? s('cls.solution_text', {'n': '${w.maxPhotos}'}) : s('cls.photos_text'), style: T.small(context).copyWith(height: 1.6)),
             const SizedBox(height: Sp.s3),
             Wrap(spacing: Sp.s2, runSpacing: Sp.s2, crossAxisAlignment: WrapCrossAlignment.center, children: [
               for (final (icon, label, from) in [
@@ -338,7 +364,7 @@ class _WorkScreenState extends ConsumerState<WorkScreen> with WidgetsBindingObse
                     block: false,
                     kind: BrandButtonKind.outline,
                     loading: _photoBusy,
-                    onPressed: _photoBusy || _photos >= 6 ? null : () => _photo(from)),
+                    onPressed: _photoBusy || _photos >= w.maxPhotos ? null : () => _photo(from)),
               if (_photos > 0) ...[
                 TagPill(text: s('cls.photos_n', {'n': '$_photos'}), color: c.good, background: c.goodBg),
                 TextButton(
@@ -457,7 +483,10 @@ class _WorkScreenState extends ConsumerState<WorkScreen> with WidgetsBindingObse
         ]),
       ),
       const SizedBox(height: Sp.s4),
-      for (final (i, q) in w.questions.indexed)
+      if (w.files.isNotEmpty) _files(w, s, c),
+      if (w.isFile && w.questions.first.feedback.isNotEmpty)
+        GlassCard(padding: const EdgeInsets.fromLTRB(Sp.s4, 0, Sp.s4, Sp.s4), child: line(s('cls.teacher_note'), w.questions.first.feedback)),
+      if (!w.isFile) for (final (i, q) in w.questions.indexed)
         Padding(
           padding: const EdgeInsets.only(bottom: Sp.s4),
           child: GlassCard(

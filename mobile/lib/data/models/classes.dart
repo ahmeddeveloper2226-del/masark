@@ -43,7 +43,7 @@ class WorkItem {
   final int? minutes;
   final DateTime? startsAt, dueAt, endsAt;
   final double? total, marks;
-  final bool late;
+  final bool late, hasFiles;
   const WorkItem(
       {required this.id,
       required this.kind,
@@ -59,7 +59,8 @@ class WorkItem {
       this.endsAt,
       this.total,
       this.marks,
-      this.late = false});
+      this.late = false,
+      this.hasFiles = false});
   factory WorkItem.fromJson(Map<String, dynamic> j) => WorkItem(
         id: _s(j['id']),
         kind: _s(j['kind'], 'homework'),
@@ -76,13 +77,14 @@ class WorkItem {
         total: _dn(j['total']),
         marks: _dn(j['marks']),
         late: j['late'] == true,
+        hasFiles: j['has_files'] == true,
       );
   bool get isExam => kind == 'exam';
   bool get open => state == 'todo' || state == 'doing';
 }
 
 class WorkQuestion {
-  final String id, type, q, answer, feedback, right, scheme; // choice | truefalse | short | long
+  final String id, type, q, answer, feedback, right, scheme; // choice | truefalse | short | long | file (the sheet itself)
   final List<String> choices;
   final double marks;
   final double? got;
@@ -112,10 +114,19 @@ class WorkQuestion {
   bool get lost => got != null && got! < marks;
 }
 
+/// A PDF or a photo the teacher sent with the homework.
+class WorkFile {
+  final String name, url;
+  final bool isPdf;
+  const WorkFile(this.name, this.url, {this.isPdf = true});
+  factory WorkFile.fromJson(Map<String, dynamic> j) => WorkFile(_s(j['name']), _s(j['url']), isPdf: _s(j['type']) == 'pdf');
+}
+
 class Work {
   final WorkItem item;
   final String note, teacher, comment, explainLang;
-  final int photos;
+  final int photos, maxPhotos;
+  final List<WorkFile> files;
   final DateTime? now; // the server's clock, so a phone with a wrong time can't lose or win minutes
   final List<WorkQuestion> questions;
   const Work(
@@ -125,6 +136,8 @@ class Work {
       this.comment = '',
       this.explainLang = 'ar',
       this.photos = 0,
+      this.maxPhotos = 6,
+      this.files = const [],
       this.now,
       this.questions = const []});
   factory Work.fromJson(Map<String, dynamic> j) => Work(
@@ -134,8 +147,26 @@ class Work {
         comment: _s(j['comment']),
         explainLang: _s(j['explain_lang'], 'ar'),
         photos: _i(j['photos']),
+        maxPhotos: j['max_photos'] is num ? _i(j['max_photos']) : 6,
+        files: _l(j['files']).map(WorkFile.fromJson).toList(),
         now: _t(j['now']),
         questions: _l(j['questions']).map(WorkQuestion.fromJson).toList(),
+      );
+
+  /// The file itself is the homework: solved on paper, handed in as photos, marked by the teacher.
+  bool get isFile => questions.length == 1 && questions.first.type == 'file';
+}
+
+/// The assistants of a class: who they are, when they answer and where.
+class ClassSupport {
+  final String contact;
+  final List<String> assistants;
+  final List<({int day, String from, String to})> hours; // day: 0 = Monday
+  const ClassSupport({this.contact = '', this.assistants = const [], this.hours = const []});
+  factory ClassSupport.fromJson(Map<String, dynamic> j) => ClassSupport(
+        contact: _s(j['contact']),
+        assistants: (j['assistants'] as List? ?? const []).map((e) => '$e').toList(),
+        hours: [for (final h in _l(j['office_hours'])) (day: _i(h['day']), from: _s(h['from']), to: _s(h['to']))],
       );
 }
 
@@ -203,12 +234,14 @@ class OneClass {
   final List<WorkItem> work;
   final List<AiTask> sessions;
   final List<ClassMessage> messages;
-  const OneClass({required this.info, this.work = const [], this.sessions = const [], this.messages = const []});
+  final List<ClassSupport> support;
+  const OneClass({required this.info, this.work = const [], this.sessions = const [], this.messages = const [], this.support = const []});
   factory OneClass.fromJson(Map<String, dynamic> j) => OneClass(
         info: ClassInfo.fromJson(j),
         work: _l(j['work']).map(WorkItem.fromJson).toList(),
         sessions: _l(j['sessions']).map(AiTask.fromJson).toList(),
         messages: _l(j['messages']).map(ClassMessage.fromJson).toList(),
+        support: _l(j['support']).map(ClassSupport.fromJson).toList(),
       );
 }
 

@@ -144,7 +144,7 @@ class WorkCard extends ConsumerWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(w.title, style: T.h3(context).copyWith(height: 1.4)),
-              Text('${s(w.isExam ? 'cls.exam' : 'cls.homework')} · ${w.subjectName} · ${s('cls.count', {'n': '${w.count}'})}',
+              Text('${s(w.isExam ? 'cls.exam' : 'cls.homework')} · ${w.subjectName} · ${w.count > 0 ? s('cls.count', {'n': '${w.count}'}) : s('cls.file')}',
                   style: T.small(context)),
               if (time != null)
                 Text(time,

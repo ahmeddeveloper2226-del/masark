@@ -133,6 +133,8 @@ def delete_class(teacher: str, cid: str) -> None:
         remove_member(cid, m["student"])
     from app.services import partners
     partners.class_gone(cid)
+    from app.services import partner_orders
+    partner_orders.class_gone(cid)
     for part_ in ("lectures", "messages"):
         for d in store.list(f"classes/{cid}/{part_}"):
             store.delete(f"classes/{cid}/{part_}/{d['id']}")

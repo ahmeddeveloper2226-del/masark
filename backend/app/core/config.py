@@ -107,6 +107,9 @@ class Settings(BaseSettings):
     # made with `python scripts/sahahly.py key`. _OLD keeps the previous one valid while the partner changes to the new one.
     PARTNER_SAHAHLY_SECRET: str = ""
     PARTNER_SAHAHLY_SECRET_OLD: str = ""
+    # What teachers can order from it on the dashboard (services/partner_orders.py): "materials", "assistants" or both, comma
+    # separated. Empty = corrected papers arrive, but nothing can be ordered.
+    PARTNER_SAHAHLY_SERVICES: str = ""
     ERROR_REPORTS: bool = True
     BACKUP_DIR: str = "/app/backups"           # daily copies of the uploads (jobs/backup.py); no such folder = no copies
     SCHEDULER_ENABLED: bool = True  # in-process reminder job (turn off if Cloud Scheduler drives it)

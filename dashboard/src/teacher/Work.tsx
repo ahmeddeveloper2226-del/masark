@@ -1,27 +1,32 @@
 import { useEffect, useRef, useState } from "react";
+import type { ApiError } from "../api";
 import { gradeName, type Key } from "../i18n";
 import MathText from "../MathText";
 import { ErrorBox, Loading, Meter } from "../ui";
 import type { ClassData, Level, QType, Question, Results, Sheet, Work, WorkSummary } from "./api";
 import { go } from "./Home";
+import { OrderMaterials, useOrders } from "./Orders";
 import { Act, Empty, num, pct, targetReady, toIso, toLocal, Topics, useLoad, useTopics, when, Who, why, type Ctx } from "./parts";
 
 const TYPES: QType[] = ["choice", "truefalse", "short", "long"];
+const size = (n: number) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`);
 const ready = (q: Question) => !!q.q.trim() && !!q.answer && (q.type !== "choice" || (q.choices.length >= 2 && q.choices.includes(q.answer)));
 
 // ---------------------------------------------------------------- the list of a class
 export function WorkList({ ctx, cls }: { ctx: Ctx; cls: ClassData }) {
   const { api, t, lang } = ctx;
   const { value: list, error, reload } = useLoad(() => api.workList(cls.id), [api, cls.id]);
+  const orders = useOrders(ctx, cls);
   const make = (kind: "homework" | "exam") => async () => go(`/w/${(await api.newWork(cls.id, kind, t(kind === "exam" ? "untitled_ex" : "untitled_hw"))).id}`);
   const facts = (w: WorkSummary) => [
-    t(`kind_${w.kind}`), t("questions_n", { n: w.count }), w.total && t("marks_n", { n: num(w.total) }),
+    t(`kind_${w.kind}`), w.count > 0 && t("questions_n", { n: w.count }), w.file_count > 0 && t("files_n", { n: w.file_count }), w.total && t("marks_n", { n: num(w.total) }),
     w.status === "sent" && w.starts_at && new Date(w.starts_at) > new Date() && t("starts", { d: when(w.starts_at, lang) }), w.due_at && t("due", { d: when(w.due_at, lang) }),
     w.status === "sent" && t("handed", { a: w.handed_in, b: w.students }), w.average != null && t("average_is", { n: pct(w.average) }),
   ];
   return (
     <>
       <div className="row wrap"><Act t={t} run={make("homework")}>{t("new_homework")}</Act><Act t={t} kind="btn ghost" run={make("exam")}>{t("new_exam")}</Act></div>
+      {orders.value && <OrderMaterials ctx={ctx} cls={cls} page={orders.value} changed={async () => { await orders.reload(); await reload(); }} />}
       {error ? <ErrorBox t={t} error={error} retry={reload} /> : !list ? <Loading t={t} /> : list.length === 0 ? <Empty title={t("no_work")} text={t("no_work_text")} /> : (
         <ul className="people">{list.map((w) => (
           <li key={w.id}><a href={`#/w/${w.id}`}>
@@ -49,7 +54,7 @@ export function WorkPage({ ctx, id, student }: { ctx: Ctx; id: string; student?:
   );
 }
 
-const fields = (w: Work) => ({ title: w.title, kind: w.kind, note: w.note, questions: w.questions, target: w.target, starts_at: w.starts_at, due_at: w.due_at, minutes: w.minutes, lecture_id: w.lecture_id });
+const fields = (w: Work) => ({ title: w.title, kind: w.kind, note: w.note, questions: w.questions, file_marks: w.file_marks ?? 10, file_topic: w.file_topic, target: w.target, starts_at: w.starts_at, due_at: w.due_at, minutes: w.minutes, lecture_id: w.lecture_id });
 
 /** Everything saves itself a moment after the last change, so nothing is lost. */
 function Draft({ ctx, cls, first, sent }: { ctx: Ctx; cls: ClassData; first: Work; sent: (w: Work) => void }) {
@@ -58,6 +63,8 @@ function Draft({ ctx, cls, first, sent }: { ctx: Ctx; cls: ClassData; first: Wor
   const [state, setState] = useState<"saved" | "saving" | string>("saved");
   const [tool, setTool] = useState<"ai" | "photo" | "key" | null>(null);
   const [tried, setTried] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [fileNote, setFileNote] = useState<string | null>(null);
   const timer = useRef(0);
   const latest = useRef(w);
   latest.current = w;
@@ -93,6 +100,8 @@ function Draft({ ctx, cls, first, sent }: { ctx: Ctx; cls: ClassData; first: Wor
   const missing = w.questions.filter((q) => q.q.trim() && !q.answer).length;
   const total = w.questions.reduce((n, q) => n + q.marks, 0);
   const exam = w.kind === "exam";
+  const whole = w.questions.length === 0 && w.files.length > 0; // the file itself is the homework
+  const took = (x: Work) => setW((old) => ({ ...old, files: x.files }));
   return (
     <>
       <div className="head">
@@ -119,7 +128,32 @@ function Draft({ ctx, cls, first, sent }: { ctx: Ctx; cls: ClassData; first: Wor
           )}
           {reading && <p className="note" role="status"><span className="spin" aria-hidden />{t("reading_photos")}</p>}
           {(w.reading === "failed" || w.reading === "unreadable") && <p className="note bad">{t("read_failed")}</p>}
-          {w.questions.length === 0 && !reading && <p className="muted">{t("no_questions")}</p>}
+          <div className="panel">
+            <div className="row between wrap"><h3>{t("files_t")}</h3>
+              {w.files.length < 5 && <label className="btn ghost upload">{uploading ? t("uploading") : t("add_file")}<input type="file" className="sr" accept="application/pdf,image/*" disabled={uploading} onChange={async (e) => {
+                const input = e.target, files = [...(input.files ?? [])].slice(0, 5 - w.files.length);
+                if (!files.length) return;
+                setUploading(true);
+                setFileNote(null);
+                try { for (const f of files) took(await api.addFile(w.id, f)); } catch (x) { setFileNote((x as ApiError).status === 415 ? t("file_kind") : (x as ApiError).status === 413 ? t("file_big") : why(x, t)); }
+                setUploading(false);
+                input.value = "";
+              }} multiple /></label>}</div>
+            <p className="muted small">{t("files_note")}</p>
+            {fileNote && <p className="note bad" role="status">{fileNote}</p>}
+            <ul className="list">{w.files.map((f) => (
+              <li key={f.id} className="row between"><a className="link tight" href={f.url} target="_blank" rel="noreferrer"><bdi>{f.name}</bdi> <small>{size(f.size)}</small></a>
+                <Act t={t} kind="link tight danger" run={async () => took(await api.dropFile(w.id, f.id))}>{t("remove")}</Act></li>
+            ))}</ul>
+            {whole && (
+              <>
+                <p className="note">{t("file_is_work")}</p>
+                <div className="fields"><label>{t("file_marks")}<input type="number" min={1} max={500} value={w.file_marks ?? 10} onChange={(e) => change({ file_marks: Math.max(1, Math.min(500, Number(e.target.value) || 1)) })} /></label></div>
+                <details><summary>{t("file_topic")}</summary><Topics ctx={ctx} cls={cls} single value={w.file_topic ? [w.file_topic] : []} onChange={(v) => change({ file_topic: v[0] ?? null })} /></details>
+              </>
+            )}
+          </div>
+          {w.questions.length === 0 && !reading && !whole && <p className="muted">{t("no_questions")}</p>}
           {w.questions.length > 0 && <p className="muted small">{t("questions_n", { n: w.questions.length })} · {t("marks_n", { n: num(total) })} · {t("ai_check")}</p>}
           {missing > 0 && !reading && <div className="row wrap"><Act t={t} kind="btn ghost" run={async () => { const qs = await api.fillAnswers(w.id, latest.current.questions); change({ questions: qs }); }}>{t("fill_answers")} ({missing})</Act></div>}
           <ol className="q-list">{w.questions.map((q, i) => (
@@ -143,7 +177,7 @@ function Draft({ ctx, cls, first, sent }: { ctx: Ctx; cls: ClassData; first: Wor
           )}
           <label>{t("note_l")}<textarea rows={2} maxLength={1000} value={w.note} onChange={(e) => change({ note: e.target.value })} /></label>
           <div className="row wrap">
-            <Act t={t} disabled={reading || w.questions.length === 0 || !targetReady(w.target)} run={async () => {
+            <Act t={t} disabled={reading || uploading || (w.questions.length === 0 && w.files.length === 0) || !targetReady(w.target)} run={async () => {
               setTried(true);
               if (!latest.current.questions.every(ready)) { setState(t("err_unfinished")); return; }
               if (!confirm(t("send_q"))) return;
@@ -164,7 +198,7 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 function AskAi({ ctx, cls, w, add }: { ctx: Ctx; cls: ClassData; w: Work; add: (qs: Question[]) => void }) {
   const { api, t } = ctx;
   const [topics, setTopics] = useState<string[]>([]);
-  const [counts, setCounts] = useState<Record<QType, number>>({ choice: 4, truefalse: 0, short: 0, long: 2 });
+  const [counts, setCounts] = useState<Record<QType, number>>({ file: 0, choice: 4, truefalse: 0, short: 0, long: 2 });
   const [difficulty, setDifficulty] = useState<Level | "mixed">("mixed");
   const [about, setAbout] = useState("");
   const [mistakes, setMistakes] = useState(false);
@@ -255,7 +289,8 @@ function Sent({ ctx, cls, w, student, changed }: { ctx: Ctx; cls: ClassData; w: 
   return (
     <>
       <h1><bdi>{w.title}</bdi></h1>
-      <p className="muted">{[t(`kind_${w.kind}`), t("questions_n", { n: w.count }), w.total && t("marks_n", { n: num(w.total) }), w.due_at && t("due", { d: when(w.due_at, lang) })].filter(Boolean).join(" · ")}</p>
+      <p className="muted">{[t(`kind_${w.kind}`), w.count > 0 && t("questions_n", { n: w.count }), w.total && t("marks_n", { n: num(w.total) }), w.due_at && t("due", { d: when(w.due_at, lang) })].filter(Boolean).join(" · ")}</p>
+      {w.files.length > 0 && <p className="row wrap">{w.files.map((f) => <a key={f.id} className="link tight" href={f.url} target="_blank" rel="noreferrer"><bdi>{f.name}</bdi></a>)}</p>}
       {due === null ? <button className="link tight" onClick={() => setDue(toLocal(w.due_at))}>{t("edit")} {t(w.kind === "exam" ? "due_at_exam" : "due_at")}</button> : (
         <form className="inline" onSubmit={(e) => e.preventDefault()}><input type="datetime-local" aria-label={t("due_at")} value={due} onChange={(e) => setDue(e.target.value)} />
           <Act t={t} kind="btn ghost" run={async () => { changed(await api.saveWork(w.id, { due_at: toIso(due) })); setDue(null); }}>{t("save")}</Act></form>
@@ -266,7 +301,7 @@ function Sent({ ctx, cls, w, student, changed }: { ctx: Ctx; cls: ClassData; w: 
         <div className="cols">
           <section>
             <div className="row between wrap"><h2>{t("results_t")}</h2>
-              {queue.length > 0 && <Act t={t} ask={t("approve_all_q")} run={async () => { const x = await api.approveAll(w.id); setNote(t("approved_n", { a: x.returned, b: x.left })); await reload(); }}>{t("approve_all")}</Act>}</div>
+              {queue.length > 0 && w.count > 0 && <Act t={t} ask={t("approve_all_q")} run={async () => { const x = await api.approveAll(w.id); setNote(t("approved_n", { a: x.returned, b: x.left })); await reload(); }}>{t("approve_all")}</Act>}</div>
             {note && <p className="note" role="status">{note}</p>}
             <ul className="people">{[...r.students].sort((a, b) => RANK[a.status] - RANK[b.status]).map((s) => {
               const body = <>
@@ -275,7 +310,7 @@ function Sent({ ctx, cls, w, student, changed }: { ctx: Ctx; cls: ClassData; w: 
               return <li key={s.student}>{["none", "open"].includes(s.status) ? <div className="person">{body}</div> : <a href={`#/w/${w.id}/${encodeURIComponent(s.student)}`}>{body}<span className="chev" aria-hidden /></a>}</li>;
             })}</ul>
           </section>
-          <section><h2>{t("per_question")}</h2><PerQuestion ctx={ctx} w={w} r={r} /></section>
+          {w.count > 0 && <section><h2>{t("per_question")}</h2><PerQuestion ctx={ctx} w={w} r={r} /></section>}
         </div>
       )}
       <p className="foot"><Act t={t} kind="link danger" ask={t("delete_work_q")} run={async () => { await api.deleteWork(w.id); go(`/c/${cls.id}/work`); }}>{t("remove")}</Act></p>
@@ -338,16 +373,16 @@ function AnswerSheet({ ctx, w, uid, done, close, next, go: open }: { ctx: Ctx; w
         <li key={q.id} className={q.sure === false && s.status === "checked" ? "q look" : "q"}>
           <div className="row between top"><p dir="auto" className="grow"><b>{i + 1}. <MathText text={q.q} /></b></p>
             <span className="mark" dir="ltr"><input inputMode="decimal" aria-label={`${t("marks")} ${i + 1}`} value={marks[q.id]?.marks ?? ""} onChange={(e) => { setNote(null); setMarks({ ...marks, [q.id]: { ...marks[q.id], marks: e.target.value } }); }} />/{num(q.marks)}</span></div>
-          <div className="compare">
+          {q.type === "file" ? q.said && <p dir="auto" className="pre">{q.said}</p> : <div className="compare">
             <div><small>{t("his_answer_is")}</small><p dir="auto" className="pre">{q.said ? <MathText text={q.type === "truefalse" ? t(`truth_${q.said}` as Key) : q.said} /> : <span className="muted">{t("blank")}</span>}</p></div>
             <div><small>{t("your_answer")}</small><p dir="auto" className="pre"><MathText text={q.type === "truefalse" ? t(`truth_${q.answer}` as Key) : q.answer} /></p>{(q.type === "short" || q.type === "long") && q.scheme && <small dir="auto"><MathText text={q.scheme} /></small>}</div>
-          </div>
-          {s.status === "checked" && q.sure === false && <p className="warn small">{t("check_this")}</p>}
-          {(q.type === "short" || q.type === "long" || marks[q.id]?.feedback) && <label className="small">{t("feedback_l")}<textarea dir="auto" rows={2} maxLength={800} value={marks[q.id]?.feedback ?? ""} onChange={(e) => setMarks({ ...marks, [q.id]: { ...marks[q.id], feedback: e.target.value } })} /></label>}
+          </div>}
+          {s.status === "checked" && q.sure === false && q.type !== "file" && <p className="warn small">{t("check_this")}</p>}
+          {(q.type === "short" || q.type === "long" || q.type === "file" || marks[q.id]?.feedback) && <label className="small">{t("feedback_l")}<textarea dir="auto" rows={2} maxLength={800} value={marks[q.id]?.feedback ?? ""} onChange={(e) => setMarks({ ...marks, [q.id]: { ...marks[q.id], feedback: e.target.value } })} /></label>}
         </li>
       ))}</ol>
       <label>{t("comment_l")}<textarea dir="auto" rows={2} maxLength={800} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
-      {s.status === "checked" && <p className="muted small">{t("suggested")}</p>}
+      {s.status === "checked" && <p className="muted small">{t(s.questions[0]?.type === "file" ? "file_mark_it" : "suggested")}</p>}
       {note && <p className={note.bad ? "note bad" : "note"} role="status">{note.text}</p>}
       <div className="row wrap">
         <Act t={t} run={async () => {

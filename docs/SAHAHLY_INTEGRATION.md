@@ -155,6 +155,55 @@ A question with no usable topic still counts in the paper; it only cannot be tra
 | `PUT /partner/v1/results/{id}` | a paper | what happened to it |
 | `DELETE /partner/v1/results/{id}` | | `{"state": "deleted"}` |
 
+## Orders from teachers
+
+Two more services, each switched on by itself when both sides agree. Until then these requests answer 404.
+
+* **materials**: a teacher orders a homework, a mock exam or classified past-paper questions for a class.
+  You deliver questions, files, or both. It arrives as a **draft**: the teacher checks it, changes it and sends it.
+* **assistants**: a teacher asks for a team for a class. You answer with the team, its office hours and where to reach it;
+  the teacher and the students of that class see it.
+
+| Request | Body | Answer |
+|---|---|---|
+| `GET /partner/v1/orders` | | open orders, oldest first (`?state=delivered` and so on for others) |
+| `GET /partner/v1/orders/{order}` | | one order |
+| `PATCH /partner/v1/orders/{order}` | `{"state", "message"}` | `accepted`, `working`, `declined`, or `ended` for a running team. The teacher sees the message |
+| `POST /partner/v1/orders/{order}/files?name=Sheet.pdf` | the file itself | a PDF up to 20 MB or a JPEG/PNG/WebP up to 8 MB, at most 5 |
+| `PUT /partner/v1/orders/{order}/delivery` | below | the files sent before it and these questions become the draft |
+| `PUT /partner/v1/orders/{order}/team` | below | starts the assistants service; send it again to change it |
+
+An order for materials:
+
+```json
+{"order": "ord_...", "service": "materials", "kind": "classified", "state": "sent", "subject": "physics", "school_year": "sec_2",
+ "language": "en", "students": 24, "topics": ["..."], "topic_names": ["..."], "questions": 10, "difficulty": "mixed",
+ "needed_by": "2027-01-10", "notes": "From the 2022 exams on"}
+```
+
+The delivery. `type` is `choice`, `truefalse` (answer `true` or `false`), `short` or `long`. Without `questions`, the files are
+the homework: students solve on paper and the teacher marks it out of `total`. `minutes` counts for exams.
+
+```json
+{"title": "Ohm's law, classified", "note": "", "minutes": null, "total": null, "questions": [
+  {"type": "choice", "question": "The unit of resistance is", "choices": ["ohm", "volt"], "answer": "ohm", "marks": 1,
+   "topic": "0625:4.2", "difficulty": "easy"},
+  {"type": "long", "question": "Find R.", "answer": "R = V / I = 24 ohm", "points": "1 formula, 1 value, 1 unit", "marks": 3}]}
+```
+
+An order for assistants has `tasks` (`follow_up`, `questions`, `marking`, `parents`, `operations`), `hours`, `from`, `notes`,
+`students` (a number), and the teacher's name and phone number, typed for this purpose. The phone number is deleted from Masark
+when the order ends. The team (`day`: 0 is Monday; times are Egyptian; `contact` is a phone number in digits or an `https://` address):
+
+```json
+{"assistants": [{"name": "Nour", "role": "Physics"}], "office_hours": [{"day": 5, "from": "18:00", "to": "20:00"}],
+ "contact": "https://wa.me/201001234567"}
+```
+
+For a file, sign the bytes of the file as the body, and the path **with** its `?name=` part exactly as it is sent
+(letters other than English ones percent-encoded). A cancelled order answers 410. No order ever contains anything about a student, and the
+assistants get no login to Masark: whether they should is open (question 9).
+
 ## When something goes wrong
 
 | Code | Meaning | What to do |
@@ -179,3 +228,6 @@ Please send each paper once when it is released, and again only when its marks c
 5. Who at Sahahly may hold the secret, and how do we exchange it privately?
 6. What do your agreements with schools and parents say about passing results on, especially for students under 18?
 7. Which class do we try it with first?
+8. Which subjects and kinds of material can you prepare on order, how long does it take, and who pays for it and how?
+9. What do your assistants need from Masark to follow students up? Anything about a student would need that student's consent first.
+10. Past-paper questions belong to the exam boards: what are you allowed to pass on?
