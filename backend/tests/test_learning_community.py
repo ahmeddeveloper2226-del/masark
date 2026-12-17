@@ -254,7 +254,7 @@ def test_posting_feed_helpful_comments_and_grades_are_separate(world):
     assert r.status_code == 200, r.text
     post = r.json()
     assert post["author"]["name"] == "Ahmed E." and post["is_mine"] and post["attachments"][0]["type"] == "image"
-    assert world.get("/api/v1/me/points").json()["total"] == 15
+    assert world.get("/api/v1/me/points").json()["total"] == 5        # publishing earns little; helping earns
     # an attachment can only be used once, and must be mine
     assert _post(world, attachment_ids=[up["id"]]).status_code == 422
     assert _post(world, text="too short").status_code == 422
@@ -274,7 +274,7 @@ def test_posting_feed_helpful_comments_and_grades_are_separate(world):
     assert world.get("/api/v1/community/posts").json()["posts"] == []  # other grade, other community
 
     as_user(world, "u1")
-    assert world.get("/api/v1/me/points").json()["total"] == 17  # +2 helpful
+    assert world.get("/api/v1/me/points").json()["total"] == 7  # +2 helpful
     got = world.get(f"/api/v1/community/posts/{post['id']}").json()
     assert got["helpful_count"] == 1 and got["comment_count"] == 1
     # the author can remove comments on their post, and delete the post (points go back)
@@ -308,7 +308,7 @@ def test_weekly_vote_rules_winner_and_hall_of_fame(world):
     world.get("/api/v1/community/best")
     as_user(world, "u1")
     log = world.get("/api/v1/me/points").json()
-    assert log["total"] == 15 + 3 + 3 + 60   # post + 2 votes + winner (u3's moved vote was taken back)
+    assert log["total"] == 5 + 3 + 3 + 60   # post + 2 votes + winner (u3's moved vote was taken back)
     assert world.get(f"/api/v1/community/posts/{a['id']}").json()["badges"][0]["type"] == "weekly_winner"
 
 

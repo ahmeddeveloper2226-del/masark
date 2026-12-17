@@ -121,6 +121,33 @@ def send_test_notification(request: Request, user: CurrentUser = Depends(get_cur
     return {"delivered": delivered, "devices": len(tokens)}
 
 
+@router.get("/me/inbox")
+@limiter.limit("60/minute")
+def inbox(request: Request, user: CurrentUser = Depends(get_current_user)):
+    """Everything Masark told this user lately, also what never rang."""
+    return notification_service.inbox(user.uid)
+
+
+@router.post("/me/inbox/seen")
+@limiter.limit("30/minute")
+def inbox_seen(request: Request, user: CurrentUser = Depends(get_current_user)):
+    notification_service.seen(user.uid)
+    return {"detail": "ok"}
+
+
+@router.get("/me/notify")
+@limiter.limit("60/minute")
+def notify_settings(request: Request, user: CurrentUser = Depends(get_current_user)):
+    """Which groups may ring the phone. The groups depend on the role (parents: PUT /family/settings)."""
+    return notification_service.settings(db.get_user(user.uid) or {})
+
+
+@router.put("/me/notify")
+@limiter.limit("30/minute")
+def set_notify(body: dict[str, bool], request: Request, user: CurrentUser = Depends(get_current_user)):
+    return notification_service.save_settings(user.uid, body)
+
+
 @router.delete("/me/fcm-token")
 @limiter.limit("10/minute")
 def unregister_fcm_token(request: Request, token: str, user: CurrentUser = Depends(get_current_user)):

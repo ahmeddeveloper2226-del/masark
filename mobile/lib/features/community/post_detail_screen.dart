@@ -7,8 +7,10 @@ import '../../core/theme/tokens.dart';
 import '../../data/models/social.dart';
 import '../../state/providers.dart';
 import '../../state/social_providers.dart';
+import '../../widgets/chat.dart' show directionOf;
 import '../../widgets/entrance.dart';
 import 'community_rules.dart';
+import 'new_post_screen.dart';
 import 'post_card.dart';
 
 /// One post in full: text, all photos / PDFs, actions and the comments.
@@ -87,15 +89,53 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     }
   }
 
+  /// Why? Saying it is wrong puts it before a teacher, the other reasons can hide it.
+  Future<String?> _reason() {
+    final s = ref.read(stringsProvider);
+    return showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Padding(padding: const EdgeInsets.all(Sp.s4), child: Text(s('com.why'), style: T.h3(ctx))),
+            for (final r in const ['wrong', 'copied', 'rude', 'spam', 'private', 'other'])
+              ListTile(title: Text(s('com.why_$r')), onTap: () => Navigator.of(ctx).pop(r)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _report(Future<void> Function(String reason) send) async {
+    final s = ref.read(stringsProvider);
+    final why = await _reason();
+    if (why == null) return;
+    try {
+      await send(why);
+      if (mounted) _toast(s('com.reported'));
+    } catch (_) {
+      if (mounted) _toast(s('common.error'));
+    }
+  }
+
+  Future<void> _answer(PostComment a) async {
+    final s = ref.read(stringsProvider);
+    try {
+      final list = await ref.read(socialProvider).chooseAnswer(_post.id, a.id);
+      if (mounted) setState(() => _post = _post.copyWith(answered: list.any((x) => x.isAnswer)));
+    } catch (_) {
+      if (mounted) _toast(s('common.error'));
+    }
+  }
+
   Future<void> _menu(String action) async {
     final s = ref.read(stringsProvider);
     if (action == 'report') {
-      try {
-        await ref.read(socialProvider).report(_post.id, '');
-        _toast(s('com.reported'));
-      } catch (_) {
-        _toast(s('common.error'));
-      }
+      await _report((why) => ref.read(socialProvider).report(_post.id, why));
+    } else if (action == 'edit') {
+      final changed = await Navigator.of(context).push<CommunityPost>(MaterialPageRoute(builder: (_) => NewPostScreen(edit: _post)));
+      if (changed != null && mounted) setState(() => _post = changed);
     } else if (action == 'block') {
       if (await _block(_post.author.uid) && mounted) {
         _deleted = true; // gone from this student's feed
@@ -150,9 +190,10 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                   icon: Icon(Icons.more_vert_rounded, color: c.ink700),
                   onSelected: _menu,
                   itemBuilder: (_) => [
-                    if (_post.isMine)
-                      PopupMenuItem(value: 'delete', child: Text(s('com.delete')))
-                    else ...[
+                    if (_post.isMine) ...[
+                      PopupMenuItem(value: 'edit', child: Text(s('com.edit'))),
+                      PopupMenuItem(value: 'delete', child: Text(s('com.delete'))),
+                    ] else ...[
                       PopupMenuItem(value: 'report', child: Text(s('com.report'))),
                       PopupMenuItem(value: 'block', child: Text(s('com.block'))),
                     ],
@@ -166,7 +207,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 children: [
                   PostCard(post: _post, full: true, onOpen: () {}, onChanged: (p) => setState(() => _post = p)),
                   const SizedBox(height: Sp.s4),
-                  Text(s('com.comments'), style: T.h3(context)),
+                  Text(s(_post.isQuestion ? 'com.answers' : 'com.comments'), style: T.h3(context)),
+                  if (_post.isQuestion && _post.isMine && _post.commentCount > 0 && !_post.answered)
+                    Text(s('com.choose_answer'), style: T.small(context)),
                   const SizedBox(height: Sp.s2),
                   ...comments.when(
                     loading: () => [
@@ -177,7 +220,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                         ? [
                             Padding(
                                 padding: const EdgeInsets.symmetric(vertical: Sp.s3),
-                                child: Text(s('com.no_comments'), style: T.muted(context)))
+                                child: Text(s(_post.isQuestion ? 'com.no_answers' : 'com.no_comments'), style: T.muted(context)))
                           ]
                         : [
                             for (int i = 0; i < list.length; i++)
@@ -186,6 +229,10 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                                 index: i,
                                 child: _CommentTile(
                                   comment: list[i],
+                                  onAnswer: _post.isQuestion && _post.isMine && !list[i].isMine ? () => _answer(list[i]) : null,
+                                  onReport: list[i].isMine
+                                      ? null
+                                      : () => _report((why) => ref.read(socialProvider).reportComment(_post.id, list[i].id, why)),
                                   onBlock: list[i].isMine || list[i].authorUid.isEmpty
                                       ? null
                                       : () => _block(list[i].authorUid),
@@ -214,7 +261,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                     maxLines: 4,
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _send(),
-                    decoration: InputDecoration(hintText: s('com.write_comment'), isDense: true),
+                    decoration: InputDecoration(hintText: s(_post.isQuestion ? 'com.write_answer' : 'com.write_comment'), isDense: true),
                   ),
                 ),
                 const SizedBox(width: Sp.s2),
@@ -237,8 +284,9 @@ class _CommentTile extends ConsumerWidget {
   final PostComment comment;
   final bool canDelete;
   final VoidCallback onDelete;
-  final VoidCallback? onBlock; // someone else's comment: long-press to block its author
-  const _CommentTile({required this.comment, required this.canDelete, required this.onDelete, this.onBlock});
+  final VoidCallback? onBlock, onReport; // someone else's comment: long-press
+  final VoidCallback? onAnswer; // my question: this one solved it
+  const _CommentTile({required this.comment, required this.canDelete, required this.onDelete, this.onBlock, this.onReport, this.onAnswer});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -250,14 +298,25 @@ class _CommentTile extends ConsumerWidget {
           : () => showModalBottomSheet<void>(
                 context: context,
                 builder: (ctx) => SafeArea(
-                  child: ListTile(
-                    leading: const Icon(Icons.block_rounded),
-                    title: Text(s('com.block')),
-                    onTap: () {
-                      Navigator.of(ctx).pop();
-                      onBlock!();
-                    },
-                  ),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    if (onReport != null)
+                      ListTile(
+                        leading: const Icon(Icons.flag_outlined),
+                        title: Text(s('com.report')),
+                        onTap: () {
+                          Navigator.of(ctx).pop();
+                          onReport!();
+                        },
+                      ),
+                    ListTile(
+                      leading: const Icon(Icons.block_rounded),
+                      title: Text(s('com.block')),
+                      onTap: () {
+                        Navigator.of(ctx).pop();
+                        onBlock!();
+                      },
+                    ),
+                  ]),
                 ),
               ),
       child: Padding(
@@ -271,8 +330,14 @@ class _CommentTile extends ConsumerWidget {
           Expanded(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: Sp.s3, vertical: Sp.s2),
-              decoration: BoxDecoration(color: c.recessed, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: comment.isAnswer ? c.goodBg : c.recessed, borderRadius: BorderRadius.circular(16)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (comment.isAnswer)
+                  Row(children: [
+                    Icon(Icons.check_circle_rounded, size: 16, color: c.good),
+                    const SizedBox(width: 4),
+                    Text(s('com.best_answer'), style: T.small(context).copyWith(color: c.good, fontWeight: FontWeight.w800)),
+                  ]),
                 Row(children: [
                   Expanded(
                     child: Text(comment.isMine ? s('com.lb_you') : comment.authorName,
@@ -289,7 +354,13 @@ class _CommentTile extends ConsumerWidget {
                     ),
                 ]),
                 const SizedBox(height: 2),
-                Text(comment.text, style: T.body(context).copyWith(height: 1.55)),
+                Text(comment.text, textDirection: directionOf(comment.text, context), style: T.body(context).copyWith(height: 1.55)),
+                if (onAnswer != null)
+                  TextButton(
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 36)),
+                    onPressed: onAnswer,
+                    child: Text(s(comment.isAnswer ? 'com.not_answer' : 'com.this_answer')),
+                  ),
               ]),
             ),
           ),

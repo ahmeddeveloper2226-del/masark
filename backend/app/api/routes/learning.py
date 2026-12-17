@@ -3,7 +3,7 @@ Learning features that build on the lectures:
 
   GET    /me/points                          my points, rank in my grade, tier progress
   PATCH  /me/leaderboard                     {"hidden": bool} show / hide me on leaderboards
-  GET    /leaderboard?scope=grade|all&period=week|all
+  GET    /leaderboard?scope=grade|all|class&period=week|month|all&by=all|learning|progress|community&subject=&class_id=
 
   GET    /reviews/due                        spaced reviews due today
   POST   /subjects/{e}/lectures/{l}/review/questions   3 questions from my own explanation + notes
@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field
 from app.core.exceptions import AIServiceError, NotFoundError
 from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
-from app.services import academic, catch_up, explain_style, material, points, reviews, weak_spots
+from app.services import academic, catch_up, classroom, explain_style, material, points, reviews, weak_spots
 from app.services import firestore_service as db
 from app.services.groq_service import lecture_quiz_grade, lecture_quiz_questions
 from app.services.schedule_service import display_title, lecture_completed, today_in_tz
@@ -64,11 +64,19 @@ def set_leaderboard_visibility(body: HiddenBody, request: Request, user: Current
 @limiter.limit("60/minute")
 def get_leaderboard(
     request: Request,
-    scope: Literal["grade", "all"] = "grade",
-    period: Literal["week", "all"] = "week",
+    scope: Literal["grade", "all", "class"] = "grade",
+    period: Literal["week", "month", "all"] = "week",
+    by: Literal["all", "learning", "progress", "community"] = "all",
+    subject: str | None = Query(default=None, max_length=40),
+    class_id: str = Query(default="", max_length=40),
     user: CurrentUser = Depends(get_current_user),
 ):
-    return points.leaderboard(user.uid, scope, period)
+    only = None
+    if scope == "class":
+        if not class_id or not classroom.member(class_id, user.uid):
+            raise NotFoundError("Class not found")
+        only = {m["student"] for m in classroom.members(class_id)}
+    return points.leaderboard(user.uid, scope, period, by=by, subject=subject, only=only)
 
 
 # ----------------------------------------------------------------------------- spaced review

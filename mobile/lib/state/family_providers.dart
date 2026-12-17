@@ -25,6 +25,13 @@ final familyReportProvider = FutureProvider.autoDispose.family<FamilyReport, (St
       .get('/family/${k.$1}/report', query: {'period': k.$2, if (k.$3.isNotEmpty) 'on': k.$3})));
 });
 
+/// The student's own report: (week | month, a day in it or '' for now)
+final myReportProvider = FutureProvider.autoDispose.family<FamilyReport, (String, String)>((ref, k) async {
+  ref.watch(uidProvider);
+  return FamilyReport.fromJson(
+      _map(await ref.watch(apiProvider).get('/students/me/report', query: {'period': k.$1, if (k.$2.isNotEmpty) 'on': k.$2})));
+});
+
 /// What the child's teachers wrote for the parents.
 final childTeacherReportsProvider = FutureProvider.autoDispose.family<List<TeacherReport>, String>((ref, uid) async {
   ref.watch(uidProvider);

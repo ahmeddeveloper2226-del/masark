@@ -177,7 +177,7 @@ def _quiz_answer(enrollment: dict, lecture: dict, lang: str, uid: str, enrollmen
             completed = plan_sync.complete_lecture(uid, profile.get("timezone"), enrollment_id, lecture)
         reply += "\n\n" + _final_text(quiz, lang, completed)
         # points for the first finished test of this lecture (correct = full, partial = half)
-        points.award(uid, f"quiz:{lecture_id}", quiz.score * points.POINTS["quiz_correct"], "quiz")
+        points.award(uid, f"quiz:{lecture_id}", quiz.score * points.POINTS["quiz_correct"], "quiz", subject=enrollment.get("subject_slug"))
     db.append_lecture_explain_message(uid, enrollment_id, lecture_id, "user", answer)
     db.append_lecture_explain_message(uid, enrollment_id, lecture_id, "model", reply)
     db.save_lecture_explain_quiz(uid, enrollment_id, lecture_id, quiz.model_dump())

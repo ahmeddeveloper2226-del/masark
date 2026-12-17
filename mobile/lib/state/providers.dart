@@ -185,6 +185,7 @@ class AppActions {
     ref.invalidate(catchUpProvider);
     ref.invalidate(weakSpotsProvider);
     ref.invalidate(myClassesProvider); // what teachers gave
+    ref.invalidate(inboxProvider);
   }
 
   Future<void> completeTask(TodayTask t) async {

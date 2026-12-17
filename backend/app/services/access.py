@@ -12,7 +12,8 @@ see every link and every visit, and can end a link at any time; from that moment
 Scopes: progress (subjects, lectures done, overdue) · results (tests, topics, weaknesses) · plan.
 `scopes` come from a code and cover every subject. `class_subjects` come from joining a teacher's class
 (services/classroom.py): that teacher sees progress + results, and only of those subjects.
-NEVER shared, whatever the scope: private notes, AI chats, community activity, phone number, e-mail.
+NEVER shared, whatever the scope: private notes, AI chats, community activity, phone number, e-mail. (A class teacher
+moderates the posts their own students publish to the whole grade in the subject of the class: services/community.py.)
 """
 from __future__ import annotations
 

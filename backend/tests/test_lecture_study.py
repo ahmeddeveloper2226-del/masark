@@ -118,6 +118,7 @@ def test_complete_lecture_sets_both_flags_and_ticks_the_plan(monkeypatch):
     from app.services import plan_sync
     updates, ticks, recounts = [], [], []
     monkeypatch.setattr(plan_sync.db, "update_lecture", lambda uid, e, l, upd: updates.append(upd))
+    monkeypatch.setattr(plan_sync.db, "get_enrollment", lambda uid, e: {"subject_slug": "physics"})
     monkeypatch.setattr(plan_sync.lecture_service, "recount_subject", lambda uid, e: recounts.append(e))
     monkeypatch.setattr(plan_sync, "mark_plan_tasks", lambda *a: ticks.append(a[4]))
     online = {"id": "l1", "type": "online", "watch_done": False, "homework_done": False}

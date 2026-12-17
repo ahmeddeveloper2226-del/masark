@@ -10,6 +10,7 @@ import '../../core/theme/tokens.dart';
 import '../../data/models/social.dart';
 import '../../state/providers.dart';
 import '../../state/social_providers.dart';
+import '../../widgets/chat.dart' show directionOf;
 import '../../widgets/glass_card.dart';
 import '../../widgets/subject_icon.dart';
 import '../../widgets/tier_badge.dart';
@@ -67,13 +68,58 @@ Color subjectColorOf(String slug, List<CommunitySubject> subjects) {
   return const Color(0xFF14B8A2);
 }
 
+/// summary | explanation | note | question
+const kPostKinds = <String, IconData>{
+  'summary': Icons.notes_rounded,
+  'explanation': Icons.school_rounded,
+  'note': Icons.sticky_note_2_outlined,
+  'question': Icons.help_outline_rounded,
+};
+
+/// What a teacher said about a post: a recommendation, or a correction everybody sees.
+class TeacherSays extends StatelessWidget {
+  final CommunityPost post;
+  final S s;
+  const TeacherSays({super.key, required this.post, required this.s});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    Widget box(IconData icon, Color fg, Color bg, String title, [String? text]) => Container(
+          margin: const EdgeInsets.only(top: Sp.s3),
+          padding: const EdgeInsets.all(Sp.s3),
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(icon, size: 20, color: fg),
+            const SizedBox(width: Sp.s2),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: T.small(context).copyWith(color: fg, fontWeight: FontWeight.w800)),
+                if (text != null) Text(text, textDirection: directionOf(text, context), style: T.body(context).copyWith(height: 1.6)),
+              ]),
+            ),
+          ]),
+        );
+    final why = post.hiddenWhy;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (why != null)
+        box(Icons.visibility_off_outlined, c.bad, c.badBg, s('com.hidden'), why == 'reports' ? s('com.hidden_reports') : (why.isEmpty ? null : why)),
+      if (post.pickedBy != null)
+        box(Icons.verified_rounded, c.good, c.goodBg, post.pickedBy!.isEmpty ? s('com.picked') : s('com.picked_by', {'name': post.pickedBy!})),
+      if (post.correction != null)
+        box(Icons.edit_note_rounded, c.accentStrong, c.recessed, s('com.correction', {'name': post.correctedBy ?? ''}), post.correction),
+    ]);
+  }
+}
+
 /// One post in the feed: author, subject, lesson, text preview, photos / PDFs, actions.
 class PostCard extends ConsumerWidget {
   final CommunityPost post;
   final VoidCallback onOpen;
   final ValueChanged<CommunityPost> onChanged;
   final bool full; // the post page shows everything
-  const PostCard({super.key, required this.post, required this.onOpen, required this.onChanged, this.full = false});
+  final ValueChanged<TopicSpace>? onTopic; // open the space of this topic
+  const PostCard({super.key, required this.post, required this.onOpen, required this.onChanged, this.full = false, this.onTopic});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -97,7 +143,7 @@ class PostCard extends ConsumerWidget {
               const SizedBox(width: 6),
               TierChip(tier: post.author.tier, s: s),
             ]),
-            Text(timeAgo(post.createdAt, s), style: T.tiny(context)),
+            Text([timeAgo(post.createdAt, s), if (post.edited) s('com.edited')].join(' · '), style: T.tiny(context)),
           ]),
         ),
         if (post.weeklyWinner)
@@ -116,8 +162,8 @@ class PostCard extends ConsumerWidget {
           ),
       ]),
       const SizedBox(height: Sp.s3),
-      // subject ribbon + kind
-      Row(children: [
+      // subject ribbon + kind + topic
+      Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
         Container(
           padding: const EdgeInsets.fromLTRB(6, 4, 10, 4),
           decoration: BoxDecoration(color: color.withAlpha(36), borderRadius: BorderRadius.circular(Rd.pill)),
@@ -130,27 +176,41 @@ class PostCard extends ConsumerWidget {
               child: SubjectIcon(post.subjectSlug, size: 13, strokeWidth: 2.2),
             ),
             const SizedBox(width: 6),
-            Text(post.subjectName, style: T.tiny(context).copyWith(color: c.ink900, fontWeight: FontWeight.w800)),
+            Text(post.subjectName, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.tiny(context).copyWith(color: c.ink900, fontWeight: FontWeight.w800)),
           ]),
         ),
-        const SizedBox(width: 6),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(color: c.recessed, borderRadius: BorderRadius.circular(Rd.pill)),
+          decoration: BoxDecoration(
+              color: post.answered ? c.goodBg : c.recessed, borderRadius: BorderRadius.circular(Rd.pill)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(post.isSummary ? Icons.notes_rounded : Icons.school_rounded, size: 14, color: c.accentStrong),
+            Icon(post.answered ? Icons.check_circle_rounded : kPostKinds[post.kind] ?? Icons.notes_rounded,
+                size: 14, color: post.answered ? c.good : c.accentStrong),
             const SizedBox(width: 4),
-            Text(s(post.isSummary ? 'com.summary' : 'com.explanation'),
-                style: T.tiny(context).copyWith(color: c.accentStrong, fontWeight: FontWeight.w800)),
+            Text(s(post.answered ? 'com.answered' : 'com.${kPostKinds.containsKey(post.kind) ? post.kind : 'summary'}'),
+                style: T.tiny(context).copyWith(color: post.answered ? c.good : c.accentStrong, fontWeight: FontWeight.w800)),
           ]),
         ),
+        if (post.topicName != null)
+          InkWell(
+            borderRadius: BorderRadius.circular(Rd.pill),
+            onTap: onTopic == null ? null : () => onTopic!(TopicSpace(id: post.topicId!, name: post.topicName!)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              child: Text('# ${post.topicName!}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: T.tiny(context).copyWith(color: c.ink700, fontWeight: FontWeight.w800)),
+            ),
+          ),
       ]),
       const SizedBox(height: Sp.s2),
-      Text(post.lesson, style: T.h2(context).copyWith(height: 1.3)),
+      Text(post.lesson, textDirection: directionOf(post.lesson, context), style: T.h2(context).copyWith(height: 1.3)),
       if (post.text.isNotEmpty) ...[
         const SizedBox(height: Sp.s2),
         Text(
           post.text,
+          textDirection: directionOf(post.text, context),
           style: T.body(context).copyWith(height: 1.75, color: c.ink700),
           maxLines: full ? null : 4,
           overflow: full ? null : TextOverflow.fade,
@@ -164,6 +224,7 @@ class PostCard extends ConsumerWidget {
         const SizedBox(height: Sp.s2),
         PdfTile(att: pdf, s: s),
       ],
+      TeacherSays(post: post, s: s),
       const SizedBox(height: Sp.s3),
       Divider(height: 1, color: c.border),
       const SizedBox(height: 4),
@@ -331,11 +392,13 @@ class _PostActionsState extends ConsumerState<PostActions> {
       ),
       _Action(
         icon: Icons.mode_comment_outlined,
-        label: '${s('com.comments')}${p.commentCount > 0 ? ' · ${p.commentCount}' : ''}',
+        label: '${s(p.isQuestion ? 'com.answers' : 'com.comments')}${p.commentCount > 0 ? ' · ${p.commentCount}' : ''}',
         color: c.accentStrong,
         onTap: widget.onComments,
       ),
-      if (!p.isMine)
+      if (p.isQuestion)
+        const SizedBox.shrink() // the weekly vote is for summaries and explanations
+      else if (!p.isMine)
         _Action(
           icon: p.iVoted ? Icons.emoji_events_rounded : Icons.emoji_events_outlined,
           label: p.votesThisWeek > 0 ? '${s(p.iVoted ? 'com.voted' : 'com.vote')} · ${p.votesThisWeek}' : s('com.vote'),

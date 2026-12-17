@@ -41,6 +41,7 @@ SOURCE_WEIGHT = {
     "teacher": 1.0,
     "sahahly": 1.0,           # marked by AI, reviewed by people
 }
+MARKED_BY_OTHERS = ("teacher", "sahahly")
 VERIFIED = ("ai", "student", "teacher")   # teacher = a human marker confirmed it: full weight
 MISTAKES = ("concept", "calculation", "incomplete", "unit", "reading", "blank", "other")
 VERDICT_SCORE = {"correct": 1.0, "partial": 0.5, "wrong": 0.0}
@@ -235,7 +236,18 @@ def record(uid: str, meta: dict, items: list[dict], aid: str | None = None) -> s
            "updated_at": now_utc()}
     store.set(_a(uid, aid), doc)
     _apply(uid, aid, doc, remove=(old or {}).get("items", []), add=clean)
+    if doc["verified"] == "teacher" and doc["source"] in MARKED_BY_OTHERS and doc["kind"] in ("exam", "homework"):
+        safely(_improved, uid, aid, doc)
     return aid
+
+
+def _improved(uid: str, aid: str, doc: dict) -> None:
+    """Is this paper above the student's own papers of the subject before it?"""
+    from app.services import points
+    earlier = [a["score"] for a in store.list(_a(uid), where=("subject_slug", doc["subject_slug"]))
+               if a["id"] != aid and a["source"] in MARKED_BY_OTHERS and a.get("verified") == "teacher" and a["kind"] in ("exam", "homework")
+               and a.get("score") is not None and a["at"] <= doc["at"]]
+    points.paper_marked(uid, aid, doc["subject_slug"], doc["score"], earlier[-5:])
 
 
 def add_item(uid: str, aid: str, meta: dict, item: dict) -> None:
@@ -307,13 +319,16 @@ def _apply(uid: str, aid: str, doc: dict, remove: list[dict], add: list[dict]) -
         if not ev:
             store.delete(_t(uid, tid))
             continue
-        is_lecture = tid.startswith("lec.")
+        is_lecture, now = tid.startswith("lec."), compute_state(ev)
+        if not is_lecture:
+            from app.services import points
+            safely(points.topic_changed, uid, tid, doc["subject_slug"], state.get("history") or [], now["history"])
         store.set(_t(uid, tid), {
             "subject_slug": doc["subject_slug"], "subject_name": doc.get("subject_name"),
             "enrollment_id": doc.get("enrollment_id") or state.get("enrollment_id"),
             "lecture_id": doc.get("lecture_id") if is_lecture else None,
             "lecture": doc.get("lecture") if is_lecture else None,
-            "evidence": ev, **compute_state(ev), "updated_at": now_utc(),
+            "evidence": ev, **now, "updated_at": now_utc(),
         })
 
 

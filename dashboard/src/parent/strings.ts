@@ -18,7 +18,7 @@ export const parentAr = {
   r_week: "أسبوع", r_month: "شهر", r_prev: "اللي قبله", r_next: "اللي بعده", r_all: "كل المواد", r_subject: "المادة", r_running: "لسه مخلصش",
   r_advice: "تقدر تساعد إزاي", r_lectures: "محاضرات خلصها", r_handed: "سلم للمدرس", r_avg: "متوسط النتايج", r_was: "كان {n}", r_days: "أيام ذاكر فيها", r_sessions: "جلسات تدريب",
   r_missed: "متسلمش", r_late_hw: "واجبات محاضرات لسه مخلصتش", r_subjects: "كل مادة", r_new_weak: "نقط ضعف ظهرت", r_fixed: "نقط ضعف اتصلحت", r_open: "لسه محتاج شغل",
-  r_results: "النتايج", r_training: "التدريب", r_empty: "مفيش حاجة متسجلة في الفترة دي.", not_shared_part: "الجزء ده مش متشارك معاك.",
+  r_questions: "الأسئلة اللي ضيعت درجات", r_lost: "ضاع {a} من {b}", r_history: "المتوسط مقارنة باللي فات", r_results: "النتايج", r_training: "التدريب", r_empty: "مفيش حاجة متسجلة في الفترة دي.", not_shared_part: "الجزء ده مش متشارك معاك.",
 };
 
 export const parentEn: typeof parentAr = {
@@ -40,5 +40,5 @@ export const parentEn: typeof parentAr = {
   r_week: "Week", r_month: "Month", r_prev: "Earlier", r_next: "Later", r_all: "All subjects", r_subject: "Subject", r_running: "Not over yet",
   r_advice: "How you can help", r_lectures: "Lectures finished", r_handed: "Handed in", r_avg: "Average result", r_was: "was {n}", r_days: "Days studied", r_sessions: "Training sessions",
   r_missed: "Not handed in", r_late_hw: "Lecture homework still open", r_subjects: "Each subject", r_new_weak: "New weaknesses", r_fixed: "Weaknesses fixed", r_open: "Still needs work",
-  r_results: "Results", r_training: "Training", r_empty: "Nothing was recorded in this time.", not_shared_part: "This part is not shared with you.",
+  r_questions: "The questions that cost marks", r_lost: "lost {a} of {b}", r_history: "The average compared with before", r_results: "Results", r_training: "Training", r_empty: "Nothing was recorded in this time.", not_shared_part: "This part is not shared with you.",
 };

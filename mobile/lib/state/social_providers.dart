@@ -13,11 +13,41 @@ final pointsProvider = FutureProvider<PointsSummary>((ref) async {
   return PointsSummary.fromJson(_map(await ref.watch(apiProvider).get('/me/points')));
 });
 
-/// (scope: grade | all, period: week | all)
-final leaderboardProvider = FutureProvider.autoDispose.family<Leaderboard, (String, String)>((ref, k) async {
+/// One ranking. [scope]: grade | all | class; [period]: week | month | all; [by]: all | progress | community.
+typedef BoardKey = ({String scope, String period, String by, String? subject, String? classId});
+
+final leaderboardProvider = FutureProvider.autoDispose.family<Leaderboard, BoardKey>((ref, k) async {
   ref.watch(uidProvider);
-  return Leaderboard.fromJson(
-      _map(await ref.watch(apiProvider).get('/leaderboard', query: {'scope': k.$1, 'period': k.$2})));
+  return Leaderboard.fromJson(_map(await ref.watch(apiProvider).get('/leaderboard', query: {
+    'scope': k.scope,
+    'period': k.period,
+    'by': k.by,
+    if (k.subject != null) 'subject': k.subject,
+    if (k.classId != null) 'class_id': k.classId,
+  })));
+});
+
+final contributionsProvider = FutureProvider.autoDispose<Contributions>((ref) async {
+  ref.watch(uidProvider);
+  return Contributions.fromJson(_map(await ref.watch(apiProvider).get('/community/me')));
+});
+
+/// The topics of a subject that have posts.
+final spacesProvider = FutureProvider.autoDispose.family<List<TopicSpace>, String>((ref, subject) async {
+  ref.watch(uidProvider);
+  return _list(await ref.watch(apiProvider).get('/community/spaces', query: {'subject': subject})).map(TopicSpace.fromJson).toList();
+});
+
+// --------------------------------------------------------------------------- what Masark told me
+final inboxProvider = FutureProvider<Inbox>((ref) async {
+  ref.watch(uidProvider);
+  return Inbox.fromJson(_map(await ref.watch(apiProvider).get('/users/me/inbox')));
+});
+
+/// Which groups of notifications may ring this student's phone.
+final notifyProvider = FutureProvider.autoDispose<Map<String, bool>>((ref) async {
+  ref.watch(uidProvider);
+  return _map(await ref.watch(apiProvider).get('/users/me/notify')).map((k, v) => MapEntry(k, v == true));
 });
 
 final reviewsDueProvider = FutureProvider<ReviewsToday>((ref) async {
@@ -56,10 +86,25 @@ class FeedFilter {
   final String? subject, kind, query;
   final String sort; // new | top
   final bool mine;
-  const FeedFilter({this.subject, this.kind, this.query, this.sort = 'new', this.mine = false});
+  final TopicSpace? topic; // a topic of [subject]
+  final String? files, only; // image | pdf; open (questions nobody solved) | picked (by a teacher)
+  final int? days; // no older than
+  const FeedFilter(
+      {this.subject, this.kind, this.query, this.sort = 'new', this.mine = false, this.topic, this.files, this.only, this.days});
+
+  /// How many of the advanced filters are on.
+  int get extra => [topic, files, only, days].where((x) => x != null).length;
+
+  FeedFilter advanced({TopicSpace? topic, String? files, String? only, int? days}) => FeedFilter(
+      subject: subject, kind: kind, query: query, sort: sort, mine: mine, topic: topic, files: files, only: only, days: days);
+
   FeedFilter copyWith({String? subject, bool clearSubject = false, String? kind, bool clearKind = false,
           String? query, String? sort, bool? mine}) =>
       FeedFilter(
+        topic: clearSubject || (subject != null && subject != this.subject) ? null : topic, // a topic lives in its subject
+        files: files,
+        only: only,
+        days: days,
         subject: clearSubject ? null : (subject ?? this.subject),
         kind: clearKind ? null : (kind ?? this.kind),
         query: query ?? this.query,
@@ -68,6 +113,10 @@ class FeedFilter {
       );
   Map<String, dynamic> toQuery(int offset) => {
         if (subject != null) 'subject': subject,
+        if (topic != null) 'topic': topic!.id,
+        if (files != null) 'files': files,
+        if (only != null) 'only': only,
+        if (days != null) 'days': days,
         if (kind != null) 'kind': kind,
         if ((query ?? '').trim().isNotEmpty) 'q': query!.trim(),
         'sort': sort,
@@ -215,6 +264,7 @@ class SocialActions {
     required String kind,
     required String text,
     required List<String> attachmentIds,
+    String? topicId,
   }) async {
     final p = CommunityPost.fromJson(_map(await _api.post('/community/posts', body: {
       'subject_slug': subjectSlug,
@@ -222,9 +272,41 @@ class SocialActions {
       'kind': kind,
       'text': text,
       'attachment_ids': attachmentIds,
+      if (topicId != null) 'topic_id': topicId,
     })));
     ref.invalidate(pointsProvider);
+    ref.invalidate(spacesProvider);
     return p;
+  }
+
+  Future<CommunityPost> editPost(String id, {required String lesson, required String text, String? topicId}) async {
+    final p = CommunityPost.fromJson(
+        _map(await _api.patch('/community/posts/$id', body: {'lesson': lesson, 'text': text, 'topic_id': topicId})));
+    ref.invalidate(spacesProvider);
+    return p;
+  }
+
+  /// The asker says which answer solved it (the same one again takes it back).
+  Future<List<PostComment>> chooseAnswer(String id, String commentId) async {
+    final list = _list(await _api.post('/community/posts/$id/comments/$commentId/answer', body: <String, dynamic>{}))
+        .map(PostComment.fromJson)
+        .toList();
+    ref.invalidate(postCommentsProvider(id));
+    return list;
+  }
+
+  Future<void> reportComment(String id, String commentId, String reason) async {
+    await _api.post('/community/posts/$id/comments/$commentId/report', body: {'reason': reason});
+  }
+
+  Future<void> inboxSeen() async {
+    await _api.post('/users/me/inbox/seen', body: <String, dynamic>{});
+    ref.invalidate(inboxProvider);
+  }
+
+  Future<void> setNotify(String group, bool on) async {
+    await _api.put('/users/me/notify', body: {group: on});
+    ref.invalidate(notifyProvider);
   }
 
   Future<CommunityPost> getPost(String id) async => CommunityPost.fromJson(_map(await _api.get('/community/posts/$id')));

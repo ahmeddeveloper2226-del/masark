@@ -16,6 +16,7 @@ import '../../widgets/entrance.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/masark_chip.dart';
 import '../../widgets/skeleton_box.dart';
+import '../reports/my_report_screen.dart';
 import '../training/session_screen.dart';
 import 'study_help_row.dart';
 
@@ -92,6 +93,21 @@ class AcademicScreen extends ConsumerWidget {
         ));
     return [
       const StudyHelpRow(),
+      const SizedBox(height: Sp.s3),
+      GlassCard(
+        padding: const EdgeInsets.all(Sp.s4),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MyReportScreen())),
+        child: Row(children: [
+          Icon(Icons.summarize_outlined, color: c.accentStrong),
+          const SizedBox(width: Sp.s3),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s('rep.title'), style: T.h3(context)),
+              Text(s('rep.sub'), style: T.small(context)),
+            ]),
+          ),
+        ]),
+      ),
       if (p.subjects.isNotEmpty) ...[
         SectionTitle(s('aca.subjects')),
         card(Column(children: [

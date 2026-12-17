@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Api, ApiError, Student } from "../api";
 import { day, gradeName, type Key, type Lang, type T } from "../i18n";
+import MathText from "../MathText";
 import { StudentPage } from "../StudentPage";
 import type { SharedReport } from "../teacher/api";
 import { Weeks } from "../teacher/ClassPage";
 import { num, pct, useLoad } from "../teacher/parts";
+import { shiftDay as shift } from "../teacher/Period";
 import { SharedReports } from "../teacher/Report";
 import { ErrorBox, Loading, Meter, StatusTag } from "../ui";
 import type { AlertSettings, Child, ChildNow, FamilyHome, Period, Report, Task, Trained } from "./api";
@@ -191,8 +193,6 @@ const TrainedList = ({ list, t, lang }: { list: Trained[]; t: T; lang: Lang }) =
 );
 
 // ---------------------------------------------------------------- reports
-const shift = (iso: string, days: number) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); };
-
 function Reports({ ctx: { api, t, lang }, student, start, first }: { ctx: Ctx; student: Student; start: Period; first?: string }) {
   const [period, setPeriod] = useState<Period>(start);
   const [on, setOn] = useState<string | undefined>(first);
@@ -266,9 +266,13 @@ function ReportBody({ r, t, lang }: { r: Report; t: T; lang: Lang }) {
           {topics("r_new_weak", r.new_weak)}
           {topics("r_fixed", r.fixed)}
           {topics("r_open", r.open?.filter((x) => !fresh.has(x.topic_id)) ?? null)}
+          {!!r.hardest?.length && <section><h2>{t("r_questions")}</h2>
+            {!!r.mistakes?.length && <p className="chips small-chips">{r.mistakes.map((m) => <span key={m.mistake} className="tag st-weak">{t(`mis_${m.mistake}` as Key)} ({m.count})</span>)}</p>}
+            <ul className="list">{r.hardest.map((q, i) => <li key={i}><p dir="auto"><MathText text={q.question} /></p><small>{[q.subject_name, q.topic, q.out_of && t("r_lost", { a: num(q.lost), b: num(q.out_of) })].filter(Boolean).join(" · ")}</small></li>)}</ul></section>}
           {!!r.training?.length && <section><h2>{t("r_training")}</h2><TrainedList list={r.training} t={t} lang={lang} /></section>}
         </div>
         <div>
+          {(r.history?.filter((h) => h.average != null).length ?? 0) > 1 && <section><h2>{t("r_history")}</h2><Weeks weeks={r.history!.map((h) => ({ week: h.start, average: h.average, results: h.results }))} ctx={{ t, lang }} /></section>}
           {!!r.subjects?.length && <section><h2>{t("r_subjects")}</h2><ul className="meters">{r.subjects.map((s) => (
             <li key={s.subject_slug}><div className="row between"><b>{s.subject_name}</b><span className="num">{pct(s.now)}</span></div><Meter value={s.now} label={s.subject_name} />
               {s.old != null && <small>{t("r_was", { n: pct(s.old) })}</small>}</li>))}</ul></section>}

@@ -401,7 +401,7 @@ def _finish(uid: str, s: dict, today: date) -> dict:
     if s["kind"] == "mock":
         worth = points.POINTS["training_done"]
         return {"status": "done", "score": round(score, 3), "after": None, "recheck_on": None, "finished_at": now_utc(),
-                "points": worth if points.award(uid, f"mock:{tid}:{today.isoformat()}", worth, "training_done", today) else 0}
+                "points": worth if points.award(uid, f"mock:{tid}:{today.isoformat()}", worth, "training_done", today, s.get("subject_slug")) else 0}
     after = (store.get(f"users/{uid}/topic_states/{tid}") or {}).get("status") or s["before"]
     due: date | None = None
     if s.get("task") and s["before"] not in academic.OPEN and after not in academic.OPEN:
@@ -419,7 +419,7 @@ def _finish(uid: str, s: dict, today: date) -> dict:
     earned = 0
     if s["kind"] == "training" or score >= PASS:
         key = "training_done" if s["kind"] == "training" else "recheck_passed"
-        if points.award(uid, f"{s['kind']}:{tid}:{today.isoformat()}", points.POINTS[key], key, today):
+        if points.award(uid, f"{s['kind']}:{tid}:{today.isoformat()}", points.POINTS[key], key, today, s.get("subject_slug")):
             earned = points.POINTS[key]
     return {"status": "done", "score": round(score, 3), "after": after, "recheck_on": due.isoformat() if due else None,
             "points": earned, "finished_at": now_utc()}

@@ -278,6 +278,7 @@ form + section, form + .no-print { margin-block-start: 2rem; }
 .own-topic p, .topics .note p { margin: 0; }
 .own-topic .btn { white-space: normal; text-align: start; }
 
+.plain-list { list-style: none; }
 /* ---- the parent's pages (src/parent) ---- */
 .family { margin-block-start: 1.25rem; }
 .kids { display: grid; gap: 1rem; }

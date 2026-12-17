@@ -8,12 +8,15 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
+import '../../data/models/models.dart' show TopicRef;
 import '../../data/models/social.dart';
 import '../../state/providers.dart';
 import '../../state/social_providers.dart';
 import '../../widgets/brand_button.dart';
-import '../../widgets/pill_tabs.dart';
+import '../../widgets/masark_chip.dart';
 import '../../widgets/subject_icon.dart';
+import '../subjects/topic_picker.dart';
+import 'post_card.dart' show kPostKinds;
 
 class _Pending {
   final String path, name;
@@ -24,20 +27,23 @@ class _Pending {
   _Pending(this.path, this.name, this.isPdf);
 }
 
-/// Share a summary or an explanation of a lesson: text, photos of the paper, or a PDF.
-/// Files upload as soon as they are picked, so publishing is instant.
+/// Share a summary, an explanation or notes of a lesson, or ask a question: text, photos of the paper, or a PDF.
+/// Files upload as soon as they are picked, so publishing is instant. With [edit]: change the words of a post of mine.
 class NewPostScreen extends ConsumerStatefulWidget {
-  const NewPostScreen({super.key});
+  final CommunityPost? edit;
+  const NewPostScreen({super.key, this.edit});
 
   @override
   ConsumerState<NewPostScreen> createState() => _NewPostScreenState();
 }
 
 class _NewPostScreenState extends ConsumerState<NewPostScreen> {
-  int _kind = 0; // 0 summary, 1 explanation
-  String? _subject;
-  final _lesson = TextEditingController();
-  final _text = TextEditingController();
+  late String _kind = widget.edit?.kind ?? 'summary';
+  late String? _subject = widget.edit?.subjectSlug;
+  late TopicRef? _topic =
+      widget.edit?.topicId == null ? null : TopicRef(widget.edit!.topicId!, widget.edit!.topicName ?? widget.edit!.lesson);
+  late final _lesson = TextEditingController(text: widget.edit?.lesson ?? '');
+  late final _text = TextEditingController(text: widget.edit?.text ?? '');
   final List<_Pending> _files = [];
   bool _publishing = false;
   final _picker = ImagePicker();
@@ -47,7 +53,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     super.initState();
     // start on the student's own first subject
     final mine = ref.read(subjectsProvider).valueOrNull ?? const [];
-    if (mine.isNotEmpty) _subject = mine.first.slug;
+    if (_subject == null && mine.isNotEmpty) _subject = mine.first.slug;
   }
 
   @override
@@ -103,23 +109,44 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     }
   }
 
+  Future<void> _pickTopic() async {
+    final s = ref.read(stringsProvider);
+    if (_subject == null) return _toast(s('com.need_subject'));
+    final got = await pickTopics(context, slug: _subject!, text: _lesson.text.trim(), initial: [if (_topic != null) _topic!], max: 1);
+    if (got == null || !mounted) return;
+    final t = got.isEmpty ? null : got.first;
+    if (t != null && t.id.startsWith('x.')) return _toast(s('com.topic_private')); // only I know this topic
+    setState(() {
+      _topic = t;
+      if (t != null && _lesson.text.trim().isEmpty) _lesson.text = t.name;
+    });
+  }
+
   bool get _uploading => _files.any((f) => f.done == null && !f.failed);
 
   Future<void> _publish() async {
     final s = ref.read(stringsProvider);
     if (_subject == null) return _toast(s('com.need_subject'));
     if (_lesson.text.trim().length < 2) return _toast(s('com.need_lesson'));
-    final ids = [for (final f in _files) if (f.done != null) f.done!.id];
-    if (_text.text.trim().length < 30 && ids.isEmpty) return _toast(s('com.need_content'));
+    final ids = [
+      for (final f in _files)
+        if (f.done != null) f.done!.id
+    ];
+    final old = widget.edit;
+    final enough = _text.text.trim().length >= (_kind == 'question' ? 10 : 30);
+    if (!enough && ids.isEmpty && (old?.attachments.isEmpty ?? true)) return _toast(s('com.need_content'));
     setState(() => _publishing = true);
     try {
-      final post = await ref.read(socialProvider).createPost(
-            subjectSlug: _subject!,
-            lesson: _lesson.text.trim(),
-            kind: _kind == 0 ? 'summary' : 'explanation',
-            text: _text.text.trim(),
-            attachmentIds: ids,
-          );
+      final post = old != null
+          ? await ref.read(socialProvider).editPost(old.id, lesson: _lesson.text.trim(), text: _text.text.trim(), topicId: _topic?.id)
+          : await ref.read(socialProvider).createPost(
+                topicId: _topic?.id,
+                subjectSlug: _subject!,
+                lesson: _lesson.text.trim(),
+                kind: _kind,
+                text: _text.text.trim(),
+                attachmentIds: ids,
+              );
       HapticFeedback.heavyImpact();
       if (mounted) Navigator.of(context).pop(post);
     } on ApiException catch (e) {
@@ -144,9 +171,13 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
             padding: const EdgeInsets.fromLTRB(Sp.s2, Sp.s2, Sp.s4, Sp.s2),
             child: Row(children: [
               IconButton(icon: Icon(Icons.close_rounded, color: c.ink900), onPressed: () => Navigator.of(context).pop()),
-              Expanded(child: Text(s('com.new_title'), style: T.h2(context))),
+              Expanded(child: Text(s(widget.edit == null ? 'com.new_title' : 'com.edit'), style: T.h2(context))),
               BrandButton(
-                label: _uploading ? s('com.uploading') : s('com.publish'),
+                label: s(_uploading
+                    ? 'com.uploading'
+                    : widget.edit == null
+                        ? 'com.publish'
+                        : 'common.save'),
                 icon: Icons.send_rounded,
                 small: true,
                 block: false,
@@ -159,55 +190,61 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(Sp.s4, Sp.s2, Sp.s4, Sp.s6),
               children: [
-                PillTabs(
-                  labels: [s('com.summary'), s('com.explanation')],
-                  index: _kind,
-                  onChanged: (i) => setState(() => _kind = i),
-                ),
-                const SizedBox(height: Sp.s5),
-                Text(s('com.subject'), style: T.h3(context)),
-                const SizedBox(height: Sp.s2),
-                SizedBox(
-                  height: 92,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: ordered.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 10),
-                    itemBuilder: (_, i) {
-                      final sub = ordered[i];
-                      final col = Color(int.parse('FF${sub.color.replaceAll('#', '')}', radix: 16));
-                      final sel = sub.slug == _subject;
-                      return GestureDetector(
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setState(() => _subject = sub.slug);
-                        },
-                        child: AnimatedContainer(
-                          duration: Motion.base,
-                          curve: Motion.easeOut,
-                          width: 86,
-                          decoration: BoxDecoration(
-                            color: sel ? col : col.withAlpha(30),
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: sel ? Colors.white.withAlpha(150) : Colors.transparent, width: 2),
+                if (widget.edit == null) ...[
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    for (final k in kPostKinds.entries)
+                      MasarkChip(
+                          label: s('com.${k.key}'), icon: k.value, selected: _kind == k.key, onTap: () => setState(() => _kind = k.key)),
+                  ]),
+                  const SizedBox(height: Sp.s5),
+                  Text(s('com.subject'), style: T.h3(context)),
+                  const SizedBox(height: Sp.s2),
+                  SizedBox(
+                    height: 92,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: ordered.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 10),
+                      itemBuilder: (_, i) {
+                        final sub = ordered[i];
+                        final col = Color(int.parse('FF${sub.color.replaceAll('#', '')}', radix: 16));
+                        final sel = sub.slug == _subject;
+                        return GestureDetector(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() {
+                              if (_subject != sub.slug) _topic = null;
+                              _subject = sub.slug;
+                            });
+                          },
+                          child: AnimatedContainer(
+                            duration: Motion.base,
+                            curve: Motion.easeOut,
+                            width: 86,
+                            decoration: BoxDecoration(
+                              color: sel ? col : col.withAlpha(30),
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(color: sel ? Colors.white.withAlpha(150) : Colors.transparent, width: 2),
+                            ),
+                            padding: const EdgeInsets.all(8),
+                            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                              SubjectIcon(sub.slug, size: 28, color: sel ? Colors.white : col),
+                              const SizedBox(height: 6),
+                              Text(sub.name,
+                                  maxLines: 2,
+                                  textAlign: TextAlign.center,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: T
+                                      .tiny(context)
+                                      .copyWith(color: sel ? Colors.white : c.ink900, fontWeight: FontWeight.w800, height: 1.2)),
+                            ]),
                           ),
-                          padding: const EdgeInsets.all(8),
-                          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                            SubjectIcon(sub.slug, size: 28, color: sel ? Colors.white : col),
-                            const SizedBox(height: 6),
-                            Text(sub.name,
-                                maxLines: 2,
-                                textAlign: TextAlign.center,
-                                overflow: TextOverflow.ellipsis,
-                                style: T.tiny(context).copyWith(
-                                    color: sel ? Colors.white : c.ink900, fontWeight: FontWeight.w800, height: 1.2)),
-                          ]),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
-                ),
-                const SizedBox(height: Sp.s5),
+                  const SizedBox(height: Sp.s5),
+                ],
                 Text(s('com.lesson'), style: T.h3(context)),
                 const SizedBox(height: Sp.s2),
                 TextField(
@@ -216,24 +253,35 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(hintText: s('com.lesson_hint'), counterText: ''),
                 ),
+                const SizedBox(height: Sp.s3),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: MasarkChip(
+                      label: _topic?.name ?? s('com.add_topic'),
+                      icon: _topic == null ? Icons.add_rounded : Icons.check_rounded,
+                      selected: _topic != null,
+                      onTap: _pickTopic),
+                ),
+                Padding(padding: const EdgeInsets.only(top: 6), child: Text(s('com.topic_why'), style: T.tiny(context))),
                 const SizedBox(height: Sp.s4),
-                Text(s('com.text'), style: T.h3(context)),
+                Text(s(_kind == 'question' ? 'com.your_question' : 'com.text'), style: T.h3(context)),
                 const SizedBox(height: Sp.s2),
                 TextField(
                   controller: _text,
                   minLines: 6,
                   maxLines: 18,
                   maxLength: 8000,
-                  decoration: InputDecoration(hintText: s('com.text_hint'), counterText: ''),
+                  decoration: InputDecoration(hintText: s(_kind == 'question' ? 'com.question_hint' : 'com.text_hint'), counterText: ''),
                 ),
                 const SizedBox(height: Sp.s4),
-                Row(children: [
-                  Expanded(child: _AddButton(icon: Icons.photo_library_rounded, label: s('com.add_photos'), onTap: _pickPhotos)),
-                  const SizedBox(width: Sp.s2),
-                  Expanded(child: _AddButton(icon: Icons.photo_camera_rounded, label: s('com.add_camera'), onTap: _camera)),
-                  const SizedBox(width: Sp.s2),
-                  Expanded(child: _AddButton(icon: Icons.picture_as_pdf_rounded, label: s('com.add_pdf'), onTap: _pdf)),
-                ]),
+                if (widget.edit == null)
+                  Row(children: [
+                    Expanded(child: _AddButton(icon: Icons.photo_library_rounded, label: s('com.add_photos'), onTap: _pickPhotos)),
+                    const SizedBox(width: Sp.s2),
+                    Expanded(child: _AddButton(icon: Icons.photo_camera_rounded, label: s('com.add_camera'), onTap: _camera)),
+                    const SizedBox(width: Sp.s2),
+                    Expanded(child: _AddButton(icon: Icons.picture_as_pdf_rounded, label: s('com.add_pdf'), onTap: _pdf)),
+                  ]),
                 if (_files.isNotEmpty) ...[
                   const SizedBox(height: Sp.s3),
                   GridView.count(
@@ -313,8 +361,7 @@ class _FileThumb extends StatelessWidget {
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFFE5484D), size: 34),
               const SizedBox(height: 4),
-              Text(file.name, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
-                  style: T.tiny(context)),
+              Text(file.name, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: T.tiny(context)),
             ]),
           )
         else
@@ -326,8 +373,7 @@ class _FileThumb extends StatelessWidget {
             child: SizedBox(
               width: 34,
               height: 34,
-              child: CircularProgressIndicator(
-                  value: file.progress > 0 ? file.progress : null, strokeWidth: 3, color: Colors.white),
+              child: CircularProgressIndicator(value: file.progress > 0 ? file.progress : null, strokeWidth: 3, color: Colors.white),
             ),
           ),
         if (file.failed)

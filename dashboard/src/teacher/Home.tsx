@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { gradeName, type Lang, type T } from "../i18n";
+import { useEffect, useState } from "react";
+import { day, gradeName, type Lang, type T } from "../i18n";
 import { ErrorBox, Loading } from "../ui";
 import { Act, Days, Empty, useLoad, type Ctx } from "./parts";
 
@@ -33,8 +33,24 @@ export function TeacherHome({ ctx, children }: { ctx: Ctx; children: React.React
           </li>
         ))}
       </ul>
+      <News ctx={ctx} />
       {children}
     </>
+  );
+}
+
+/** What Masark told this teacher: a session finished, a student wrote. */
+function News({ ctx: { api, t, lang } }: { ctx: Ctx }) {
+  const { value: box } = useLoad(api.inbox, [api]);
+  useEffect(() => { if (box?.unseen) api.inboxSeen().catch(() => {}); }, [api, box]);
+  if (!box?.items.length) return null;
+  const row = (i: (typeof box.items)[number]) => <li key={i.id}><b dir="auto">{i.title}</b>{!i.seen && <span className="tag"> {t("news_new")}</span>}<small dir="auto">{i.body} · {day(i.at, lang)}</small></li>;
+  return (
+    <section className="followed">
+      <h2>{t("news")}</h2>
+      <ul className="list">{box.items.slice(0, 4).map(row)}</ul>
+      {box.items.length > 4 && <details><summary>{t("older")} ({box.items.length - 4})</summary><ul className="list">{box.items.slice(4, 30).map(row)}</ul></details>}
+    </section>
   );
 }
 

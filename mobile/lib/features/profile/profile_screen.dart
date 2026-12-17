@@ -9,6 +9,7 @@ import '../../core/theme/tokens.dart';
 import '../../data/models/models.dart';
 import '../../data/models/study_help.dart' show kExplainNames;
 import '../../state/providers.dart';
+import '../../state/social_providers.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/common.dart';
 import '../../widgets/glass_card.dart';
@@ -364,6 +365,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> with WidgetsBindi
                   ]),
                 ),
               ),
+              if (profile?.notificationsEnabled ?? false) ...[
+                Divider(color: c.border),
+                for (final g in (ref.watch(notifyProvider).valueOrNull ?? const <String, bool>{}).entries)
+                  Row(children: [
+                    Expanded(child: Text(s('inb.g_${g.key}'), style: T.body(context))),
+                    Switch(
+                        value: g.value,
+                        onChanged: (v) => ref.read(socialProvider).setNotify(g.key, v).catchError((_) => _toast(s('common.error')))),
+                  ]),
+                Text(s('inb.quiet'), style: T.small(context).copyWith(height: 1.6)),
+              ],
               const SizedBox(height: Sp.s3),
               BrandButton(
                 label: s('profile.test_notification'),

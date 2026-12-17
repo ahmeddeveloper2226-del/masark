@@ -5,9 +5,11 @@ Everything is worked out from the student's own record at the moment it is asked
 gave this parent (services/access.py). No AI: the same record always gives the same report, and it costs nothing.
 
   overview   how it goes now: one state with its reasons, what is unfinished, what comes next, whether training helped
-  report     one week or month (any past one too), the whole child or one subject
+  report     one week or month (any past one too), the whole child or one subject. The same report serves the student
+             (about themselves) and a class teacher (their subject only); only the words of the advice differ
   tick       once a day, in the evening: what a parent should know since yesterday (missed work, a real change in
              results, a weakness that came back or got fixed, the weekly / monthly report). One push a day per child.
+             On Friday the students who studied this week get their own report too
 
   users/{parent}/alerts/{id}   {student, kind, tone, text, at, seen, report}    deleted when the sharing ends
   links/{student}:{parent}     + checked_on, checked_at                         the last evening check
@@ -53,26 +55,32 @@ def _pct(v: float) -> str:
 
 
 # ----------------------------------------------------------------------------- reading
+def myself(uid: str) -> dict:
+    """The "link" of a student to their own data."""
+    return {"student": uid, "scopes": list(access.SCOPES), "role": "student"}
+
+
 class Child:
-    """One student as this parent may see them. What was not shared is None, never an empty list."""
+    """One student as this viewer may see them. What was not shared is None, never an empty list."""
 
     def __init__(self, link: dict, lang: str, subject: str | None = None):
-        self.uid, self.lang = link["student"], lang
+        self.uid, self.lang, self.viewer = link["student"], lang, link.get("role") or "parent"
         self.profile = db.get_user(self.uid) or {}
         self.tz = _tz(self.profile.get("timezone"))
         self.today = today_in_tz(self.profile.get("timezone"))
         self.name = points.public_name(self.profile)
         self.scopes = access.shared(link)
         self.progress, self.results = "progress" in self.scopes, "results" in self.scopes
-        only = {subject} if subject else None
-        mine = lambda x: subject is None or x.get("subject_slug") == subject  # noqa: E731
+        allowed = access.only(link, "results")  # a class teacher: the subjects of their classes
+        only = ({subject} if allowed is None else {subject} & allowed) if subject else allowed
+        mine = lambda x: only is None or x.get("subject_slug") in only  # noqa: E731
         self.lectures = self.subjects = self.homework = self.work = self.behind = None
         self.papers = self.topics = self.sessions = self.states = None
         if self.progress:
             self.subjects = {s["id"]: s for s in db.list_enrollments(self.uid) if mine(s)}
             self.lectures = [l for l in db.list_all_lectures_for_user(self.uid, list(self.subjects.values())) if l["enrollment_id"] in self.subjects]
             self.homework = homework.overview(self.uid, self.today, lang, scores=False, only=only)["open"]
-            self.behind = None if subject else catch_up.status(self.uid, self.today)  # it is about everything together
+            self.behind = None if only is not None else catch_up.status(self.uid, self.today)  # it is about everything together
             joined = {m["class_id"]: m["joined_at"] for m in classroom.memberships(self.uid)}
             given = [{**w, "type": w["kind"], "handed": w["state"] in HANDED, "waiting": w["state"] == "waiting"}
                      for w in class_work.list_for(self.uid, lang)]
@@ -254,7 +262,7 @@ def report(c: Child, kind: str, on: date) -> dict:
     inside = lambda d: start <= d <= end  # noqa: E731
     out: dict = {"student": c.uid, "name": c.name, "period": kind, "start": start.isoformat(), "end": end.isoformat(), "running": end >= c.today,
                  "scopes": c.scopes, "lectures": None, "handed": None, "missed": None, "late_homework": None, "results": None, "average": None,
-                 "before": None, "new_weak": None, "fixed": None, "open": None, "training": None}
+                 "before": None, "new_weak": None, "fixed": None, "open": None, "training": None, "mistakes": None, "hardest": None, "history": None}
     busy: set[date] = set()
     if c.progress:
         done = [(c.day(x["completed_at"]), x) for x in c.lectures if x.get("completed_at")]
@@ -273,6 +281,8 @@ def report(c: Child, kind: str, on: date) -> dict:
         for group, rows in (("now", now), ("old", old)):
             for a in rows:
                 by.setdefault(a["subject_slug"], {"subject_slug": a["subject_slug"], "subject_name": a["subject_name"], "now": [], "old": []})[group].append(a["score"])
+        out["mistakes"], out["hardest"] = _questions(c, now)
+        out["history"] = _history(scored, kind, start)
         out["subjects"] = sorted(({**s, "now": _mean(s["now"]), "old": _mean(s["old"]), "results": len(s["now"])} for s in by.values() if s["now"]),
                                  key=lambda s: s["now"])
         brief = lambda t: {k: t[k] for k in ("topic_id", "name", "subject_name", "estimate")}  # noqa: E731
@@ -289,8 +299,37 @@ def report(c: Child, kind: str, on: date) -> dict:
     return out
 
 
+def _questions(c: Child, papers: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Question by question: why marks were lost, and the five questions that cost the most."""
+    names, why, cost = {t["topic_id"]: t["name"] for t in c.topics or []}, {}, []
+    for a in papers:
+        for i in a["items"]:
+            if i["score"] >= 0.85:
+                continue
+            if i.get("mistake"):
+                why[i["mistake"]] = why.get(i["mistake"], 0) + 1
+            most = float(i.get("max_marks") or 1)
+            cost.append({"question": (i.get("question") or "")[:400], "subject_name": a["subject_name"], "lost": round(most * (1 - i["score"]), 2),
+                         "out_of": i.get("max_marks"), "topic": next((names[t] for t in i.get("topic_ids") or [] if t in names), None), "at": a["at"]})
+    return ([{"mistake": k, "count": n} for k, n in sorted(why.items(), key=lambda x: -x[1])[:4]],
+            sorted(cost, key=lambda q: -q["lost"])[:5])
+
+
+def _history(scored: list[tuple[date, dict]], kind: str, start: date) -> list[dict]:
+    """The average of this period and the five before it."""
+    out, at = [], start
+    for _ in range(6):
+        a, b = period(kind, at)
+        got = [x["score"] for d, x in scored if a <= d <= b]
+        out.append({"start": a.isoformat(), "average": _mean(got), "results": len(got)})
+        at = a - timedelta(days=1)
+    return out[::-1]
+
+
 def _advice(c: Child, r: dict) -> list[str]:
-    """What a parent can do next. At most three, the most useful first, never blame."""
+    """What to do next, in the words of who reads it. At most three, the most useful first, never blame."""
+    if c.viewer != "parent":
+        return _next_steps(c, r)
     en, out = c.lang == "en", []
     if r["missed"]:
         t = r["missed"][0]["title"]
@@ -318,6 +357,37 @@ def _advice(c: Child, r: dict) -> list[str]:
                    else f"اتدرب على «{waiting[0]['name']}» ولسه متاختبرش. الاختبار القصير في التطبيق هيبين اتحلت ولا لأ.")
     if not out and (r["lectures"] or r["results"]):
         out.append("Nothing worrying. A kind word from you makes a difference." if en else "مفيش حاجة تقلق. كلمة تشجيع منك هتفرق.")
+    return out[:3]
+
+
+def _next_steps(c: Child, r: dict) -> list[str]:
+    en, me, out = c.lang == "en", c.viewer == "student", []
+    trained = {x["topic_id"]: x for x in r["training"] or []}
+    if r["missed"]:
+        t = r["missed"][0]["title"]
+        out.append((f"Start with “{t}”: it was not handed in." if en else f"ابدأ بـ«{t}»، لسه متسلمش.") if me else
+                   (f"Not handed in: “{t}”" + (f" and {len(r['missed']) - 1} more" if len(r["missed"]) > 1 else "") if en
+                    else f"متسلمش: «{t}»" + (f" و{len(r['missed']) - 1} كمان" if len(r["missed"]) > 1 else "")))
+    waiting = [x for x in trained.values() if x["outcome"] == "waiting"]
+    if waiting:
+        n = waiting[0]["name"]
+        out.append((f"You trained on “{n}”. The short test proves you have got it." if en else f"اتدربت على «{n}». الاختبار القصير هيأكد إنك فهمتها.") if me else
+                   (f"“{n}” was trained but not tested: give a short test on it." if en else f"اتدرب على «{n}» ولسه متاختبرش: اديله اختبار قصير عليها."))
+    for t in [t for t in r["open"] or [] if t["status"] in ("recurring", "weak")][:2]:
+        again, n = t["status"] == "recurring", t["name"]
+        if me:
+            out.append((f"“{n}” keeps coming back: train on it, then ask your teacher about what is still not clear." if again else f"One training on “{n}” is your best next step.") if en
+                       else (f"«{n}» بترجع كل شوية: اتدرب عليها، واسأل مدرسك في اللي لسه مش واضح." if again else f"أحسن خطوة جاية: تدريب على «{n}»."))
+        else:
+            out.append((f"“{n}” " + ("keeps coming back: explain it again another way." if again else "is weak: an AI session on it would help.")) if en
+                       else f"«{n}» " + ("بترجع كل شوية: محتاجة تتشرح تاني بطريقة تانية." if again else "ضعيفة: جلسة ذكاء اصطناعي عليها هتساعد."))
+    better = [s for s in r.get("subjects") or [] if s["old"] is not None and s["now"] >= s["old"] + 0.1]
+    if better and me:
+        s = better[0]
+        out.insert(0, f"{s['subject_name']} went up from {_pct(s['old'])} to {_pct(s['now'])}. Keep going!" if en
+                   else f"{s['subject_name']} طلعت من {_pct(s['old'])} لـ{_pct(s['now'])}. كمل كده!")
+    if not out and me and (r["lectures"] or r["results"]):
+        out.append("Nothing is left open. Review an old lecture to keep it fresh." if en else "مفيش حاجة مفتوحة. راجع محاضرة قديمة عشان تفضل ثابتة.")
     return out[:3]
 
 
@@ -441,6 +511,29 @@ def tick(now: datetime | None = None) -> int:
             n += check(link, now or now_utc())
         except Exception:  # noqa: BLE001 - one family's failure must not stop the rest
             log.warning("family.check_failed", exc_info=True)
+    return n
+
+
+def students_tick(now: datetime | None = None) -> int:
+    """Friday evening: their own report, for the students who did something this week."""
+    now, n = now or now_utc(), 0
+    if now.astimezone(_tz(None)).weekday() != 4:
+        return 0
+    week = points.current_week()
+    for row in store.list("leaderboard_weeks", where=("week", week)):
+        uid = row.get("uid")
+        try:
+            profile = (db.get_user(uid) if uid else None) or {}
+            local = now.astimezone(_tz(profile.get("timezone")))
+            if not profile or local.weekday() != 4 or not CHECK_FROM <= local.hour < CHECK_UNTIL or store.get(f"users/{uid}/inbox/week-{week}"):
+                continue
+            c = Child(myself(uid), profile.get("language", "ar"))
+            _, _, _, text, _ = _report_news(c, "week", c.today)
+            notification_service.tell(uid, ("تقرير أسبوعك جاهز", text.split(": ", 1)[-1]), ("Your week's report is ready", text.split(": ", 1)[-1]),
+                                      "report", route="/report", key=f"week-{week}")
+            n += 1
+        except Exception:  # noqa: BLE001
+            log.warning("family.student_report_failed", exc_info=True)
     return n
 
 

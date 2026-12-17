@@ -28,15 +28,74 @@ class Tier {
       );
 }
 
+/// One badge: [level] 0 (not yet) .. 3 (gold); [next] = how many are needed for the next level.
+class PointBadge {
+  final String key;
+  final int level, count;
+  final int? next;
+  const PointBadge(this.key, {this.level = 0, this.count = 0, this.next});
+  factory PointBadge.fromJson(Map<String, dynamic> j) =>
+      PointBadge(_s(j['key']), level: _i(j['level']), count: _i(j['count']), next: j['next'] is num ? (j['next'] as num).toInt() : null);
+}
+
+/// What a student gave the others in the community.
+class Contributions {
+  final int posts, helpful, answers, picked, wins;
+  const Contributions({this.posts = 0, this.helpful = 0, this.answers = 0, this.picked = 0, this.wins = 0});
+  factory Contributions.fromJson(Map<String, dynamic> j) => Contributions(
+      posts: _i(j['posts']), helpful: _i(j['helpful']), answers: _i(j['answers']), picked: _i(j['picked']), wins: _i(j['wins']));
+}
+
+/// Something Masark told the user.
+class InboxItem {
+  final String id, kind, group, title, body, route;
+  final bool seen;
+  final DateTime? at;
+  const InboxItem(
+      {required this.id, this.kind = '', this.group = '', this.title = '', this.body = '', this.route = '', this.seen = true, this.at});
+  factory InboxItem.fromJson(Map<String, dynamic> j) => InboxItem(
+        id: _s(j['id']),
+        kind: _s(j['kind']),
+        group: _s(j['group']),
+        title: _s(j['title']),
+        body: _s(j['body']),
+        route: _s(j['route']),
+        seen: _b(j['seen'], true),
+        at: _date(j['at']),
+      );
+}
+
+class Inbox {
+  final List<InboxItem> items;
+  final int unseen;
+  const Inbox({this.items = const [], this.unseen = 0});
+  factory Inbox.fromJson(Map<String, dynamic> j) =>
+      Inbox(items: _maps(j['items']).map(InboxItem.fromJson).toList(), unseen: _i(j['unseen']));
+}
+
+/// A topic of a subject that has posts.
+class TopicSpace {
+  final String id, name, unit;
+  final int posts, open;
+  const TopicSpace({required this.id, this.name = '', this.unit = '', this.posts = 0, this.open = 0});
+  factory TopicSpace.fromJson(Map<String, dynamic> j) => TopicSpace(
+      id: _s(j['topic_id']), name: _s(j['name']), unit: _s(j['unit']), posts: _i(j['posts']), open: _i(j['open']));
+}
+
 class PointsSummary {
   final double total, weekPoints;
+  final int studyDays, studyGoal;
+  final List<PointBadge> badges;
   final Tier tier;
   final int? rankInGrade;
   final int gradeCount;
   final bool hidden;
-  const PointsSummary({this.total = 0, this.weekPoints = 0, this.tier = const Tier(), this.rankInGrade,
+  const PointsSummary({this.studyDays = 0, this.studyGoal = 5, this.badges = const [], this.total = 0, this.weekPoints = 0, this.tier = const Tier(), this.rankInGrade,
       this.gradeCount = 0, this.hidden = false});
   factory PointsSummary.fromJson(Map<String, dynamic> j) => PointsSummary(
+        studyDays: _i(j['study_days']),
+        studyGoal: _i(j['study_goal'], 5),
+        badges: _maps(j['badges']).map(PointBadge.fromJson).toList(),
         total: _d(j['total']),
         weekPoints: _d(j['week_points']),
         tier: j['tier'] is Map ? Tier.fromJson(Map<String, dynamic>.from(j['tier'] as Map)) : const Tier(),
@@ -341,7 +400,20 @@ class CommunityPost {
   final DateTime? createdAt;
   final int helpfulCount, commentCount, votesThisWeek;
   final bool iFoundHelpful, iVoted, isMine, hidden, weeklyWinner;
+  final String? topicId, topicName;
+  final String? pickedBy; // the teacher who recommended it
+  final String? correctedBy, correction; // what a teacher added
+  final String? hiddenWhy; // only for the author
+  final bool answered, edited;
   const CommunityPost({
+    this.topicId,
+    this.topicName,
+    this.pickedBy,
+    this.correctedBy,
+    this.correction,
+    this.hiddenWhy,
+    this.answered = false,
+    this.edited = false,
     required this.id,
     this.subjectSlug = '',
     this.subjectName = '',
@@ -360,11 +432,19 @@ class CommunityPost {
     this.hidden = false,
     this.weeklyWinner = false,
   });
-  bool get isSummary => kind == 'summary';
+  bool get isQuestion => kind == 'question';
   List<Attachment> get images => attachments.where((a) => a.isImage).toList();
   List<Attachment> get pdfs => attachments.where((a) => !a.isImage).toList();
 
   factory CommunityPost.fromJson(Map<String, dynamic> j) => CommunityPost(
+        topicId: j['topic_id'] as String?,
+        topicName: j['topic_name'] as String?,
+        pickedBy: j['pick'] is Map ? _s((j['pick'] as Map)['teacher']) : null,
+        correctedBy: j['correction'] is Map ? _s((j['correction'] as Map)['teacher']) : null,
+        correction: j['correction'] is Map ? _s((j['correction'] as Map)['text']) : null,
+        hiddenWhy: j['hidden_why'] as String?,
+        answered: _b(j['answered']),
+        edited: _b(j['edited']),
         id: _s(j['id']),
         subjectSlug: _s(j['subject_slug']),
         subjectName: _s(j['subject_name']),
@@ -384,8 +464,17 @@ class CommunityPost {
         weeklyWinner: _maps(j['badges']).any((b) => b['type'] == 'weekly_winner'),
       );
 
-  CommunityPost copyWith({bool? iFoundHelpful, int? helpfulCount, bool? iVoted, int? votesThisWeek, int? commentCount}) =>
+  CommunityPost copyWith(
+          {bool? iFoundHelpful, int? helpfulCount, bool? iVoted, int? votesThisWeek, int? commentCount, bool? answered}) =>
       CommunityPost(
+        topicId: topicId,
+        topicName: topicName,
+        pickedBy: pickedBy,
+        correctedBy: correctedBy,
+        correction: correction,
+        hiddenWhy: hiddenWhy,
+        answered: answered ?? this.answered,
+        edited: edited,
         id: id,
         subjectSlug: subjectSlug,
         subjectName: subjectName,
@@ -408,16 +497,17 @@ class CommunityPost {
 
 class PostComment {
   final String id, text, authorName, authorUid;
-  final bool isMine;
+  final bool isMine, isAnswer;
   final DateTime? createdAt;
   const PostComment(
-      {required this.id, this.text = '', this.authorName = '', this.authorUid = '', this.isMine = false, this.createdAt});
+      {required this.id, this.text = '', this.authorName = '', this.authorUid = '', this.isMine = false, this.isAnswer = false, this.createdAt});
   factory PostComment.fromJson(Map<String, dynamic> j) => PostComment(
         id: _s(j['id']),
         text: _s(j['text']),
         authorName: _s(j['author_name'], 'Student'),
         authorUid: _s(j['author_uid']),
         isMine: _b(j['is_mine']),
+        isAnswer: _b(j['is_answer']),
         createdAt: _date(j['created_at']),
       );
 }

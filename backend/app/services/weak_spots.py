@@ -120,7 +120,7 @@ def apply_answer(uid: str, sid: str, answer: str, verdict: str, feedback: str) -
     }, merge=True)
     earned = 0
     if resolved:
-        if points.award(uid, f"weak:{sid}", points.POINTS["weak_spot_fixed"], "weak_spot_fixed"):
+        if points.award(uid, f"weak:{sid}", points.POINTS["weak_spot_fixed"], "weak_spot_fixed", subject=spot.get("subject_slug")):
             earned = points.POINTS["weak_spot_fixed"]
     return {"verdict": verdict, "feedback": feedback, "hits": hits, "resolved": resolved,
             "needed": FIX_AFTER, "points": earned}

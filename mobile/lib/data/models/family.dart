@@ -182,6 +182,17 @@ class ReportResult {
       );
 }
 
+/// A question that cost marks.
+class LostQuestion {
+  final String question, subject;
+  final String? topic;
+  final double lost;
+  final double? outOf;
+  const LostQuestion(this.question, this.subject, {this.topic, this.lost = 0, this.outOf});
+  factory LostQuestion.fromJson(Map<String, dynamic> j) => LostQuestion(_s(j['question']), _s(j['subject_name']),
+      topic: j['topic'] as String?, lost: _dn(j['lost']) ?? 0, outOf: _dn(j['out_of']));
+}
+
 class ReportSubject {
   final String name;
   final double now;
@@ -202,7 +213,13 @@ class FamilyReport {
   final List<ReportResult>? results;
   final List<ReportTopic>? newWeak, fixed, open;
   final List<Trained>? training;
+  final List<(String, int)> mistakes; // why marks were lost, and how often
+  final List<LostQuestion> hardest;
+  final List<WeekAverage> history; // this period and the five before it
   const FamilyReport({
+    this.mistakes = const [],
+    this.hardest = const [],
+    this.history = const [],
     required this.start,
     required this.end,
     this.running = false,
@@ -226,6 +243,9 @@ class FamilyReport {
   bool get empty => days == 0 && [missed, lateHomework, open].every((x) => x == null || x.isEmpty);
 
   factory FamilyReport.fromJson(Map<String, dynamic> j) => FamilyReport(
+        mistakes: _l(j['mistakes']).map((x) => (_s(x['mistake']), _in(x['count']) ?? 0)).toList(),
+        hardest: _l(j['hardest']).map(LostQuestion.fromJson).toList(),
+        history: _l(j['history']).map((x) => WeekAverage(_s(x['start']), _dn(x['average']))).toList(),
         start: _s(j['start']),
         end: _s(j['end']),
         running: _b(j['running']),

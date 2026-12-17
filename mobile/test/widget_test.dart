@@ -396,7 +396,7 @@ void main() {
         'helpful_count': 2, 'badges': [{'type': 'weekly_winner', 'week': '2026-11-28'}],
         'created_at': '2026-12-02T10:00:00Z',
       });
-      expect(p.isSummary, false);
+      expect(p.isQuestion, false);
       expect(p.images.single.id, 'a');
       expect(p.pdfs.single.name, 'x.pdf');
       expect(p.weeklyWinner, true);

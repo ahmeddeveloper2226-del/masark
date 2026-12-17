@@ -17,6 +17,7 @@ import '../../widgets/donut_progress.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/skeleton_box.dart';
 import '../../widgets/subject_group.dart';
+import '../inbox/inbox_screen.dart';
 import '../lecture_tools/lecture_tools.dart';
 import '../subjects/add_subject_screen.dart';
 import '../tools/calculator_screen.dart';
@@ -463,6 +464,7 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
+        const InboxBell(),
         const AccountButton(),
       ],
     );

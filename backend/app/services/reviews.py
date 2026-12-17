@@ -35,10 +35,14 @@ def next_schedule(step: int, score: float, today: date) -> tuple[int, str]:
     return step, (today + timedelta(days=INTERVALS[step])).isoformat()
 
 
+def _subject(uid: str, eid: str) -> str | None:
+    return (db.get_enrollment(uid, eid) or {}).get("subject_slug")
+
+
 def on_completion_change(uid: str, eid: str, lid: str, was_done: bool, now_done: bool, today: date) -> None:
     """A lecture just became fully done (or was un-ticked): points + review schedule follow it."""
     if now_done and not was_done:
-        points.award(uid, f"lecture:{lid}", points.POINTS["lecture_done"], "lecture_done", today)
+        points.award(uid, f"lecture:{lid}", points.POINTS["lecture_done"], "lecture_done", today, _subject(uid, eid))
         db.update_lecture(uid, eid, lid, {"review_step": 0, "review_due": first_due(today), "review_last_score": None})
     elif was_done and not now_done:
         points.revoke(uid, f"lecture:{lid}")
@@ -118,6 +122,6 @@ def complete_review(uid: str, eid: str, lid: str, score: float, today: date) -> 
     earned = 0
     if was_due is not None and was_due <= today:
         pts = points.POINTS["review_done"] + (points.POINTS["review_strong"] if score >= 0.8 else 0)
-        if points.award(uid, f"review:{lid}:{was_due.isoformat()}", pts, "review_done", today):
+        if points.award(uid, f"review:{lid}:{was_due.isoformat()}", pts, "review_done", today, _subject(uid, eid)):
             earned = pts
     return {"next_due": nxt, "step": new_step, "interval_days": INTERVALS[new_step], "points": earned}

@@ -264,7 +264,19 @@ def save_lecture(teacher: str, cid: str, data: dict, lid: str | None = None) -> 
             "created_at": old.get("created_at") or now_utc()}
     store.set(path, doc)
     _changed(cls)
+    moved = bool(old) and old["lecture_date"] != doc["lecture_date"]
+    if doc["lecture_date"] >= today_in_tz(None).isoformat() and moved:
+        later(_tell_moved, cls, path.rsplit("/", 1)[1], doc)
     return store.get(path)
+
+
+def _tell_moved(cls: dict, lid: str, doc: dict) -> None:
+    from app.services import notification_service
+    d = date.fromisoformat(doc["lecture_date"])
+    what = doc.get("title") or cls["name"]
+    for m in members(cls["id"]):
+        notification_service.tell(m["student"], ("ميعاد محاضرة اتغير", f"{what}: {d.day}/{d.month}"), ("A lecture moved", f"{what}: {d.day}/{d.month}"),
+                                  "schedule", key=f"moved-{lid}-{doc['lecture_date']}")
 
 
 def delete_lecture(teacher: str, cid: str, lid: str) -> None:

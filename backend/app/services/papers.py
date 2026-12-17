@@ -200,7 +200,7 @@ def _fail(uid: str, pid: str, why: str) -> None:
 def _tell(uid: str) -> None:
     from app.services import notification_service
     notification_service.tell(uid, ("ورقتك جاهزة", "راجع اللي اتقرأ وبعدين احفظه."), ("Your paper is ready", "Check what was read, then save it."),
-                              kind="paper", route="/home")
+                              kind="paper", route="/papers")
 
 
 # ----------------------------------------------------------------------------- detailed explanations

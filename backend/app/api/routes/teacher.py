@@ -5,8 +5,12 @@ Phase 2, the teacher's side (the web dashboard). Every path checks that the clas
   POST   /teacher/classes                          PATCH, DELETE /teacher/classes/{cid}
   GET    /teacher/classes/{cid}                    members, groups, lectures
   GET    /teacher/classes/{cid}/overview           analytics (?fresh=true recomputes)
+  GET    /teacher/classes/{cid}/report             ?period=week|month&on=  the whole class in one week or month
   PUT    /teacher/classes/{cid}/members/{uid}      {group}             DELETE takes the student out
   POST   /teacher/classes/{cid}/lectures           PUT, DELETE .../lectures/{lid}
+  GET    /teacher/classes/{cid}/community          what my students posted in this subject, and who helps the others
+  POST   /teacher/classes/{cid}/community/{pid}    {action: pick | unpick | correct | hide | restore, text, comment_id}
+  GET    /teacher/classes/{cid}/ranking            ?by=progress|community&period=week|month|all
   GET    /teacher/classes/{cid}/messages           POST {text, group}  to the class or a group
   GET    /teacher/messages/{uid}                   POST {text}         with one student
 
@@ -39,8 +43,8 @@ from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
 from app.models.subject import _clean_days
 from app.services import (
-    academic, ai_tasks, class_insights, class_messages, class_reports, class_work, classroom, curriculum, egyptian_books, papers, subject_catalog,
-    topic_finder,
+    academic, ai_tasks, class_insights, class_messages, class_period, class_reports, class_work, classroom, community, curriculum, egyptian_books,
+    papers, points, subject_catalog, topic_finder,
 )
 from app.services import firestore_service as db
 from app.services.docstore import store
@@ -515,3 +519,41 @@ def save_report(cid: str, student: str, body: ReportBody, request: Request, user
 def remove_report(rid: str, request: Request, user: Teacher = Depends(teacher)):
     class_reports.delete(user.uid, rid)
     return {"detail": "deleted"}
+
+
+# ----------------------------------------------------------------------------- the community + rankings
+class ModerateBody(BaseModel):
+    action: Literal["pick", "unpick", "correct", "hide", "restore"]
+    text: str = Field(default="", max_length=500)
+    comment_id: str | None = Field(default=None, max_length=40)
+
+
+@router.get("/classes/{cid}/community")
+@limiter.limit("30/minute")
+def class_community(cid: str, request: Request, user: Teacher = Depends(teacher)):
+    return community.class_posts(classroom.get_class(user.uid, cid), _lang(user))
+
+
+@router.post("/classes/{cid}/community/{pid}")
+@limiter.limit("60/minute")
+def moderate(cid: str, pid: str, body: ModerateBody, request: Request, user: Teacher = Depends(teacher)):
+    cls = classroom.get_class(user.uid, cid)
+    community.moderate(user.uid, cls, pid, body.action, body.text, body.comment_id)
+    return community.class_posts(cls, _lang(user))
+
+
+@router.get("/classes/{cid}/ranking")
+@limiter.limit("30/minute")
+def ranking(cid: str, request: Request, by: Literal["all", "learning", "progress", "community"] = "progress",
+            period: Literal["week", "month", "all"] = "month", user: Teacher = Depends(teacher)):
+    cls = classroom.get_class(user.uid, cid)
+    names = {m["student"]: m["name"] for m in classroom.members(cid)}
+    board = points.leaderboard(user.uid, "class", period, by=by, only=set(names))
+    return [{"rank": e["rank"], "student": e["uid"], "name": names[e["uid"]], "score": e["score"]} for e in board["entries"]]
+
+
+@router.get("/classes/{cid}/report")
+@limiter.limit("20/minute")
+def class_report(cid: str, request: Request, period: Literal["week", "month"] = "month", on: date | None = None, user: Teacher = Depends(teacher)):
+    today = _today(user)
+    return class_period.report(classroom.get_class(user.uid, cid), period, on or today, today, user.profile.get("timezone"), _lang(user))

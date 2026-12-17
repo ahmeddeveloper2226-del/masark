@@ -33,6 +33,8 @@ export interface Report {
   average: number | null; before: number | null;
   subjects?: { subject_slug: string; subject_name: string; now: number; old: number | null; results: number }[];
   results: { title: string; kind: string; source: string; subject_name: string; at: string; score: number; marks: number | null; max_marks: number | null }[] | null;
+  mistakes: { mistake: string; count: number }[] | null; history: { start: string; average: number | null; results: number }[] | null;
+  hardest: { question: string; subject_name: string; topic: string | null; lost: number; out_of: number | null }[] | null;
   new_weak: TopicLine[] | null; fixed: TopicLine[] | null; open: TopicLine[] | null; training: Trained[] | null;
 }
 

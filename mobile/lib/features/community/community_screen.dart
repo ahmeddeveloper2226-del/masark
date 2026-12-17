@@ -8,17 +8,22 @@ import '../../core/api/api_client.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
+import '../../data/models/classes.dart';
 import '../../data/models/social.dart';
+import '../../state/class_providers.dart';
 import '../../state/providers.dart';
 import '../../state/social_providers.dart';
+import '../../widgets/brand_button.dart';
 import '../../widgets/common.dart';
 import '../../widgets/entrance.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/masark_chip.dart';
 import '../../widgets/pill_tabs.dart';
+import '../../widgets/sheet.dart';
 import '../../widgets/skeleton_box.dart';
 import '../../widgets/subject_icon.dart';
 import '../../widgets/tier_badge.dart';
+import 'badges_screen.dart';
 import 'community_rules.dart';
 import 'new_post_screen.dart';
 import 'post_card.dart';
@@ -208,6 +213,15 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
               decoration: InputDecoration(
                 hintText: s('com.search'),
                 prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: IconButton(
+                  tooltip: s('com.filter'),
+                  onPressed: () => showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (_) => const _FilterSheet()),
+                  icon: Badge(isLabelVisible: filter.extra > 0, label: Text('${filter.extra}'), child: const Icon(Icons.tune_rounded)),
+                ),
                 isDense: true,
               ),
             ),
@@ -249,21 +263,15 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
                   onTap: () => _setFilter(filter.copyWith(sort: 'top', mine: false)),
                 ),
                 const SizedBox(width: 8),
-                MasarkChip(
-                  label: s('com.summary'),
-                  selected: filter.kind == 'summary',
-                  onTap: () => _setFilter(
-                      filter.kind == 'summary' ? filter.copyWith(clearKind: true) : filter.copyWith(kind: 'summary')),
-                ),
-                const SizedBox(width: 8),
-                MasarkChip(
-                  label: s('com.explanation'),
-                  selected: filter.kind == 'explanation',
-                  onTap: () => _setFilter(filter.kind == 'explanation'
-                      ? filter.copyWith(clearKind: true)
-                      : filter.copyWith(kind: 'explanation')),
-                ),
-                const SizedBox(width: 8),
+                for (final k in kPostKinds.entries) ...[
+                  MasarkChip(
+                    label: s('com.${k.key}'),
+                    icon: k.value,
+                    selected: filter.kind == k.key,
+                    onTap: () => _setFilter(filter.kind == k.key ? filter.copyWith(clearKind: true) : filter.copyWith(kind: k.key)),
+                  ),
+                  const SizedBox(width: 8),
+                ],
                 MasarkChip(
                   label: s('com.mine'),
                   icon: Icons.person_rounded,
@@ -272,6 +280,23 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
                 ),
               ]),
             ),
+            if (filter.topic != null || filter.extra > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: Sp.s3),
+                child: Row(children: [
+                  Expanded(
+                    child: Text(
+                        [
+                          if (filter.topic != null) '# ${filter.topic!.name}',
+                          if (filter.only != null) s('com.only_${filter.only}'),
+                          if (filter.files != null) s('com.files_${filter.files}'),
+                          if (filter.days != null) s('com.days_${filter.days}'),
+                        ].join(' · '),
+                        style: T.h3(context)),
+                  ),
+                  TextButton(onPressed: () => _setFilter(filter.advanced()), child: Text(s('com.clear'))),
+                ]),
+              ),
             const SizedBox(height: Sp.s4),
             if (feed.loading && feed.posts.isEmpty)
               for (int i = 0; i < 3; i++)
@@ -300,6 +325,7 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
                         post: feed.posts[i],
                         onOpen: () => openPost(context, ref, feed.posts[i]),
                         onChanged: ref.read(feedProvider.notifier).replace,
+                        onTopic: (t) => _setFilter(FeedFilter(subject: feed.posts[i].subjectSlug, topic: t)),
                       ),
                     ),
                   ),
@@ -310,6 +336,60 @@ class _FeedTabState extends ConsumerState<_FeedTab> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Topic spaces of the chosen subject, and what else to look for.
+class _FilterSheet extends ConsumerWidget {
+  const _FilterSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    final f = ref.watch(feedFilterProvider);
+    final spaces = f.subject == null ? null : ref.watch(spacesProvider(f.subject!));
+    void set(FeedFilter x) => ref.read(feedFilterProvider.notifier).state = x;
+    Widget title(String key) =>
+        Padding(padding: const EdgeInsets.only(top: Sp.s4, bottom: Sp.s2), child: Text(s(key), style: T.h3(context)));
+    Widget chip(String key, bool on, VoidCallback tap) => MasarkChip(label: s(key), selected: on, onTap: tap);
+    return SheetShell(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SheetHeader(icon: Icons.tune_rounded, title: s('com.filter')),
+        title('com.topics'),
+        if (spaces == null)
+          Text(s('com.topics_pick'), style: T.small(context))
+        else
+          ...spaces.when(
+            loading: () => [const SkeletonBox(height: 40, radius: Rd.md)],
+            error: (_, __) => [Text(s('common.error'), style: T.small(context))],
+            data: (list) => [
+              if (list.isEmpty) Text(s('com.topics_none'), style: T.small(context)),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final t in list)
+                  MasarkChip(
+                    label: '${t.name} · ${t.posts}',
+                    selected: f.topic?.id == t.id,
+                    onTap: () => set(f.advanced(topic: f.topic?.id == t.id ? null : t, files: f.files, only: f.only, days: f.days)),
+                  ),
+              ]),
+            ],
+          ),
+        title('com.show_only'),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final x in const ['open', 'picked'])
+            chip('com.only_$x', f.only == x, () => set(f.advanced(topic: f.topic, files: f.files, only: f.only == x ? null : x, days: f.days))),
+          for (final x in const ['image', 'pdf'])
+            chip('com.files_$x', f.files == x, () => set(f.advanced(topic: f.topic, files: f.files == x ? null : x, only: f.only, days: f.days))),
+        ]),
+        title('com.when'),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final x in const [7, 30])
+            chip('com.days_$x', f.days == x, () => set(f.advanced(topic: f.topic, files: f.files, only: f.only, days: f.days == x ? null : x))),
+        ]),
+        const SizedBox(height: Sp.s5),
+        BrandButton(label: s('common.done'), onPressed: () => Navigator.of(context).pop()),
+      ]),
     );
   }
 }
@@ -527,14 +607,26 @@ class _LeaderboardTab extends ConsumerStatefulWidget {
 }
 
 class _LeaderboardTabState extends ConsumerState<_LeaderboardTab> {
-  int _scope = 0; // grade / all
-  int _period = 0; // week / all time
+  String _scope = 'grade'; // grade | all | a class id
+  int _period = 0; // week / month / all time
+  String _by = 'all'; // all | progress | community | a subject
+
+  static const _periods = ['week', 'month', 'all'], _bys = ['all', 'progress', 'community'];
 
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(stringsProvider);
     final c = context.c;
-    final key = (_scope == 0 ? 'grade' : 'all', _period == 0 ? 'week' : 'all');
+    final classes = ref.watch(myClassesProvider).valueOrNull?.classes ?? const <ClassInfo>[];
+    final subjects = ref.watch(subjectsProvider).valueOrNull ?? const [];
+    final inClass = _scope != 'grade' && _scope != 'all';
+    final BoardKey key = (
+      scope: inClass ? 'class' : _scope,
+      period: _periods[_period],
+      by: _bys.contains(_by) ? _by : 'all',
+      subject: _bys.contains(_by) ? null : _by,
+      classId: inClass ? _scope : null,
+    );
     final board = ref.watch(leaderboardProvider(key));
     final me = ref.watch(pointsProvider).valueOrNull;
 
@@ -552,24 +644,60 @@ class _LeaderboardTabState extends ConsumerState<_LeaderboardTab> {
         padding: const EdgeInsets.fromLTRB(Sp.s4, 0, Sp.s4, 130),
         children: [
           if (me != null) Entrance(child: _MyRankCard(p: me, s: s)),
+          if (me != null && me.badges.isNotEmpty) ...[
+            const SizedBox(height: Sp.s3),
+            GlassCard(
+              padding: const EdgeInsets.all(Sp.s4),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BadgesScreen())),
+              child: Row(children: [
+                Expanded(
+                  child: Wrap(spacing: 6, runSpacing: 6, children: [
+                    for (final b in [...me.badges]..sort((a, b) => b.level.compareTo(a.level))) BadgeMedal(b, size: 30),
+                  ]),
+                ),
+                const SizedBox(width: Sp.s2),
+                Text(s('bdg.title'), style: T.small(context).copyWith(color: c.accentStrong, fontWeight: FontWeight.w800)),
+              ]),
+            ),
+          ],
           const SizedBox(height: Sp.s3),
-          Row(children: [
-            Expanded(
-              child: PillTabs(
-                  dense: true,
-                  labels: [s('com.lb_grade'), s('com.lb_all')],
-                  index: _scope,
-                  onChanged: (i) => setState(() => _scope = i)),
+          PillTabs(
+              dense: true,
+              labels: [s('com.lb_week'), s('com.lb_month'), s('com.lb_all_time')],
+              index: _period,
+              onChanged: (i) => setState(() => _period = i)),
+          const SizedBox(height: Sp.s3),
+          SizedBox(
+            height: 40,
+            child: ListView(scrollDirection: Axis.horizontal, children: [
+              for (final (id, name) in [('grade', s('com.lb_grade')), for (final k in classes) (k.id, k.name), ('all', s('com.lb_all'))])
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: MasarkChip(label: name, selected: _scope == id, onTap: () => setState(() => _scope = id)),
+                ),
+            ]),
+          ),
+          const SizedBox(height: Sp.s2),
+          SizedBox(
+            height: 40,
+            child: ListView(scrollDirection: Axis.horizontal, children: [
+              for (final (id, name, icon) in [
+                ('all', s('com.by_all'), Icons.star_rounded),
+                ('progress', s('com.by_progress'), Icons.keyboard_double_arrow_up_rounded),
+                ('community', s('com.by_community'), Icons.volunteer_activism_rounded),
+                for (final x in subjects) (x.slug, x.name, Icons.menu_book_rounded),
+              ])
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: MasarkChip(label: name, icon: icon, selected: _by == id, onTap: () => setState(() => _by = id)),
+                ),
+            ]),
+          ),
+          if (_by == 'progress' || _by == 'community')
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, Sp.s3, 4, 0),
+              child: Text(s('com.by_${_by}_text'), style: T.small(context).copyWith(height: 1.6)),
             ),
-            const SizedBox(width: Sp.s2),
-            Expanded(
-              child: PillTabs(
-                  dense: true,
-                  labels: [s('com.lb_week'), s('com.lb_all_time')],
-                  index: _period,
-                  onChanged: (i) => setState(() => _period = i)),
-            ),
-          ]),
           const SizedBox(height: Sp.s4),
           ...board.when(
             loading: () => [const SkeletonBox(height: 260, radius: Rd.lg)],
@@ -591,7 +719,7 @@ class _LeaderboardTabState extends ConsumerState<_LeaderboardTab> {
                 _Podium(top: podium, s: s),
                 const SizedBox(height: Sp.s4),
                 for (int i = 0; i < rest.length; i++)
-                  Entrance(key: ValueKey('${key.$1}${key.$2}${rest[i].uid}'), index: i, child: _RankRow(e: rest[i], s: s)),
+                  Entrance(key: ValueKey('$key${rest[i].uid}'), index: i, child: _RankRow(e: rest[i], s: s)),
                 if (meOutside) ...[
                   const Padding(
                       padding: EdgeInsets.symmetric(vertical: 4), child: Center(child: Icon(Icons.more_vert_rounded))),
@@ -698,7 +826,7 @@ class _Podium extends StatelessWidget {
       (top.length > 2 ? top[2] : null, 72, const Color(0xFFB45309)),
     ];
     return SizedBox(
-      height: 250,
+      height: 266,
       child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         for (int i = 0; i < 3; i++)
           Expanded(

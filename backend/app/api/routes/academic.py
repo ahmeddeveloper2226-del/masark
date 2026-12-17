@@ -10,6 +10,7 @@ The academic record and who may see it.
     GET    /students/{student}/academic           level per subject, weaknesses, results  (scope results)
     GET    /students/{student}/timeline           results + how weaknesses developed      (scope results)
     GET    /students/{student}/plan               this week's plan                        (scope plan)
+    GET    /students/{student}/report             ?period=week|month&on=&subject=         (what is shared of progress + results)
 
   Access
     POST   /me/role                               {role: parent | teacher, full_name}  (new accounts only)
@@ -28,7 +29,7 @@ from pydantic import BaseModel, Field
 from app.core.exceptions import MasarkError, NotFoundError
 from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
-from app.services import academic, access, catch_up, classroom, curriculum, homework, points, subject_catalog
+from app.services import academic, access, catch_up, classroom, curriculum, family, homework, points, subject_catalog
 from app.services import firestore_service as db
 from app.services.progress_service import _week_bounds, compute_overall_progress
 from app.services.schedule_service import today_in_tz
@@ -119,6 +120,22 @@ def student_plan(student: str, request: Request, user: CurrentUser = Depends(get
     keep = ("id", "day", "subject_slug", "subject_name", "lecture_title", "kind", "estimated_minutes", "is_done", "reason", "topic_id")
     return {"week_start": start.isoformat(), "week_end": end.isoformat(), "today": today.isoformat(),
             "has_plan": bool(plan), "tasks": [{k: t.get(k) for k in keep} for t in (plan or {}).get("tasks", [])]}
+
+
+@router.get("/students/{student}/report")
+@limiter.limit("60/minute")
+def student_report(student: str, request: Request, period: Literal["week", "month"] = "week", on: date | None = None,
+                   subject: str | None = Query(default=None, max_length=80), user: CurrentUser = Depends(get_current_user)):
+    """The same report for everybody who may read it: the student, a parent, a class teacher (their subject)."""
+    sid = user.uid if student == "me" else student
+    if sid == user.uid:
+        link = family.myself(sid)
+    else:
+        link = access.require(user.uid, sid, "results")
+        if "progress" in access.shared(link):
+            access.log(sid, user.uid, "viewed:progress")
+    c = family.Child(link, _lang(user.uid), subject)
+    return family.report(c, period, on or c.today)
 
 
 # ----------------------------------------------------------------------------- access

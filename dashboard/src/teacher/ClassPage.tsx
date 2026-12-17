@@ -2,13 +2,15 @@ import { useState } from "react";
 import { day, type Key } from "../i18n";
 import { ErrorBox, Loading, Meter } from "../ui";
 import type { ClassData, Lecture, Overview, StudentRow } from "./api";
+import { Community } from "./Community";
 import { go, GradeSelect, LangSelect, TeacherId } from "./Home";
 import { Messages } from "./Messages";
+import { Period } from "./Period";
 import { Act, Days, Empty, pct, Topics, useLoad, type Ctx } from "./parts";
 import { Sessions } from "./Sessions";
 import { WorkList } from "./Work";
 
-const TABS = ["overview", "students", "work", "sessions", "messages", "settings"] as const;
+const TABS = ["overview", "students", "work", "sessions", "period", "community", "messages", "settings"] as const;
 type Tab = (typeof TABS)[number];
 
 export function ClassPage({ ctx, id, tab: wanted, extra }: { ctx: Ctx; id: string; tab?: string; extra?: string }) {
@@ -32,6 +34,8 @@ export function ClassPage({ ctx, id, tab: wanted, extra }: { ctx: Ctx; id: strin
           {tab === "students" && <Students ctx={ctx} cls={cls} reload={reload} />}
           {tab === "work" && <WorkList ctx={ctx} cls={cls} />}
           {tab === "sessions" && <Sessions ctx={ctx} cls={cls} extra={extra} />}
+          {tab === "period" && <Period ctx={ctx} cls={cls} />}
+          {tab === "community" && <Community ctx={ctx} cls={cls} />}
           {tab === "messages" && <Messages ctx={ctx} cls={cls} with={extra} read={reload} />}
           {tab === "settings" && <Settings ctx={ctx} cls={cls} reload={reload} />}
         </>

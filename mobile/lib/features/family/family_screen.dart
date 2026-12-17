@@ -18,10 +18,9 @@ import '../../widgets/sheet.dart';
 import '../../widgets/skeleton_box.dart';
 import '../auth/auth_service.dart';
 import '../classes/classes_screen.dart' show whenText;
+import '../reports/report_body.dart' show pct;
 import 'child_screen.dart';
 import 'family_settings.dart';
-
-String pct(double? v) => v == null ? '—' : '${(v * 100).round()}%';
 
 /// How a child goes: a sign and words, never the colour alone.
 class StatePill extends StatelessWidget {

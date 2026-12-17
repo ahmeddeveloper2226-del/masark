@@ -14,7 +14,7 @@ and grading). Every answer goes into their academic record, and the teacher gets
 from __future__ import annotations
 
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 
 import structlog
 
@@ -71,7 +71,7 @@ def create(teacher: str, cls: dict, data: dict) -> dict:
                         "page": (data.get("page") or "").strip()[:egyptian_books.MAX_NOTES],
                         "level": (cls.get("grade") or "secondary:year_3").replace(":", " "), "type": data["type"], "objective": data.get("objective") or "",
                         "target": classroom.clean_target(cls, data.get("target")), "starts_at": starts, "due_at": data.get("due_at"),
-                        "announced": not waits, "watch": waits, "created_at": now_utc()})
+                        "announced": not waits, "watch": waits or bool(data.get("due_at")), "created_at": now_utc()})
     if not waits:
         classroom.later(announce, tid)
     if data["type"] == "explain" and lesson_library.teaches(cls["subject_slug"]):
@@ -227,10 +227,20 @@ def finished(student: str, session: dict) -> None:
 
 
 def tick() -> None:
+    """Announce the sessions that start now, and remind who has less than a day left."""
+    now = now_utc()
     for t in store.list("ai_tasks", where=("watch", True)):
-        if t["starts_at"] <= now_utc():
-            store.set(_t(t["id"]), {"announced": True, "watch": False}, merge=True)
+        if not t.get("announced") and t["starts_at"] <= now:
+            store.set(_t(t["id"]), {"announced": True, "watch": bool(t.get("due_at"))}, merge=True)
             announce(t["id"])
+        elif t.get("announced") and (not t.get("due_at") or t["due_at"] - timedelta(hours=24) <= now):
+            store.set(_t(t["id"]), {"watch": False}, merge=True)
+            if t.get("due_at") and now < t["due_at"] and t["starts_at"] < now - timedelta(hours=12):
+                done = {r["student"] for r in store.list("ai_runs", where=("task", t["id"])) if r["status"] == "done"}
+                for m in classroom.members(t["class_id"]):
+                    if classroom.targeted(t["target"], m) and m["student"] not in done:
+                        notification_service.tell(m["student"], ("جلستك بتقفل خلال يوم", topic_name(t, "ar")),
+                                                  ("Your session closes within a day", topic_name(t, "en")), "ai_task", level="urgent")
 
 
 def erase(uid: str) -> None:

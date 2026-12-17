@@ -3,9 +3,12 @@ The students' community (one per grade): summaries and explanations, photos, PDF
 "this helped me", the weekly vote for the best post in each subject and its hall of fame.
 
   GET    /community/subjects                     the catalog subjects (picker)
-  GET    /community/posts?subject=&kind=&q=&sort=new|top&mine=&offset=
-  POST   /community/posts                        {subject_slug, lesson, kind, text, attachment_ids}
+  GET    /community/spaces?subject=              the topics of a subject that have posts
+  GET    /community/me                           what I gave the others
+  GET    /community/posts?subject=&topic=&kind=&q=&files=&days=&only=open|picked&sort=new|top&mine=&offset=
+  POST   /community/posts                        {subject_slug, topic_id, lesson, kind, text, attachment_ids}
   GET    /community/posts/{id}
+  PATCH  /community/posts/{id}                   {lesson, text, topic_id}  author only
   DELETE /community/posts/{id}                   author only
   POST   /community/posts/{id}/helpful           toggle
   POST   /community/posts/{id}/vote              my one vote this week in that subject (toggle / move)
@@ -13,6 +16,8 @@ The students' community (one per grade): summaries and explanations, photos, PDF
   GET    /community/posts/{id}/comments
   POST   /community/posts/{id}/comments          {text}
   DELETE /community/posts/{id}/comments/{cid}
+  POST   /community/posts/{id}/comments/{cid}/report
+  POST   /community/posts/{id}/comments/{cid}/answer    the asker: this one solved it
   GET    /community/best?subject=                this week's race + last week's winners + hall of fame
   POST   /community/users/{uid}/block        hide a student's posts and comments (DELETE = unblock)
   POST   /community/files                        multipart "file": a photo or a PDF
@@ -46,9 +51,16 @@ def _ctx(uid: str) -> tuple[dict, str, str, date]:
 class PostBody(BaseModel):
     subject_slug: str = Field(min_length=1, max_length=40)
     lesson: str = Field(min_length=1, max_length=160)
-    kind: Literal["summary", "explanation"] = "summary"
+    kind: Literal["summary", "explanation", "note", "question"] = "summary"
+    topic_id: str | None = Field(default=None, max_length=120)
     text: str = Field(default="", max_length=8000)
     attachment_ids: list[str] = Field(default_factory=list, max_length=community.MAX_ATTACHMENTS)
+
+
+class EditBody(BaseModel):
+    lesson: str | None = Field(default=None, max_length=160)
+    text: str | None = Field(default=None, max_length=8000)
+    topic_id: str | None = Field(default=None, max_length=120)
 
 
 class TextBody(BaseModel):
@@ -68,6 +80,20 @@ def subjects(request: Request, user: CurrentUser = Depends(get_current_user)):
         for c in subject_catalog.CATALOG]}
 
 
+@router.get("/spaces")
+@limiter.limit("60/minute")
+def spaces(request: Request, subject: str = Query(max_length=40), user: CurrentUser = Depends(get_current_user)):
+    _, grade, lang, _ = _ctx(user.uid)
+    return community.spaces(user.uid, grade, lang, subject)
+
+
+@router.get("/me")
+@limiter.limit("60/minute")
+def my_contributions(request: Request, user: CurrentUser = Depends(get_current_user)):
+    _, grade, _, _ = _ctx(user.uid)
+    return community.contributions(user.uid, grade)
+
+
 @router.get("/posts")
 @limiter.limit("90/minute")
 def list_posts(
@@ -78,10 +104,14 @@ def list_posts(
     sort: Literal["new", "top"] = "new",
     mine: bool = False,
     offset: int = Query(default=0, ge=0, le=2000),
+    topic: str | None = Query(default=None, max_length=120),
+    files: Literal["image", "pdf"] | None = None,
+    days: int | None = Query(default=None, ge=1, le=365),
+    only: Literal["open", "picked"] | None = None,
     user: CurrentUser = Depends(get_current_user),
 ):
     _, grade, lang, today = _ctx(user.uid)
-    return community.feed(user.uid, grade, lang, today, subject, kind, q, sort, mine, offset)
+    return community.feed(user.uid, grade, lang, today, subject, kind, q, sort, mine, offset, topic=topic, files=files, days=days, only=only)
 
 
 @router.post("/posts")
@@ -90,7 +120,14 @@ def create_post(body: PostBody, request: Request, user: CurrentUser = Depends(ge
     profile, grade, lang, today = _ctx(user.uid)
     return community.create_post(user.uid, profile, grade, lang, today, subject_slug=body.subject_slug,
                                  lesson=body.lesson, kind=body.kind, text=body.text,
-                                 attachment_ids=body.attachment_ids)
+                                 attachment_ids=body.attachment_ids, topic_id=body.topic_id)
+
+
+@router.patch("/posts/{post_id}")
+@limiter.limit("20/minute")
+def edit_post(post_id: str, body: EditBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    _, grade, lang, today = _ctx(user.uid)
+    return community.edit_post(user.uid, grade, lang, today, post_id, lesson=body.lesson, text=body.text, topic_id=body.topic_id)
 
 
 @router.get("/posts/{post_id}")
@@ -148,6 +185,20 @@ def add_comment(post_id: str, body: TextBody, request: Request, user: CurrentUse
 def delete_comment(post_id: str, comment_id: str, request: Request, user: CurrentUser = Depends(get_current_user)):
     _, grade, _, _ = _ctx(user.uid)
     return community.delete_comment(user.uid, grade, post_id, comment_id)
+
+
+@router.post("/posts/{post_id}/comments/{comment_id}/report")
+@limiter.limit("10/minute")
+def report_comment(post_id: str, comment_id: str, body: ReportBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    _, grade, _, _ = _ctx(user.uid)
+    return community.report(user.uid, grade, post_id, body.reason, comment_id)
+
+
+@router.post("/posts/{post_id}/comments/{comment_id}/answer")
+@limiter.limit("20/minute")
+def choose_answer(post_id: str, comment_id: str, request: Request, user: CurrentUser = Depends(get_current_user)):
+    _, grade, _, today = _ctx(user.uid)
+    return community.choose_answer(user.uid, grade, post_id, comment_id, today)
 
 
 @router.post("/users/{other_uid}/block")

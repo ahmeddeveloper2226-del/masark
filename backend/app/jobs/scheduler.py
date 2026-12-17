@@ -121,7 +121,7 @@ def reminder_tick(now_utc: datetime | None = None) -> int:
 def classroom_tick() -> None:
     """What teachers scheduled: start, remind, end, and marking and papers that waited for the AI."""
     from app.services import ai_tasks, class_work, papers
-    for job in (class_work.tick, ai_tasks.tick, papers.tick):
+    for job in (class_work.tick, ai_tasks.tick, papers.tick, notification_service.release):
         try:
             job()
         except Exception:  # noqa: BLE001
@@ -132,6 +132,7 @@ def family_tick() -> None:
     """Every evening, what parents should know about their children (services/family.py)."""
     from app.services import family
     family.tick()
+    family.students_tick()
 
 
 def start_scheduler() -> None:

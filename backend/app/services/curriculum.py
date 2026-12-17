@@ -106,6 +106,19 @@ def suggest(subject: str, text: str, limit: int = 4) -> list[str]:
     return [tid for _, _, tid in sorted(scored)[:limit]]
 
 
+def recognise(subject: str, text: str) -> str | None:
+    """The topic a lesson's name surely means, or None: most of its words must be the topic's own. A wrong topic is
+    worse than none, so this is stricter than `suggest`, where a person still chooses."""
+    want = _words(text)
+    best = None
+    for t in all_for(subject) if want else []:
+        names = _words(t["ar"]) | _words(t["en"])
+        hit = sum(w in names for w in want)
+        if hit / len(want) >= 0.6 and (best is None or (hit, -len(names)) > best[0]):
+            best = ((hit, -len(names)), t["id"])
+    return best[1] if best else None
+
+
 # ----------------------------------------------------------------------------- custom topics + labels
 def add_custom(uid: str, subject: str, name: str, about: str = "") -> dict:
     """`about`: what the topic covers, so that the AI teaches exactly that (topic_finder.py)."""

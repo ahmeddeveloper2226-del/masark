@@ -355,7 +355,7 @@ def announce(wid: str) -> None:
     for m in students_of(w):
         notification_service.tell(
             m["student"], ("امتحان جديد" if exam else "واجب جديد", w["title"]), ("New exam" if exam else "New homework", w["title"]),
-            kind="class_work")
+            kind="class_work", level="urgent" if exam and w.get("starts_at") else "normal")
 
 
 # ----------------------------------------------------------------------------- photos -> questions / answer key
@@ -819,7 +819,7 @@ def approve(teacher: str, wid: str, student: str, marks: dict[str, dict] | None 
     if first:
         n = lambda v: f"{v:g}"  # noqa: E731
         classroom.later(notification_service.tell, student, ("اتصحح", f"{w['title']}: {n(total)}/{n(best)}"),
-                        ("Marked", f"{w['title']}: {n(total)}/{n(best)}"), "class_work")
+                        ("Marked", f"{w['title']}: {n(total)}/{n(best)}"), "marked")
     return sheet(teacher, wid, student)
 
 
@@ -935,7 +935,7 @@ def tick() -> None:
                 handed = {s["student"] for s in submissions(w) if s["status"] in _DONE}
                 for m in students_of(w):
                     if m["student"] not in handed:
-                        notification_service.tell(m["student"], ("فاضل أقل من يوم", w["title"]), ("Less than a day left", w["title"]), kind="class_work")
+                        notification_service.tell(m["student"], ("فاضل أقل من يوم", w["title"]), ("Less than a day left", w["title"]), kind="class_work", level="urgent")
             if w["kind"] == "exam":
                 for s in submissions(w):
                     ends = ends_at(w, s)

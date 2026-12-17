@@ -60,6 +60,24 @@ export interface FoundTopic { found: "list" | "new" | "other" | "unclear"; topic
 export interface TopicUnit { id: string; name: string; topics: { id: string; name: string }[] }
 export interface CatalogSubject { subject_slug: string; name_ar: string; name_en: string }
 
+export interface ClassPost {
+  id: string; kind: string; lesson: string; text: string; topic_name: string | null; created_at: string; helpful_count: number; hidden: boolean; hidden_by_me: boolean;
+  author: { name: string }; attachments: { id: string; type: string; name: string; url: string }[]; reports: Record<string, number>;
+  pick: { teacher: string } | null; correction: { teacher: string; text: string } | null;
+  comments: { id: string; text: string; author_name: string; hidden: boolean; is_answer: boolean; reports: Record<string, number> }[];
+}
+export interface ClassCommunity { posts: ClassPost[]; to_look: number; contributors: { name: string; posts: number; helpful: number; picked: number }[] }
+export interface Ranked { rank: number; student: string; name: string; score: number }
+export interface Moved { student: string; name: string; now: number; old: number; change: number }
+export interface ClassReport {
+  start: string; end: string; running: boolean; students: number; active: number; results: number; average: number | null; before: number | null;
+  given: number; handed: number; sessions: number; improved: Moved[]; falling: Moved[]; quiet: string[];
+  topics: { topic_id: string; name: string; average: number; students: number; of: number }[];
+  new_weak: { topic_id: string; name: string; students: number }[]; fixed: { topic_id: string; name: string; students: number }[];
+  mistakes: { mistake: string; count: number }[]; questions: { question: string; average: number; answers: number }[];
+}
+export interface InboxItem { id: string; kind: string; title: string; body: string; seen: boolean; at: string }
+
 const e = encodeURIComponent;
 
 export const teacherApi = (call: Call, form: <T>(path: string, data: FormData) => Promise<T>, blob: (path: string) => Promise<Blob>) => ({
@@ -107,6 +125,14 @@ export const teacherApi = (call: Call, form: <T>(path: string, data: FormData) =
   newSession: (id: string, body: object) => call<AiSession>("POST", `/teacher/classes/${e(id)}/sessions`, body),
   session: (id: string) => call<SessionReport>("GET", `/teacher/sessions/${e(id)}`),
   deleteSession: (id: string) => call("DELETE", `/teacher/sessions/${e(id)}`),
+
+  community: (id: string) => call<ClassCommunity>("GET", `/teacher/classes/${e(id)}/community`),
+  moderate: (id: string, pid: string, action: string, text: string, comment_id?: string) =>
+    call<ClassCommunity>("POST", `/teacher/classes/${e(id)}/community/${e(pid)}`, { action, text, comment_id }),
+  ranking: (id: string, by: "progress" | "community") => call<Ranked[]>("GET", `/teacher/classes/${e(id)}/ranking?by=${by}`),
+  classReport: (id: string, period: "week" | "month", on?: string) => call<ClassReport>("GET", `/teacher/classes/${e(id)}/report?period=${period}${on ? `&on=${on}` : ""}`),
+  inbox: () => call<{ items: InboxItem[]; unseen: number }>("GET", "/users/me/inbox"),
+  inboxSeen: () => call("POST", "/users/me/inbox/seen"),
 
   classMessages: (id: string) => call<Message[]>("GET", `/teacher/classes/${e(id)}/messages`),
   tellClass: (id: string, text: string, group: string | null) => call<Message>("POST", `/teacher/classes/${e(id)}/messages`, { text, group }),

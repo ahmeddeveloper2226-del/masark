@@ -138,7 +138,7 @@ void main() {
       await _show(tester, lang, const ChildScreen(uid: 'a', name: 'عمر خ.', children: [_omar, _mona]), height: 2100);
       await _save(tester, 'fam_child_$lang');
       await _show(tester, lang, const ChildScreen(uid: 'a', name: 'عمر خ.', tab: 1, period: 'month', children: [_omar, _mona]), height: 3000);
-      expect(find.text(S(lang)('fam.advice')), findsOneWidget);
+      expect(find.text(S(lang)('rep.next')), findsOneWidget);
       await _save(tester, 'fam_report_$lang');
       await _show(tester, lang, const FamilySettingsScreen());
       await _save(tester, 'fam_settings_$lang');
