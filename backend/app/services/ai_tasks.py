@@ -71,7 +71,8 @@ def create(teacher: str, cls: dict, data: dict) -> dict:
                         "page": (data.get("page") or "").strip()[:egyptian_books.MAX_NOTES],
                         "level": (cls.get("grade") or "secondary:year_3").replace(":", " "), "type": data["type"], "objective": data.get("objective") or "",
                         "target": classroom.clean_target(cls, data.get("target")), "starts_at": starts, "due_at": data.get("due_at"),
-                        "announced": not waits, "watch": waits or bool(data.get("due_at")), "created_at": now_utc()})
+                        "announced": not waits, "watch": waits or bool(data.get("due_at")), "created_at": now_utc(),
+                        **({k: data[k] for k in ("school", "school_name", "school_action")} if data.get("school_action") else {})})
     if not waits:
         classroom.later(announce, tid)
     if data["type"] == "explain" and lesson_library.teaches(cls["subject_slug"]):
@@ -120,13 +121,17 @@ def announce(tid: str) -> None:
         return
     for m in classroom.members(t["class_id"]):
         if classroom.targeted(t["target"], m):
-            notification_service.tell(m["student"], ("مدرسك جهزلك جلسة", topic_name(t, "ar")),
-                                      ("Your teacher set up a session", topic_name(t, "en")), kind="ai_task")
+            if t.get("school_action"):
+                notification_service.tell(m["student"], (f"{t['school_name']} جهزتلك جلسة", topic_name(t, "ar")),
+                                          (f"{t['school_name']} set up a session for you", topic_name(t, "en")), kind="ai_task")
+            else:
+                notification_service.tell(m["student"], ("مدرسك جهزلك جلسة", topic_name(t, "ar")),
+                                          ("Your teacher set up a session", topic_name(t, "en")), kind="ai_task")
 
 
 def brief(t: dict, lang: str) -> dict:
     return {**{k: t.get(k) for k in ("id", "type", "objective", "topic_id", "target", "starts_at", "due_at", "subject_slug", "class_id")},
-            "topic_name": topic_name(t, lang), "color": subject_catalog.color_for(t["subject_slug"]),
+            "topic_name": topic_name(t, lang), "school": t.get("school_name") or "", "color": subject_catalog.color_for(t["subject_slug"]),
             "state": "waiting" if t["starts_at"] > now_utc() else "closed" if t.get("due_at") and t["due_at"] < now_utc() else "open"}
 
 

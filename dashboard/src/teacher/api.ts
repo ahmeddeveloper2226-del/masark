@@ -1,9 +1,10 @@
+import { schoolApi } from "../school/api";
 import type { Call } from "../api";
 import type { Status } from "../api";
 
 export type QType = "choice" | "truefalse" | "short" | "long" | "file"; // file: the uploaded sheet itself
 export type Level = "easy" | "medium" | "hard";
-export interface ClassInfo {
+export interface ClassInfo { school?: string;
   id: string; name: string; subject_slug: string; subject_name: string; color: string; grade: string; lang: "ar" | "en";
   upload_days: number[]; offline_days: number[]; groups: { id: string; name: string }[]; open: boolean;
 }
@@ -95,6 +96,7 @@ const e = encodeURIComponent;
 export const teacherApi = (call: Call, form: <T>(path: string, data: FormData) => Promise<T>, blob: (path: string) => Promise<Blob>) => ({
   home: () => call<HomeData>("GET", "/teacher"),
   catalog: () => call<CatalogSubject[]>("GET", "/subjects/catalog"),
+  school: schoolApi(call),
   topics: (subject: string) => call<{ units: TopicUnit[] }>("GET", `/curriculum/${e(subject)}`).then((r) => r.units),
   findTopic: (cid: string, text: string, as_it_is: boolean) => call<FoundTopic>("POST", `/teacher/classes/${e(cid)}/topics`, { text, as_it_is }),
   bookPage: (cid: string, file: File) => {

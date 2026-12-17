@@ -173,6 +173,7 @@ class ClassSupport {
 /// A session the teacher set up. type: explain | practice | test; state: waiting | open | closed
 class AiTask {
   final String id, type, topicId, topicName, objective, color, classId, state, status; // status: none | open | done
+  final String school; // set up by the school, not the teacher
   final DateTime? startsAt, dueAt;
   final double? score;
   const AiTask(
@@ -185,6 +186,7 @@ class AiTask {
       this.classId = '',
       this.state = 'open',
       this.status = 'none',
+      this.school = '',
       this.startsAt,
       this.dueAt,
       this.score});
@@ -198,6 +200,7 @@ class AiTask {
         classId: _s(j['class_id']),
         state: _s(j['state'], 'open'),
         status: _s(j['status'], 'none'),
+        school: _s(j['school']),
         startsAt: _t(j['starts_at']),
         dueAt: _t(j['due_at']),
         score: _dn(j['score']),

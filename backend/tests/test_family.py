@@ -20,6 +20,9 @@ def home(school, monkeypatch):  # noqa: F811
     school.fake.users["u1"]["full_name"] = "Omar Hany"
     school.pushed = []
     monkeypatch.setattr(notification_service, "send_to_user", lambda uid, tokens, title, body, data=None: school.pushed.append((uid, title, body, data)) or 1)
+    from zoneinfo import ZoneInfo
+    noon = datetime.now(ZoneInfo("Africa/Cairo")).replace(hour=12, minute=0).astimezone(timezone.utc)
+    monkeypatch.setattr(notification_service, "now_utc", lambda: noon)  # outside quiet hours, whenever the tests run
     link(school, "p1", ["progress", "results", "plan"])
     return school
 

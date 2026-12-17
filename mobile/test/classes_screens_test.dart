@@ -24,7 +24,7 @@ const _info = ClassInfo(id: 'k', name: 'تالتة ثانوي، مجموعة ا�
 final _sessions = [
   const AiTask(id: 't', type: 'explain', topicName: 'Forces and Newton\'s laws', objective: 'Solve problems on the second law'),
   AiTask(id: 't2', type: 'test', topicName: 'Ohm\'s law', state: 'waiting', startsAt: _soon),
-  const AiTask(id: 't3', type: 'practice', topicName: 'Circuits', status: 'done', score: 0.75),
+  const AiTask(id: 't3', type: 'practice', topicName: 'Circuits', status: 'done', score: 0.75, school: 'Nile Language School'),
 ];
 final _mine = MyClasses(classes: const [_info], work: [_hw], sessions: _sessions);
 final _class = OneClass(info: _info, sessions: _sessions, messages: [ClassMessage('محتاجين الآلة الحاسبة يوم السبت.', at: _soon)], work: [
@@ -186,6 +186,7 @@ void main() {
       ]) {
         await _show(tester, lang, KeyedSubtree(key: UniqueKey(), child: page));
         expect(tester.takeException(), isNull, reason: name);
+        if (name == 'class') expect(find.textContaining('Nile Language School'), findsWidgets); // a session from the school says so
         await _save(tester, '${name}_$lang');
       }
     });

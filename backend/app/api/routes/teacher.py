@@ -45,7 +45,7 @@ from app.core.security import CurrentUser, get_current_user
 from app.models.subject import _clean_days
 from app.services import (
     academic, ai_tasks, class_insights, class_messages, class_period, class_reports, class_work, classroom, community, curriculum, egyptian_books,
-    file_store, papers, points, subject_catalog, topic_finder,
+    file_store, papers, schools, points, subject_catalog, topic_finder,
 )
 from app.services import firestore_service as db
 from app.services.docstore import store
@@ -114,7 +114,8 @@ class LectureBody(BaseModel):
 
 def _class_out(c: dict, lang: str) -> dict:
     return {**{k: c.get(k) for k in ("id", "name", "subject_slug", "grade", "lang", "upload_days", "offline_days", "groups", "open")},
-            "subject_name": academic._subject_label(c["subject_slug"], None, lang), "color": subject_catalog.color_for(c["subject_slug"])}
+            "subject_name": academic._subject_label(c["subject_slug"], None, lang), "color": subject_catalog.color_for(c["subject_slug"]),
+            "school": schools.name_of(c.get("school"))}
 
 
 @router.get("")

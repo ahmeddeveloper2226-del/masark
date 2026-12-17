@@ -281,6 +281,14 @@ form + section, form + .no-print { margin-block-start: 2rem; }
 .plain-list { list-style: none; }
 .upload { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
 .upload:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.lesson ul:not(.list) { list-style: disc; padding-inline-start: 1.4rem; }
+.lesson li { margin-block: .35rem; }
+.lesson h2 { margin-block-start: 1.75rem; }
+.trend { margin-block-end: 1.5rem; }
+.trend th, .trend td { padding-block: .45rem; }
+.trend .grow-cell { inline-size: 55%; }
+.table-wrap { overflow-x: auto; margin-block-end: 1.5rem; }
+.table-wrap th small, .table-wrap th .tag { display: block; inline-size: fit-content; margin-block-start: .15rem; }
 .upload .sr { inline-size: 1px; min-block-size: 0; margin: 0; padding: 0; border: 0; }
 /* ---- the parent's pages (src/parent) ---- */
 .family { margin-block-start: 1.25rem; }

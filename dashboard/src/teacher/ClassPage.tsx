@@ -7,6 +7,8 @@ import { go, GradeSelect, LangSelect, TeacherId } from "./Home";
 import { Messages } from "./Messages";
 import { Assistants } from "./Orders";
 import { Partner } from "./Partner";
+import { ClassSchool } from "../school/Teacher";
+import { useMySchool } from "../school/useMySchool";
 import { Period } from "./Period";
 import { Act, Days, Empty, pct, Topics, useLoad, type Ctx } from "./parts";
 import { Sessions } from "./Sessions";
@@ -39,7 +41,7 @@ export function ClassPage({ ctx, id, tab: wanted, extra }: { ctx: Ctx; id: strin
           {tab === "period" && <Period ctx={ctx} cls={cls} />}
           {tab === "community" && <Community ctx={ctx} cls={cls} />}
           {tab === "messages" && <Messages ctx={ctx} cls={cls} with={extra} read={reload} />}
-          {tab === "settings" && <><Settings ctx={ctx} cls={cls} reload={reload} /><Partner ctx={ctx} cls={cls} /><Assistants ctx={ctx} cls={cls} /></>}
+          {tab === "settings" && <><Settings ctx={ctx} cls={cls} reload={reload} /><ClassSchoolBox ctx={ctx} cls={cls} reload={reload} /><Partner ctx={ctx} cls={cls} /><Assistants ctx={ctx} cls={cls} /></>}
         </>
       )}
     </main>
@@ -252,4 +254,10 @@ function Settings({ ctx, cls, reload }: { ctx: Ctx; cls: ClassData; reload: () =
       </section>
     </div>
   );
+}
+
+function ClassSchoolBox({ ctx, cls, reload }: { ctx: Ctx; cls: ClassData; reload: () => Promise<unknown> }) {
+  const me = useMySchool(ctx.api.school);
+  if (me === undefined) return null;
+  return <ClassSchool api={ctx.api.school} t={ctx.t} cid={cls.id} school={cls.school ?? ""} me={me} changed={reload} />;
 }

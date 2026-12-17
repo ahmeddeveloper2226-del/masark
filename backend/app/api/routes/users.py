@@ -7,7 +7,7 @@ from app.models.user import OnboardingRequest, UserProfile, UserProfileUpdate
 from app.services import firestore_service as db
 from app.services import (
     access, ai_tasks, class_messages, class_reports, class_work, classroom, community, explain_style, moderation,
-    notification_service, papers, partner_orders, partners, points, reminders,
+    notification_service, papers, partner_orders, partners, points, reminders, schools,
 )
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -15,7 +15,7 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 def _ensure_schedule(uid: str, profile: dict) -> None:
     """Profiles created before reminders existed (or migrated) get their first reminder time."""
-    if access.role_of(profile) in access.VIEWER_ROLES:
+    if access.role_of(profile) != "student":
         return  # the daily study reminder is for students
     if profile.get("notifications_enabled", True) and not profile.get("next_daily_at"):
         db.set_user_fields(uid, reminders.schedule_fields(profile))
@@ -175,6 +175,7 @@ def delete_account(request: Request, user: CurrentUser = Depends(get_current_use
     class_reports.erase(user.uid)
     partners.erase(user.uid)
     partner_orders.erase(user.uid)
+    schools.erase(user.uid)
     classroom.erase(user.uid)  # last of the class data: the others need the memberships
     access.erase(user.uid)
     papers.erase(user.uid)  # the photos; the rest is under users/{uid}

@@ -180,7 +180,7 @@ class TaskCard extends ConsumerWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(t.topicName, style: T.h3(context).copyWith(height: 1.4)),
-              Text(s('cls.task_${t.type}'), style: T.small(context)),
+              Text(t.school.isEmpty ? s('cls.task_${t.type}') : '${s('cls.task_${t.type}')} · ${s('cls.from_school', {'n': t.school})}', style: T.small(context)),
               if (t.objective.isNotEmpty) Text(t.objective, style: T.small(context).copyWith(color: c.ink700)),
               if (t.state == 'waiting' && t.startsAt != null)
                 Text(s('cls.starts', {'d': whenText(t.startsAt!, s)}), style: T.small(context).copyWith(fontWeight: FontWeight.w700))
