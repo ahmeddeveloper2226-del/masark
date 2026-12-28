@@ -1,11 +1,14 @@
 """The school platform: people and roles, classes, analytics, AI sessions for students, AI training for teachers."""
 import json
+import re
 from datetime import timedelta
 
 import pytest
 
+from app.core.exceptions import AIServiceError
 from app.services import academic, ai_tasks, groq_service, notification_service, school_insights, schools, teacher_training
 from app.services.docstore import now_utc, store
+from app.services.teacher_paths import learn_path
 from app import school_cli
 from app.school_cli import main as cli
 from tests.test_academic import OHM
@@ -183,22 +186,56 @@ def test_the_ai_turns_words_into_a_draft_and_nothing_runs_by_itself(campus, monk
     assert d["audience"] == "teachers" and set(d["teachers"]) == {"t1", "t2"}
 
 
+CRIT = ("clarity", "flow", "accuracy", "examples", "interaction", "opening", "steps", "check")
+
+
 @pytest.fixture
 def coach(monkeypatch):
-    lesson = {"intro": "Why it matters.", "ideas": ["V = I R", "R grows with length"], "misconceptions": [{"wrong": "current is used up", "fix": "measure it"}],
-              "method": "1. ask 2. show", "activity": "predict the ammeter", "questions": [{"q": "A student says current is used up. Reply?", "expect": "same current"},
-                                                                                            {"q": "How do you show R = V/I?", "expect": "a table"}]}
-    calls = []
+    """The AI that trains teachers. `level`: what the rubric gives; `score`: what answers get."""
+    from app.core.rate_limit import limiter
+    from app.services import lesson_library
+    monkeypatch.setattr(limiter, "enabled", False)  # weeks of a teacher's work in one second
+
+    class Coach:
+        prompts: list[str] = []
+        level, score, no_check = 2, 90, False
+    c = Coach()
+    c.prompts = []
 
     def fake(prompt, **k):
-        calls.append(prompt)
-        if "Reply with JSON only:\n{\"intro\"" in prompt or '"intro"' in prompt:
-            return json.dumps(lesson), "m"
-        if "verdict" in prompt:
-            return json.dumps({"verdict": "correct", "feedback": "Good."}), "m"
+        c.prompts.append(prompt)
+        if "fixed rubric" in prompt:
+            return json.dumps({"marks": {k: {"level": c.level, "say": "why", "quote": "the current splits at the branch" if k == "clarity" else "words nobody said"} for k in CRIT},
+                               "strengths": ["calm"], "problems": [{"say": "too fast", "quote": "", "fix": "stop"}]}), "m"
+        if "You mark the answers" in prompt:
+            n = len(re.findall(r'"n": \d+', prompt.split("For each one")[0]))
+            return json.dumps({"marks": [{"n": i, "score": c.score, "feedback": "Good."} for i in range(n)]}), "m"
+        if "six teaching skills" in prompt:
+            one = {"idea": "i", "steps": ["a", "b"], "weak": "w", "strong": "a strong example", "task": "do it"}
+            return json.dumps({k: one for k in ("hook", "simplify", "analogy", "story", "question", "scaffold")}), "m"
+        if "Write a model lesson" in prompt:
+            return json.dumps({"sections": [{"title": f"S{i}", "goal": "g", "say": "What the teacher says in class. " * 5, "why": "w"} for i in range(3)]}), "m"
+        if "Analyse this part of a school curriculum" in prompt:
+            return json.dumps({"lessons": [{"n": i, "goal": "g", "ideas": ["a"], "needs": ["b"], "hard": "h", "on": [0, 7] if i else []} for i in range(2)]}), "m"
+        if "learns this lesson deeply" in prompt:
+            return json.dumps({"wrong": [{"say": "current is used up", "fix": "measure"}], "tasks": {k: {"q": f"task {k}", "expect": f"EXPECT {k}"} for k in learn_path.TASKS}}), "m"
+        if "truly UNDERSTANDS" in prompt:
+            return json.dumps({k: {"q": f"test {k} {len(c.prompts)}", "expect": f"EXPECT {k}"} for k in learn_path.TESTS}), "m"
+        if "You check teaching material before a teacher learns it" in prompt:
+            if c.no_check:
+                raise AIServiceError("busy")
+            return json.dumps({"fixes": [{"n": 1, "find": "a strong example", "put": "a right example"}, {"n": 99, "find": "x", "put": "y"}]}), "m"
         return "Use a water analogy.", "m"
     monkeypatch.setattr(groq_service, "complete", fake)
-    return calls
+    monkeypatch.setattr(lesson_library, "ensure", lambda path, spec, extra=None: store.set(path, {
+        "state": "ready", "parts": [{"title": "t", "text": "the lesson", "ask": "", "answer": ""}], "version": lesson_library.VERSION, "updated_at": now_utc()}))
+    return c
+
+
+def step(s, tid, do, code=200, **data):
+    r = s.post(f"{P}/teacher/trainings/{tid}/step", json={"do": do, **data})
+    assert r.status_code == code, r.text
+    return r.json()
 
 
 def test_a_teacher_training_from_the_school_to_the_report(campus, coach):
@@ -228,23 +265,143 @@ def test_a_teacher_training_from_the_school_to_the_report(campus, coach):
     assert ok(s.get(f"{P}/teacher/trainings")) == [] and s.get(f"{P}/teacher/trainings/{t['id']}").status_code == 404
     as_user(s, "t1")
     assert ok(s.get(f"{P}/teacher/trainings"))[0]["status"] == "none"
-    v = ok(s.get(f"{P}/teacher/trainings/{t['id']}"))
-    assert v["lesson"]["ideas"][0] == "V = I R" and "expect" not in json.dumps(v["questions"]) and len(v["questions"]) == 2
-    n = len(coach)
-    ok(s.get(f"{P}/teacher/trainings/{t['id']}"))
-    assert len(coach) == n                                                               # written once
-    v = ok(s.post(f"{P}/teacher/trainings/{t['id']}/ask", json={"text": "How do I explain resistance?"}))
+    tid, talk = t["id"], "the current splits at the branch and joins again " * 12
+    v = ok(s.get(f"{P}/teacher/trainings/{tid}"))
+    assert v["path"] == "skill" and v["stage"] == "baseline" and v["ready"] and not coach.prompts
+    step(s, tid, "teach", 422, text="short")
+    step(s, tid, "next", 409)                                                             # nothing recorded yet
+    v = step(s, tid, "teach", text=talk, seconds=60)
+    b = v["baseline"]
+    assert b["marks"]["clarity"] == 2 and b["score"] == 0.5 and b["measured"]["wpm"] == 108
+    assert b["why"]["clarity"]["quote"] and not b["why"]["flow"]["quote"]                 # only what was really said
+    v = step(s, tid, "next")
+    assert v["stage"] == "skills" and not v["ready"]
+    coach.no_check = True
+    step(s, tid, "prepare", 503)                                                          # not checked: nobody sees it
+    assert not ok(s.get(f"{P}/teacher/trainings/{tid}"))["ready"]
+    coach.no_check, wrote = False, sum("six teaching skills" in p for p in coach.prompts)
+    v = step(s, tid, "prepare")
+    assert sum("six teaching skills" in p for p in coach.prompts) == wrote                # the draft waited for its check
+    assert "a right example" in [k["strong"] for k in v["skills"]]
+    assert v["ready"] and len(v["skills"]) == 6 and v["skills"][0]["weak_one"] and all(len(k["animation"]["steps"]) == 3 for k in v["skills"])
+    n = len(coach.prompts)
+    step(s, tid, "prepare")
+    assert len(coach.prompts) == n                                                       # written once
+    v = ok(s.post(f"{P}/teacher/trainings/{tid}/ask", json={"text": "How do I explain resistance?"}))
     assert v["chat"][-1]["text"] == "Use a water analogy."
-    assert s.post(f"{P}/teacher/trainings/{t['id']}/answers", json={"index": 1, "text": "x"}).status_code == 409   # in order
-    ok(s.post(f"{P}/teacher/trainings/{t['id']}/answers", json={"index": 0, "text": "The same current flows everywhere."}))
-    v = ok(s.post(f"{P}/teacher/trainings/{t['id']}/answers", json={"index": 1, "text": "With a table of V and I."}))
-    assert v["status"] == "done" and v["score"] == 1.0 and v["questions"][0]["expect"] == "same current"
-    assert s.post(f"{P}/teacher/trainings/{t['id']}/ask", json={"text": "more?"}).status_code == 409
+    step(s, tid, "next", 409)
+    for k in v["skills"]:
+        step(s, tid, "skill", key=k["key"], text="Imagine water in two pipes...")
+    v = step(s, tid, "next")
+    assert v["stage"] == "example" and not v["ready"]
+    assert len(step(s, tid, "prepare")["example"]) == 3
+    step(s, tid, "compare", text="It starts with a question; I started with the definition. I will change that.")
+    v = step(s, tid, "next")
+    assert v["stage"] == "sections" and v["ready"] and [x["open"] for x in v["sections"]] == [True, False, False]
+    step(s, tid, "section", 409, index=1, text=talk)
+    assert not step(s, tid, "section", index=0, text=talk)["sections"][0]["passed"]       # half marks: again
+    coach.level = 4
+    for i in range(3):
+        v = step(s, tid, "section", index=i, text=talk, seconds=60)
+    assert "opening" not in v["sections"][2]["done"]["marks"]
+    assert step(s, tid, "next")["stage"] == "final"
+    v = step(s, tid, "teach", text=talk, seconds=60)
+    assert v["status"] == "done" and v["score"] == 1.0 and v["final"]["score"] > v["baseline"]["score"]
+    assert "first" not in next(p for p in reversed(coach.prompts) if "fixed rubric" in p).split("RUBRIC")[0]    # it does not hear which recording it is
+    step(s, tid, "teach", 409, text=talk)
     as_user(s, "a1")
     r = ok(s.get(f"{P}/school/trainings/{t['id']}"))
     assert r["summary"]["done"] == 1 and r["rows"][0]["asked"] == 1
     assert r["rows"][0]["students_before"] == pytest.approx(0.21, abs=0.01) and r["rows"][0]["students_after"] is None   # later results count only
+    assert r["rows"][0]["first"]["score"] == 0.5 and r["rows"][0]["last"]["score"] == 1.0 and r["rows"][0]["step"] == 5 and "text" not in r["rows"][0]["first"]
     assert any("finished" in i["title"] for i in notification_service.inbox("a1")["items"])
+    ok(s.delete(f"{P}/school/trainings/{tid}"))
+    assert not store.list("school_training_texts") and not store.list("school_training_runs")
+
+
+def test_learning_lessons_one_does_not_know(campus, coach, monkeypatch):
+    s = campus
+    as_user(s, "a1")
+    body = {"subject_slug": "physics", "path": "learn", "teachers": ["t1"]}
+    assert s.post(f"{P}/school/trainings", json=body).status_code == 422
+    t = ok(s.post(f"{P}/school/trainings", json={**body, "topics": [OHM, NEWTON, "nope"]}), 201)
+    assert t["topic"] == "2 lessons" or t["topic"].startswith("2 ")
+    tid = t["id"]
+    as_user(s, "t1")
+    v = ok(s.get(f"{P}/teacher/trainings/{tid}"))
+    assert v["stage"] == "map" and not v["ready"] and len(v["lessons"]) == 2 and v["lessons"][0]["unit"]
+    v = step(s, tid, "prepare")
+    assert v["ready"] and "full_map" not in v                                             # not shown before they tried
+    row = {"goal": "goal", "ideas": "ideas", "needs": "needs", "hard": "hard", "on": []}
+    step(s, tid, "map", 422, map=[row])
+    v = step(s, tid, "map", map=[row, {**row, "on": [0]}])
+    assert v["map"]["score"] == 0.9 and v["full_map"][1]["on"] == [0]
+    answers = ["an answer that is long enough"] * 6
+    for lesson in (0, 1):
+        v = step(s, tid, "next")
+        assert v["stage"] == "study" and v["at"] == lesson and not v["ready"]
+        v = step(s, tid, "prepare")
+        assert v["ready"] and v["study"]["parts"] and "EXPECT" not in json.dumps(v["study"])
+        coach.score = 40
+        step(s, tid, "task", key="why", text="because")
+        coach.score = 90
+        for k in learn_path.TASKS:
+            if k != "why":
+                step(s, tid, "task", key=k, text="because of this")
+        step(s, tid, "next", 409)                                                         # one task is not right yet
+        v = step(s, tid, "task", key="why", text="because of that")
+        assert v["study"]["tasks"][1]["expect"]
+        assert step(s, tid, "next")["stage"] == "test"
+        v = step(s, tid, "prepare")
+        assert "EXPECT" not in json.dumps(v["test"])
+        first = [q["q"] for q in v["test"]["questions"]]
+        assert s.post(f"{P}/teacher/trainings/{tid}/ask", json={"text": "what is the answer?"}).status_code == 409
+        coach.score = 50
+        assert not step(s, tid, "test", texts=answers)["test"]["result"]["passed"]
+        step(s, tid, "next", 409)
+        step(s, tid, "again")
+        assert [q["q"] for q in step(s, tid, "prepare")["test"]["questions"]] != first and any("Never repeat these" in p for p in coach.prompts)
+        coach.score = 90
+        assert step(s, tid, "test", texts=["", *answers[1:]])["test"]["result"]["passed"]    # 75%, and the deep ones 90%
+        assert step(s, tid, "next")["stage"] == "design"
+        assert step(s, tid, "design", texts=answers)["design"]["result"]["passed"]
+        assert step(s, tid, "next")["stage"] == "class"
+        step(s, tid, "end", 409)
+        for i in range(6):
+            v = step(s, tid, "say", text="Look, the current splits at the branch.")
+        assert v["class"]["turns"] == 6 and v["class"]["chat"][-1]["role"] == "student"
+        coach.level = 4 if lesson == 0 else 1
+        step(s, tid, "end")
+    v = step(s, tid, "next")
+    assert v["stage"] == "result" and v["status"] == "open" and v["result"]["low"] == ["engagement"] and v["result"]["redo"] == {"lesson": 1, "stage": "class"}
+    v = step(s, tid, "redo")
+    assert v["stage"] == "class" and v["at"] == 1 and not v["class"]["chat"]
+    for _ in range(6):
+        step(s, tid, "say", text="Look, the current splits at the branch.")
+    coach.level = 3
+    step(s, tid, "end")
+    v = step(s, tid, "next")
+    assert v["result"]["approved"] and v["status"] == "done" and v["result"]["knowledge"] == 0.75
+    as_user(s, "a1")
+    row = ok(s.get(f"{P}/school/trainings/{tid}"))["rows"][0]
+    assert row["result"]["approved"] and row["step"] == row["steps"] == 9 and row["lessons"][0]["tries"] == 2
+
+
+def test_a_recording_becomes_words_and_a_piece_of_the_training_an_animation(campus, coach, monkeypatch):
+    from app.services import speech
+    from app.services.animation import choose
+    s = campus
+    as_user(s, "a1")
+    tid = ok(s.post(f"{P}/school/trainings", json={"subject_slug": "physics", "topic_id": OHM, "teachers": ["t1"]}), 201)["id"]
+    as_user(s, "t1")
+    ok(s.get(f"{P}/teacher/trainings/{tid}"))
+    monkeypatch.setattr(speech, "transcribe", lambda data, name, **k: f"{len(data)} {k['hint'][:7]}")
+    assert ok(s.post(f"{P}/teacher/trainings/{tid}/speech", files={"file": ("a.webm", b"123", "audio/webm")}))["text"] == "3 Physics"
+    monkeypatch.setattr(choose, "choose", lambda text, **k: {"kind": "scale", "params": {"left": {"x": 1, "n": 2}, "right": {"x": 0, "n": 5}}, "say": []})
+    r = ok(s.post(f"{P}/teacher/trainings/{tid}/visual", json={"text": "x + 2 = 5, and what we do on one side we do on the other"}))
+    assert "animation" in r
+    as_user(s, "t2")
+    assert s.post(f"{P}/teacher/trainings/{tid}/visual", json={"text": "x"}).status_code == 404
 
 
 def test_leaving_and_deleting_an_account(campus, coach):

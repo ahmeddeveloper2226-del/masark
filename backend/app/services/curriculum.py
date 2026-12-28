@@ -16,6 +16,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+from app.data import arabic_facts
 from app.services.docstore import now_utc, store
 
 _FILE = Path(__file__).resolve().parent.parent / "data" / "curriculum.txt"
@@ -136,7 +137,7 @@ def custom_for(uid: str, subject: str | None = None) -> list[dict]:
 
 def about(uid: str, topic_id: str) -> str:
     if not topic_id.startswith("x.") or "/" in topic_id:
-        return ""
+        return arabic_facts.facts(topic_id)
     return (store.get(f"users/{uid}/custom_topics/{topic_id}") or {}).get("about") or ""
 
 

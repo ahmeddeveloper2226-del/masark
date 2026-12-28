@@ -102,7 +102,7 @@ def start(uid: str, topic_id: str, kind: str, today: date, lang: str, task: dict
         if not due or to_date(due["due"]) > today:
             raise MasarkError("This re-check is not due yet.", status_code=409)
     asked = [q["q"] for s in recent if s["topic_id"] == topic_id for q in s["questions"]]
-    if live and kind == "training" and lesson_library.teaches(topic["subject_slug"]) and (task or {}).get("type") != "practice":
+    if live and kind == "training" and (task or {}).get("type") != "practice":
         return view(_open_live(uid, topic, today, asked[:20], task), lang)
     made = _write(uid, topic, kind, asked[:20], task)
     first, bank = _first(made["questions"], kind, topic["status"])
@@ -215,6 +215,15 @@ def simpler(uid: str, sid: str, part: int) -> dict:
     return {"part": part, "text": said}
 
 
+def is_shared(uid: str, sid: str, text: str) -> bool:
+    """Is this a part of a lesson that other students read too? Then its animation is made once for all of them."""
+    s = load(uid, sid)
+    if not s.get("lesson_at") or s["lesson_at"].startswith("users/"):
+        return False
+    parts = s.get("parts") or lesson_library.read(s["lesson_at"])["parts"]
+    return any(p["text"].strip() == text.strip() for p in parts)
+
+
 # ----------------------------------------------------------------------------- the questions
 def _first(questions: list[dict], kind: str, status: str) -> tuple[list[dict], list[dict]]:
     """-> (the questions asked so far, the ones that wait). A re-check asks all of them in order."""
@@ -302,7 +311,7 @@ RULES
                   for q in data.get("questions") or [] if isinstance(q, dict) and str(q.get("q") or "").strip() and str(q.get("answer") or "").strip()]
             less = tidy(data.get("lesson"), 5000)
             if len(qs) >= 2 and (less or kind == "recheck" or not with_lesson):
-                good, less = checker.check(qs, subject=topic["subject_name"], slug=topic["subject_slug"], lang=lang, lesson=less)
+                good, less = checker.check(qs, subject=topic["subject_name"], slug=topic["subject_slug"], lang=lang, lesson=less, facts=about if topic["subject_slug"] == "arabic" else "")
                 if len(good) < 2:
                     last = ValueError("the answers did not hold")
                     continue
@@ -448,8 +457,8 @@ def view(s: dict, lang: str, *, brief: bool = False) -> dict:
     out["lesson"] = s.get("lesson") or ""
     out["parts"], out["lesson_state"], out["questions_state"] = [], "ready", "ready"
     if s.get("lesson_at"):
-        now = {"state": "ready", "parts": s["parts"]} if s.get("parts") else lesson_library.read(s["lesson_at"])
         again = s.get("simpler") or {}
+        now = {"state": "ready", "parts": s["parts"]} if s.get("parts") else lesson_library.read(s["lesson_at"])
         out["parts"] = [{**p, "simpler": again.get(str(i)) or ""} for i, p in enumerate(now["parts"])]
         out["lesson_state"] = "writing" if now["state"] == "none" else now["state"]
         out["questions_state"] = "failed" if _late(s) else s["questions_state"]

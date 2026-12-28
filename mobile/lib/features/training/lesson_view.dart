@@ -10,6 +10,7 @@ import '../../state/study_help_providers.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/chat.dart';
 import '../../widgets/math_text.dart';
+import '../../widgets/visual.dart';
 
 /// A lesson from zero, one small part on the screen at a time. After a part: a tiny question, "explain it simpler", and on.
 /// The session can still be writing its later parts while the first ones are read.
@@ -102,6 +103,7 @@ class _LessonViewState extends ConsumerState<LessonView> {
             MathText(part.title, textDirection: directionOf(part.title, context), style: T.h2(context).copyWith(height: 1.5)),
             const SizedBox(height: Sp.s3),
             _text(part.text),
+            VisualFor(part.text, subject: x.subjectSlug, session: x.id),
             if (part.simpler.isNotEmpty) ...[
               const SizedBox(height: Sp.s4),
               Container(
@@ -112,6 +114,7 @@ class _LessonViewState extends ConsumerState<LessonView> {
                   Text(s('les.another_way'), style: T.small(context).copyWith(color: c.accentStrong, fontWeight: FontWeight.w800)),
                   const SizedBox(height: Sp.s2),
                   _text(part.simpler),
+                  VisualFor(part.simpler, subject: x.subjectSlug, margin: const EdgeInsets.only(top: Sp.s4)),
                 ]),
               ),
             ],

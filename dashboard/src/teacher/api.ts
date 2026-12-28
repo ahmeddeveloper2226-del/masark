@@ -96,7 +96,7 @@ const e = encodeURIComponent;
 export const teacherApi = (call: Call, form: <T>(path: string, data: FormData) => Promise<T>, blob: (path: string) => Promise<Blob>) => ({
   home: () => call<HomeData>("GET", "/teacher"),
   catalog: () => call<CatalogSubject[]>("GET", "/subjects/catalog"),
-  school: schoolApi(call),
+  school: schoolApi(call, form),
   topics: (subject: string) => call<{ units: TopicUnit[] }>("GET", `/curriculum/${e(subject)}`).then((r) => r.units),
   findTopic: (cid: string, text: string, as_it_is: boolean) => call<FoundTopic>("POST", `/teacher/classes/${e(cid)}/topics`, { text, as_it_is }),
   bookPage: (cid: string, file: File) => {

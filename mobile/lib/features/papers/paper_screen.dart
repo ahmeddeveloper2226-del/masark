@@ -314,6 +314,7 @@ class _PaperScreenState extends ConsumerState<PaperScreen> {
                         key: ValueKey('${_items[i].key}-${_lang ?? _p.explainLang}-${_items[i].marks}-${_items[i].answer}'),
                         paperId: _p.id,
                         itemKey: _items[i].key!,
+                        subject: _p.subjectSlug,
                         lang: _lang ?? _p.explainLang)
                     : null,
                 onRate: locked || _busy || _items[i].marked ? null : (right) => _rate(i, right),

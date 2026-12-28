@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/models/models.dart';
 import '../../state/providers.dart';
+import '../../widgets/visual.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/chat.dart';
@@ -248,6 +249,14 @@ class _ExplainSheetState extends ConsumerState<_ExplainSheet> {
     }
   }
 
+  /// The AI's explanations of this visit get their animation; the questions of its test do not.
+  final _fresh = Set<ChatMsg>.identity();
+  bool _draws(int i, ChatMsg m) {
+    if (m.fromUser || m.content.length < 160 || _quiz != null) return _fresh.contains(m);
+    if (i == (_messages?.length ?? 0) - 1) _fresh.add(m);
+    return _fresh.contains(m);
+  }
+
   /// "I finished explaining": questions from the student's own explanation, one at a time.
   Future<void> _startQuiz() async {
     final s = ref.read(stringsProvider);
@@ -367,11 +376,13 @@ class _ExplainSheetState extends ConsumerState<_ExplainSheet> {
                   controller: _scroll,
                   children: [
                     ChatBubble(text: s('lt.explain_intro'), fromUser: false),
-                    for (int i = 0; i < msgs.length; i++)
+                    for (int i = 0; i < msgs.length; i++) ...[
                       _AppearOnce(
                         key: ValueKey('m$i'),
                         child: ChatBubble(text: msgs[i].content, fromUser: msgs[i].fromUser),
                       ),
+                      if (_draws(i, msgs[i])) VisualFor(msgs[i].content, margin: const EdgeInsets.only(bottom: Sp.s4)),
+                    ],
                     if (_summary.isNotEmpty)
                       Container(
                         margin: const EdgeInsets.only(bottom: Sp.s3),

@@ -41,7 +41,7 @@ def later(fn, *args) -> None:
 
 
 def teaches(slug: str) -> bool:
-    """Are lessons from zero switched on for this subject?"""
+    """Is the long way (lesson.write) switched on for this subject? The others get the short one (lesson.write_short)."""
     on = {x.strip() for x in get_settings().LESSONS_FROM_ZERO.split(",")}
     return "all" in on or slug in on
 
@@ -73,7 +73,8 @@ def ensure(path: str, spec: dict, extra: dict | None = None) -> None:
         _busy.add(path)
     try:
         old = store.get(path)
-        kept = bool(old) and old.get("version") == VERSION and old["state"] == "ready"
+        long = teaches(spec["slug"])
+        kept = bool(old) and old.get("version") == VERSION and old["state"] == "ready" and (old.get("long", True) or not long)
         if kept and (old.get("best", True) or old["updated_at"] > now_utc() - timedelta(hours=12) or not ai_budget.room_to_talk()):
             return
 
@@ -82,10 +83,10 @@ def ensure(path: str, spec: dict, extra: dict | None = None) -> None:
         def save(parts: list[dict], state: str = "writing", best: bool = True) -> None:
             read_so_far[:] = parts
             if state == "ready" or not kept:  # an older one stays readable until the new one is done
-                store.set(path, {**(extra or {}), "state": state, "parts": parts, "best": best, "version": VERSION, "updated_at": now_utc()})
+                store.set(path, {**(extra or {}), "state": state, "parts": parts, "best": best, "long": long, "version": VERSION, "updated_at": now_utc()})
         save([])
         try:
-            parts, best = lesson.write(**spec, ready=save)
+            parts, best = (lesson.write if long else lesson.write_short)(**spec, ready=save)
         except Exception:
             save(list(read_so_far), "failed")  # somebody may be reading the first half
             raise

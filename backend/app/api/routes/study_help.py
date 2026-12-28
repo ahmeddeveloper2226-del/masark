@@ -21,6 +21,7 @@ Phase 1, student intelligence.
     GET    /training/{id}                         also while its lesson is being written (lesson_state, questions_state)
     POST   /training/{id}/simpler                 {part}: the same part of the lesson in another, simpler way
     POST   /training/{id}/answer                  {index, answer, spoken}
+    POST   /visuals                               {text, subject, lang, session}: an explanation -> the animation that shows its idea
 """
 from datetime import date
 from typing import Literal
@@ -33,8 +34,9 @@ from pydantic import BaseModel, Field
 from app.core.exceptions import MasarkError, NotFoundError
 from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
-from app.services import access, exam_mode, homework, papers, similar, speech, training
+from app.services import access, exam_mode, explain_style, homework, papers, similar, speech, training
 from app.services import firestore_service as db
+from app.services.animation import library as animations
 from app.services.schedule_service import today_in_tz
 
 router = APIRouter(tags=["study help"])
@@ -282,3 +284,21 @@ def explain_simpler(session_id: str, body: PartBody, request: Request, user: Cur
 def answer_training(session_id: str, body: AnswerBody, request: Request, user: CurrentUser = Depends(get_current_user)):
     today, lang = _me(user.uid)
     return training.answer(user.uid, session_id, body.index, body.answer, body.spoken, today, lang)
+
+
+# ----------------------------------------------------------------------------- animations
+class VisualBody(BaseModel):
+    text: str = Field(min_length=1, max_length=12000)
+    subject: str = Field("", max_length=60)
+    lang: Literal["ar", "ar_pure", "en"] | None = None  # the words of the explanation when they are not the student's usual ones
+    session: str | None = Field(None, max_length=60)    # a part of the lesson of this session
+
+
+@router.post("/visuals")
+@limiter.limit("30/minute")
+def explain_visually(body: VisualBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    """-> {animation: a program (services/animation/stage.py) | null}"""
+    profile = db.get_user(user.uid) or {}
+    shared = bool(body.session) and training.is_shared(user.uid, body.session, body.text)
+    return {"animation": animations.visual(user.uid, body.text, subject=body.subject, style=body.lang or explain_style.choice(profile, body.subject),
+                                           today=today_in_tz(profile.get("timezone")), shared=shared)}

@@ -25,7 +25,7 @@ from datetime import date, datetime, timedelta, timezone
 import structlog
 
 from app.services import curriculum, subject_catalog
-from app.services.docstore import now_utc, store
+from app.services.docstore import new_id, now_utc, store
 from app.services.schedule_service import display_title
 
 log = structlog.get_logger()
@@ -227,7 +227,7 @@ def record(uid: str, meta: dict, items: list[dict], aid: str | None = None) -> s
     head = _header(meta)
     ext = head["external"]
     aid = aid or (external_id(ext["system"], ext["id"]) if ext else None) or \
-        hashlib.sha1(f"{uid}{head['at']}{head['title']}{now_utc().isoformat()}".encode()).hexdigest()[:20]
+        new_id()
     old = store.get(_a(uid, aid))
     # a paper dated "today" is saved as noon: it must not count as newer than what was done after adding it
     head["at"] = min(head["at"], _iso((old or {}).get("created_at") or now_utc()))

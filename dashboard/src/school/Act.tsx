@@ -4,6 +4,7 @@ import { ErrorBox, Loading } from "../ui";
 import { Act as Button, Empty, pct, toIso, toLocal, useLoad, when, why } from "../teacher/parts";
 import type { Draft, SessionType, Staff } from "./api";
 import { sgo, type SCtx } from "./School";
+import { Dimensions, Rubric } from "./Training";
 
 /** What the forms choose from: the subjects and classes this person may use, and the school's teachers. */
 function useChoices(ctx: SCtx) {
@@ -197,10 +198,37 @@ export function Trainings({ ctx, id, extra }: { ctx: SCtx; id?: string; extra?: 
   );
 }
 
+const MOST_LESSONS = 12;
+/** Several lessons of the curriculum, or whole units of it. */
+function LessonPicker({ ctx, subject, value, onChange }: { ctx: SCtx; subject: string; value: string[]; onChange: (v: string[]) => void }) {
+  const { api, t } = ctx;
+  const { value: units, error, reload } = useLoad(() => api.topics(subject), [api, subject]);
+  if (error) return <ErrorBox t={t} error={error} retry={reload} />;
+  if (!units) return <Loading t={t} />;
+  const order = units.flatMap((u) => u.topics.map((x) => x.id));
+  const put = (list: string[]) => onChange(order.filter((x) => list.includes(x)).slice(0, MOST_LESSONS));
+  return (
+    <fieldset className="lessons"><legend>{t("tr_lessons")} · {t("tr_lessons_n", { n: value.length })}</legend>
+      {units.map((u) => {
+        const ids = u.topics.map((x) => x.id), all = ids.every((x) => value.includes(x));
+        return (
+          <details key={u.id} open={ids.some((x) => value.includes(x)) || undefined}>
+            <summary>{u.name}{ids.some((x) => value.includes(x)) && ` · ${ids.filter((x) => value.includes(x)).length}/${ids.length}`}</summary>
+            <div className="chips">
+              {ids.length > 1 && <button type="button" className="chip" aria-pressed={all} disabled={!all && value.length >= MOST_LESSONS} onClick={() => put(all ? value.filter((x) => !ids.includes(x)) : [...value, ...ids])}><b>{t("tr_all_unit")}</b></button>}
+              {u.topics.map((x) => { const on = value.includes(x.id); return <button key={x.id} type="button" className="chip" aria-pressed={on} disabled={!on && value.length >= MOST_LESSONS} onClick={() => put(on ? value.filter((y) => y !== x.id) : [...value, x.id])}>{x.name}</button>; })}
+            </div>
+          </details>
+        );
+      })}
+    </fieldset>
+  );
+}
+
 function NewTraining({ ctx, draft }: { ctx: SCtx; draft: { subject: string; topic: string; teachers: string[]; objective?: string; title?: string; from_text?: string; starts?: string; due?: string } }) {
   const { api, t } = ctx;
   const { staff, subjects, name } = useChoices(ctx);
-  const [f, set] = useState({ title: draft.title ?? "", subject_slug: draft.subject, topic_id: draft.topic, focus: "", objective: draft.objective ?? "",
+  const [f, set] = useState({ path: "skill" as "skill" | "learn", topics: draft.topic ? [draft.topic] : [], title: draft.title ?? "", subject_slug: draft.subject, topic_id: draft.topic, focus: "", objective: draft.objective ?? "",
     teachers: draft.teachers, starts: draft.starts ?? "", due: draft.due ?? "", from_text: draft.from_text ?? "" });
   const [note, setNote] = useState<string | null>(null);
   const people = (staff?.staff ?? []);
@@ -209,13 +237,17 @@ function NewTraining({ ctx, draft }: { ctx: SCtx; draft: { subject: string; topi
       <a className="link tight" href="#/school/train">{t("sc_back")}</a>
       <h2>{t("sc_new_training")}</h2>
       <form className="panel" onSubmit={(e) => e.preventDefault()}>
+        <fieldset><legend>{t("tr_path")}</legend><div className="choices">{(["skill", "learn"] as const).map((k) => (
+          <label key={k} className="choice"><input type="radio" name="path" checked={f.path === k} onChange={() => set({ ...f, path: k })} /><span><b>{t(`tr_path_${k}`)}</b><small>{t(`tr_path_${k}_note`)}</small></span></label>
+        ))}</div></fieldset>
         <label>{t("sc_title_l")}<input dir="auto" maxLength={120} value={f.title} onChange={(e) => set({ ...f, title: e.target.value })} /></label>
         <div className="fields">
-          <label>{t("sc_subject")}<select value={f.subject_slug} onChange={(e) => set({ ...f, subject_slug: e.target.value, topic_id: "" })}>
+          <label>{t("sc_subject")}<select value={f.subject_slug} onChange={(e) => set({ ...f, subject_slug: e.target.value, topic_id: "", topics: [] })}>
             <option value="">{t("sc_choose")}</option>{subjects.map((s) => <option key={s.subject_slug} value={s.subject_slug}>{name(s.subject_slug)}</option>)}</select></label>
-          <TopicSelect ctx={ctx} subject={f.subject_slug} value={f.topic_id} onChange={(v) => set({ ...f, topic_id: v })} optional />
+          {f.path === "skill" && <TopicSelect ctx={ctx} subject={f.subject_slug} value={f.topic_id} onChange={(v) => set({ ...f, topic_id: v })} optional />}
         </div>
-        {!f.topic_id && <label>{t("sc_focus")}<input dir="auto" maxLength={200} placeholder={t("sc_focus_ph")} value={f.focus} onChange={(e) => set({ ...f, focus: e.target.value })} /></label>}
+        {f.path === "learn" && f.subject_slug && <LessonPicker ctx={ctx} subject={f.subject_slug} value={f.topics} onChange={(v) => set({ ...f, topics: v })} />}
+        {f.path === "skill" && !f.topic_id && <label>{t("sc_focus")}<input dir="auto" maxLength={200} placeholder={t("sc_focus_ph")} value={f.focus} onChange={(e) => set({ ...f, focus: e.target.value })} /></label>}
         <label>{t("objective")}<input dir="auto" maxLength={300} value={f.objective} onChange={(e) => set({ ...f, objective: e.target.value })} /></label>
         <fieldset><legend>{t("sc_who_teachers")}</legend>
           <div className="chips">{people.map((p) => {
@@ -228,9 +260,10 @@ function NewTraining({ ctx, draft }: { ctx: SCtx; draft: { subject: string; topi
           <label>{t("due_at")}<input type="datetime-local" value={f.due} onChange={(e) => set({ ...f, due: e.target.value })} /></label>
         </div>
         {note && <p className="note bad" role="status">{note}</p>}
-        <div><Button t={t} disabled={!f.subject_slug || (!f.topic_id && !f.focus.trim()) || !f.teachers.length} run={async () => {
+        <div><Button t={t} disabled={!f.subject_slug || (f.path === "learn" ? !f.topics.length : !f.topic_id && !f.focus.trim()) || !f.teachers.length} run={async () => {
           try {
-            const x = await api.train({ title: f.title, subject_slug: f.subject_slug, topic_id: f.topic_id || null, focus: f.focus, objective: f.objective, teachers: f.teachers,
+            const x = await api.train({ title: f.title, subject_slug: f.subject_slug, path: f.path, objective: f.objective, teachers: f.teachers,
+              ...(f.path === "learn" ? { topics: f.topics } : { topic_id: f.topic_id || null, focus: f.focus }),
               starts_at: toIso(f.starts), due_at: toIso(f.due), from_text: f.from_text });
             sgo(`/school/train/${x.id}`);
           } catch (x) { setNote(why(x, t)); }
@@ -261,9 +294,12 @@ function TrainingReportPage({ ctx, id }: { ctx: SCtx; id: string }) {
         <li key={x.uid}>
           <div className="row between wrap"><b><bdi>{x.name}</bdi></b><span>{t(`sc_status_${x.status}` as Key)} · {pct(x.score)} · {t("sc_t_asked", { n: x.asked })}</span></div>
           <small dir="ltr">{t("sc_students_then")}: {pct(x.students_before)} → {pct(x.students_after)}</small>
-          {x.answers.length > 0 && <details><summary>{t("sc_run_check")}</summary>{x.answers.map((a, i) => (
-            <div key={i} className="q"><p dir="auto"><b>{a.question}</b></p><p dir="auto" className="pre">{a.answer}</p><small dir="auto">{t(`v_${a.verdict}` as Key)} · {a.feedback}</small></div>
-          ))}</details>}
+          {x.stage && x.status !== "done" && <p className="row between"><span className="small">{t("tr_stage_now", { s: t(`st_${x.stage}` as Key) })}</span><span className="meter"><i style={{ inlineSize: pct(x.step / x.steps) }} /></span></p>}
+          {x.first && <details><summary>{x.last ? t("tr_from_to", { a: pct(x.first.score), b: pct(x.last.score) }) : `${t("st_baseline")} · ${pct(x.first.score)}`}</summary><Rubric t={t} now={x.last ?? x.first} before={x.last ? x.first : null} /></details>}
+          {x.lessons && x.lessons.length > 0 && <details open={x.status === "done"}><summary>{x.result ? t(x.result.approved ? "tr_approved" : "tr_not_yet") : t("tr_per_lesson")}</summary>
+            {x.result && <Dimensions t={t} d={x.result} />}
+            <ul className="list">{x.lessons.map((l, i) => <li key={i}><b><bdi>{l.name}</bdi></b><p className="small">{[l.test !== null && `${t("st_test")} ${pct(l.test)} (${t("tr_tries", { n: l.tries })})`, l.design !== null && `${t("st_design")} ${pct(l.design)}`,
+              l.teaching !== null && `${t("d_teaching")} ${pct(l.teaching)}`, l.engagement !== null && `${t("d_engagement")} ${pct(l.engagement)}`].filter(Boolean).join(" · ") || "—"}</p></li>)}</ul></details>}
         </li>
       ))}</ul>
       <p className="foot"><Button t={t} kind="link danger" ask={t("sc_delete_training_q")} run={async () => { await api.deleteTraining(id); sgo("/school/train"); }}>{t("remove")}</Button></p>

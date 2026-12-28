@@ -8,6 +8,7 @@ import '../../core/theme/tokens.dart';
 import '../../data/models/models.dart';
 import '../../state/providers.dart';
 import '../../state/study_help_providers.dart';
+import '../../widgets/visual.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/chat.dart';
 import '../../widgets/masark_chip.dart';
@@ -136,6 +137,14 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
       if (mounted) setState(() => _busy = false);
       _toBottom();
     }
+  }
+
+  /// Replies of this visit and the last one before it get their animation; a long old chat does not draw itself all over again.
+  final _fresh = Set<ChatMsg>.identity();
+  bool _draws(int i, ChatMsg m) {
+    if (m.fromUser || m.action != null || m.content.length < 160) return false;
+    if (i == _messages.length - 1) _fresh.add(m);
+    return _fresh.contains(m);
   }
 
   Future<void> _reset() async {
@@ -282,7 +291,7 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
                       fromUser: false,
                       text: _mode == 0 ? s('coach.intro') : s('coach.subject_intro', {'subject': subjectName}),
                     ),
-                    for (final m in _messages)
+                    for (final (i, m) in _messages.indexed) ...[
                       ChatBubble(
                         text: m.content,
                         fromUser: m.fromUser,
@@ -296,6 +305,8 @@ class _CoachScreenState extends ConsumerState<CoachScreen> {
                               )
                             : null,
                       ),
+                      if (_draws(i, m)) VisualFor(m.content, subject: _mode == 1 ? _slug ?? '' : '', margin: const EdgeInsets.only(bottom: Sp.s4)),
+                    ],
                     if (_busy) const TypingDots(),
                     if (_mode == 1 && _messages.isNotEmpty)
                       Padding(

@@ -18,6 +18,7 @@ import '../../widgets/chat.dart';
 import '../../widgets/common.dart';
 import '../../widgets/glass_card.dart';
 import '../../widgets/math_text.dart';
+import '../../widgets/visual.dart';
 import '../../widgets/voice_button.dart';
 import '../academic/academic_screen.dart' show StatusPill;
 import '../review/review_screen.dart' show ScoreRing, VerdictCard;
@@ -236,7 +237,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
               Expanded(child: Text(s('tr.lesson'), style: T.h3(context))),
               Icon(_lesson ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: c.ink500),
             ]),
-            if (_lesson) ...[const SizedBox(height: Sp.s3), Directionality(textDirection: directionOf(x.lesson, context), child: RichAiText(x.lesson, board: true))],
+            if (_lesson) ...[const SizedBox(height: Sp.s3), Directionality(textDirection: directionOf(x.lesson, context), child: RichAiText(x.lesson, board: true)), VisualFor(x.lesson, subject: x.subjectSlug, margin: const EdgeInsets.only(top: Sp.s4))],
           ]),
         ),
         const SizedBox(height: Sp.s4),
@@ -294,6 +295,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         ]),
       ] else ...[
         _corrected(q, s),
+        if (q.verdict != 'correct' && (q.modelAnswer ?? '').isNotEmpty) VisualFor('${q.question}\n${q.modelAnswer}', subject: x.subjectSlug),
         const SizedBox(height: Sp.s4),
         BrandButton(
             label: s(_i + 1 < x.total ? 'rev.next' : 'rev.see_result'),

@@ -28,6 +28,7 @@ import structlog
 
 from app.core.config import get_settings
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
+from app.data import arabic_facts
 from app.services import academic, ai_budget, curriculum, explain_style, groq_service, mathtext, plan_sync, teaching, vision, weak_spots
 from app.services import firestore_service as db
 from app.services.docstore import new_id, now_utc, store
@@ -243,7 +244,8 @@ def _explain(uid: str, pid: str, paper: dict, item: dict, lang: str) -> dict:
             level=f"{profile.get('academic_level') or 'secondary'} {profile.get('academic_year') or ''}".strip(),
             question={"question": item["question"], "student_answer": item.get("answer") or "(nothing written)",
                       "marks": f"{item.get('marks')}/{item.get('max_marks')}", "teacher_note": item.get("note") or "",
-                      "topic": ", ".join(curriculum.label(t, "en", None, " ") for t in item.get("topic_ids") or []).strip()})
+                      "topic": ", ".join(curriculum.label(t, "en", None, " ") for t in item.get("topic_ids") or []).strip()
+                      + "".join(f"\nTHE RULES, checked by an expert, nothing may go against them:\n{r}" for t in (item.get("topic_ids") or [])[:1] if (r := arabic_facts.facts(t)))})
         store.set(path, {"paper": pid, "of": _same(item), "board": board, "best": board.get("best", True), "at": now_utc()})
     text, best = teaching.teach(board, subject=subject, lang=lang)
     store.set(_note_path(uid, pid, item["key"], lang), {"paper": pid, "of": _same(item), "text": text, "best": best, "at": now_utc()})

@@ -10,6 +10,7 @@ import '../../state/study_help_providers.dart';
 import '../../widgets/brand_button.dart';
 import '../../widgets/chat.dart';
 import '../../widgets/math_text.dart';
+import '../../widgets/visual.dart';
 import 'try_one.dart';
 
 /// Which explanations are open, so switching the language keeps them open.
@@ -18,8 +19,8 @@ final _openProvider = StateProvider.autoDispose.family<bool, (String, String)>((
 /// "Explain it to me": the mistake, the idea from zero, how to do every operation, the solution step by
 /// step. [lang] is a key of kExplainNames.
 class ExplainBox extends ConsumerStatefulWidget {
-  final String paperId, itemKey, lang;
-  const ExplainBox({super.key, required this.paperId, required this.itemKey, required this.lang});
+  final String paperId, itemKey, lang, subject;
+  const ExplainBox({super.key, required this.paperId, required this.itemKey, required this.lang, this.subject = ''});
 
   @override
   ConsumerState<ExplainBox> createState() => _ExplainBoxState();
@@ -117,6 +118,7 @@ class _ExplainBoxState extends ConsumerState<ExplainBox> {
         note(Icons.error_outline_rounded, s('exp.wrong'), e.wrong, c.bad, c.badBg),
         title(Icons.lightbulb_outline_rounded, s('exp.idea'), c.accentStrong),
         talk(e.idea),
+        VisualFor([e.idea, ...e.steps, e.answer].where((x) => x.isNotEmpty).join('\n'), subject: widget.subject, lang: widget.lang),
         const SizedBox(height: Sp.s4),
         if (e.how.isNotEmpty) ...[
           title(Icons.handyman_outlined, s('exp.how'), c.accentStrong),

@@ -16,19 +16,21 @@ The school platform (services/schools.py, school_insights.py, school_actions.py,
   GET    /school/needs                      where a teacher's students struggle more than the rest of the school
 
   PUT    /teacher/classes/{cid}/school      {on}: this class belongs to my school, or not
-  GET    /teacher/trainings                 GET /teacher/trainings/{id} opens it;  POST .../ask {text};  POST .../answers {index, text}
+  GET    /teacher/trainings                 GET /teacher/trainings/{id} opens it;  POST .../ask {text}
+         /teacher/trainings/{id}/step       {do, ...}: what the teacher does in this stage (teacher_paths/);  .../speech (file) -> its words;  .../visual {text}
 """
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from pydantic import AwareDatetime, BaseModel, Field
 
 from app.api.routes.teacher import Teacher, teacher
 from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
 from app.services import (
-    class_insights, classroom, curriculum, school_actions, school_insights, schools, subject_catalog, teacher_training,
+    class_insights, classroom, curriculum, school_actions, school_insights, schools, speech, subject_catalog, teacher_training,
 )
 from app.services import firestore_service as db
 from app.services.schedule_service import today_in_tz
@@ -255,7 +257,9 @@ def cancel(aid: str, request: Request, m: dict = Depends(leader)):
 class TrainingBody(BaseModel):
     title: str = Field("", max_length=120)
     subject_slug: str = Field(min_length=1, max_length=40)
+    path: Literal["skill", "learn"] = "skill"             # they know the lesson / they do not know it yet (teacher_paths/)
     topic_id: str | None = Field(None, max_length=120)
+    topics: list[str] = Field(default_factory=list, max_length=60)   # learn: the lessons
     focus: str = Field("", max_length=200)
     objective: str = Field("", max_length=500)
     teachers: list[str] = Field(min_length=1, max_length=schools.MAX_STAFF)
@@ -334,12 +338,42 @@ def ask(tid: str, body: AskBody, request: Request, user: CurrentUser = Depends(g
     return teacher_training.ask(user.uid, tid, body.text)
 
 
-class AnswerBody(BaseModel):
-    index: int = Field(ge=0, le=10)
-    text: str = Field(min_length=1, max_length=3000)
+class MapRow(BaseModel):
+    goal: str = Field("", max_length=600)
+    ideas: str = Field("", max_length=600)
+    needs: str = Field("", max_length=600)
+    hard: str = Field("", max_length=600)
+    on: list[int] = Field(default_factory=list, max_length=20)
 
 
-@router.post("/teacher/trainings/{tid}/answers")
-@limiter.limit("10/minute")
-def answer(tid: str, body: AnswerBody, request: Request, user: CurrentUser = Depends(get_current_user)):
-    return teacher_training.answer(user.uid, tid, body.index, body.text)
+class StepBody(BaseModel):
+    do: Literal["prepare", "next", "teach", "skill", "compare", "section", "map", "task", "test", "design", "say", "end", "again", "redo"]
+    text: str = Field("", max_length=20000)
+    texts: list[Annotated[str, Field(max_length=3000)]] = Field(default_factory=list, max_length=10)
+    seconds: float = Field(0, ge=0, le=3600)      # how long the recording was; 0 = typed
+    key: str | None = Field(None, max_length=30)
+    index: int | None = Field(None, ge=0, le=20)
+    map: list[MapRow] = Field(default_factory=list, max_length=20)
+
+
+@router.post("/teacher/trainings/{tid}/step")
+@limiter.limit("20/minute")
+def training_step(tid: str, body: StepBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    return teacher_training.step(user.uid, tid, body.do, body.model_dump(exclude={"do"}))
+
+
+@router.post("/teacher/trainings/{tid}/speech")
+@limiter.limit("12/minute")
+async def training_speech(tid: str, request: Request, file: UploadFile = File(...), user: CurrentUser = Depends(get_current_user)):
+    data = await file.read(speech.MAX_BYTES + 1)
+    return await run_in_threadpool(teacher_training.listen, user.uid, tid, data, file.filename or "")
+
+
+class DrawBody(BaseModel):
+    text: str = Field(min_length=1, max_length=12000)
+
+
+@router.post("/teacher/trainings/{tid}/visual")
+@limiter.limit("30/minute")
+def training_visual(tid: str, body: DrawBody, request: Request, user: CurrentUser = Depends(get_current_user)):
+    return teacher_training.draw(user.uid, tid, body.text)

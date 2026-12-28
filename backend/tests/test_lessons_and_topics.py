@@ -44,6 +44,8 @@ def writer(monkeypatch):
             return "FACT: the current grows with the voltage", "m"
         if "strictest examiner" in prompt:
             return json.dumps({"fixes": [{"key": "1.line1", "put": "1 + 1 = 2"}, {"key": "9.say", "put": "x"}, 4]}), "m"
+        if "WRITE 7 PARTS" in prompt:
+            return "\n".join(f"## {n}. ليه الجزء {n}؟\nبص، دي الفكرة رقم {n} بكلام بسيط.\n`{n} + 1 = {n + 1}`\nجمعنا الرقمين." for n in range(1, 8)), "m"
         if "WRITE THESE PARTS NOW" in prompt:
             return json.dumps(plan(1 if "1. why anybody" in prompt else 5)), "m"
         if "Plan how a teacher explains the SAME thing again" in prompt:
@@ -159,10 +161,16 @@ def test_lessons_from_zero_are_switched_on_per_subject(school, writer, monkeypat
     monkeypatch.setattr(lesson_library, "teaches", lambda slug: slug == "math")
     as_user(school, "t1")
     t = ok(school.post(f"{P}/teacher/classes/{school.cls}/sessions", json={"topic_id": OHM, "type": "explain"}), 201)["id"]
-    assert not store.list("lessons")
+    assert len(store.list("lessons")) and not store.list("lessons")[0]["long"]
     as_user(school, "u1")
+    n = len(writer)
     x = ok(school.post(f"{P}/ai-sessions/{t}/start?live=true"))
-    assert x["lesson"] == "- lesson" and x["questions"] and not x["parts"] and x["lesson_state"] == "ready"
+    assert len(x["parts"]) == 7 and x["parts"][0]["title"] == "ليه الجزء 1؟" and x["lesson_state"] == "ready" and x["questions"]
+    assert not any("WRITE 7 PARTS" in p for p in writer[n:])          # the short way: written once too, for everybody
+    monkeypatch.setattr(lesson_library, "teaches", lambda slug: True)   # somebody read the long ones and switched them on
+    path = lesson_library.shared_path(OHM, "ar", "secondary year_1")
+    lesson_library.ensure(path, ARGS)
+    assert len(lesson_library.read(path)["parts"]) == 8
 
 
 def test_what_failed_is_taken_up_again(school, writer, monkeypatch):  # noqa: F811

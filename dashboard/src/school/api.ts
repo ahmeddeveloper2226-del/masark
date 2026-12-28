@@ -1,3 +1,4 @@
+import type { Program } from "../stage";
 import type { Call } from "../api";
 
 export type SchoolRole = "admin" | "head" | "teacher";
@@ -40,24 +41,47 @@ export interface Draft {
 }
 export interface Training {
   id: string; title: string; subject_slug: string; subject_name: string; topic_id: string | null; focus: string; topic: string; objective: string;
-  starts_at: string; due_at: string | null; state: "waiting" | "open" | "closed"; teachers: number; done: number; created_at: string;
+  path: "skill" | "learn"; starts_at: string; due_at: string | null; state: "waiting" | "open" | "closed"; teachers: number; done: number; created_at: string;
+}
+export interface Judged {
+  marks: Record<string, number>; why: Record<string, { say: string; quote: string }>; score: number; strengths: string[]; problems: { say: string; quote: string; fix: string }[];
+  measured: { words: number; seconds: number; wpm: number | null; questions: number }; text?: string;
+}
+export interface Marked { score: number; feedback: string; text?: string; tries?: number; best?: number }
+export interface FullLesson { goal: string; ideas: string[]; needs: string[]; hard: string; on: number[] }
+export interface Approval {
+  knowledge: number; teaching: number; engagement: number; approved: boolean; low: string[]; redo: { lesson: number; stage: string } | null;
+  lessons: { knowledge: number; teaching: number; engagement: number }[];
 }
 export interface TrainingReport extends Training {
-  rows: { uid: string; name: string; status: string; score: number | null; asked: number; answers: { question: string; answer: string; verdict: string; feedback: string }[];
+  rows: { uid: string; name: string; status: string; score: number | null; asked: number; stage: string | null; step: number; steps: number;
+    first?: Judged | null; last?: Judged | null; skills?: Record<string, number>; result?: Approval;
+    lessons?: { name: string; test: number | null; tries: number; design: number | null; teaching: number | null; engagement: number | null }[];
     students_before: number | null; students_after: number | null; results_after: number }[];
   summary: { teachers: number; started: number; done: number; average: number | null; questions: number; compared: number; improved: number };
 }
 export interface Need { uid: string; name: string; topic_id: string; topic: string; subject_slug: string; subject: string; theirs: number; others: number; students: number; gap: number }
 export interface MyTraining { id: string; title: string; topic: string; subject_name: string; objective: string; starts_at: string; due_at: string | null; state: string; status: string; score: number | null }
+/** A teacher's way through one training; which of the parts are there depends on the path and the stage (services/teacher_paths). */
 export interface Run {
-  id: string; title: string; topic: string; subject_name: string; objective: string; school: string; status: "open" | "done"; score: number | null; can_ask: boolean;
-  lesson: { intro: string; ideas: string[]; misconceptions: { wrong: string; fix: string }[]; method: string; activity: string };
-  chat: { role: "teacher" | "ai"; text: string; at: string }[];
-  questions: { q: string; answer?: string; verdict?: string; feedback?: string; expect?: string }[];
+  id: string; title: string; topic: string; subject_name: string; objective: string; school: string; path: "skill" | "learn"; status: "open" | "done"; score: number | null;
+  stage: string | null; stages: string[]; ready: boolean; can_ask: boolean; chat: { role: "teacher" | "ai"; text: string; at: string }[];
+  baseline?: Judged | null; final?: Judged | null; compare?: Marked | null;
+  skills?: { key: string; idea: string; steps: string[]; weak: string; strong: string; task: string; weak_one: boolean; animation: Program; done: (Marked & { best: number }) | null }[];
+  example?: { title: string; goal: string; say: string; why: string }[];
+  sections?: { title: string; goal: string; open: boolean; passed: boolean; done: Judged | null }[];
+  at?: number; lessons?: { name: string; unit: string; done: boolean }[];
+  map?: { mine: { goal: string; ideas: string; needs: string; hard: string; on: number[] }[]; marks: Marked[]; score: number } | null; full_map?: FullLesson[];
+  study?: { parts: { title: string; text: string }[]; state: string; wrong: { say: string; fix: string }[]; tasks: { key: string; q: string; expect?: string; done: Marked | null }[] };
+  test?: { questions: { kind: string; q: string; expect?: string }[]; result: { marks: Marked[]; score: number; deep: number; passed: boolean } | null };
+  design?: { keys: string[]; result: { marks: Marked[]; score: number; passed: boolean } | null };
+  class?: { chat: { role: "teacher" | "student"; text: string }[]; turns: number; least: number; most: number; result: (Judged & { teaching: number; engagement: number }) | null };
+  result?: Approval;
 }
 
 const e = encodeURIComponent;
-export const schoolApi = (call: Call) => ({
+export type Form = <V>(path: string, data: FormData) => Promise<V>;
+export const schoolApi = (call: Call, form: Form) => ({
   me: () => call<Me>("GET", "/school/me"),
   catalog: () => call<{ subject_slug: string; name_ar: string; name_en: string }[]>("GET", "/subjects/catalog"),
   join: (code: string, full_name = "") => call<Me>("POST", "/school/join", { code, full_name }),
@@ -86,6 +110,8 @@ export const schoolApi = (call: Call) => ({
   myTrainings: () => call<MyTraining[]>("GET", "/teacher/trainings"),
   openTraining: (id: string) => call<Run>("GET", `/teacher/trainings/${e(id)}`),
   ask: (id: string, text: string) => call<Run>("POST", `/teacher/trainings/${e(id)}/ask`, { text }),
-  answer: (id: string, index: number, text: string) => call<Run>("POST", `/teacher/trainings/${e(id)}/answers`, { index, text }),
+  step: (id: string, what: string, data: object) => call<Run>("POST", `/teacher/trainings/${e(id)}/step`, { do: what, ...data }),
+  trainingVisual: (id: string, text: string) => call<{ animation: Program | null }>("POST", `/teacher/trainings/${e(id)}/visual`, { text }),
+  trainingSpeech: (id: string, file: Blob, name: string) => { const data = new FormData(); data.append("file", file, name); return form<{ text: string }>(`/teacher/trainings/${e(id)}/speech`, data); },
 });
 export type SchoolApi = ReturnType<typeof schoolApi>;

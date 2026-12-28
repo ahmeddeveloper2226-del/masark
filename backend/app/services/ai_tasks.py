@@ -75,7 +75,7 @@ def create(teacher: str, cls: dict, data: dict) -> dict:
                         **({k: data[k] for k in ("school", "school_name", "school_action")} if data.get("school_action") else {})})
     if not waits:
         classroom.later(announce, tid)
-    if data["type"] == "explain" and lesson_library.teaches(cls["subject_slug"]):
+    if data["type"] == "explain":
         lesson_library.later(_write_lessons, tid)
     return get(teacher, tid)
 
@@ -98,7 +98,8 @@ def _write_lessons(tid: str) -> None:
         path = lesson_path(t, style)
         lesson_library.ensure(path, {
             "subject": academic._subject_label(slug, None, "en"), "slug": slug, "level": t["level"], "topic": topic_name(t, "en"),
-            "unit": unit["unit_en"] if unit else "", "lang": style, **{k: t.get(k) or "" for k in ("about", "objective", "page")}},
+            "unit": unit["unit_en"] if unit else "", "lang": style, **{k: t.get(k) or "" for k in ("objective", "page")},
+            "about": t.get("about") or curriculum.about(t["teacher"], t["topic_id"])},
             {"task": tid} if path == lesson_library.task_path(tid, style) else None)
 
 

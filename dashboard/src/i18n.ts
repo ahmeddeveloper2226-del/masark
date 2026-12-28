@@ -1,6 +1,7 @@
 import { doorsAr, doorsEn } from "./doors";
 import { ownerAr, ownerEn } from "./owner/strings";
 import { schoolAr, schoolEn } from "./school/strings";
+import { trainingAr, trainingEn } from "./school/trainingStrings";
 import { teacherAr, teacherEn } from "./teacher/strings";
 
 export type Lang = "ar" | "en";
@@ -8,6 +9,7 @@ export type Lang = "ar" | "en";
 const ar = {
   ...teacherAr,
   ...schoolAr,
+  ...trainingAr,
   ...ownerAr,
   ...doorsAr,
   app: "مسارك",
@@ -98,12 +100,13 @@ const ar = {
   delete: "احذف حسابي",
   delete_q: "حسابك وكل المتابعات هيتحذفوا نهائيا. متأكد؟",
   privacy: "سياسة الخصوصية",
-  loading: "بيحمل",
+  loading: "بيحمل", an_play: "شغّل", an_pause: "وقّف", an_again: "شغّل من الأول", an_step: "خطوة {n}", an_label: "رسم متحرك",
 };
 
 const en: Record<keyof typeof ar, string> = {
   ...teacherEn,
   ...schoolEn,
+  ...trainingEn,
   ...ownerEn,
   ...doorsEn,
   app: "Masark",
@@ -194,7 +197,7 @@ const en: Record<keyof typeof ar, string> = {
   delete: "Delete my account",
   delete_q: "Your account and everyone you follow will be removed for good. Sure?",
   privacy: "Privacy policy",
-  loading: "Loading",
+  loading: "Loading", an_play: "Play", an_pause: "Pause", an_again: "Play again", an_step: "Step {n}", an_label: "Animation",
 };
 
 export type Key = keyof typeof ar;
