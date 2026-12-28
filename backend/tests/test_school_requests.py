@@ -166,4 +166,4 @@ def test_the_owner_is_told_on_the_phone(monkeypatch):
     monkeypatch.setattr(fb_auth, "get_user_by_email", find)
     monkeypatch.setattr(school_requests.notification_service, "tell", lambda uid, ar, en, *a, **k: told.append((uid, en[1])))
     TELL({"school": "Nile", "city": "Tanta"})
-    assert told == [("phone", "Nile, Tanta. Open the dashboard → Schools.")]
+    assert told == [("phone", "Nile, Tanta. Open your link for approving schools.")]

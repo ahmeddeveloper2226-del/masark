@@ -1,13 +1,13 @@
 /** Texts of "Register your school" and of the owner's page (merged into i18n.ts). */
 export const ownerAr = {
-  rs_link: "عندك مدرسة؟ سجّل مدرستك", rs_title: "سجّل مدرستك", rs_lead: "مدرستك كلها في صورة واحدة",
+  rs_title: "سجّل مدرستك", rs_lead: "مدرستك كلها في صورة واحدة",
   rs_intro: "إدارة المدرسة بتشوف مستوى الفصول والموضوعات الصعبة والطلاب اللي محتاجين مساعدة، وبتعمل جلسات بالذكاء الاصطناعي للطلاب وتدريب للمدرسين.",
   rs_how: "هنكلمك على التليفون علشان نتأكد إن الطلب من المدرسة، وبعدها هنبعتلك كود تدخل بيه.",
   rs_school: "اسم المدرسة", rs_city: "المدينة", rs_person: "اسمك", rs_job: "وظيفتك في المدرسة", rs_job_ph: "مثلاً: مدير المدرسة", rs_phone: "رقم التليفون",
   rs_note: "حاجة تحب نعرفها (اختياري)", rs_note_ph: "مثلاً: عدد الطلاب، أو أحسن وقت نكلمك فيه", rs_send: "ابعت الطلب", rs_back: "ارجع لتسجيل الدخول",
   rs_privacy: "بنستخدم البيانات دي علشان نكلمك بس.", rs_bad: "راجع البيانات. رقم التليفون لازم يكون أرقام بس.",
-  rs_done: "طلبك وصل", rs_done_text: "هنكلمك قريب على الرقم اللي كتبته. لو اتوافق على الطلب، هنبعتلك كود تكتبه في لوحة التحكم.",
-  ow_link: "المدارس", ow_title: "مدارس مسارك", ow_only: "الصفحة دي بتظهر لك إنت بس.",
+  rs_done: "طلبك وصل", rs_done_text: "هنكلمك قريب على الرقم اللي كتبته. لو اتوافق على الطلب، هنبعتلك كود تدخل بيه.",
+  ow_title: "مدارس مسارك", ow_only: "الصفحة دي بتظهر لك إنت بس.",
   ow_waiting: "طلبات مستنية ردك", ow_none: "مفيش طلبات جديدة.", ow_share: "ابعت الرابط ده للمدارس علشان تسجّل:",
   ow_check: "قبل ما توافق، كلّم المدرسة على رقمها الرسمي من صفحتها أو من جوجل، مش على الرقم المكتوب في الطلب بس. إدارة المدرسة بتشوف نتايج طلاب كتير.",
   ow_approve: "وافق", ow_refuse: "ارفض", ow_approve_q: "اتأكدت إن {n} مدرسة حقيقية؟ هيتعمل لها حساب وكود.", ow_refuse_q: "ترفض طلب {n}؟ هيتمسح بعد 30 يوم.",
@@ -17,19 +17,19 @@ export const ownerAr = {
   ow_facts: "{s} طالب · {c} فصل · {p} من فريق المدرسة", ow_code: "كود إدارة المدرسة", ow_code_note: "بيشتغل مرة واحدة، لحد {d}.",
   ow_copy: "انسخ رسالة فيها الكود", ow_new_code: "كود جديد للإدارة", ow_new_code_q: "الكود القديم اللي لسه متستخدمش هيقف. تعمل كود جديد؟",
   ow_pause: "وقّف المدرسة", ow_resume: "شغّلها تاني", ow_pause_q: "إدارة {n} مش هتشوف حاجة، ومحدش هيقدر ينضم. المدرسين والطلاب هيكملوا في فصولهم عادي. متأكد؟",
-  ow_message: "أهلاً، اتوافق على انضمام {n} لمسارك.\n1. افتح: {u}\n2. ادخل بحسابك أو اعمل حساب جديد.\n3. اختار «عندي كود مدرسة» واكتب: {c}\nالكود بيشتغل مرة واحدة لمدة 7 أيام.",
+  ow_message: "أهلاً، اتوافق على انضمام {n} لمسارك.\n1. افتح: {u}\n2. ادخل بحسابك أو اعمل حساب جديد.\n3. اكتب الكود: {c}\nالكود بيشتغل مرة واحدة لمدة 7 أيام.",
   sc_paused: "حساب المدرسة متوقف دلوقتي", sc_paused_text: "صفحات المدرسة مقفولة لحد ما مسارك يشغّلها تاني. فصول المدرسين والطلاب شغالة عادي.",
 };
 
 export const ownerEn: Record<keyof typeof ownerAr, string> = {
-  rs_link: "Have a school? Register it", rs_title: "Register your school", rs_lead: "Your whole school in one view",
+  rs_title: "Register your school", rs_lead: "Your whole school in one view",
   rs_intro: "The school's administrators see how the classes are doing, which topics are hard and which students need help. They can set up AI sessions for students and AI training for teachers.",
   rs_how: "We will call you to make sure the request comes from the school. Then we send you a code to get in.",
   rs_school: "Name of the school", rs_city: "City", rs_person: "Your name", rs_job: "Your job at the school", rs_job_ph: "For example: principal", rs_phone: "Phone number",
   rs_note: "Anything we should know (optional)", rs_note_ph: "For example: number of students, or the best time to call", rs_send: "Send the request", rs_back: "Back to sign in",
   rs_privacy: "We use these details only to contact you.", rs_bad: "Check the details. The phone number can only have digits.",
-  rs_done: "We got your request", rs_done_text: "We will call you soon on the number you wrote. If the request is approved, we send you a code to type in the dashboard.",
-  ow_link: "Schools", ow_title: "Schools on Masark", ow_only: "Only you can see this page.",
+  rs_done: "We got your request", rs_done_text: "We will call you soon on the number you wrote. If the request is approved, we send you a code to get in.",
+  ow_title: "Schools on Masark", ow_only: "Only you can see this page.",
   ow_waiting: "Requests waiting for you", ow_none: "No new requests.", ow_share: "Send this link to schools so they can register:",
   ow_check: "Before you approve, call the school on its official number from its page or Google, not only on the number in the request. A school's administrators see the results of many students.",
   ow_approve: "Approve", ow_refuse: "Refuse", ow_approve_q: "Did you make sure {n} is a real school? It gets an account and a code.", ow_refuse_q: "Refuse the request of {n}? It is deleted after 30 days.",
@@ -39,6 +39,6 @@ export const ownerEn: Record<keyof typeof ownerAr, string> = {
   ow_facts: "Students: {s} · Classes: {c} · School staff: {p}", ow_code: "Administrator's code", ow_code_note: "Works once, until {d}.",
   ow_copy: "Copy a message with the code", ow_new_code: "New administrator's code", ow_new_code_q: "The old unused code stops working. Make a new one?",
   ow_pause: "Pause the school", ow_resume: "Resume it", ow_pause_q: "The administrators of {n} will see nothing, and nobody can join. Teachers and students go on with their classes as usual. Sure?",
-  ow_message: "Hello, {n} is approved on Masark.\n1. Open: {u}\n2. Sign in, or make a new account.\n3. Choose \"I have a school code\" and type: {c}\nThe code works once, for 7 days.",
+  ow_message: "Hello, {n} is approved on Masark.\n1. Open: {u}\n2. Sign in, or make a new account.\n3. Type the code: {c}\nThe code works once, for 7 days.",
   sc_paused: "The school's account is paused", sc_paused_text: "The school's pages are closed until Masark opens them again. Teachers' and students' classes work as usual.",
 };

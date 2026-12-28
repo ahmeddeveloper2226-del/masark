@@ -114,7 +114,7 @@ async def health():
 # --- Routers ---
 app.include_router(legal.router)  # public /privacy and /delete-account pages (no prefix)
 app.include_router(downloads.router)  # public /get install links for the QR code (no prefix)
-dashboard.mount(app)  # the parent / teacher web dashboard at /dashboard (no prefix)
+dashboard.mount(app)  # the web pages: /teacher, /school, /owner (no prefix)
 prefix = settings.API_V1_PREFIX
 app.include_router(app_config.router, prefix=prefix)
 app.include_router(auth.router, prefix=prefix)

@@ -27,7 +27,7 @@ export function why(error: unknown, t: T): string {
   if (x?.status === 503 || x?.status === 502) return t("err_busy");
   const known: [string, Key][] = [["end date", "err_exam_end"], ["after the start", "err_ends"], ["already passed", "err_ends"], ["needs its answer", "err_unfinished"], ["question is empty", "err_unfinished"],
     ["two choices", "err_unfinished"], ["at least one question", "no_questions"], ["Choose a topic", "err_topic"], ["respectful", "bad_words"],
-    ["page limit", "err_page_limit"], ["page unreadable", "err_page"], ["too big", "err_photo_big"]];
+    ["page limit", "err_page_limit"], ["page unreadable", "err_page"], ["too big", "err_photo_big"], ["administrator", "sc_role_no"]];
   return t(known.find(([part]) => x?.message?.includes(part))?.[1] ?? "err_any");
 }
 
@@ -60,7 +60,7 @@ export function Act({ t, run, children, kind = "btn", disabled, ask }: { t: T; r
         setNote(null);
         try { await run(); } catch (e) { if (alive.current) setNote(why(e, t)); } finally { if (alive.current) setBusy(false); }
       }}>{busy && <span className="spin" aria-hidden />}{children}</button>
-      {note && <p role="status" className="note bad wide">{note}</p>}
+      {note && <span role="status" className="note bad wide">{note}</span>}
     </>
   );
 }

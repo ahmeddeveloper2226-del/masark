@@ -1,5 +1,5 @@
+import { doorsAr, doorsEn } from "./doors";
 import { ownerAr, ownerEn } from "./owner/strings";
-import { parentAr, parentEn } from "./parent/strings";
 import { schoolAr, schoolEn } from "./school/strings";
 import { teacherAr, teacherEn } from "./teacher/strings";
 
@@ -7,12 +7,11 @@ export type Lang = "ar" | "en";
 
 const ar = {
   ...teacherAr,
-  ...parentAr,
   ...schoolAr,
   ...ownerAr,
+  ...doorsAr,
   app: "مسارك",
-  tagline: "تابع مستوى الطالب، بإذنه",
-  intro: "شوف تقدمه في المواد، والموضوعات اللي محتاجة شغل، وخطة أسبوعه.",
+  intro: "فصولك وواجباتك وامتحاناتك ومستوى كل طالب في مكان واحد.",
   email: "البريد الإلكتروني",
   password: "كلمة المرور",
   sign_in: "دخول",
@@ -23,7 +22,6 @@ const ar = {
   forgot: "نسيت كلمة المرور",
   reset_sent: "لو البريد ده مسجل، هتوصلك رسالة لتغيير كلمة المرور.",
   need_email: "اكتب بريدك الأول.",
-  or: "أو",
   err_login: "البريد أو كلمة المرور غلط.",
   err_exists: "البريد ده بيدخل مسارك قبل كده، من تطبيق الطالب مثلاً، بكلمة مرور تانية. اكتب نفس كلمة المرور. لو بتدخل التطبيق بجوجل، ادخل هنا بجوجل، أو اضغط «نسيت كلمة المرور» عشان تعمل واحدة. حسابك هنا منفصل عن حساب الطالب.",
   err_weak: "كلمة المرور لازم تكون 6 حروف على الأقل.",
@@ -35,17 +33,9 @@ const ar = {
   err_any: "حصلت مشكلة. جرب تاني.",
   retry: "جرب تاني",
   sign_out: "خروج",
-  who: "أهلا! إنت مين؟",
-  who_note: "الاختيار ده ثابت للحساب.",
-  parent: "ولي أمر",
-  parent_note: "أتابع أولادي",
-  teacher: "مدرس",
-  teacher_note: "أتابع طلابي",
   your_name: "اسمك (الطالب هيشوفه)",
   continue: "كمل",
   students: "الطلاب",
-  no_students: "لسه مفيش طلاب",
-  no_students_text: "اطلب من الطالب يفتح تطبيق مسارك: حسابي ← مين يشوف بياناتي ← إدي صلاحية لحد، ويبعتلك الكود.",
   add: "ضيف طالب بالكود",
   code: "الكود",
   add_btn: "ضيف",
@@ -113,12 +103,11 @@ const ar = {
 
 const en: Record<keyof typeof ar, string> = {
   ...teacherEn,
-  ...parentEn,
   ...schoolEn,
   ...ownerEn,
+  ...doorsEn,
   app: "Masark",
-  tagline: "Follow a student's progress, with their permission",
-  intro: "See how they're doing in each subject, which topics need work, and their week's plan.",
+  intro: "Your classes, homework, exams and every student's level in one place.",
   email: "Email",
   password: "Password",
   sign_in: "Sign in",
@@ -129,7 +118,6 @@ const en: Record<keyof typeof ar, string> = {
   forgot: "Forgot password",
   reset_sent: "If this email has an account, you'll get a message to change the password.",
   need_email: "Type your email first.",
-  or: "or",
   err_login: "Wrong email or password.",
   err_exists: "This email already signs in to Masark, for example in the student app, with another password. Type that same password. If you use Google in the app, use Google here too, or press Forgot password to create one. Your account here stays separate from the student one.",
   err_weak: "The password needs at least 6 characters.",
@@ -141,17 +129,9 @@ const en: Record<keyof typeof ar, string> = {
   err_any: "Something went wrong. Try again.",
   retry: "Try again",
   sign_out: "Sign out",
-  who: "Welcome! Who are you?",
-  who_note: "This choice is permanent for the account.",
-  parent: "Parent",
-  parent_note: "I follow my children",
-  teacher: "Teacher",
-  teacher_note: "I follow my students",
   your_name: "Your name (the student will see it)",
   continue: "Continue",
   students: "Students",
-  no_students: "No students yet",
-  no_students_text: "Ask the student to open the Masark app: My account → Who can see my data → Give someone access, and send you the code.",
   add: "Add a student with a code",
   code: "Code",
   add_btn: "Add",

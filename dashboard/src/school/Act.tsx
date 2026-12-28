@@ -89,7 +89,7 @@ function NewAction({ ctx, start }: { ctx: SCtx; start?: string }) {
       <h2>{t("sc_new_action")}</h2>
       <Say ctx={ctx} use={use} />
       <form className="panel" onSubmit={(e) => e.preventDefault()}>
-        <label>{t("title_ph")}<input dir="auto" maxLength={120} value={f.title} onChange={(e) => set({ ...f, title: e.target.value })} /></label>
+        <label>{t("sc_title_l")}<input dir="auto" maxLength={120} value={f.title} onChange={(e) => set({ ...f, title: e.target.value })} /></label>
         <div className="fields">
           <label>{t("sc_subject")}<select value={f.subject_slug} onChange={(e) => set({ ...f, subject_slug: e.target.value, topic_id: "", classes: [] })}>
             <option value="">{t("sc_choose")}</option>{subjects.map((s) => <option key={s.subject_slug} value={s.subject_slug}>{name(s.subject_slug)}</option>)}</select></label>
@@ -209,7 +209,7 @@ function NewTraining({ ctx, draft }: { ctx: SCtx; draft: { subject: string; topi
       <a className="link tight" href="#/school/train">{t("sc_back")}</a>
       <h2>{t("sc_new_training")}</h2>
       <form className="panel" onSubmit={(e) => e.preventDefault()}>
-        <label>{t("title_ph")}<input dir="auto" maxLength={120} value={f.title} onChange={(e) => set({ ...f, title: e.target.value })} /></label>
+        <label>{t("sc_title_l")}<input dir="auto" maxLength={120} value={f.title} onChange={(e) => set({ ...f, title: e.target.value })} /></label>
         <div className="fields">
           <label>{t("sc_subject")}<select value={f.subject_slug} onChange={(e) => set({ ...f, subject_slug: e.target.value, topic_id: "" })}>
             <option value="">{t("sc_choose")}</option>{subjects.map((s) => <option key={s.subject_slug} value={s.subject_slug}>{name(s.subject_slug)}</option>)}</select></label>

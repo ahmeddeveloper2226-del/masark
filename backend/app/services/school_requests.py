@@ -73,8 +73,8 @@ def tell_owner(req: dict) -> None:
         except Exception:  # noqa: BLE001 - no such account
             log.warning("school_request.owner_unknown")
             continue
-        notification_service.tell(uid, ("مدرسة عايزة تنضم لمسارك", f"{req['school']}، {req['city']}. افتح لوحة التحكم ← المدارس."),
-                                  ("A school wants to join Masark", f"{req['school']}, {req['city']}. Open the dashboard → Schools."), "school", route="/")
+        notification_service.tell(uid, ("مدرسة عايزة تنضم لمسارك", f"{req['school']}، {req['city']}. افتح رابط الموافقة على المدارس."),
+                                  ("A school wants to join Masark", f"{req['school']}, {req['city']}. Open your link for approving schools."), "school", route="/")
 
 
 # ----------------------------------------------------------------------------- the owner answers

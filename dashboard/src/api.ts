@@ -1,7 +1,6 @@
 import type { Account } from "./auth";
 import { ownerApi } from "./owner/api";
-import { familyApi } from "./parent/api";
-import { teacherApi, type SharedReport } from "./teacher/api";
+import { teacherApi } from "./teacher/api";
 
 export type Scope = "progress" | "results" | "plan";
 export type Status = "recurring" | "weak" | "improving" | "ok" | "resolved" | "strong";
@@ -87,8 +86,6 @@ export function client(account: Account) {
     paper: (uid: string, id: string) => call<Paper>("GET", `/students/${encodeURIComponent(uid)}/papers/${id}`),
     confirmPaper: (uid: string, id: string, items: unknown[]) => call<Paper>("PUT", `/students/${encodeURIComponent(uid)}/papers/${id}`, { items }),
     photo: (uid: string, id: string, n: number) => blob(`/students/${encodeURIComponent(uid)}/papers/${id}/photos/${n}`),
-    sharedReports: (uid: string) => call<SharedReport[]>("GET", `/students/${encodeURIComponent(uid)}/reports`),
-    family: familyApi(call),
     owner: ownerApi(call),
     teacher: teacherApi(call, async <T,>(path: string, data: FormData) => (await send("POST", path, data)).json() as Promise<T>, blob),
   };

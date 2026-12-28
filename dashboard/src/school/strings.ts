@@ -36,7 +36,7 @@ export const schoolAr = {
   sc_run_ideas: "أهم الأفكار", sc_run_mis: "أخطاء الطلاب وإزاي تصححها", sc_run_method: "طريقة للحصة", sc_run_activity: "نشاط للفصل", sc_run_chat: "اسأل",
   sc_run_ask_ph: "اسأل أي حاجة عن الموضوع أو طريقة تدريسه", sc_run_send: "ابعت", sc_run_check: "أسئلة قصيرة", sc_run_answer: "إجابتك", sc_run_expect: "الإجابة الكويسة فيها",
   sc_run_done: "خلصت التدريب: {n}", sc_run_wait: "الذكاء الاصطناعي بيجهز التدريب… ممكن ياخد دقيقة.", sc_open: "افتح",
-  sc_code_wrong: "الكود غلط أو خلص. اطلب كود جديد من مدرستك.", sc_choose_role_school: "عندي كود مدرسة", sc_choose_role_school_n: "مدرستك بتدير حسابها على مسارك",
+  sc_code_wrong: "الكود غلط أو خلص. اطلب كود جديد من مدرستك.",
 };
 
 export const schoolEn: typeof schoolAr = {
@@ -76,5 +76,5 @@ export const schoolEn: typeof schoolAr = {
   sc_run_ideas: "Key ideas", sc_run_mis: "What students get wrong, and how to fix it", sc_run_method: "A way to teach the lesson", sc_run_activity: "A class activity", sc_run_chat: "Ask",
   sc_run_ask_ph: "Ask anything about the topic or how to teach it", sc_run_send: "Send", sc_run_check: "Short questions", sc_run_answer: "Your answer", sc_run_expect: "A good answer contains",
   sc_run_done: "You finished the training: {n}", sc_run_wait: "The AI is preparing the training… this can take a minute.", sc_open: "Open",
-  sc_code_wrong: "The code is wrong or expired. Ask your school for a new one.", sc_choose_role_school: "I have a school code", sc_choose_role_school_n: "Your school runs its account on Masark",
+  sc_code_wrong: "The code is wrong or expired. Ask your school for a new one.",
 };

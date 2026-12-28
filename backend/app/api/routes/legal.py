@@ -144,6 +144,6 @@ def delete_account_page() -> HTMLResponse:
   <p>Everything, permanently: the account, study profile, subjects and lectures, plans, notes, AI chats, tests and reviews,
   points, and your community posts, photos, files and comments. Nothing is kept after deletion, except that our
   daily safety copies of photos and files are overwritten within 14 days. If you use the same
-  e-mail for a teacher or parent account on the dashboard, that is a separate account: delete it there.</p>
+  e-mail for a parent, teacher or school account, that is a separate account: delete it there.</p>
 </section>
 """)

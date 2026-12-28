@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/api/api_client.dart';
 import '../../core/notifications/push_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
@@ -155,12 +153,6 @@ class _FamilySettingsScreenState extends ConsumerState<FamilySettingsScreen> wit
             MasarkChip(label: 'English', selected: lang == 'en', onTap: () => _language('en')),
           ]),
           const SizedBox(height: Sp.s6),
-          BrandButton(
-              label: s('fam.open_web'),
-              icon: Icons.open_in_new_rounded,
-              kind: BrandButtonKind.outline,
-              onPressed: () => launchUrl(Uri.parse(ApiClient.fileUrl('/dashboard')), mode: LaunchMode.externalApplication)),
-          const SizedBox(height: Sp.s3),
           BrandButton(
               label: s('fam.im_student'),
               icon: Icons.school_outlined,

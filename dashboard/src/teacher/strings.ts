@@ -1,5 +1,6 @@
 /** Texts of the teacher's pages (merged into i18n.ts). Both languages have the same keys: TypeScript checks it. */
 export const teacherAr = {
+  news: "الجديد", news_new: "جديد", r_week: "أسبوع", r_month: "شهر", r_prev: "اللي قبله", r_next: "اللي بعده", r_running: "لسه مخلصش", r_handed: "سلم للمدرس", r_avg: "متوسط النتايج", r_was: "كان {n}", r_sessions: "جلسات تدريب", r_new_weak: "نقط ضعف ظهرت", r_fixed: "نقط ضعف اتصلحت", r_empty: "مفيش حاجة متسجلة في الفترة دي.",
   classes: "فصولي", my_id: "كود المدرس", my_id_text: "الطالب يفتح تطبيق مسارك: فصولي ← انضم لمدرس، ويكتب الكود ده ويختار الفصل.",
   copy: "انسخ", copied: "اتنسخ", new_class: "فصل جديد", no_classes: "لسه مفيش فصول", no_classes_text: "اعمل أول فصل، وبعدين إدي طلابك كود المدرس.",
   class_name: "اسم الفصل", class_name_ph: "مثلاً: تالتة ثانوي، مجموعة السبت", subject: "المادة", grade: "السنة", create: "اعمل الفصل",
@@ -82,12 +83,13 @@ export const teacherAr = {
   why_wrong: "فيه معلومة غلط", why_copied: "منقول", why_rude: "إساءة", why_spam: "ملوش علاقة", why_private: "بيانات شخصية", why_other: "سبب تاني",
   cp_active: "طلاب ليهم نتايج", cp_questions: "الأسئلة اللي وقعت الفصل", cp_got: "متوسطهم فيه {n} · إجابات: {s}", cp_improved: "اتحسنوا", cp_falling: "نزلوا", cp_quiet: "مفيش ليهم نتايج في الفترة دي",
   rep_title: "تقرير {name}", rep_comment: "كلامك عن الطالب", rep_comment_ph: "اللي عايز الطالب أو أهله يعرفوه", share_student: "ابعته للطالب", share_parents: "خليه يظهر لولي الأمر", rep_save: "احفظ التقرير", rep_saved: "التقارير المحفوظة", rep_print: "اطبع",
-  rep_shared_s: "الطالب", rep_shared_p: "ولي الأمر", rep_private: "ليك إنت بس", teacher_reports: "تقارير المدرسين", rep_by: "من {t}", rep_topics: "الموضوعات", rep_results: "النتايج", rep_sessions: "جلسات الذكاء الاصطناعي", rep_mistakes: "سبب الأخطاء", rep_first: "كان {n}", rep_work: "سلّم {a} من {b} مطلوب",
+  rep_shared_s: "الطالب", rep_shared_p: "ولي الأمر", rep_private: "ليك إنت بس", rep_topics: "الموضوعات", rep_results: "النتايج", rep_sessions: "جلسات الذكاء الاصطناعي", rep_mistakes: "سبب الأخطاء", rep_first: "كان {n}", rep_work: "سلّم {a} من {b} مطلوب",
   only_subject: "بتشوف {s} بس، لأنه انضم لفصلك.",
   err_busy: "الذكاء الاصطناعي مشغول أو خلص حد النهاردة. جرب بعد شوية.", err_ends: "الميعاد لازم يكون لسه جاي، والنهاية بعد البداية.", err_unfinished: "كل سؤال محتاج نص وإجابة قبل ما تبعت. بص على اللي عليه علامة.", err_exam_end: "الامتحان محتاج آخر ميعاد.", err_topic: "اختار موضوع، أو اكتب الأسئلة عن إيه.",
 };
 
 export const teacherEn: Record<keyof typeof teacherAr, string> = {
+  news: "What's new", news_new: "New", r_week: "Week", r_month: "Month", r_prev: "Earlier", r_next: "Later", r_running: "Not over yet", r_handed: "Handed in", r_avg: "Average result", r_was: "was {n}", r_sessions: "Training sessions", r_new_weak: "New weaknesses", r_fixed: "Weaknesses fixed", r_empty: "Nothing was recorded in this time.",
   classes: "My classes", my_id: "Teacher ID", my_id_text: "The student opens the Masark app: My classes → Join a teacher, types this ID and picks the class.",
   copy: "Copy", copied: "Copied", new_class: "New class", no_classes: "No classes yet", no_classes_text: "Make your first class, then give your students your Teacher ID.",
   class_name: "Class name", class_name_ph: "e.g. Grade 12, Saturday group", subject: "Subject", grade: "Year", create: "Create class",
@@ -170,7 +172,7 @@ export const teacherEn: Record<keyof typeof teacherAr, string> = {
   why_wrong: "Something is wrong", why_copied: "Copied", why_rude: "Abuse", why_spam: "Off topic", why_private: "Personal data", why_other: "Other",
   cp_active: "Students with results", cp_questions: "Questions the class got wrong", cp_got: "Average {n} · answers: {s}", cp_improved: "Went up", cp_falling: "Went down", cp_quiet: "No results in this time",
   rep_title: "Report: {name}", rep_comment: "Your words about the student", rep_comment_ph: "What the student or the parents should know", share_student: "Send to the student", share_parents: "Show to the parents", rep_save: "Save the report", rep_saved: "Saved reports", rep_print: "Print",
-  rep_shared_s: "Student", rep_shared_p: "Parents", rep_private: "Only you", teacher_reports: "Teachers' reports", rep_by: "from {t}", rep_topics: "Topics", rep_results: "Results", rep_sessions: "AI sessions", rep_mistakes: "Why marks were lost", rep_first: "was {n}", rep_work: "handed in {a} of {b}",
+  rep_shared_s: "Student", rep_shared_p: "Parents", rep_private: "Only you", rep_topics: "Topics", rep_results: "Results", rep_sessions: "AI sessions", rep_mistakes: "Why marks were lost", rep_first: "was {n}", rep_work: "handed in {a} of {b}",
   only_subject: "You see {s} only, because they joined your class.",
   err_busy: "The AI is busy or today's limit is used up. Try again in a while.", err_ends: "The end has to be in the future and after the start.", err_unfinished: "Every question needs its text and its answer before you send. Look at the marked ones.", err_exam_end: "An exam needs a closing time.", err_topic: "Choose a topic, or write what the questions are about.",
 };

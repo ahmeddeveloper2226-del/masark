@@ -4,7 +4,7 @@ import { ErrorBox, Loading } from "../ui";
 import { Act, useLoad } from "../teacher/parts";
 import type { OwnedSchool, OwnerApi, SchoolRequest } from "./api";
 
-const home = () => location.href.split("#")[0];
+const home = () => `${location.origin}/school`; // the schools' own address
 
 /** #/owner: the owner of Masark answers the schools. The server refuses everybody else. */
 export function OwnerPage({ api, t, lang }: { api: OwnerApi; t: T; lang: Lang }) {

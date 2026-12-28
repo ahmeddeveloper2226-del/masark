@@ -326,3 +326,12 @@ a.chip { display: inline-flex; align-items: center; }
 .school-card .btn { min-block-size: 42px; }
 .own-link { overflow-wrap: anywhere; font-weight: 700; }
 .share { display: grid; gap: .5rem; margin-block-start: 1rem; }
+.brand small { display: block; font-weight: 600; line-height: 1.1; }
+.brand span { line-height: 1.3; }
+a.as-link { display: inline-flex; align-items: center; text-decoration: none; }
+.door-foot { display: grid; gap: .3rem; justify-items: start; }
+.code-form { max-inline-size: 28rem; }
+.empty h1 { font-size: 1.4rem; }
+span.note { display: block; }
+main a:not([class]) { color: var(--brand-strong); font-weight: 700; }
+.page > section + section, .page > .no-print + section { margin-block-start: 2rem; }

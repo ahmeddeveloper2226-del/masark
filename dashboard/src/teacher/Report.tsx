@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { day, type Key, type Lang, type T } from "../i18n";
 import { ErrorBox, Loading, Meter, StatusTag } from "../ui";
-import type { ReportData, SharedReport } from "./api";
+import type { ReportData } from "./api";
 import { Act, num, pct, useLoad, type Ctx } from "./parts";
 
 /** The numbers of one student in one subject. The teacher, the student's parents and the printer all see this. */
@@ -65,17 +65,3 @@ export function ReportPage({ ctx, cid, uid }: { ctx: Ctx; cid: string; uid: stri
     </main>
   );
 }
-
-/** For a parent: what the child's teachers shared. */
-export const SharedReports = ({ list, t, lang }: { list: SharedReport[]; t: T; lang: Lang }) => (
-  <section>
-    <h2>{t("teacher_reports")}</h2>
-    <ul className="list">{list.map((r) => (
-      <li key={r.id}>
-        <b>{r.subject_name}</b> <small>{t("rep_by", { t: r.teacher_name })} · {day(r.at, lang)}</small>
-        {r.comment && <p dir="auto" className="pre">{r.comment}</p>}
-        <details><summary>{t("details")}</summary><ReportView d={r.data} t={t} lang={lang} /></details>
-      </li>
-    ))}</ul>
-  </section>
-);

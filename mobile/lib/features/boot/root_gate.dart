@@ -177,7 +177,7 @@ class _ViewerAccount extends ConsumerWidget {
                 text: s('boot.viewer_text'),
                 actionLabel: s('boot.viewer_open'),
                 onAction: () =>
-                    launchUrl(Uri.parse(ApiClient.fileUrl('/dashboard')), mode: LaunchMode.externalApplication),
+                    launchUrl(Uri.parse(ApiClient.fileUrl('/teacher')), mode: LaunchMode.externalApplication),
               ),
               const SizedBox(height: Sp.s3),
               if (ref.watch(parentSideProvider))

@@ -8,7 +8,8 @@ import { go } from "./Home";
 import { OrderMaterials, useOrders } from "./Orders";
 import { Act, Empty, num, pct, targetReady, toIso, toLocal, Topics, useLoad, useTopics, when, Who, why, type Ctx } from "./parts";
 
-const TYPES: QType[] = ["choice", "truefalse", "short", "long"];
+type Written = Exclude<QType, "file">; // what can be written; a file is uploaded
+const TYPES: Written[] = ["choice", "truefalse", "short", "long"];
 const size = (n: number) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`);
 const ready = (q: Question) => !!q.q.trim() && !!q.answer && (q.type !== "choice" || (q.choices.length >= 2 && q.choices.includes(q.answer)));
 
@@ -186,6 +187,7 @@ function Draft({ ctx, cls, first, sent }: { ctx: Ctx; cls: ClassData; first: Wor
             }}>{t("send")}</Act>
             <Act t={t} kind="link danger" ask={t("sure_q")} run={async () => { clearTimeout(timer.current); timer.current = 0; await api.deleteWork(w.id); go(`/c/${cls.id}/work`); }}>{t("remove")}</Act>
           </div>
+          {state !== "saved" && state !== "saving" && <p role="alert" className="note bad">{state}</p>}
           <p className="muted small">{gradeName(cls.grade, lang, t)} · {cls.subject_name}</p>
         </section>
       </div>
@@ -198,7 +200,7 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 function AskAi({ ctx, cls, w, add }: { ctx: Ctx; cls: ClassData; w: Work; add: (qs: Question[]) => void }) {
   const { api, t } = ctx;
   const [topics, setTopics] = useState<string[]>([]);
-  const [counts, setCounts] = useState<Record<QType, number>>({ file: 0, choice: 4, truefalse: 0, short: 0, long: 2 });
+  const [counts, setCounts] = useState<Record<Written, number>>({ choice: 4, truefalse: 0, short: 0, long: 2 });
   const [difficulty, setDifficulty] = useState<Level | "mixed">("mixed");
   const [about, setAbout] = useState("");
   const [mistakes, setMistakes] = useState(false);

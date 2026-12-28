@@ -163,7 +163,8 @@ class _CodeSheetState extends ConsumerState<_CodeSheet> {
   String? _code, _error;
   bool _busy = false, _copied = false;
 
-  String get _url => ApiClient.fileUrl('/dashboard');
+  /// A teacher works in the browser; a parent gets the app.
+  String get _url => ApiClient.fileUrl(_role == 'teacher' ? '/teacher' : '/get');
 
   Future<void> _make() async {
     final s = ref.read(stringsProvider);
@@ -185,7 +186,7 @@ class _CodeSheetState extends ConsumerState<_CodeSheet> {
 
   Future<void> _copy() async {
     final s = ref.read(stringsProvider);
-    await Clipboard.setData(ClipboardData(text: s('acc.share_text', {'url': _url, 'code': _code!})));
+    await Clipboard.setData(ClipboardData(text: s('acc.share_$_role', {'url': _url, 'code': _code!})));
     HapticFeedback.mediumImpact();
     if (mounted) setState(() => _copied = true);
   }

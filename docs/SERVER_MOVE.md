@@ -54,7 +54,7 @@ When that answers `{"status":"ok"}`, switch the address in Cloudflare:
 1. Tunnel `weghtk` > Routes: delete `masark.weghtk.dpdns.org`.
 2. Tunnel `masark` > Routes: add `masark.weghtk.dpdns.org` → `http://api:8000`.
 
-Open `https://masark.weghtk.dpdns.org/health` and `/dashboard`, and sign in on a phone.
+Open `https://masark.weghtk.dpdns.org/health` and `/teacher`, `/school` and `/owner`, and sign in on a phone.
 
 Then stop Masark on the laptop with `docker compose down`. **Do not add `-v`**, which would delete the uploads. The
 laptop's copy is your way back: start it again and move the route back.

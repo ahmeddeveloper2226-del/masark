@@ -4,13 +4,11 @@ import { day, gradeName, type Key, type Lang, type T } from "./i18n";
 import { Papers } from "./Papers";
 import { ErrorBox, Loading, Meter, StatusTag } from "./ui";
 import MathText from "./MathText";
-import type { SharedReport } from "./teacher/api";
-import { SharedReports } from "./teacher/Report";
 
-interface Data { progress?: Progress; homework?: Homework; academic?: Academic; timeline?: Event[]; plan?: Plan; reports?: SharedReport[] }
-interface Props { api: Api; t: T; lang: Lang; student: Student; teacher: boolean; back: () => void; left: () => void; embedded?: boolean }
+interface Data { progress?: Progress; homework?: Homework; academic?: Academic; timeline?: Event[]; plan?: Plan }
+interface Props { api: Api; t: T; lang: Lang; student: Student; back: () => void; left: () => void }
 
-export function StudentPage({ api, t, lang, student, teacher, back, left, embedded }: Props) {
+export function StudentPage({ api, t, lang, student, back, left }: Props) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const shares = (s: Student["scopes"][number]) => student.scopes.includes(s);
@@ -19,9 +17,9 @@ export function StudentPage({ api, t, lang, student, teacher, back, left, embedd
     setError(null);
     const want = <V,>(scope: Student["scopes"][number], get: (uid: string) => Promise<V>) =>
       student.scopes.includes(scope) ? get(student.uid) : Promise.resolve(undefined);
-    Promise.all([want("progress", api.progress), want("progress", api.homework), want("results", api.academic), want("results", api.timeline), want("plan", api.plan), teacher || embedded ? Promise.resolve(undefined) : want("results", api.sharedReports)])
-      .then(([progress, homework, academic, timeline, plan, reports]) => setData({ progress, homework, academic, timeline, plan, reports }), setError);
-  }, [api, student, teacher, embedded]);
+    Promise.all([want("progress", api.progress), want("progress", api.homework), want("results", api.academic), want("results", api.timeline), want("plan", api.plan)])
+      .then(([progress, homework, academic, timeline, plan]) => setData({ progress, homework, academic, timeline, plan }), setError);
+  }, [api, student]);
   useEffect(load, [load]);
 
   const stop = async () => {
@@ -35,17 +33,16 @@ export function StudentPage({ api, t, lang, student, teacher, back, left, embedd
         : !data ? <Loading t={t} />
         : <div className="cols">
             <div>
-              {data.reports && data.reports.length > 0 && <SharedReports list={data.reports} t={t} lang={lang} />}
               <section>
                 <h2>{t("needs_work")}</h2>
                 {shares("results") && data.academic ? <NeedsWork a={data.academic} t={t} lang={lang} /> : <NotShared t={t} />}
               </section>
-              {teacher && shares("results") && <Papers api={api} t={t} lang={lang} student={student} changed={load} />}
+              {shares("results") && <Papers api={api} t={t} lang={lang} student={student} changed={load} />}
               {data.academic && (
                 <section>
                   <h2>{t("results")}</h2>
                   {data.academic.recent.length === 0 && <p className="muted">{t("no_results")}</p>}
-                  <ul className="list">{data.academic.recent.map((a) => <Result key={a.id} a={a} t={t} lang={lang} teacher={teacher} />)}</ul>
+                  <ul className="list">{data.academic.recent.map((a) => <Result key={a.id} a={a} t={t} lang={lang} />)}</ul>
                 </section>
               )}
               {data.timeline && data.timeline.length > 0 && (
@@ -87,7 +84,6 @@ export function StudentPage({ api, t, lang, student, teacher, back, left, embedd
               </section>}
             </div>
           </div>;
-  if (embedded) return body; // a parent's page has its own head (parent/Family.tsx)
 
   return (
     <main className="page">
@@ -144,7 +140,7 @@ function TopicRow({ x, t, lang }: { x: Topic; t: T; lang: Lang }) {
   );
 }
 
-function Result({ a, t, lang, teacher }: { a: Assessment; t: T; lang: Lang; teacher: boolean }) {
+function Result({ a, t, lang }: { a: Assessment; t: T; lang: Lang }) {
   const n = (v: number) => (Number.isInteger(v) ? v : v.toFixed(1));
   const result = a.marks != null && a.max_marks != null ? `${n(a.marks)}/${n(a.max_marks)}` : a.score == null ? "—" : `${Math.round(a.score * 100)}%`;
   const items = a.source === "self_rating" ? [] : a.items;
@@ -162,7 +158,7 @@ function Result({ a, t, lang, teacher }: { a: Assessment; t: T; lang: Lang; teac
             {items.map((i, k) => (
               <li key={k}>
                 <p dir="auto"><b><MathText text={i.question} /></b></p>
-                {teacher && i.answer && <p dir="auto"><span className="muted">{t("his_answer")}: </span><MathText text={i.answer} /></p>}
+                {i.answer && <p dir="auto"><span className="muted">{t("his_answer")}: </span><MathText text={i.answer} /></p>}
                 <p><span className={`verdict v-${i.verdict}`}>{i.max_marks ? `${n(i.marks ?? 0)}/${n(i.max_marks)}` : t(`v_${i.verdict}`)}</span> <bdi><MathText text={i.feedback ?? ""} /></bdi></p>
               </li>
             ))}
