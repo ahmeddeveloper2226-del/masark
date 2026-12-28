@@ -1,11 +1,12 @@
 import type { Account } from "./auth";
+import { ownerApi } from "./owner/api";
 import { familyApi } from "./parent/api";
 import { teacherApi, type SharedReport } from "./teacher/api";
 
 export type Scope = "progress" | "results" | "plan";
 export type Status = "recurring" | "weak" | "improving" | "ok" | "resolved" | "strong";
 
-export interface Session { uid: string; role: string | null; onboarding_completed: boolean; language: "ar" | "en"; name: string | null }
+export interface Session { uid: string; role: string | null; onboarding_completed: boolean; language: "ar" | "en"; name: string | null; owner?: boolean }
 export interface Student { uid: string; name: string; grade: string; scopes: Scope[]; subjects: string[]; since: string }
 export interface Topic {
   topic_id: string; name: string; subject_slug: string; subject_name: string; color: string; status: Status;
@@ -88,6 +89,7 @@ export function client(account: Account) {
     photo: (uid: string, id: string, n: number) => blob(`/students/${encodeURIComponent(uid)}/papers/${id}/photos/${n}`),
     sharedReports: (uid: string) => call<SharedReport[]>("GET", `/students/${encodeURIComponent(uid)}/reports`),
     family: familyApi(call),
+    owner: ownerApi(call),
     teacher: teacherApi(call, async <T,>(path: string, data: FormData) => (await send("POST", path, data)).json() as Promise<T>, blob),
   };
 }

@@ -56,6 +56,7 @@ def privacy() -> HTMLResponse:
     <li><b>المذاكرة:</b> المواد والمحاضرات وتقدّمك فيها، الخطة، ملاحظاتك، شرحك للمحاضرات وإجاباتك في الاختبارات والمراجعات، وصور الامتحانات والواجبات المتصححة اللي بتضيفها (بتتبعت لـ Groq عشان تتقري)، ونقاطك.</li>
     <li><b>المجتمع:</b> الملخصات والشروحات والصور وملفات PDF والتعليقات اللي بتنشرها، وتصويتك وبلاغاتك.</li>
     <li><b>الجهاز:</b> رمز التنبيهات (عشان نبعتلك تذكير المذاكرة).</li>
+    <li><b>طلب انضمام مدرسة:</b> لو سجّلت مدرستك: اسم المدرسة والمدينة، واسمك ووظيفتك وتليفونك، علشان نكلمك ونتأكد. الطلب المرفوض بيتمسح بعد 30 يوم، واللي متردش عليه بعد 90 يوم.</li>
   </ul>
   <h2>بنستخدمها في إيه</h2>
   <p>بس عشان التطبيق يشتغل: تنظيم مذاكرتك، الخطة، التذكيرات، المراجعة، المساعد الذكي، المجتمع ولوحة المتصدرين.
@@ -85,6 +86,7 @@ def privacy() -> HTMLResponse:
     <li><b>Community:</b> the summaries, explanations, photos, PDFs and comments you post, your votes and reports.</li>
     <li><b>Device:</b> a notification token (to send study reminders). When the app fails it reports the kind of error, its place in the code and the
     app's version: never who you are or what you wrote.</li>
+    <li><b>A school's request to join:</b> if you register your school: its name and city, and your name, job and phone, so we can call and make sure. A refused request is deleted after 30 days, an unanswered one after 90.</li>
     <li><b>Photos of a question</b> you ask about in the chat are read once and not kept; the question stays in your chat as text.</li>
   </ul>
   <h2>How we use it</h2>

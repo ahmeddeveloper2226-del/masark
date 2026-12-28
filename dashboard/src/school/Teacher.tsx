@@ -24,8 +24,9 @@ export function MySchool({ api, t, lang, me, changed }: { api: SchoolApi; t: T; 
     <section className="followed">
       <div className="row between wrap">
         <h2>{t("sc_your_school")}: <bdi>{me.name}</bdi></h2>
-        {me.role !== "teacher" && <a className="btn ghost" href="#/school/overview">{t("sc_open_school")}</a>}
+        {me.role !== "teacher" && !me.paused && <a className="btn ghost" href="#/school/overview">{t("sc_open_school")}</a>}
       </div>
+      {me.paused && <p className="note">{t("sc_paused")}. {t("sc_paused_text")}</p>}
       {list && list.length > 0 && (
         <>
           <h3>{t("sc_my_trainings")}</h3>

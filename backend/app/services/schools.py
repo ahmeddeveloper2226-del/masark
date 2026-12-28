@@ -1,12 +1,12 @@
 """
 A school on Masark: its people, their roles, its departments, and the classes that belong to it.
 
-A school is made by Masark itself (app/school_cli.py), never by signing up, because its administrators see the results
-of many students. Everybody else joins with a one-time code the school gives them, and a teacher decides which of their
+A school is made by Masark itself (the owner approves a request: services/school_requests.py, or app/school_cli.py), never
+by signing up, because its administrators see the results of many students. Everybody else joins with a one-time code the school gives them, and a teacher decides which of their
 classes belong to the school. The students of such a class are told, and from then on the school sees what the teacher
 of the class sees: the results in the subject of the class, nothing else.
 
-  schools/{sid}                  name, departments [{id, name, subjects}], created_at
+  schools/{sid}                  name, departments [{id, name, subjects}], created_at, city, contact, paused (by the owner of Masark)
   school_staff/{sid}:{uid}       school, uid, name, role: admin | head | teacher, departments, subjects, joined_at
   school_codes/{code}            school, role, departments, by, expires_at        used once, 7 days
   classes/{cid}.school           the school the class belongs to (None: the teacher's own)
@@ -39,13 +39,13 @@ def _st(sid: str, uid: str) -> str:
 
 
 # ----------------------------------------------------------------------------- made by Masark
-def create(name: str) -> tuple[dict, str]:
+def create(name: str, sid: str | None = None, city: str = "", contact: dict | None = None) -> tuple[dict, str]:
     """-> the school and the first administrator's code."""
     name = " ".join(name.split())[:80]
     if len(name) < 3:
         raise MasarkError("The name of the school is too short.", status_code=422)
-    sid = "sch_" + new_id()[:12]
-    store.set(_s(sid), {"name": name, "departments": [], "created_at": now_utc()})
+    sid = sid or "sch_" + new_id()[:12]
+    store.set(_s(sid), {"name": name, "city": city, "contact": contact, "departments": [], "paused": False, "created_at": now_utc()})
     return store.get(_s(sid)), new_code(sid, "admin", [], by="masark")["code"]
 
 
@@ -64,6 +64,11 @@ def me(uid: str) -> dict:
     if not school:
         raise NotFoundError("Not in a school")
     return {**m, "school_doc": school}
+
+
+def check_open(school: dict | None) -> None:
+    if (school or {}).get("paused"):
+        raise MasarkError("This school is paused.", status_code=403)
 
 
 def require(uid: str, *roles: str) -> dict:
@@ -138,6 +143,7 @@ def join(uid: str, code: str, full_name: str = "") -> dict:
     c = store.get(f"school_codes/{code}") if len(code) == 8 else None
     if not c or c["expires_at"] <= now_utc():
         raise NotFoundError("This code is wrong or expired. Ask your school for a new one.")
+    check_open(store.get(_s(c["school"])))
     profile = db.get_user(uid) or {}
     role = profile.get("role")
     if role in ("student", "parent") or (profile.get("onboarding_completed") and access.role_of(profile) == "student"):
@@ -231,6 +237,8 @@ def link_class(sid: str, cls: dict, on: bool) -> dict:
         return cls
     if on and cls.get("school") and cls["school"] != sid:
         raise MasarkError("This class belongs to another school.", status_code=409)
+    if on:
+        check_open(store.get(_s(sid)))
     store.set(f"classes/{cls['id']}", {"school": sid if on else None}, merge=True)
     name = store.get(_s(sid))["name"]
     for m in classroom.members(cls["id"]):

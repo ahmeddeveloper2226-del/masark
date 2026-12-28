@@ -2,7 +2,7 @@ import type { Call } from "../api";
 
 export type SchoolRole = "admin" | "head" | "teacher";
 export interface Department { id: string; name: string; subjects: string[] }
-export interface Me { school: string; name: string; role: SchoolRole; departments: string[]; subjects: string[]; school_departments: Department[]; can_see: string[] | null }
+export interface Me { school: string; name: string; role: SchoolRole; paused: boolean; departments: string[]; subjects: string[]; school_departments: Department[]; can_see: string[] | null }
 export type Period = "week" | "month" | "term";
 interface Agg { classes: number; students: number; results: number; average: number | null; before: number | null; change: number | null }
 export interface ClassRow {

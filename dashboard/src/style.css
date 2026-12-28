@@ -317,3 +317,12 @@ form + section, form + .no-print { margin-block-start: 2rem; }
 a.chip { display: inline-flex; align-items: center; }
 .chip[aria-current] { background: var(--brand-strong); border-color: var(--brand-strong); color: var(--on-brand); }
 .by-subject { inline-size: auto; margin: 0; }
+
+/* ---- registering a school, and the owner's page (src/owner) ---- */
+.trap { position: absolute !important; inset-inline-start: -200vw; inline-size: 1px !important; min-block-size: 0 !important; }
+.done-box { align-self: center; }
+.school-card { gap: .6rem; }
+.school-card h3 { margin: 0; font-size: 1.1rem; }
+.school-card .btn { min-block-size: 42px; }
+.own-link { overflow-wrap: anywhere; font-weight: 700; }
+.share { display: grid; gap: .5rem; margin-block-start: 1rem; }

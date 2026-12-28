@@ -21,6 +21,7 @@ from firebase_admin import auth as fb_auth
 from app.core.rate_limit import limiter
 from app.core.security import CurrentUser, get_current_user
 from app.services import firestore_service as db
+from app.services import school_requests
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -52,6 +53,7 @@ def bootstrap_session(request: Request, user: CurrentUser = Depends(get_current_
         "name": profile.get("full_name") or name,
         "photo_url": profile.get("photo_url") or photo,
         "provider": provider,
+        "owner": school_requests.is_owner(user),  # of Masark: sees the Schools page on the dashboard
     }
 
 

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ApiError, client, type Api, type Session, type Student } from "./api";
 import { auth, type Account } from "./auth";
 import { gradeName, translator, type Key, type Lang, type T } from "./i18n";
+import { OwnerPage } from "./owner/Owner";
+import { Register } from "./owner/Register";
 import { ChildPage, FamilyHomePage } from "./parent/Family";
 import { StudentPage } from "./StudentPage";
 import { SchoolPage } from "./school/School";
@@ -31,6 +33,7 @@ export function App() {
   const [lang, setLang] = useState<Lang>(savedLang);
   const [account, setAccount] = useState<Account | null | undefined>(undefined);
   const t = useMemo(() => translator(lang), [lang]);
+  const [page] = useRoute();
   useEffect(() => auth.watch(setAccount), []);
   useEffect(() => {
     localStorage.setItem("lang", lang);
@@ -40,6 +43,7 @@ export function App() {
   }, [lang]);
 
   const toggle = <button className="link" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>{lang === "ar" ? "English" : "العربية"}</button>;
+  if (page === "register") return <Register t={t} toggle={toggle} />;
   if (account === undefined) return <Loading t={t} />;
   if (!account) return <SignIn t={t} toggle={toggle} />;
   return <SignedIn key={account.uid} account={account} t={t} lang={lang} toggle={toggle} />;
@@ -103,7 +107,7 @@ function SignIn({ t, toggle }: { t: T; toggle: React.ReactNode }) {
             <button type="button" className="link" onClick={forgot}>{t("forgot")}</button>
           </div>
         </form>
-        <a className="link small" href="/privacy">{t("privacy")}</a>
+        <div className="row between wrap"><a className="link" href="#/register">{t("rs_link")}</a><a className="link small" href="/privacy">{t("privacy")}</a></div>
       </main>
     </div>
   );
@@ -115,6 +119,8 @@ function SignedIn({ account, t, lang, toggle }: { account: Account; t: T; lang: 
   const [session, setSession] = useState<Session | null>(null);
   const [synced, setSynced] = useState<Lang | null>(null); // the language the server answers in
   const [error, setError] = useState<ApiError | null>(null);
+
+  const [page] = useRoute();
 
   const load = useCallback(() => {
     setError(null);
@@ -131,12 +137,14 @@ function SignedIn({ account, t, lang, toggle }: { account: Account; t: T; lang: 
     <header className="bar">
       <a className="brand" href="#/"><img src={`${import.meta.env.BASE_URL}logo.png`} alt="" width="32" height="32" />{t("app")}</a>
       <span className="grow" />
+      {session?.owner && <a className="link" href="#/owner">{t("ow_link")}</a>}
       {toggle}
       <button className="link" onClick={() => { location.hash = "/"; auth.signOut(); }}>{t("sign_out")}</button>
     </header>
   );
   if (error) return <>{bar}<main className="page"><ErrorBox t={t} error={error} retry={load} /></main></>;
   if (!session) return <Loading t={t} />;
+  if (session.owner && page === "owner") return <>{bar}<main className="page"><OwnerPage api={api.owner} t={t} lang={lang} /></main></>;
   if (!viewer) return <>{bar}<ChooseRole api={api} t={t} name={session.name ?? account.name ?? ""} done={load} /></>;
   if (synced !== lang) return <>{bar}<Loading t={t} /></>;
   if (session.role === "school_admin") return <>{bar}<main className="page"><SchoolHome key={lang} api={api} t={t} lang={lang} /></main></>;
@@ -176,6 +184,7 @@ function ChooseRole({ api, t, name, done }: { api: Api; t: T; name: string; done
           </label>
         </fieldset>
         {role === "school" && <label>{t("sc_code")}<input dir="ltr" required minLength={6} maxLength={20} autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} /></label>}
+        {role === "school" && <a className="link tight" href="#/register">{t("rs_link")}</a>}
         <p className="muted small">{t("who_note")}</p>
         <label>{t("your_name")}<input required minLength={2} maxLength={80} autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} /></label>
         {error && <p role="status" className="note bad">{t(error.status === 0 ? "err_net" : error.status === 404 && role === "school" ? "sc_code_wrong" : "err_any")}</p>}

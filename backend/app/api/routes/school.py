@@ -40,8 +40,13 @@ def _lang(uid: str) -> str:
     return (db.get_user(uid) or {}).get("language", "ar")
 
 
-def member(user: CurrentUser = Depends(get_current_user)) -> dict:
+def anybody(user: CurrentUser = Depends(get_current_user)) -> dict:
     return schools.me(user.uid)
+
+
+def member(m: dict = Depends(anybody)) -> dict:
+    schools.check_open(m["school_doc"])
+    return m
 
 
 def leader(m: dict = Depends(member)) -> dict:
@@ -58,14 +63,14 @@ def admin(m: dict = Depends(member)) -> dict:
 
 def _me_out(m: dict) -> dict:
     s = m["school_doc"]
-    return {"school": m["school"], "name": s["name"], "role": m["role"], "departments": m.get("departments") or [], "subjects": m.get("subjects") or [],
+    return {"school": m["school"], "name": s["name"], "role": m["role"], "paused": bool(s.get("paused")), "departments": m.get("departments") or [], "subjects": m.get("subjects") or [],
             "school_departments": s.get("departments") or [],
             "can_see": None if schools.subjects_of(m) is None else sorted(schools.subjects_of(m) or [])}
 
 
 @router.get("/school/me")
 @limiter.limit("60/minute")
-def me(request: Request, m: dict = Depends(member)):
+def me(request: Request, m: dict = Depends(anybody)):
     return _me_out(m)
 
 
@@ -83,7 +88,7 @@ def join(body: JoinBody, request: Request, user: CurrentUser = Depends(get_curre
 
 @router.post("/school/leave")
 @limiter.limit("10/minute")
-def leave(request: Request, m: dict = Depends(member)):
+def leave(request: Request, m: dict = Depends(anybody)):
     schools.remove(m["school"], m["uid"])
     return {"detail": "left"}
 

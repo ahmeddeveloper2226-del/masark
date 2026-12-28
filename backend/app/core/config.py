@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     PLAY_STORE_URL: str = ""                 # fill in after publishing
     APP_STORE_URL: str = ""
     SUPPORT_EMAIL: str = ""                  # shown on /privacy and /delete-account (required by the stores)
+    OWNER_EMAILS: str = ""                   # who approves schools on the dashboard (comma separated, verified e-mails)
     MAINTENANCE_MODE: bool = False           # true: apps show "back soon" instead of failing
     MAINTENANCE_MESSAGE: str = ""
 

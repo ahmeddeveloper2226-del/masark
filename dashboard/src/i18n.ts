@@ -1,3 +1,4 @@
+import { ownerAr, ownerEn } from "./owner/strings";
 import { parentAr, parentEn } from "./parent/strings";
 import { schoolAr, schoolEn } from "./school/strings";
 import { teacherAr, teacherEn } from "./teacher/strings";
@@ -8,6 +9,7 @@ const ar = {
   ...teacherAr,
   ...parentAr,
   ...schoolAr,
+  ...ownerAr,
   app: "مسارك",
   tagline: "تابع مستوى الطالب، بإذنه",
   intro: "شوف تقدمه في المواد، والموضوعات اللي محتاجة شغل، وخطة أسبوعه.",
@@ -113,6 +115,7 @@ const en: Record<keyof typeof ar, string> = {
   ...teacherEn,
   ...parentEn,
   ...schoolEn,
+  ...ownerEn,
   app: "Masark",
   tagline: "Follow a student's progress, with their permission",
   intro: "See how they're doing in each subject, which topics need work, and their week's plan.",

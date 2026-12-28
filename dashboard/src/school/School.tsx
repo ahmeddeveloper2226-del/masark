@@ -14,6 +14,7 @@ const change = (v: number | null | undefined) => (v == null ? "" : `${v > 0 ? "â
 /** #/school/<tab>/<id> */
 export function SchoolPage({ ctx, tab = "overview", id, extra }: { ctx: SCtx; tab?: string; id?: string; extra?: string }) {
   const { t, me } = ctx;
+  if (me.paused) return <><div className="head"><h1><bdi>{me.name}</bdi></h1></div><Empty title={t("sc_paused")} text={t("sc_paused_text")} /></>;
   const tabs = me.role === "teacher" ? [] : (["overview", "people", "act", "train"] as const);
   return (
     <>
