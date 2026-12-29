@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { day, gradeName, type Key } from "../i18n";
 import { Band, Box, ErrorBox, Facts, Loading, Meta, Meter, WithNav, type IconName } from "../ui";
-import type { ClassData, Lecture, Overview, StudentRow } from "./api";
+import { Avatar, PeopleGrid, Hero, InBand, Ring, Spread, SubjectMark } from "../visual";
+import type { ClassData, Lecture, StudentRow } from "./api";
 import { Community } from "./Community";
 import { go, GradeSelect, LangSelect, TeacherId } from "./Home";
 import { Messages } from "./Messages";
@@ -25,7 +26,7 @@ export function ClassPage({ ctx, id, tab: wanted, extra }: { ctx: Ctx; id: strin
   const unread = cls?.members.reduce((n, m) => n + m.unread, 0) ?? 0;
   return (
     <main className="page">
-      <Band back={{ href: "#/", text: t("all_classes") }} title={cls ? <bdi>{cls.name}</bdi> : "…"}
+      <Band back={{ href: "#/", text: t("all_classes") }} mark={cls && <SubjectMark slug={cls.subject_slug} />} title={cls ? <bdi>{cls.name}</bdi> : "…"}
         sub={cls && <Facts items={[[t("l_subject"), cls.subject_name], [t("l_year"), gradeName(cls.grade, lang, t)], [t("l_students"), cls.members.length], !!cls.school && [t("l_school"), <bdi>{cls.school}</bdi>]]} />} />
       {error ? (error.status === 404 ? <p className="empty">{t("class_gone")}</p> : <ErrorBox t={t} error={error} retry={reload} />) : !cls ? <Loading t={t} /> : (
         <WithNav label={t("l_sections")} on={tab} items={TABS.map((x) => ({ id: x, href: `#/c/${id}/${x}`, icon: ICON[x], text: t(`tab_${x}` as Key), count: x === "messages" ? unread : 0 }))}>
@@ -62,29 +63,30 @@ function OverviewTab({ ctx, cls }: { ctx: Ctx; cls: ClassData }) {
   const s = o.summary, help = o.students.filter((x) => x.needs_help.length > 0);
   return (
     <>
-      <dl className="tiles">
-        <div><dt>{t("avg_level")}</dt><dd>{pct(s.level)}</dd></div>
-        <div><dt>{t("avg_recent")}</dt><dd>{pct(s.recent)}</dd>{s.change != null && <small>{t("vs_before", { n: signed(s.change) })}</small>}</div>
-        <div><dt>{t("help_n")}</dt><dd>{s.needs_help}</dd><small>{t("of_students", { n: s.students })}</small></div>
-        {o.sessions.compared > 0 && <div><dt>{t("sessions_helped")}</dt><dd>{o.sessions.improved}</dd><small>{t("sessions_helped_of", { n: o.sessions.compared })}</small></div>}
-      </dl>
+      <InBand><Hero title={t("trend")} numbers={[
+        { label: t("avg_level"), value: pct(s.level) },
+        { label: t("avg_recent"), value: pct(s.recent), note: s.change != null && t("vs_before", { n: signed(s.change) }) },
+        { label: t("help_n"), value: s.needs_help, note: t("of_students", { n: s.students }) },
+        o.sessions.compared > 0 && { label: t("sessions_helped"), value: o.sessions.improved, note: t("sessions_helped_of", { n: o.sessions.compared }) },
+      ]} stops={o.weeks.map((w) => ({ id: w.week, name: `${Number(w.week.slice(8))}/${Number(w.week.slice(5, 7))}`, value: w.average, tip: `${day(w.week, lang)}: ${w.average == null ? t("no_results_week") : pct(w.average)}` }))} /></InBand>
+      <Box title={t("v_spread")} note={t("v_spread_note")} icon="students"><Spread t={t} people={o.students.map((x) => ({ id: x.student, name: x.name, level: x.level, href: `#/c/${cls.id}/report/${encodeURIComponent(x.student)}` }))} /></Box>
+      <Box title={t("who_needs")} icon="students" flush>
+        {help.length === 0 && <p className="muted">{t("nobody_needs")}</p>}
+        <PeopleGrid t={t}>{help.map((x) => (
+          <li key={x.student} className="row">
+            <Avatar name={x.name} /><span className="grow"><a className="plain" href={`#/c/${cls.id}/report/${encodeURIComponent(x.student)}`}><b><bdi>{x.name}</bdi></b></a>
+              <span className="chips small-chips">{x.needs_help.map((r) => <span key={r} className="tag st-weak">{t(`need_${r}`)}</span>)}</span></span>
+            <Ring value={x.level} label={t("l_level")} />
+          </li>
+        ))}</PeopleGrid>
+      </Box>
       <div className="cols">
         <div>
-          <Box title={t("who_needs")} icon="students" flush>
-            {help.length === 0 && <p className="muted">{t("nobody_needs")}</p>}
-            <ul className="list">{help.map((x) => (
-              <li key={x.student} className="row between wrap">
-                <span className="grow"><a className="plain" href={`#/c/${cls.id}/report/${encodeURIComponent(x.student)}`}><b><bdi>{x.name}</bdi></b></a>
-                  <span className="chips small-chips">{x.needs_help.map((r) => <span key={r} className="tag st-weak">{t(`need_${r}`)}</span>)}</span></span>
-                <Facts items={[[t("l_level"), <span className="num">{pct(x.level)}</span>]]} />
-              </li>
-            ))}</ul>
-          </Box>
           <Box title={t("hard_topics")} note={t("hard_topics_note")} icon="work" flush>
             <ul className="list">{o.topics.slice(0, 12).map((x) => (
               <li key={x.topic_id}>
                 <div className="row between top"><b>{x.name}</b><small>{t("weak_of", { a: x.weak, b: x.students })}</small></div>
-                <div className="row meter-row"><Meter value={x.average} label={x.name} /><span className="num">{pct(x.average)}</span></div>
+                <div className="row meter-row"><Meter rate value={x.average} label={x.name} /><span className="num">{pct(x.average)}</span></div>
                 {x.weak > 0 && <div className="row wrap"><a className="btn sm ghost" href={`#/c/${cls.id}/sessions/new:${encodeURIComponent(x.topic_id)}`}>{t("make_session")}</a>
                   <Act t={t} kind="btn sm ghost" run={homeworkOn(x)}>{t("make_homework")}</Act></div>}
               </li>
@@ -92,7 +94,6 @@ function OverviewTab({ ctx, cls }: { ctx: Ctx; cls: ClassData }) {
           </Box>
         </div>
         <div>
-          <Box title={t("trend")} icon="overview"><Weeks weeks={o.weeks} ctx={ctx} /></Box>
           <Box title={t("common_mistakes")} icon="exam" flush>
             {o.mistakes.length === 0 && <p className="muted">—</p>}
             <ul className="list">{o.mistakes.map((m) => (
@@ -108,23 +109,6 @@ function OverviewTab({ ctx, cls }: { ctx: Ctx; cls: ClassData }) {
 }
 
 const signed = (v: number) => `\u2066${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(Math.round(v * 100))}%\u2069`; // the sign stays on its left in Arabic
-
-/** One bar a week, the value written on it; a week without results stays empty, never a zero. */
-export function Weeks({ weeks, ctx: { t, lang } }: { weeks: Overview["weeks"]; ctx: Pick<Ctx, "t" | "lang"> }) {
-  return (
-    <ol className="weeks" dir="ltr">
-      {weeks.map((w) => {
-        const label = `${day(w.week, lang)}: ${w.average == null ? t("no_results_week") : pct(w.average)}`;
-        return (
-          <li key={w.week} title={label} tabIndex={0} aria-label={label}>
-            <span className="plot">{w.average != null && <i style={{ blockSize: `${Math.max(2, w.average * 100)}%` }}><b>{Math.round(w.average * 100)}</b></i>}</span>
-            <time dateTime={w.week}>{`${Number(w.week.slice(8))}/${Number(w.week.slice(5, 7))}`}</time>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
 
 // ---------------------------------------------------------------- students
 function Students({ ctx, cls, reload }: { ctx: Ctx; cls: ClassData; reload: () => void }) {
@@ -148,10 +132,10 @@ function Students({ ctx, cls, reload }: { ctx: Ctx; cls: ClassData; reload: () =
                 const n = numbers.get(m.student);
                 return (
                   <tr key={m.student}>
-                    <th scope="row"><a className="plain" href={`#/s/${encodeURIComponent(m.student)}`}><bdi>{m.name}</bdi></a>
-                      {n && n.needs_help.length > 0 && <span className="chips small-chips">{n.needs_help.map((r) => <span key={r} className="tag st-weak">{t(`need_${r}`)}</span>)}</span>}</th>
-                    <td className="num" data-l={t("col_level")}>{pct(n?.level)}</td>
-                    <td data-l={t("col_change")}>{n?.change == null ? "—" : <span className={n.change <= -0.05 ? "warn" : ""}>{signed(n.change)} {t(n.change >= 0.05 ? "up" : n.change <= -0.05 ? "down" : "same")}</span>}</td>
+                    <th scope="row"><div className="with-face"><Avatar name={m.name} /><div><a className="plain" href={`#/s/${encodeURIComponent(m.student)}`}><bdi>{m.name}</bdi></a>
+                      {n && n.needs_help.length > 0 && <span className="chips small-chips">{n.needs_help.map((r) => <span key={r} className="tag st-weak">{t(`need_${r}`)}</span>)}</span>}</div></div></th>
+                    <td data-l={t("col_level")}><Ring value={n?.level} label={t("col_level")} /></td>
+                    <td data-l={t("col_change")}>{n?.change == null ? "—" : <span className={`solid ${n.change <= -0.05 ? "warn" : n.change >= 0.05 ? "right" : ""}`}>{signed(n.change)} {t(n.change >= 0.05 ? "up" : n.change <= -0.05 ? "down" : "same")}</span>}</td>
                     <td data-l={t("col_work")}><bdi dir="ltr">{n ? `${n.given - n.missing}/${n.given}` : "—"}</bdi></td>
                     <td data-l={t("col_group")}><select aria-label={`${t("col_group")}: ${m.name}`} value={m.group ?? ""} onChange={(e) => api.setGroup(cls.id, m.student, e.target.value || null).then(reload, () => alert(t("err_any")))}>
                       <option value="">{t("no_group")}</option>{cls.groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></td>

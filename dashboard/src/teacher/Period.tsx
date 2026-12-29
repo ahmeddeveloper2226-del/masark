@@ -54,7 +54,7 @@ export function Period({ ctx, cls }: { ctx: Ctx; cls: ClassData }) {
                 <div>
                   {r.topics.length > 0 && <Box title={t("hard_topics")} icon="work" flush><ul className="list">{r.topics.map((x) => (
                     <li key={x.topic_id}><div className="row between top"><b>{x.name}</b><a className="btn sm ghost no-print" href={`#/c/${cls.id}/sessions/new:${encodeURIComponent(x.topic_id)}`}>{t("make_session")}</a></div>
-                      <div className="row meter-row"><Meter value={x.average} label={x.name} /><span className="num">{pct(x.average)}</span></div><small>{t("weak_of", { a: x.students, b: x.of })}</small></li>))}</ul></Box>}
+                      <div className="row meter-row"><Meter rate value={x.average} label={x.name} /><span className="num">{pct(x.average)}</span></div><small>{t("weak_of", { a: x.students, b: x.of })}</small></li>))}</ul></Box>}
                   {r.questions.length > 0 && <Box title={t("cp_questions")} icon="exam" flush><ul className="list">{r.questions.map((q, i) => (
                     <li key={i}><p dir="auto"><MathText text={q.question} /></p><small>{t("cp_got", { n: pct(q.average), s: q.answers })}</small></li>))}</ul></Box>}
                   {r.mistakes.length > 0 && <Box title={t("rep_mistakes")} icon="exam"><Mistakes list={r.mistakes} t={t} /></Box>}

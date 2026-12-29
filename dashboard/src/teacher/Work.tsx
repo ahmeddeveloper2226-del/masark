@@ -308,7 +308,7 @@ function Sent({ ctx, cls, w, student, changed }: { ctx: Ctx; cls: ClassData; w: 
           <Box title={t("results_t")} icon="students" flush actions={queue.length > 0 && w.count > 0 && <Act t={t} kind="btn sm" ask={t("approve_all_q")} run={async () => { const x = await api.approveAll(w.id); setNote(t("approved_n", { a: x.returned, b: x.left })); await reload(); }}>{t("approve_all")}</Act>}>
             {note && <p className="note" role="status">{note}</p>}
             <ul className="lines two-facts">{[...r.students].sort((a, b) => RANK[a.status] - RANK[b.status]).map((s) => (
-              <Line key={s.student} icon="students" name={s.name} href={["none", "open"].includes(s.status) ? undefined : `#/w/${w.id}/${encodeURIComponent(s.student)}`}
+              <Line key={s.student} icon="students" face={s.name} name={s.name} href={["none", "open"].includes(s.status) ? undefined : `#/w/${w.id}/${encodeURIComponent(s.student)}`}
                 facts={[[t("l_status"), t(`s_${s.status}`)], [t("l_marks"), s.marks == null ? "—" : <bdi className="num" dir="ltr">{num(s.marks)}/{num(w.total)}</bdi>]]}
                 end={<>{s.late && <span className="tag st-weak">{t("late")}</span>}{s.unsure > 0 && <span className="tag">{t("unsure_n", { n: s.unsure })}</span>}</>} />
             ))}</ul>
@@ -331,7 +331,7 @@ function PerQuestion({ ctx: { t }, w, r }: { ctx: Ctx; w: Work; r: Results }) {
       return (
         <li key={q.id}>
           <p dir="auto"><b>{i + 1}. <MathText text={q.q} /></b></p>
-          {s && s.average != null && <div className="row meter-row"><Meter value={s.average} label={`${t("question")} ${i + 1}`} /><span className="num">{pct(s.average)}</span></div>}
+          {s && s.average != null && <div className="row meter-row"><Meter rate value={s.average} label={`${t("question")} ${i + 1}`} /><span className="num">{pct(s.average)}</span></div>}
           {s && s.answers > 0 && <Meta items={[t("answered_full", { a: s.full, b: s.answers }), s.mistake && s.mistake !== "other" && t("most_mistake", { m: t(`mis_${s.mistake}` as Key) })]} />}
           <details><summary>{t("right_answer")}</summary><p dir="auto" className="pre"><MathText text={q.type === "truefalse" ? t(`truth_${q.answer}` as Key) : q.answer} /></p></details>
         </li>

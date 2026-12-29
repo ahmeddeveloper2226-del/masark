@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { day, type Key } from "../i18n";
 import { Box, ErrorBox, Facts, Loading, Meta } from "../ui";
+import { Avatar } from "../visual";
 import { Act, useLoad } from "../teacher/parts";
 import type { Department, SchoolRole } from "./api";
 import type { SCtx } from "./School";
@@ -65,7 +66,7 @@ export function People({ ctx }: { ctx: SCtx }) {
         <ul className="list">{s.staff.map((p) => (
           <li key={p.uid}>
             <div className="person">
-              <span className="avatar" aria-hidden>{p.name.replace(/^(Mr|Mrs|Ms|Dr)\.? /, "").slice(0, 1)}</span>
+              <Avatar name={p.name} />
               <span className="grow"><b><bdi>{p.name}</bdi></b><Meta items={[t(`sc_role_${p.role}` as Key), ...p.departments.map(depName), ...p.subjects.map(subjectName)]} /></span>
               {admin && (
                 <span className="person-acts">

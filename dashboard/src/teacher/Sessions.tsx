@@ -92,7 +92,7 @@ function Report({ ctx, id, back, again }: { ctx: Ctx; id: string; back: string; 
       <ul className="list">{r.students.map((x) => (
         <li key={x.student}>
           <div className="row between top"><b><bdi>{x.name}</bdi></b>{x.status === "done" ? <span className="num">{pct(x.score)}</span> : <span className="tag">{x.status === "none" ? t("not_started") : `${t("going")} ${x.answered}/${x.total}`}</span>}</div>
-          {x.status === "done" && x.after?.estimate != null && <div className="row meter-row"><Meter value={x.after.estimate} label={x.name} /><Meta items={[x.before?.estimate != null && `${t("before")} ${pct(x.before.estimate)}`, `${t("after")} ${pct(x.after.estimate)}`]} /></div>}
+          {x.status === "done" && x.after?.estimate != null && <div className="row meter-row"><Meter rate value={x.after.estimate} label={x.name} /><Meta items={[x.before?.estimate != null && `${t("before")} ${pct(x.before.estimate)}`, `${t("after")} ${pct(x.after.estimate)}`]} /></div>}
           {x.answers.length > 0 && <details><summary>{t("details")} ({x.answers.length})</summary><ol>{x.answers.map((a, i) => (
             <li key={i}><p dir="auto"><b><MathText text={a.question} /></b></p><p dir="auto"><span className="muted">{t("his_answer")}: </span>{a.answer ? <MathText text={a.answer} /> : t("blank")}</p>
               <p><span className={`verdict v-${a.verdict}`}>{t(`v_${a.verdict}`)}</span> <bdi><MathText text={a.feedback} /></bdi></p></li>

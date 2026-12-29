@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { day, gradeName, type Lang, type T } from "../i18n";
-import { Band, Box, ErrorBox, Loading, Meta } from "../ui";
+import { Band, Box, ErrorBox, Facts, Icon, Loading } from "../ui";
+import { SubjectMark, subjectHue } from "../visual";
 import { Act, Days, Empty, useLoad, type Ctx } from "./parts";
 
 const GRADES = ["secondary:year_3", "secondary:year_2", "secondary:year_1", "prep:year_3", "prep:year_2", "prep:year_1"];
@@ -14,26 +15,27 @@ export function TeacherHome({ ctx, children }: { ctx: Ctx; children: React.React
   if (!home) return <Loading t={t} />;
   return (
     <>
-      <Band title={t("classes")}><TeacherId code={home.code} t={t} /></Band>
+      <Band title={t("classes")} sub={home.classes.length > 0 && <Facts items={[[t("l_classes"), home.classes.length], [t("l_students"), home.classes.reduce((n, c) => n + c.students, 0)], [t("l_check"), home.classes.reduce((n, c) => n + c.to_check, 0)]]} />}><TeacherId code={home.code} t={t} /></Band>
       <div className="cols wide-first">
         <div>
           {adding && <NewClass ctx={ctx} close={() => setAdding(false)} />}
           {home.classes.length === 0 ? !adding && <Empty title={t("no_classes")} text={t("no_classes_text")}><button className="btn" onClick={() => setAdding(true)}>{t("new_class")}</button></Empty> : (
-            <Box title={t("classes")} icon="classes" actions={!adding && <button className="btn sm" onClick={() => setAdding(true)}>{t("new_class")}</button>}>
-              <div className="class-grid">{home.classes.map((c) => (
-                <a key={c.id} className="class-card" href={`#/c/${c.id}`}>
+            <div className="class-grid">
+              {home.classes.map((c) => (
+                <a key={c.id} className="class-card" href={`#/c/${c.id}`} style={subjectHue(c.subject_slug)}>
                   <span className="class-top">
-                    <span className="avatar" aria-hidden>{c.name.slice(0, 2)}</span>
-                    <span className="grow"><b><bdi>{c.name}</bdi></b><Meta items={[c.subject_name, gradeName(c.grade, lang, t)]} /></span>
-                    <span className="chev" aria-hidden />
+                    <span className="grow"><b><bdi>{c.name}</bdi></b><span>{c.subject_name}</span></span>
+                    <SubjectMark slug={c.subject_slug} />
                   </span>
+                  <span className="class-year">{gradeName(c.grade, lang, t)}<span className="chev" aria-hidden /></span>
                   <span className="class-low">
                     <span><small>{t("l_students")}</small><b>{c.students}</b></span>
                     <span className={c.to_check > 0 ? "now" : ""}><small>{t("l_check")}</small><b>{c.to_check}</b></span>
                   </span>
                 </a>
-              ))}</div>
-            </Box>
+              ))}
+              {!adding && <button type="button" className="class-new" onClick={() => setAdding(true)}><Icon name="plus" />{t("new_class")}</button>}
+            </div>
           )}
         </div>
         <div><News ctx={ctx} />{children}</div>

@@ -1,5 +1,7 @@
 /** Short labels that stand above a value in the lists of both dashboards (merged into i18n.ts). */
 export const layoutAr = {
+  v_rest: "باقي الطلاب ({n})",
+  v_low: "محتاجين مساعدة", v_mid: "في النص", v_high: "مستواهم كويس", v_none: "لسه من غير نتايج", v_spread: "كل طالب واقف فين", v_spread_note: "من 0 لـ 100 حسب مستواه.",
   l_sections: "أقسام الصفحة", l_questions: "أسئلة", l_marks: "الدرجة", l_due: "آخر ميعاد", l_handed: "سلّموا", l_average: "المتوسط", l_files: "ملفات", l_starts: "يبدأ",
   l_students: "الطلاب", l_teachers: "المدرسين", l_type: "النوع", l_done: "خلّصوا", l_subject: "المادة", l_year: "السنة", l_topic: "الموضوع", l_check: "مستني مراجعتك",
   l_role: "دورك", l_mistake: "أكتر غلطة", l_weak: "ضعاف", l_classes: "فصول", l_level: "المستوى",
@@ -8,6 +10,8 @@ export const layoutAr = {
   l_empty_date: "مش محدد", l_nothing_new: "مفيش جديد دلوقتي.",
 };
 export const layoutEn: Record<keyof typeof layoutAr, string> = {
+  v_rest: "The other students ({n})",
+  v_low: "need help", v_mid: "in the middle", v_high: "doing well", v_none: "no results yet", v_spread: "Where every student stands", v_spread_note: "From 0 to 100 by level.",
   l_sections: "Sections", l_questions: "Questions", l_marks: "Marks", l_due: "Due", l_handed: "Handed in", l_average: "Average", l_files: "Files", l_starts: "Starts",
   l_students: "Students", l_teachers: "Teachers", l_type: "Type", l_done: "Finished", l_subject: "Subject", l_year: "Year", l_topic: "Topic", l_check: "Waiting for you",
   l_role: "Your role", l_mistake: "Most common mistake", l_weak: "Weak", l_classes: "Classes", l_level: "Level",

@@ -15,7 +15,7 @@ export function ReportView({ d, t, lang }: { d: ReportData; t: T; lang: Lang }) 
       </dl>
       {d.topics.length > 0 && <Box title={t("rep_topics")} icon="work" flush><ul className="list">{d.topics.map((x, i) => (
         <li key={i}><div className="row between top"><b>{x.name}</b><StatusTag status={x.status} t={t} /></div>
-          <div className="row meter-row"><Meter value={x.estimate ?? 0} label={x.name} /><span className="num">{pct(x.estimate)}</span></div>
+          <div className="row meter-row"><Meter rate value={x.estimate ?? 0} label={x.name} /><span className="num">{pct(x.estimate)}</span></div>
           {x.first != null && x.estimate != null && Math.abs(x.first - x.estimate) >= 0.05 && <small>{t("rep_first", { n: pct(x.first) })}</small>}</li>
       ))}</ul></Box>}
       {d.sessions.length > 0 && <Box title={t("rep_sessions")} icon="sessions" flush><ul className="list">{d.sessions.map((x, i) => (

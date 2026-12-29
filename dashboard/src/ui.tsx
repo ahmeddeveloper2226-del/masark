@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { ApiError, Status } from "./api";
 import type { T } from "./i18n";
+import { Avatar, levelOf } from "./visual";
 
 export const Loading = ({ t }: { t: T }) => <div className="loading" role="status"><span className="sr">{t("loading")}</span></div>;
 
@@ -13,9 +14,9 @@ export function ErrorBox({ t, error, retry }: { t: T; error: ApiError; retry: ()
   );
 }
 
-/** A quantity from 0 to 1. The number is always written next to it; the bar only helps comparing. */
-export const Meter = ({ value, label }: { value: number; label: string }) => (
-  <span className="meter" role="img" aria-label={`${label} ${Math.round(value * 100)}%`}>
+/** A quantity from 0 to 1. The number is always written next to it; the bar only helps comparing. `rate`: a result, so its colour says how good. */
+export const Meter = ({ value, label, rate }: { value: number; label: string; rate?: boolean }) => (
+  <span className="meter" data-level={rate ? levelOf(value) : undefined} role="img" aria-label={`${label} ${Math.round(value * 100)}%`}>
     <i style={{ inlineSize: `${Math.max(0, Math.min(1, value)) * 100}%` }} />
   </span>
 );
@@ -34,7 +35,7 @@ const PATHS = {
   sessions: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9ZM19 16v5M16.5 18.5h5", period: "M4 6h16v14H4zM4 10.5h16M8.5 3v4M15.5 3v4",
   community: "M4 5h11v8H9l-3 3v-3H4zM15 9h5v8h-2v3l-3-3h-4v-2", messages: "M3.5 6h17v12h-17zM4 6.5l8 6.5 8-6.5", settings: "M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
   train: "M2.5 9 12 4.5 21.5 9 12 13.5ZM6.5 11v5c1.5 1.6 3.5 2.3 5.5 2.3s4-.7 5.5-2.3v-5M21.5 9v6", classes: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", school: "M3 21h18M5 21V9l7-5 7 5v12M10 21v-5h4v5M9 11.5h.01M15 11.5h.01",
-  code: "M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M8 9v6M11 9v6M14 9v6M16.5 9v6", bell: "M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15ZM10 21h4", photo: "M4 7h4l1.5-2.5h5L16 7h4v12H4zM12 16a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z",
+  plus: "M12 5v14M5 12h14", code: "M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M8 9v6M11 9v6M14 9v6M16.5 9v6", bell: "M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15ZM10 21h4", photo: "M4 7h4l1.5-2.5h5L16 7h4v12H4zM12 16a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z",
   pen: "M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19ZM14 6.5l3.5 3.5", key: "M8 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 12h9M18 12v3.5", file: "M6 3h8l4 4v14H6zM14 3v4h4", send: "M21 4 3 11l7 3 3 7ZM21 4 10 14", home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z",
 };
 export type IconName = keyof typeof PATHS;
@@ -51,12 +52,13 @@ export const Meta = ({ items, className = "" }: { items: React.ReactNode[]; clas
 );
 
 /** The dark band on top of every page: where am I, and what belongs to the whole page. */
-export function Band({ title, sub, back, children }: { title: React.ReactNode; sub?: React.ReactNode; back?: { href?: string; onClick?: () => void; text: string }; children?: React.ReactNode }) {
+export function Band({ title, sub, back, mark, children }: { mark?: React.ReactNode; title: React.ReactNode; sub?: React.ReactNode; back?: { href?: string; onClick?: () => void; text: string }; children?: React.ReactNode }) {
   const label = back && <><span className="chev flip" aria-hidden />{back.text}</>;
   return (
     <header className="band">
       {back && (back.href ? <a className="band-back" href={back.href}>{label}</a> : <button type="button" className="band-back" onClick={back.onClick}>{label}</button>)}
-      <div className="band-main"><div className="grow"><h1>{title}</h1>{sub}</div>{children}</div>
+      <div className="band-main">{mark}<div className="grow"><h1>{title}</h1>{sub}</div>{children}</div>
+      <div id="band-slot" />
     </header>
   );
 }
@@ -65,15 +67,15 @@ export function Band({ title, sub, back, children }: { title: React.ReactNode; s
 export function Box({ title, note, actions, children, flush, icon, className = "" }: { title?: React.ReactNode; note?: React.ReactNode; actions?: React.ReactNode; children?: React.ReactNode; flush?: boolean; icon?: IconName; className?: string }) {
   return (
     <section className={`box ${className}`}>
-      {title && <header className="box-head">{icon && <Icon name={icon} />}<div className="grow"><h2>{title}</h2>{note && <p>{note}</p>}</div>{actions && <div className="box-acts">{actions}</div>}</header>}
+      {title && <header className="box-head">{icon && <span className="head-icon"><Icon name={icon} /></span>}<div className="grow"><h2>{title}</h2>{note && <p>{note}</p>}</div>{actions && <div className="box-acts">{actions}</div>}</header>}
       {children && <div className={flush ? "box-body flush" : "box-body"}>{children}</div>}
     </section>
   );
 }
 
 /** A line of a list: what it is, its facts in columns that stay under each other, its state. */
-export function Line({ href, icon, name, sub, facts, end }: { href?: string; icon: IconName; name: React.ReactNode; sub?: React.ReactNode; facts: Fact[]; end?: React.ReactNode }) {
-  const inside = <><span className="line-icon"><Icon name={icon} /></span><span className="line-name"><b><bdi>{name}</bdi></b>{sub && <small>{sub}</small>}</span><Facts items={facts} /><span className="line-end">{end}{href && <span className="chev" aria-hidden />}</span></>;
+export function Line({ href, icon, name, face, sub, facts, end }: { face?: string; href?: string; icon: IconName; name: React.ReactNode; sub?: React.ReactNode; facts: Fact[]; end?: React.ReactNode }) {
+  const inside = <>{face ? <Avatar name={face} /> : <span className="line-icon"><Icon name={icon} /></span>}<span className="line-name"><b><bdi>{name}</bdi></b>{sub && <small>{sub}</small>}</span><Facts items={facts} /><span className="line-end">{end}{href && <span className="chev" aria-hidden />}</span></>;
   return <li>{href ? <a className="line-row" href={href}>{inside}</a> : <div className="line-row">{inside}</div>}</li>;
 }
 

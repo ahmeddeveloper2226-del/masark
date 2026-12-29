@@ -65,7 +65,7 @@ export function StudentPage({ api, t, lang, student, back, left }: Props) {
                     {data.academic.subjects.map((s) => (
                       <li key={s.subject_slug}>
                         <div className="row between"><b>{s.subject_name}</b><span className="num">{Math.round(s.level * 100)}%</span></div>
-                        <Meter value={s.level} label={s.subject_name} />
+                        <Meter rate value={s.level} label={s.subject_name} />
                         <Meta items={[t("topics_n", { n: s.topics }), s.needs_work > 0 && t("weak_n", { n: s.needs_work })]} />
                       </li>
                     ))}
@@ -115,7 +115,7 @@ function TopicRow({ x, t, lang }: { x: Topic; t: T; lang: Lang }) {
         <StatusTag status={x.status} t={t} />
       </div>
       <div className="row meter-row">
-        <Meter value={x.estimate ?? 0} label={x.name} />
+        <Meter rate value={x.estimate ?? 0} label={x.name} />
         <span className="num">{Math.round((x.estimate ?? 0) * 100)}%</span>
       </div>
       <Meta items={facts} />
