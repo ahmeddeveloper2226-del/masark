@@ -4,7 +4,7 @@ Only one model can read photos, and the same model talks the best Egyptian Arabi
 (the solver model), a photo has none. So explanations use the shared model only while there is plenty left and no
 paper is waiting; what the stand-in writes is a draft that is written again once there is room (papers._draft).
 
-  ai_usage/{YYYYMMDDHH}   {hour, vision}: tokens used in that hour
+  ai_usage/{YYYYMMDDHH}   {hour, vision, asks}: tokens used and questions asked in that hour
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def used(model: str, response) -> None:
         return
     try:
         hour = now_utc().strftime("%Y%m%d%H")
-        store.increment(f"ai_usage/{hour}", {"vision": tokens}, extra={"hour": hour})
+        store.increment(f"ai_usage/{hour}", {"vision": tokens, "asks": 1}, extra={"hour": hour})
     except Exception:  # noqa: BLE001
         log.warning("ai_budget.not_counted", exc_info=True)
 
@@ -55,8 +55,9 @@ def _room(share: float) -> bool:
         if store.list("paper_queue", limit=1):
             return False
         since = (now_utc() - timedelta(hours=24)).strftime("%Y%m%d%H")
-        spent = sum(int(d.get("vision") or 0) for d in store.list("ai_usage", order_by="hour", descending=True, limit=25) if d["hour"] > since)
-        return spent < cfg.VISION_TOKENS_PER_DAY * share
+        day = [d for d in store.list("ai_usage", order_by="hour", descending=True, limit=25) if d["hour"] > since]
+        spent = lambda what: sum(int(d.get(what) or 0) for d in day)  # noqa: E731
+        return spent("vision") < cfg.VISION_TOKENS_PER_DAY * share and spent("asks") < cfg.VISION_ASKS_PER_DAY * share
     except Exception:  # noqa: BLE001
         log.warning("ai_budget.unknown", exc_info=True)
         return True

@@ -84,6 +84,7 @@ class Settings(BaseSettings):
     # The free Groq plan reads about 100 pages a day in total and 1 page every few seconds.
     GROQ_VISION_MODEL: str = "qwen/qwen3.8-27b"
     VISION_TOKENS_PER_DAY: int = 200_000       # the free plan of that model; 0 = paid plan, no daily limit
+    VISION_ASKS_PER_DAY: int = 100  # and so many questions a day (the free plan, seen on 2026-12-29)
     EXPLANATIONS_SHARE: float = 0.35           # explanations may use it until this much is spent, the rest is for photos
     SECOND_LOOK_SHARE: float = 0.6             # papers are read a second time, in close-ups, until this much is spent
     GROQ_SPEECH_MODEL: str = "whisper-large-v3"

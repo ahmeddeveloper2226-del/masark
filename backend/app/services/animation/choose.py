@@ -254,6 +254,9 @@ def choose(text: str, *, subject: str, style: str, patience: float = 0, careful:
         return known
     found = [(n, hits) for n, hits in ready.candidates(text, subject, _bare, extra) if n not in seen]
     made = lambda name: {"kind": "ready", "params": {"name": name, "style": style}, "say": []}  # noqa: E731
+    # the free AI answers few questions a day: a text full of the words of one film, and with nothing to calculate, needs none
+    if found and found[0][1] >= 4 and found[0][1] - (found[1][1] if len(found) > 1 else 0) >= 2 and not _numbers(text):
+        return made(found[0][0])
     try:
         way = _way(text, subject, [n for n, _ in found], {} if found and found[0][1] > 1 else ready.others(subject, {*seen, *(n for n, _ in found)}, extra), patience, extra)
         if way in ready.shelf() and way not in dict(found):   # taken by its name alone: does it look right when it is described?
@@ -261,7 +264,7 @@ def choose(text: str, *, subject: str, style: str, patience: float = 0, careful:
     except ValueError:
         way = "film"
     except AIServiceError:
-        if found and found[0][1] >= 3:       # the text is full of the words of this film
+        if found and found[0][1] >= 2:       # the text has the words of this film
             return made(found[0][0])
         raise
     if way == "none":

@@ -168,3 +168,32 @@ def test_nobody_free_to_choose_is_not_remembered(api, monkeypatch):  # noqa: F81
     monkeypatch.setattr(groq_service, "complete", down)
     assert api.post("/api/v1/visuals", json={"text": MOTION, "subject": "physics"}).json()["animation"] is None
     assert not store.list("users/u1/visuals")
+
+
+def test_a_clear_text_needs_no_ai_and_a_tired_ai_still_gives_a_film(monkeypatch):
+    from app.core.exceptions import AIServiceError
+    from app.services.animation import choose, ready
+
+    def down(*a, **k):
+        raise AIServiceError("no more today")
+    monkeypatch.setattr(choose, "_way", down)
+    keys = next(iter(f["keys"] for n, f in ready.shelf().items() if n == "transistor"))
+    text = " ".join(" ".join(k) if not isinstance(k, str) else k for k in keys)
+    assert choose.choose(text, subject="physics", style="ar")["params"]["name"] == "transistor"
+    with pytest.raises(AIServiceError):
+        choose.choose("صباح الخير يا شباب", subject="physics", style="ar")
+
+
+def test_books_stop_when_the_questions_of_the_day_are_used(monkeypatch):
+    from types import SimpleNamespace
+
+    from app.services import ai_budget
+    from app.services.docstore import now_utc
+
+    def asked(n):
+        rows = [{"hour": now_utc().strftime("%Y%m%d%H"), "vision": 10, "asks": n}]
+        monkeypatch.setattr(ai_budget, "store", SimpleNamespace(list=lambda path, **k: [] if path == "paper_queue" else rows))
+    asked(99)
+    assert not ai_budget.room_for_books()
+    asked(1)
+    assert ai_budget.room_for_books(night=True)
