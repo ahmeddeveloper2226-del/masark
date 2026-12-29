@@ -199,6 +199,15 @@ def _membrane(s, a, x, y, z, c):
         a.add(s.box(x, y + (i - 4) * 17 * z, 10 * z, 11 * z, c, 4))
 
 
+def _kidney(s, a, x, y, z, c):
+    a.add(s.path([(x, y - 10 * z), (x + 42 * z, y - 12 * z)], "rose", 5))
+    a.add(s.path([(x, y - 1 * z), (x + 42 * z, y - 1 * z)], "sky", 5))
+    a.add(s.path([(x + 4 * z, y + 4 * z), (x + 20 * z, y + 14 * z), (x + 22 * z, y + 38 * z)], "sun", 5))
+    for dy, r in ((-16, 19), (0, 17), (16, 19)):
+        a.add(s.circle(x - (6 if dy else 14) * z, y + dy * z, r * z, "rose"))
+    a.add(s.circle(x - 6 * z, y, 8 * z, "sun"))
+
+
 def _magnet(s, a, x, y, z, c):
     for d, col, t in ((-1, "rose", "N"), (1, "sky", "S")):
         a.add(s.box(x + d * 18 * z, y, 36 * z, 24 * z, col, 4))
@@ -342,6 +351,7 @@ LOOKS = {
     "tube": ("a pipe, a vein, a wire from inside: long, lying", _tube, 210, 44, "rose", 1),
     "cell": ("a living cell", _cell, 68, 68, "mint", 3),
     "membrane": ("a wall with gaps that lets some things through", _membrane, 12, 150, "good", 1),
+    "kidney": ("a kidney cut open", _kidney, 78, 76, "rose", 2),
     "magnet": ("a bar magnet, N left", _magnet, 72, 24, "rose", 1),
     "lamp": ("a bulb; glow switches it on", _lamp, 30, 42, "sun", 3),
     "spring": ("a spring that hangs", _spring, 26, 70, "mint", 1),

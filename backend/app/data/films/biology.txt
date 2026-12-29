@@ -156,7 +156,7 @@
 @inside t=tube red big 5,2; r=ball red *4 2,2; c=cell 7,4.6
 > r go 7,2; r give c =dot blue *3; c glow; c give r =dot grey *2
 = كرات الدم توصّل {الأكسجين|oxygen} للخلية وترجع بالمخلفات. || Red cells deliver oxygen to the cell and carry its waste away.
-@body k=ball *2 huge red 5,2.4 "الكلى|kidneys"; w=dot yellow *8 1.4,1.6; d=💧 5,4.8
+@body k=kidney *2 big 5,2.4 "الكلى|kidneys"; w=dot yellow *8 1.4,1.6; d=💧 5,4.8
 > w go 4.4,2; k shake; k give d =dot yellow *4; k glow
 = والكلى مصفاة: تشيل المخلفات وترمّيها، وترجع النافع للدم. || And kidneys are a filter: they throw the waste out and give the useful back.
 
@@ -295,12 +295,15 @@
 = والسكر اللي اتعمل في الورق بينزل في مواسير تانية يغذي كل النبات: {اللحاء|phloem}. || Sugar made in the leaves travels down other pipes to feed the whole plant: the phloem.
 
 # kidney : اخراج; كليه; كليتان; بول; نفرون; excretion; kidney; urine; nephron; dialysis
-@plain m=membrane huge 5,3 "الكلية|kidney"; r=dot red big *6 2,2.2; y=dot yellow *8 2,4
+@body k=kidney huge 3.4,3.2 "الكلية|kidney"; h=❤️ big 8.6,1.6
+> h flow k red; k show
+= القلب بيبعت الدم {للكلية|للـ kidney}، ومعاه الفضلات اللي الجسم مش عايزها. || The heart sends blood to the kidney, with the wastes the body does not want.
+@zoom k; m=membrane huge 5,3; r=ball red *4 2.2,1.8; y=dot yellow big *8 2.2,4.4
 > r show; y show; y go 8,3; r hit m
-= الدم داخل {الكلية|kidney}: خلايا كبيرة ومعاها فضلات صغيرة. الفلتر بيعدي الصغير بس. || Blood enters the kidney: big cells and small wastes. The filter lets only the small ones pass.
-@body d=tank .2 yellow big 7,4.4 "بول|urine"; h=❤️ big 3,3
-> h flow d yellow; d fill .8; h glow
-= الفضلات والماية الزيادة تطلع بره، والدم يرجع للجسم نضيف. || Wastes and extra water leave the body, and the blood goes back clean.
+= جواها فلتر: خلايا الدم كبيرة متعديش، والفضلات الصغيرة بس هي اللي تعدي. || Inside is a filter: blood cells are too big to pass, only the small wastes get through.
+@body k=kidney big 4,1.8; h=❤️ big 8,1.4; d=tank .05 yellow 5.3,5 "بول|urine"
+> k flow d yellow; d fill .8; k flow h blue
+= الفضلات والماية الزيادة تنزل بول، والدم يرجع للقلب نضيف. || The wastes and extra water go down as urine, and clean blood goes back to the heart.
 
 # antibiotic : مضاد حيوي; مضادات حيوي; عقار; عقاقير; دواء; antibiotic; drug; medicine; resistan bacteria
 @body b=🦠 *5 2.4,3.4; s=🦠 purple big 7.8,3.4; m=💊 big 5.4,0.8

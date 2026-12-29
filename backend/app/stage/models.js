@@ -99,6 +99,13 @@ def("cell", 1.9, (b, o) => {
   const q = rnd(3); for (let i = 0; i < 12; i++) { const a = q() * 6.28, r = 0.5 + q() * 0.3; b.sph("sun", 0.03, r * Math.cos(a), 0.95 + r * Math.sin(a) * 0.9, 0.2, { n: 8 }); }
 }, { most: 3, keep: 1 });
 def("membrane", 3.6, (b, o) => { for (let i = 0; i < 9; i++) for (let k = 0; k < 3; k++) for (const s of [-1, 1]) { b.sph(tone(o.c, "good"), 0.12, s * 0.2, 0.16 + i * 0.41, (k - 1) * 0.36, { m: "gloss", n: 9 }); for (const e of [-1, 1]) b.tube("#ffd98a", [[s * 0.2, 0.16 + i * 0.41 + e * 0.03, (k - 1) * 0.36], [s * 0.08, 0.16 + i * 0.41 + e * 0.05, (k - 1) * 0.36], [0, 0.16 + i * 0.41 + e * 0.03, (k - 1) * 0.36]], 0.018, { n: 3, q: 4 }); } });
+def("kidney", 2.7, (b) => { // cut open: the bark outside, the pyramids, the basin; blood comes in red and goes back blue, urine runs down
+  const P = [[0.34, 1.02], [0.12, 1.3], [-0.3, 1.36], [-0.68, 1.08], [-0.82, 0.68], [-0.68, 0.28], [-0.3, 0], [0.12, 0.06], [0.34, 0.34], [0.2, 0.52], [0.12, 0.68], [0.2, 0.84]], bean = (k) => P.map(([x, y]) => [(x + 0.2) * k - 0.2, (y - 0.68) * k + 0.68]);
+  b.ext("#9e3036", bean(1), 0.4, 0, 0, -0.16, { b: 0.07, m: "gloss", soft: 1 }).ext("#e08a7c", bean(0.9), 0.04, 0, 0, 0.13, { b: 0.012, m: "matte", soft: 1 }).ext("#c9544f", bean(0.76), 0.03, 0, 0, 0.16, { b: 0.01, m: "matte", soft: 1 });
+  for (const a of [62, 100, 140, 180, 220, 260, 298]) { const r = (a * Math.PI) / 180, u = [Math.cos(r), Math.sin(r)], x = -0.16 + u[0] * 0.3, y = 0.68 + u[1] * 0.36; b.ext("#8d2430", [[u[0] * 0.17 - u[1] * 0.12, u[1] * 0.17 + u[0] * 0.12], [u[0] * 0.17 + u[1] * 0.12, u[1] * 0.17 - u[0] * 0.12], [-u[0] * 0.12, -u[1] * 0.12]], 0.05, x, y, 0.17, { b: 0.015, m: "gloss" }); }
+  b.sph("#ffe0a3", 0.17, -0.05, 0.68, 0.17, { s: [1.2, 1.5, 0.5], m: "gloss" }).tube("#ffcf5c", [[0, 0.66, 0.2], [0.34, 0.6, 0.16], [0.5, 0.3, 0.08], [0.52, -0.05, 0.05]], 0.075, { m: "gloss" });
+  b.tube("#e23a4b", [[0.02, 0.84, 0.18], [0.36, 0.9, 0.12], [0.95, 0.94, 0]], 0.075, { m: "gloss" }).tube("#3b63c9", [[0.04, 0.72, 0.12], [0.4, 0.72, 0.06], [0.95, 0.72, 0]], 0.085, { m: "gloss" });
+});
 def("antibody", 0.8, (b, o) => { const c = tone(o.c, "sun"); b.cap(c, 0.07, 0.3, 0, 0.2, 0, { m: "gloss" }); for (const k of [-1, 1]) { b.cap(c, 0.07, 0.3, k * 0.14, 0.52, 0, { r: [0, 0, -k * 38], m: "gloss" }); b.cap("orange", 0.05, 0.12, k * 0.27, 0.56, 0, { r: [0, 0, -k * 38], m: "gloss" }); } }, { most: 6 });
 def("leaf", 2.1, (b, o) => {
   const c = tone(o.c, "#4faf3c"), P = []; for (let i = 0; i <= 14; i++) P.push([-1 + i / 7, 0.46 * Math.sin((Math.PI * i) / 14) ** 0.8]); for (let i = 13; i > 0; i--) P.push([-1 + i / 7, -0.46 * Math.sin((Math.PI * i) / 14) ** 0.8]);
