@@ -2,12 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import type { T } from "./i18n";
 import MathText from "./MathText";
 import { paint, type Program } from "./stage";
+import Stage3d, { type Film } from "./Stage3d";
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const AFTER = 6; // seconds that things still sway after the end
 
 /** An animation that explains: it starts when it is seen, one sentence for every step, and any step can be played again. */
-export default function Animation({ program: p, t }: { program: Program; t: T }) {
+export default function Animation({ program: p, t }: { program: Program | Film; t: T }) {
+  return "kind" in p ? <Stage3d film={p} t={t} key={JSON.stringify(p.params)} /> : <Flat program={p} t={t} />;
+}
+
+function Flat({ program: p, t }: { program: Program; t: T }) {
   const canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLElement>(null);
   const now = useRef(0), clock = useRef(0), seen = useRef(false);
   const [playing, setPlaying] = useState(false);

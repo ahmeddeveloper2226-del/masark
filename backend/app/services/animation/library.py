@@ -19,11 +19,12 @@ from . import build, choose
 
 log = structlog.get_logger(__name__)
 PER_DAY = 80     # new ones for one student; what is kept does not count
-CHOICE = 3       # raise it when choices get better
+CHOICE = 4       # raise it when choices get better
 
 
-def visual(uid: str, text: str, *, subject: str, style: str, today: date, shared: bool = False, patience: float = 25, extra: str = "") -> dict | None:
-    """-> the finished animation of this text, or None when there is nothing to draw (or nobody to choose it right now)."""
+def visual(uid: str, text: str, *, subject: str, style: str, today: date, shared: bool = False, patience: float = 25, extra: str = "", deep: bool = False) -> dict | None:
+    """-> the finished animation of this text, or None when there is nothing to draw (or nobody to choose it right now).
+    `deep`: the app or page can play three dimensions."""
     text = text.strip()
     if len(text) < 40:
         return None
@@ -31,20 +32,20 @@ def visual(uid: str, text: str, *, subject: str, style: str, today: date, shared
     path = f"lesson_visuals/{key}" if shared else f"users/{uid}/visuals/{key}"
     kept = store.get(path)
     if kept:
-        return _draw(kept.get("spec"))
+        return _draw(kept.get("spec"), deep, style)
     day = f"users/{uid}/visual_days/{today.isoformat()}"
     today_ = store.get(day) or {}
     if int(today_.get("n") or 0) >= PER_DAY:
-        return _draw(choose.from_board(text))
+        return _draw(choose.at_hand(text, subject, style, extra), deep, style)
     store.increment(day, {"n": 1})
     try:
         spec = choose.choose(text, subject=subject, style=style, patience=patience, careful=shared, seen=tuple(today_.get("films") or ()), extra=extra)
     except AIServiceError:
-        return _draw(choose.from_board(text))  # not kept: next time somebody can choose
+        return _draw(choose.at_hand(text, subject, style, extra), deep, style)  # not kept: next time somebody can choose
     if spec and spec["kind"] == "ready":     # the next part of the lesson gets another one
         store.set(day, {"films": [*(today_.get("films") or []), spec["params"]["name"]][-40:]}, merge=True)
     store.set(path, {"spec": _plain(spec), "at": now_utc()})
-    return _draw(spec)
+    return _draw(spec, deep, style)
 
 
 def _plain(spec: dict | None) -> dict | None:
@@ -52,11 +53,11 @@ def _plain(spec: dict | None) -> dict | None:
     return {**spec, "params": json.dumps(spec["params"], ensure_ascii=False)} if spec else None
 
 
-def _draw(spec: dict | None) -> dict | None:
+def _draw(spec: dict | None, deep: bool, style: str) -> dict | None:
     if not spec:
         return None
     try:
-        return build({**spec, "params": json.loads(spec["params"]) if isinstance(spec["params"], str) else spec["params"]})
+        return build({**spec, "params": json.loads(spec["params"]) if isinstance(spec["params"], str) else spec["params"]}, deep, style)
     except ValueError:  # a scene became stricter since
         log.info("animation.old_choice", kind=spec.get("kind"))
         return None

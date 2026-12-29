@@ -27,6 +27,8 @@ def word(text: str, style: str) -> str:
         ar, en = m[1], m[2]
         if style == "ar_pure":
             return ar
+        if "\u0600" <= en[0] <= "\u06ff":  # it says itself how it is joined: {للريبوسوم|للـ ribosome}
+            return en
         front = next((a for a in ("بال", "وال", "فال", "لل", "ال") if ar.startswith(a)), "")
         return _AL.get(front, "") + en
     return re.sub(r"\{([^|{}]+)\|([^|{}]+)\}", put, text)

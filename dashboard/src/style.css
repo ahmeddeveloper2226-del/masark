@@ -581,6 +581,9 @@ main a:not([class]) { color: var(--brand-strong); font-weight: 700; }
 /* animations that explain (Animation.tsx) */
 .anim { margin: 1.1rem 0; border-radius: 20px; overflow: hidden; background: #073e47; color: #eaf6f4; max-inline-size: 40rem; }
 .anim canvas { display: block; inline-size: 100%; cursor: pointer; }
+.anim-stage { aspect-ratio: 36 / 23; background: #062a31; position: relative; }
+.anim-stage iframe { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; opacity: 0; transition: opacity .4s; }
+.anim-stage[data-ready] iframe { opacity: 1; }
 .anim figcaption { padding: .3rem 1rem 1rem; background: #052a31; }
 .anim figcaption p { min-block-size: 3.3em; font-size: 1.02rem; font-weight: 600; animation: say .35s ease-out; }
 @keyframes say { from { opacity: 0; transform: translateY(6px); } }

@@ -54,12 +54,12 @@
 = الإجابات بتوريك مين فهم ومين محتاج طريقة تانية. || The answers show who understood and who needs another way.
 
 # scaffold : helping at first, then less and less
-@class s=stairs huge 5.4,3.8; f=⭐ 8.8,0.6
+@class s=stairs huge 6,3.8; f=⭐ 9.2,0.8
 > s show; f glow
 = الدرس سلم: كل درجة قايمة على اللي قبلها. || A lesson is a staircase: every step stands on the one before.
-@class s=stairs huge 5.4,3.8; f=⭐ 8.8,0.6; t=👩‍🏫 1,5; a=👦 2.2,5
-> a go 3.8,3.7; t go 2.6,4.4 &; a go 5,2.7; t go 3.8,3.7 &; t glow
+@class s=stairs huge 6,3.8; f=⭐ 9.2,0.8; t=👩‍🏫 0.8,5; a=👦 2,5
+> a go 4,3.6; t go 2.6,5 &; a go 5.6,2.6; t go 4,3.6 &; t glow
 = في الأول اطلع معاهم وساعدهم في كل درجة. || At first climb with them and help on every step.
-@class s=stairs huge 5.4,3.8; f=⭐ 8.8,0.6; t=👩‍🏫 3.8,3.7; a=👦 5,2.7
-> t go 1,5; a go 6.2,1.7; a go 7.4,0.9; f glow; a jump .2
+@class s=stairs huge 6,3.8; f=⭐ 9.2,0.8; t=👩‍🏫 2,5; a=👦 0.9,5
+> a go 4,3.6; t show; a go 5.6,2.6; a go 7,1.6; a go 8.4,0.9; f glow
 = بعدها قلل المساعدة لحد ما يوصلوا لوحدهم. || Then help less and less, until they get there alone.

@@ -3,6 +3,7 @@ import Animation from "../Animation";
 import type { Key, T } from "../i18n";
 import MathText from "../MathText";
 import type { Program } from "../stage";
+import type { Film } from "../Stage3d";
 import { Band, ErrorBox, Facts, Loading, Meta } from "../ui";
 import { Act, pct, useLoad } from "../teacher/parts";
 import type { FullLesson, Judged, Marked, Run, SchoolApi } from "./api";
@@ -87,10 +88,10 @@ function Stages({ r, t }: { r: Run; t: T }) {
 }
 
 // ----------------------------------------------------------------------------- pieces
-const programs = new Map<string, Promise<Program | null>>();
+const programs = new Map<string, Promise<Program | Film | null>>();
 /** The animation of a text, chosen by the server the first time somebody looks at it. */
 function Visual({ api, t, id, text }: { api: SchoolApi; t: T; id: string; text: string }) {
-  const [p, setP] = useState<Program | null | undefined>();
+  const [p, setP] = useState<Program | Film | null | undefined>();
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setP(undefined);

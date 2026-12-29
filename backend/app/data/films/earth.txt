@@ -126,3 +126,39 @@
 @desert c=🐪 2,5; k=🌵 *2 8,5
 > c go 6,5; k show; c glow
 = نبعد أكتر: مطر نادر، فصحرا، والحي فيها لازم يوفر الماية. || Further still: rain is rare, so desert, and whatever lives there must save water.
+
+# earthlayers : تركيب ارض; طبقات ارض; قشره ارضي; وشاح; لب ارض; structure of the earth; earth crust; mantle; layers of the earth; core of the earth
+! layers
+= الأرض مش كورة مصمتة من نفس الحاجة: لو قطعنا منها حتة، نلاقي طبقات زي البيضة. || The Earth is not the same all the way through: cut a piece out and you find layers, like an egg.
+= {القشرة|crust} رفيعة جدًا وإحنا عايشين عليها، وتحتها {الوشاح|mantle}: صخر سخن بيتحرك ببطء. || The crust is very thin and we live on it. Below is the mantle: hot rock that moves slowly.
+= {اللب الخارجي|outer core} حديد سايح، و{اللب الداخلي|inner core} أسخن مكان لكنه صلب من شدة الضغط. || The outer core is liquid iron. The inner core is the hottest, yet solid because of the huge pressure.
+
+# minerals : معدن; معادن; صلاده; مقياس موهس; بريق; mineral; hardness; mohs; luster
+@desert r=🪨 huge 5,4.8
+> r show; r shake
+= صخرة عادية، بس لو كسرتها وقربت، مش هتلاقيها حاجة واحدة. || An ordinary rock. Break it, look close, and it is not one single thing.
+@zoom r; a=ball red *4 3,2.4; b=ball white *4 6.6,2.4; c=ball grey *4 5,4.2
+> a glow red; b glow; c show
+= دي {معادن|minerals}: كل لون معدن مختلف، والصخرة خليط منهم. || These are minerals: every colour is a different one, and the rock is a mix of them.
+@lab d=💎 big 2,3; g=🪨 big 7,4.4
+> d hit g; g split *2; d glow
+= نعرفهم من {الصلادة|hardness}: الأصلد يخدش الأضعف، والألماس يخدش الكل. || We know them by hardness: the harder scratches the softer, and diamond scratches everything.
+
+# weathering : تجويه; تعريه; عوامل خارجي; ترسيب; weathering; erosion; deposition
+@field m=🪨 huge 4,4.8; r=🌧 big 4,0.9; s=❄️ big 7.4,1.4
+> r shake; m cool; m shake; m split *4
+= المطر يدخل في شقوق الصخر، ولما يتجمد بيكبر ويشق الصخر: {تجوية|weathering}. || Rain gets into cracks of the rock, and when it freezes it grows and splits it: weathering.
+@desert w=💨 big 1.4,3; p=dot orange *10 3,5
+> w go 4,3; p go 8,4.8; w go 8.6,2
+= الهوا والماية ياخدوا الفتافيت لبعيد: {تعرية|erosion}. || Wind and water carry the crumbs far away: erosion.
+@sea p=dot orange *8 3,1.6; q=dot yellow *8 6,1.6
+> p fall 3.5,5; q fall 5.5,4.6; p show
+= ولما الحركة تهدا، الفتافيت تنزل طبقة فوق طبقة: {ترسيب|deposition}. || When things calm down the crumbs settle, layer on layer: deposition.
+
+# resources : موارد طبيعي; استنزاف موارد; موارد متجدد; وقود حفري; natural resource; fossil fuel; renewable; non-renewable
+@desert o=🛢 big *4 3,4.6; f=🏭 big 8,4.6
+> o go by:f; o shrink; f glow; o leave
+= البترول اتكون في ملايين السنين، وإحنا بنحرقه في سنين قليلة. لما يخلص، خلص. || Oil took millions of years to form and we burn it in a few. When it is gone, it is gone.
+@desert s=☀️ huge 2,1.6; p=block blue big 5.4,4.4; h=🏠 big 8.4,4.8
+> s flow p yellow; p flow h yellow; h glow
+= الشمس بتطلع كل يوم: دي طاقة {متجددة|renewable}، مبتخلصش مهما استخدمنا. || The sun rises every day: this energy is renewable, it does not run out however much we use.

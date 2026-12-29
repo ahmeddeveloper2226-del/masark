@@ -5,21 +5,24 @@ import '../core/theme/app_theme.dart';
 import '../core/theme/tokens.dart';
 import '../state/providers.dart';
 import 'animation.dart';
+import 'stage3d.dart';
 
 /// What the server needs to choose an animation: the explanation itself, and where it stands.
 typedef VisualOf = ({String text, String subject, String? lang, String? session});
 
-/// null = this explanation has nothing to draw. It never fails: a drawing is an extra, the words are there anyway.
-final visualProvider = FutureProvider.autoDispose.family<AnimationProgram?, VisualOf>((ref, v) async {
+/// A [StageFilm], or an [AnimationProgram] for what has only a flat picture; null = this explanation has nothing to draw. It never fails: a drawing is an extra, the words are there anyway.
+final visualProvider = FutureProvider.autoDispose.family<Object?, VisualOf>((ref, v) async {
   final keep = ref.keepAlive(); // scrolling away and back does not ask again
   try {
     final j = await ref.read(apiProvider).post('/visuals', body: {
       'text': v.text.length > 12000 ? v.text.substring(0, 12000) : v.text,
       'subject': v.subject,
+      'stage': 3,
       if (v.lang != null) 'lang': v.lang,
       if (v.session != null) 'session': v.session,
     });
-    return AnimationProgram.read((j as Map)['animation']);
+    final a = (j as Map)['animation'];
+    return StageFilm.read(a) ?? AnimationProgram.read(a);
   } catch (_) {
     keep.close(); // the next time it is on the screen it tries again
     return null;
@@ -50,6 +53,6 @@ class VisualFor extends ConsumerWidget {
     }
     final program = got.valueOrNull;
     if (program == null) return const SizedBox.shrink();
-    return Padding(padding: margin, child: AnimationCard(program));
+    return Padding(padding: margin, child: program is StageFilm ? Stage3dCard(program) : AnimationCard(program as AnimationProgram));
   }
 }

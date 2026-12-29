@@ -1,4 +1,5 @@
 import type { Program } from "../stage";
+import type { Film } from "../Stage3d";
 import type { Call } from "../api";
 
 export type SchoolRole = "admin" | "head" | "teacher";
@@ -67,7 +68,7 @@ export interface Run {
   id: string; title: string; topic: string; subject_name: string; objective: string; school: string; path: "skill" | "learn"; status: "open" | "done"; score: number | null;
   stage: string | null; stages: string[]; ready: boolean; can_ask: boolean; chat: { role: "teacher" | "ai"; text: string; at: string }[];
   baseline?: Judged | null; final?: Judged | null; compare?: Marked | null;
-  skills?: { key: string; idea: string; steps: string[]; weak: string; strong: string; task: string; weak_one: boolean; animation: Program; done: (Marked & { best: number }) | null }[];
+  skills?: { key: string; idea: string; steps: string[]; weak: string; strong: string; task: string; weak_one: boolean; animation: Program | Film; done: (Marked & { best: number }) | null }[];
   example?: { title: string; goal: string; say: string; why: string }[];
   sections?: { title: string; goal: string; open: boolean; passed: boolean; done: Judged | null }[];
   at?: number; lessons?: { name: string; unit: string; done: boolean }[];
@@ -111,7 +112,7 @@ export const schoolApi = (call: Call, form: Form) => ({
   openTraining: (id: string) => call<Run>("GET", `/teacher/trainings/${e(id)}`),
   ask: (id: string, text: string) => call<Run>("POST", `/teacher/trainings/${e(id)}/ask`, { text }),
   step: (id: string, what: string, data: object) => call<Run>("POST", `/teacher/trainings/${e(id)}/step`, { do: what, ...data }),
-  trainingVisual: (id: string, text: string) => call<{ animation: Program | null }>("POST", `/teacher/trainings/${e(id)}/visual`, { text }),
+  trainingVisual: (id: string, text: string) => call<{ animation: Program | Film | null }>("POST", `/teacher/trainings/${e(id)}/visual`, { text }),
   trainingSpeech: (id: string, file: Blob, name: string) => { const data = new FormData(); data.append("file", file, name); return form<{ text: string }>(`/teacher/trainings/${e(id)}/speech`, data); },
 });
 export type SchoolApi = ReturnType<typeof schoolApi>;

@@ -1,0 +1,11 @@
+# frnegation : نفي; negation; ne pas; ne...pas; négation
+! sentence words=[["Je","sujet"],["ne","négation"],["mange","verbe"],["pas","négation"]]
+
+# frpast : ماضي مركب; passé composé; passe compose; auxiliaire; participe
+! sentence words=[["Nous","sujet"],["avons","auxiliaire"],["mangé","participe_passé"]]
+
+# fradjective : صفه; adjectif; accord; adjective
+! sentence words=[["une","article"],["petite","adjectif_féminin"],["maison","nom_féminin"]]
+
+# frpronoun : ضمائر; pronom; pronoun; complément
+! sentence words=[["Je","sujet"],["le","pronom_=_le_livre"],["lis","verbe"]]

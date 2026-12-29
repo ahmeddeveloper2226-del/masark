@@ -292,13 +292,14 @@ class VisualBody(BaseModel):
     subject: str = Field("", max_length=60)
     lang: Literal["ar", "ar_pure", "en"] | None = None  # the words of the explanation when they are not the student's usual ones
     session: str | None = Field(None, max_length=60)    # a part of the lesson of this session
+    stage: int = 0                                      # 3: this app plays three dimensions (app/stage)
 
 
 @router.post("/visuals")
 @limiter.limit("30/minute")
 def explain_visually(body: VisualBody, request: Request, user: CurrentUser = Depends(get_current_user)):
-    """-> {animation: a program (services/animation/stage.py) | null}"""
+    """-> {animation: a program (services/animation/stage.py; {v: 3} for app/stage) | null}"""
     profile = db.get_user(user.uid) or {}
     shared = bool(body.session) and training.is_shared(user.uid, body.session, body.text)
     return {"animation": animations.visual(user.uid, body.text, subject=body.subject, style=body.lang or explain_style.choice(profile, body.subject),
-                                           today=today_in_tz(profile.get("timezone")), shared=shared)}
+                                           today=today_in_tz(profile.get("timezone")), shared=shared, deep=body.stage >= 3)}

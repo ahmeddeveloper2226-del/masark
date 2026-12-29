@@ -6,5 +6,5 @@ import { defineConfig } from "vite";
 export default defineConfig(({ command }) => ({
   base: command === "build" ? "/dashboard/" : "/", // the pages themselves are at /teacher, /school and /owner
   plugins: [react()],
-  server: { port: 5173, proxy: { "/api": process.env.MASARK_API ?? "http://localhost:8001" } },
+  server: { port: 5173, proxy: Object.fromEntries(["/api", "/stage"].map((k) => [k, process.env.MASARK_API ?? "http://localhost:8001"])) },
 }));

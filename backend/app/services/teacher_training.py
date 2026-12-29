@@ -349,7 +349,7 @@ def draw(uid: str, tid: str, text: str) -> dict:
     from app.services.animation import library
     t, r = _run(uid, tid)
     style = explain_style.for_subject(r["lang"], t["subject_slug"])
-    return {"animation": library.visual(uid, text, subject=t["subject_slug"], style=style, today=now_utc().date(), shared=_ours(_view(t, r), text.strip()), extra="teaching")}
+    return {"animation": library.visual(uid, text, subject=t["subject_slug"], style=style, today=now_utc().date(), shared=_ours(_view(t, r), text.strip()), extra="teaching", deep=True)}
 
 
 def _ours(view: dict, text: str) -> bool:

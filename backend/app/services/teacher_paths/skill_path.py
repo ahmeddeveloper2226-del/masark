@@ -189,4 +189,4 @@ def _min(d: dict, k: str) -> int:
 
 
 def _drawn(k: str, lang: str) -> dict:
-    return animation.build({"kind": "ready", "params": {"name": k, "style": lang}})  # data/films/teaching.txt
+    return animation.build({"kind": "ready", "params": {"name": k, "style": lang}}, deep=True)  # data/films/teaching.txt

@@ -4,7 +4,7 @@ First a small question: does one of the films made by hand (ready.py) show this 
 In a scene the AI only copies the few numbers or labels out of the text; everything that can be calculated is calculated by the
 scene, and nothing is shown that does not come from the text. It writes no sentence of its own: those of a calculation are ours
 (captions.py), and in a scene told in words they are sentences of the text, which was checked before. When the AI cannot choose now, the
-working on the board becomes the animation (`from_board`): that needs no AI at all.
+film whose words stand in the text is taken (`at_hand`). A list of equations is never an animation: the student has read them already.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from app.core.exceptions import AIServiceError
 from app.data import arabic_facts
 from app.services import explain_style, groq_service
 
-from . import build, captions, film, ready, stage
+from . import captions, film, ready, stage
 
 log = structlog.get_logger(__name__)
 
@@ -47,9 +47,6 @@ SCENES = {
     'bars': (
         'comparing 2 to 6 amounts',
         {'items': [['Cairo', 22], ['Giza', 9]], 'unit': 'M'}),
-    'equation': (
-        'only when no other scene fits: the working line by line, 2 to 6 lines',
-        {'lines': ['2x + 3 = 11', '2x = 8', 'x = 4']}),
     'motion': (
         'something moving on a line from rest or v0 with steady acceleration (a may be 0)',
         {'v0': 0, 'a': 2, 't': 5}),
@@ -114,12 +111,11 @@ SCENES = {
 # scenes told in words: which sentences of the text belong to their steps
 TOLD = {'chain': 'one for every step', 'cycle': 'one for every stage', 'timeline': 'one for every date', 'compare': 'the two | one for every row', 'tree': 'the main thing | one for every branch', 'sentence': 'the sentence | one for every word that has a role'}
 # boxes with words in them: students read enough already. They stay for choices that are kept, and nobody chooses them any more
-_WORDY = {"chain", "cycle", "timeline", "compare", "tree", "equation"}
+_WORDY = {"chain", "cycle", "timeline", "compare", "tree"}
 _CATALOG = "\n".join(f"{k}: {what}. {json.dumps(p, ensure_ascii=False)}{' SENTENCES: ' + TOLD[k] if k in TOLD else ''}" for k, (what, p) in SCENES.items() if k not in _WORDY)
 SCENES["film"] = ("a film", {})
 _MARKS = str.maketrans("٠١٢٣٤٥٦٧٨٩−–⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉", "0123456789--01234567890123456789")
 _FROM_TEXT = {"graph", "scale", "numberline", "bars", "motion", "projectile", "forces", "vectors", "wave", "circuit", "lens", "timeline", "triangle", "parts", "rectangle"}
-_SHOWN = re.compile(r"^\s*(?:[-•]\s*)?`([^`]+)`\s*$")
 _GRAMMAR = {"subject", "verb", "object", "helper", "auxiliary", "past", "participle", "present", "article", "noun", "adjective", "adverb", "preposition", "pronoun", "main", "time",
             "question", "word", "infinitive", "clause", "result", "condition", "phrase", "tense", "complement", "determiner", "conjunction"}
 
@@ -253,10 +249,10 @@ def choose(text: str, *, subject: str, style: str, patience: float = 0, careful:
     if subject == "arabic" and (known := from_sheet(text)):
         return known
     found = [(n, hits) for n, hits in ready.candidates(text, subject, _bare, extra) if n not in seen]
-    made = lambda name: {"kind": "ready", "params": {"name": name, "style": style}, "say": []}  # noqa: E731
+    film_of = lambda name: made(name, style, text)  # noqa: E731
     # the free AI answers few questions a day: a text full of the words of one film, and with nothing to calculate, needs none
     if found and found[0][1] >= 4 and found[0][1] - (found[1][1] if len(found) > 1 else 0) >= 2 and not _numbers(text):
-        return made(found[0][0])
+        return film_of(found[0][0])
     try:
         way = _way(text, subject, [n for n, _ in found], {} if found and found[0][1] > 1 else ready.others(subject, {*seen, *(n for n, _ in found)}, extra), patience, extra)
         if way in ready.shelf() and way not in dict(found):   # taken by its name alone: does it look right when it is described?
@@ -265,12 +261,12 @@ def choose(text: str, *, subject: str, style: str, patience: float = 0, careful:
         way = "film"
     except AIServiceError:
         if found and found[0][1] >= 2:       # the text has the words of this film
-            return made(found[0][0])
+            return film_of(found[0][0])
         raise
     if way == "none":
-        return made(found[0][0]) if found and found[0][1] > 1 else None
+        return film_of(found[0][0]) if found and found[0][1] > 1 else None
     if way not in ("exact", "film"):
-        return made(way)
+        return film_of(way)
     strong, *small = groq_service.planner_models()
     note, failed = "", None
     for model in ([strong, strong, *small] if careful else [*small, strong]):
@@ -298,8 +294,8 @@ def choose(text: str, *, subject: str, style: str, patience: float = 0, careful:
             return spec
         log.info("animation.film_wrong", why=wrong[:120])
         note = f"- Your first film was {json.dumps(spec['params'], ensure_ascii=False)[:1800]}\n  A teacher who saw it says: {wrong} Make it right.\n"
-    if board := from_board(text):
-        return board
+    if found:           # one word in common: better than nothing to see, and never a list of equations
+        return film_of(found[0][0])
     if failed:
         raise failed
     return None
@@ -333,8 +329,8 @@ def check(data: dict, text: str, style: str, subject: str) -> dict:
         return _checked_film(p, text)
     if kind not in SCENES or not isinstance(p, dict):
         raise ValueError("no such scene")
-    if kind == "equation" and (board := from_board(text)):
-        return board
+    if kind == "equation":
+        raise ValueError("lines of numbers explain nothing to the eyes")
     if kind == "chain" and len(p.get("steps") or []) < 3:
         raise ValueError("two things are no chain: take compare, or three steps")
     known, bare = _numbers(text), _bare(text)
@@ -351,10 +347,6 @@ def check(data: dict, text: str, style: str, subject: str) -> dict:
         if len(say) != steps:
             raise ValueError("sentences do not fit")  # a mistake of ours: better no animation
         return {"kind": kind, "params": p, "say": say}
-    if kind == "equation":
-        if not all(_numbers(x) <= known for x in p["lines"]):
-            raise ValueError("working that is not in the text")
-        return {"kind": kind, "params": p, "say": []}
     _words(kind, p, bare, subject)
     say = captions.from_labels(kind, p, style)
     for i, x in enumerate((data.get("sentences") or [])[:steps]):
@@ -434,22 +426,15 @@ def from_sheet(text: str) -> dict | None:
     return {"kind": "sentence", "params": {"words": words}, "say": captions.from_labels("sentence", {"words": words}, "ar_pure")}
 
 
-def from_board(text: str) -> dict | None:
-    """The working of an explanation, line by line, each with the first sentence that is said about it."""
-    rows: list[list[str]] = []
-    for x in text.split("\n"):
-        if (m := _SHOWN.match(x)) and len(m[1]) <= 60 and not re.search(r"[\u0600-\u06FF]{2}|…|value of", m[1]):
-            if m[1] not in (r[0] for r in rows):
-                rows.append([m[1], ""])
-        elif rows and not rows[-1][1] and x.strip():
-            first = re.split(r"(?<=[.؟?!])\s+", re.sub(r"\*\*", "", x.strip()))[0]
-            rows[-1][1] = first if len(first) <= 150 else ""
-    rows = rows[-6:]
-    if len(rows) < 2:
-        return None
-    spec = {"kind": "equation", "params": {"lines": [r[0] for r in rows]}, "say": [r[1] for r in rows]}
-    try:
-        build(spec)
-    except ValueError:
-        return None
-    return spec
+def at_hand(text: str, subject: str, style: str, extra: str = "") -> dict | None:
+    """Without any AI: the sentence that was parsed by hand, or the film most words of the text point to."""
+    if subject == "arabic":
+        return from_sheet(text)
+    found = ready.candidates(text, subject, _bare, extra)
+    return made(found[0][0], style, text) if found else None
+
+
+def made(name: str, style: str, text: str) -> dict:
+    """A film made by hand, with the angle this text talks about."""
+    angle = ready.angle_in(name, text.translate(_MARKS))
+    return {"kind": "ready", "params": {"name": name, "style": style, **({"angle": angle} if angle else {})}, "say": []}

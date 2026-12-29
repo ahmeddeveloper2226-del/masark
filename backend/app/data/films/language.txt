@@ -103,7 +103,7 @@
 @field a=🐈 1.8,5; b=🐕 big 4.6,5; c=🐘 huge 8,4.6
 > a show; b show; c show; a glow; b glow; c glow
 = قطة، وكلب أكبر منها، وفيل أكبر من الكل: big, bigger, the biggest. || A cat, a bigger dog, and the biggest: an elephant.
-@plain a=card:big 1.8,3; b=card:er yellow 4.4,3; c=card:the 5.8,5; d=card:est red 8.4,5
+@plain a=card:big 3,2; b=card:er yellow 6,2; c=card:the 3,4.4; d=card:biggest red 6,4.4
 > b join a =card:bigger; a glow; c show; d show; d glow
 = بين اتنين نزود er، ولما واحد يغلب الكل the و est. || Between two we add er, and for the one that beats all: the and est.
 
@@ -114,3 +114,30 @@
 @kitchen a=🍎 *2 2.6,4; b=tank .15 7.4,4
 > a glow; b glow; b shake
 = شوية من المعدود: a few. وشوية من غير المعدود: a little. || A small number: a few. A small amount: a little.
+
+# prepositions : حروف جر انجليزي; prepositions; preposition; in on under; next to behind
+@home c=🐱 2,5; b=📦 big 6,5
+> c go on:b; c show
+= on: The cat is on the box. القطة لامسة الصندوق من فوق. || on: The cat is on the box. It touches the top.
+@kitchen t=tank .8 big 5,5; f=🐟 5,1
+> f go in:t; t show; f go 4.7,3.8
+= in: The fish is in the water. الماية حواليها من كل ناحية. || in: The fish is in the water. The water is all around it.
+@home c=🐱 2,5; b=📦 big 6,5
+> c go 8.8,5; c show
+= next to: The cat is next to the box. جنبه. || next to: The cat is next to the box. Side by side.
+
+# articles : ادوات نكره معرفه; articles; definite article; indefinite article; a an the
+@street k=👦 1.4,5; d=🐕 4,5; e=🐕 6.4,5; f=🐕 8.8,5
+> k show; d show; e show; f show
+= I saw a dog. كلب من كلاب كتير، السامع ميعرفش أنهي واحد: a. || I saw a dog. One of many, you do not know which one: a.
+@
+> e leave; f leave &; d glow; k go by:d
+= The dog was friendly. خلاص عرفنا أنهي واحد: the. || The dog was friendly. Now we know which one: the.
+
+# gerund : مصدر ing; gerund; infinitive; verb ing; to infinitive
+@home b=👦 2,5; f=⚽ 4,5
+> b jump; b hit f; b glow
+= I enjoy playing football. بعد enjoy الفعل بيبقى اسم حاجة بتحبها: ing. || I enjoy playing football. After enjoy, the verb is the name of a thing you like: ing.
+@street b=👦 1.4,5; g=🏟 big 8.4,5
+> b show; b go 6,5; g glow
+= I want to play football. بعد want لسه رايح للفعل: to زي سهم لقدام. || I want to play football. After want, you are still on the way to it: to is like an arrow forward.

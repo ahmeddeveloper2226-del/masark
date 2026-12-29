@@ -208,7 +208,7 @@
 @inside a=ring huge 5,3; o=dot blue *6 1,2; t=ball grey *6 5,3
 > o hit a; o go 1,4.6; t glow red; a shrink
 = الأكياس الهوائية تتسد، {فالأكسجين|فالـ oxygen} ميوصلش كفاية. || The air sacs get blocked, so not enough oxygen gets through.
-@street a=👨 2,5; b=👦 1,5; c=🚬 on:a
+@street a=👨 2,5; b=👦 1,5; c=🚬 small on:a
 > a go 4,5; a shake; b go 9,5; b glow
 = عشان كده المدخن بينهج من السلم. || That is why a smoker is out of breath on the stairs.
 
@@ -265,3 +265,61 @@
 @body c=cell red 7.6,3; n=dot yellow *6 1.4,3; h=cell 4.6,1.4
 > n go 4,3.6; h show; n go 7,3; c glow red; c shrink
 = وحبيبات نانو توصّل الدوا للخلية المريضة بس، وتسيب السليمة. || Nano particles carry the drug to the sick cell only and leave the healthy one alone.
+
+# enzymes : انزيم; انزيمات; موقع نشط; enzyme; active site; lock and key
+! enzyme
+= {الإنزيم|enzyme} زي القفل: الشكل الغلط ميركبش، والمادة اللي شكلها مظبوط تركب بالظبط. || An enzyme is like a lock: the wrong shape does not fit, and the right one fits exactly.
+= بيقسمها ويسيبها تمشي، وهو نفسه مبيتغيرش: جاهز للي بعدها. || It cuts it and lets it go, and stays the same itself: ready for the next one.
+= سخنه زيادة: شكله بيتغير، والمفتاح مبقاش يركب. || Heat it too much: its shape changes and the key no longer fits.
+
+# breathing : تبادل غازات; رئه; جهاز تنفسي; شهيق زفير; حويصلات هوائي; gas exchange; lung; breathing; alveol; respiratory
+@body l=🫁 huge 5,3.2; a=dot blue *6 1.4,0.8
+> a go by:l; l grow; l shrink; l grow
+= تاخد {شهيق|breath in}: الهوا يدخل {الرئة|lungs} فتوسع. || You breathe in: air fills the lungs and they grow.
+@zoom l; s=ring blue huge 2.8,3; b=tube red big 7.2,3 1 "الدم|blood"; o=dot blue big *6 2.8,3; c=dot grey big *5 on:b
+> o go on:b; c go 2.8,3; b glow red
+= جواها أكياس صغيرة جدارها رفيع جدًا: {الأكسجين|O₂} يعدي للدم، و{ثاني أكسيد الكربون|CO₂} يعدي للهوا. || Inside are tiny bags with very thin walls: oxygen passes to the blood and carbon dioxide passes to the air.
+@body l=🫁 huge 4,3.2; c=dot grey *6 on:l; h=❤️ big 8,3.6
+> l shrink; c go 1,0.8; l flow h red; h glow
+= {الزفير|breathing out} يطلع ثاني أكسيد الكربون بره، والدم المليان أكسجين يروح للقلب. || Breathing out sends the carbon dioxide away, and blood full of oxygen goes to the heart.
+
+# planttransport : نقل نبات; خشب لحاء; نتح; امتصاص ماء جذر; transport in plant; xylem; phloem; transpiration
+@field t=🌳 huge 5,5; w=💧 *4 2,5; s=☀️ big 9,0.9
+> w go by:t; w go 5,1.6; t glow
+= الجذور بتشفط الماية من الأرض، وبتطلع في مواسير رفيعة لحد أعلى ورقة: {الخشب|xylem}. || Roots drink water from the soil and it climbs thin pipes up to the highest leaf: the xylem.
+@
+> s heat; w go 7.6,0.6; w leave
+= الشمس بتبخر الماية من الورق، فاللي تحتها بيتشد لفوق زي الشفاطة: {النتح|transpiration}. || The sun dries water from the leaves, so the water below is pulled up as in a straw: transpiration.
+@field t=🌳 huge 5,5; g=🍬 *3 5,1.6
+> t show; g go 5,4.4; g go 3,5; t glow
+= والسكر اللي اتعمل في الورق بينزل في مواسير تانية يغذي كل النبات: {اللحاء|phloem}. || Sugar made in the leaves travels down other pipes to feed the whole plant: the phloem.
+
+# kidney : اخراج; كليه; كليتان; بول; نفرون; excretion; kidney; urine; nephron; dialysis
+@plain m=membrane huge 5,3 "الكلية|kidney"; r=dot red big *6 2,2.2; y=dot yellow *8 2,4
+> r show; y show; y go 8,3; r hit m
+= الدم داخل {الكلية|kidney}: خلايا كبيرة ومعاها فضلات صغيرة. الفلتر بيعدي الصغير بس. || Blood enters the kidney: big cells and small wastes. The filter lets only the small ones pass.
+@body d=tank .2 yellow big 7,4.4 "بول|urine"; h=❤️ big 3,3
+> h flow d yellow; d fill .8; h glow
+= الفضلات والماية الزيادة تطلع بره، والدم يرجع للجسم نضيف. || Wastes and extra water leave the body, and the blood goes back clean.
+
+# antibiotic : مضاد حيوي; مضادات حيوي; عقار; عقاقير; دواء; antibiotic; drug; medicine; resistan bacteria
+@body b=🦠 *5 2.4,3.4; s=🦠 purple big 7.8,3.4; m=💊 big 5.4,0.8
+> m go by:b; b leave; s show; s shake
+= {المضاد الحيوي|antibiotic} بيقتل البكتيريا الضعيفة الأول، والقوية بتفضل للآخر. || An antibiotic kills the weak bacteria first, the strong ones last to the end.
+@body s=🦠 purple 5,3.2; m=💊 big 9,1
+> m leave; s split *4 =🦠; s1 go 2,2; s2 go 8,2 &; s3 go 2.6,4.6 &; s4 go 7.6,4.6 &
+= لو وقفت الدوا بدري، القوية تتكاثر والدوا ميعرفش يقتلها تاني. عشان كده كمّل الكورس. || Stop too early and the strong ones multiply, and the drug cannot kill them any more. So finish the course.
+
+# biomolecules : جزيئات حيوي; كربوهيدرات; بروتينات دهون; نشا جلوكوز; biological molecule; carbohydrate; starch glucose; amino acid
+@kitchen b=🍞 big 5,4.4
+> b show; b shake; b glow
+= رغيف العيش شكله حاجة واحدة، بس قرّب جدًا وبص. || Bread looks like one thing, but go very close and look.
+@zoom b; a=ball yellow 2,3; c=ball yellow 3.5,3; d=ball yellow 5,3; e=ball yellow 6.5,3; g=ball yellow 8,3
+> a link c; c link d; d link e; e link g; a glow; c glow &; d glow &; e glow &; g glow &
+= {النشا|starch} سلسلة طويلة، كل حباية فيها {جلوكوز|glucose}. || Starch is a long chain and every bead is glucose.
+@plain a=ball yellow 2,2; c=ball yellow 4,2; d=ball yellow 6,2; x=block red small 2,4.4; y=block blue small 4,4.4; z=block green small 6,4.4
+> a link c; c link d; x link y; y link z; x glow; y glow &; z glow &
+= {البروتين|protein} برضه سلسلة، بس حباته أنواع مختلفة: {أحماض أمينية|amino acids}. ترتيبها بيعمل بروتين تاني. || A protein is a chain too, but its beads are of different kinds: amino acids. Another order makes another protein.
+
+# punnett : مربع بانيت; تركيب جيني; هجين; جينات اباء ابناء; punnett; genotype; monohybrid; alleles
+! cross mother=Aa father=Aa

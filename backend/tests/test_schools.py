@@ -283,7 +283,7 @@ def test_a_teacher_training_from_the_school_to_the_report(campus, coach):
     v = step(s, tid, "prepare")
     assert sum("six teaching skills" in p for p in coach.prompts) == wrote                # the draft waited for its check
     assert "a right example" in [k["strong"] for k in v["skills"]]
-    assert v["ready"] and len(v["skills"]) == 6 and v["skills"][0]["weak_one"] and all(len(k["animation"]["steps"]) == 3 for k in v["skills"])
+    assert v["ready"] and len(v["skills"]) == 6 and v["skills"][0]["weak_one"] and all(k["animation"]["v"] == 3 and len(k["animation"]["say"]) == 3 for k in v["skills"])
     n = len(coach.prompts)
     step(s, tid, "prepare")
     assert len(coach.prompts) == n                                                       # written once

@@ -350,3 +350,38 @@
 @plain m=mountain huge 2.4,3.6 "جبال|mountains"; h=block huge green 5.4,4.4 "هضبة|plateau"; p=plank yellow 8.2,5 "سهل|plain"; w=💧 *3 2.6,0.8
 > m show; h show; w go 5.4,2.6; w go 8.4,4.2; p glow green
 = جبل عالي، هضبة مسطحة من فوق، وسهل واطي: الماية تنزل من ده لده، والناس تسكن السهل. || A high mountain, a plateau flat on top, a low plain: water runs from one to the next, and people settle on the plain.
+
+# maps : خريطه; خرائط; مقياس رسم; مفتاح خريطه; map skill; map scale; reading a map; contour
+@street h=🏠 2,5; s=🏫 5,5; m=🕌 8.4,5; k=👦 1,5
+> k go 3.4,5; k go 6.6,5; h show; s show; m show
+= ده الشارع زي ما بتشوفه وإنت ماشي: مش شايف غير اللي قدامك. || This is the street as you walk it: you only see what is in front of you.
+@map h=🏠 small 3,4; s=🏫 small 5,3; m=🕌 small 7,2; c=🧭 9,0.8
+> h link s; s link m; c spin; m show
+= {الخريطة|map} هي نفس المكان من فوق وأصغر: تشوف كله مرة واحدة. || A map is the same place from above and smaller: you see all of it at once.
+@map a=🚩 3,3.4; b=🚩 7,3.4; r=📏 big 5,4.6 "1 cm = 1 km"
+> a link b; r show; r glow
+= {مقياس الرسم|scale} بيقولك: كل `1 cm` على الورق يعني `1 km` على الأرض. || The scale tells you: every `1 cm` on paper is `1 km` on the ground.
+
+# cities : عمران; مدن; هجره ريف; تحضر; عشوائيات; settlement; urban; city growth; migration to the cit
+@field h=🏠 2,5; g=🌾 *4 6,5; f=👨‍🌾 4,5
+> f show; g shake; f go 9.4,5
+= في القرية الشغل قليل، فناس كتير بتسيبها وتروح المدينة. || There is little work in the village, so many people leave for the city.
+@street a=🏫 big 2,5; b=🏫 big 5,5; c=🏭 big 8.4,5; p=🧍 *6 1,5
+> p go 5,5; a grow; b grow &; c glow
+= المدينة فيها مصانع ومدارس ومستشفيات، فبتكبر وبيتزحم فيها السكن والشوارع. || The city has factories, schools and hospitals, so it grows, and homes and streets get crowded.
+
+# scarcity : مشكله اقتصادي; ندره; تكلفه فرصه; اختيار موارد; scarcity; economic problem; opportunity cost; unlimited wants
+@home k=👦 2,5; m=💰 small on:k; a=⚽ 6,2; b=📱 8,2; c=🚲 7.6,5
+> k show; a show; b show; c show; k shake
+= عايز كورة وموبايل وعجلة، ومعاك فلوس لحاجة واحدة بس. دي {المشكلة الاقتصادية|economic problem}. || You want a ball, a phone and a bike, and have money for only one. This is the economic problem.
+@
+> k carry m 5,5; a glow; b leave; c leave &
+= اخترت الكورة؟ يبقى التمن الحقيقي هو الموبايل اللي سيبته: {تكلفة الفرصة|opportunity cost}. || You chose the ball? Then the real price is the phone you gave up: the opportunity cost.
+
+# banks : بنوك; بنك مركزي; نقود; ائتمان; فائده; ادخار; bank.; banks.; money and banking; interest rate; saving; loan
+@street a=👨 1.4,5; m=💰 small on:a; b=🏦 big 5,5; c=👩 8.8,5
+> a give b =💰; b glow; b give c =💰
+= حد معاه فلوس زيادة حطها في البنك، والبنك سلفها لحد محتاج يبدأ مشروع. || Someone with spare money puts it in the bank, and the bank lends it to someone who needs it to start a business.
+@street a=👨 1.4,5; b=🏦 big 5,5; c=🏪 big 8.6,5
+> c give b =💰 *3; b give a =💰 *2; a jump
+= المشروع يكسب ويرجّع السلفة وعليها شوية: دي {الفايدة|interest}. جزء للبنك وجزء لصاحب الفلوس. || The business earns and pays the loan back with a little more: the interest. Part for the bank, part for the owner of the money.

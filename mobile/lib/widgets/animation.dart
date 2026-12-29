@@ -416,53 +416,72 @@ class _AnimationCardState extends ConsumerState<AnimationCard> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
-    final s = ref.watch(stringsProvider), on = _ticker.isActive && !_ended;
-    final say = _step < p.steps.length ? p.steps[_step].say : '';
-    final rtl = RegExp('[\u0600-\u06FF]{2}').hasMatch(p.steps.map((x) => x.say).join());
+    return AnimationFrame(
+      say: [for (final x in p.steps) x.say],
+      step: _step,
+      playing: _ticker.isActive && !_ended,
+      ended: _ended,
+      onPress: _press,
+      onStep: _go,
+      stage: GestureDetector(
+        onTap: _press,
+        child: AspectRatio(
+          aspectRatio: p.w / p.h,
+          child: RepaintBoundary(
+            child: ValueListenableBuilder(
+              valueListenable: _time,
+              builder: (_, v, __) => CustomPaint(painter: AnimationPainter(p, v.$1 > 0 ? v.$1 : (p.steps.length > 1 ? p.steps[1].t : p.seconds) - 0.05, v.$2, _words), size: Size.infinite),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What stands around every animation: the button, one line for every step, and the sentence of this step.
+class AnimationFrame extends ConsumerWidget {
+  final List<String> say;
+  final int step;
+  final bool playing, ended;
+  final VoidCallback? onPress; // null: it cannot play here, only its sentences are left
+  final void Function(int) onStep;
+  final Widget? stage;
+  const AnimationFrame({super.key, required this.say, required this.step, required this.playing, required this.ended, required this.onPress, required this.onStep, required this.stage});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(stringsProvider);
+    final rtl = RegExp('[\u0600-\u06FF]{2}').hasMatch(say.join());
     final style = T.body(context).copyWith(color: _colours['ink'], fontSize: 15.5, height: 1.65, fontWeight: FontWeight.w600);
     return Container(
       margin: const EdgeInsets.symmetric(vertical: Sp.s3),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(color: const Color(0xFF052A31), borderRadius: BorderRadius.circular(Rd.md)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Semantics(
-          image: true,
-          label: p.steps.map((x) => x.say).where((x) => x.isNotEmpty).join(' '),
-          child: GestureDetector(
-            onTap: _press,
-            child: AspectRatio(
-              aspectRatio: p.w / p.h,
-              child: RepaintBoundary(
-                child: ValueListenableBuilder(
-                  valueListenable: _time,
-                  builder: (_, v, __) => CustomPaint(painter: AnimationPainter(p, v.$1 > 0 ? v.$1 : (p.steps.length > 1 ? p.steps[1].t : p.seconds) - 0.05, v.$2, _words), size: Size.infinite),
-                ),
-              ),
-            ),
-          ),
-        ),
-        Row(children: [
+        if (stage != null) Semantics(image: true, label: say.where((x) => x.isNotEmpty).join(' '), child: stage),
+        if (onPress != null) Row(children: [
           IconButton(
-              onPressed: _press,
-              tooltip: s(_ended ? 'an.again' : (on ? 'an.pause' : 'an.play')),
+              onPressed: onPress,
+              tooltip: s(ended ? 'an.again' : (playing ? 'an.pause' : 'an.play')),
               color: _colours['mint'],
-              icon: Icon(_ended ? Icons.replay_rounded : (on ? Icons.pause_rounded : Icons.play_arrow_rounded))),
-          if (p.steps.length > 1)
-            for (int i = 0; i < p.steps.length; i++)
+              icon: Icon(ended ? Icons.replay_rounded : (playing ? Icons.pause_rounded : Icons.play_arrow_rounded))),
+          if (say.length > 1)
+            for (int i = 0; i < say.length; i++)
               Expanded(
                 child: Semantics(
                   button: true,
                   label: s('an.step', {'n': '${i + 1}'}),
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => _go(i),
+                    onTap: () => onStep(i),
                     child: Padding(
                       padding: const EdgeInsetsDirectional.only(end: 6, top: 20, bottom: 20),
                       child: AnimatedContainer(
                         duration: Motion.base,
                         height: 6,
                         decoration: BoxDecoration(
-                            color: i == _step ? _colours['sun'] : (i < _step ? _colours['brand'] : const Color(0xFF1D5560)),
+                            color: i == step ? _colours['sun'] : (i < step ? _colours['brand'] : const Color(0xFF1D5560)),
                             borderRadius: BorderRadius.circular(Rd.pill)),
                       ),
                     ),
@@ -471,18 +490,18 @@ class _AnimationCardState extends ConsumerState<AnimationCard> with SingleTicker
               ),
           const SizedBox(width: Sp.s3),
         ]),
-        if (p.steps.any((x) => x.say.isNotEmpty))
+        if (say.any((x) => x.isNotEmpty))
           Padding(
-            padding: const EdgeInsets.fromLTRB(Sp.s4, 0, Sp.s4, Sp.s4),
+            padding: EdgeInsets.fromLTRB(Sp.s4, onPress == null ? Sp.s4 : 0, Sp.s4, Sp.s4),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 52),
               child: AnimatedSwitcher(
                 duration: Motion.base,
                 layoutBuilder: (now, old) => Stack(alignment: AlignmentDirectional.topStart, children: [...old, if (now != null) now]),
                 child: SizedBox(
-                  key: ValueKey(_step),
+                  key: ValueKey(step),
                   width: double.infinity,
-                  child: MathText(say, textDirection: rtl ? TextDirection.rtl : TextDirection.ltr, style: style),
+                  child: MathText(onPress == null ? say.join('\n') : (step < say.length ? say[step] : ''), textDirection: rtl ? TextDirection.rtl : TextDirection.ltr, style: style),
                 ),
               ),
             ),

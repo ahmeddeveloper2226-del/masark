@@ -1,0 +1,407 @@
+# corresponding : زوايا متناظره; متناظر; متناظرتين; حرف f; corresponding; corresponding angles; f shape; same position
+! parallel show=corresponding angle=65?
+= خطين متوازيين زي قضبان القطر، وطريق بيقطعهم: عند كل خط بتتعمل نفس الزوايا. || Two parallel lines like railway tracks, and a road cuts across: at each line it makes the same angles.
+= خد الزاوية اللي فوق ونزّلها على الطريق: ركبت بالظبط! دول {زاويتين متناظرتين|corresponding angles}، يعني `$[angle]° = $[angle]°`. || Slide the top angle down the road: it fits exactly! These are corresponding angles, so `$[angle]° = $[angle]°`.
+
+# alternate : زوايا متبادله; متبادل داخل; متبادلتين; حرف z; alternate; alternate interior; alternate angles; z shape
+! parallel show=alternate angle=65?
+= خطين متوازيين زي قضبان القطر، وطريق بيقطعهم. || Two parallel lines like railway tracks, and a road cuts across both.
+= لف الزاوية نص لفة حوالين نص الطريق: نزلت على اللي في الناحية التانية بالظبط. دي {الزوايا المتبادلة|alternate interior angles}: متساوية، وشكلها حرف Z. || Turn the angle half a turn around the middle of the road: it lands exactly on the one across. These are alternate interior angles: equal, in the shape of a Z.
+
+# cointerior : زاويتين داخليتين; داخليتان; نفس جهه قاطع; داخليتين جهه; co interior; cointerior; same side interior; allied; supplementary interior; c shape
+! parallel show=cointerior angle=65?
+= خطين متوازيين زي قضبان القطر، وطريق بيقطعهم. || Two parallel lines like railway tracks, and a road cuts across both.
+= الاتنين دول جوه وعلى نفس الناحية: حطهم جنب بعض يعملوا خط مستقيم، يبقى `$[180-angle]° + $[angle]° = 180°`. || These two are inside, on the same side: put them side by side and they make a straight line, so `$[180-angle]° + $[angle]° = 180°`.
+
+# straightangle : زاويه مستقيمه; زاويتين متجاورتين; متجاورتان متكاملتان; متكاملتان; متكاملتين; خط مستقيم 180; مجموع 180; angles on a straight line; straight angle; supplementary; adjacent angles
+! together angles=[115]
+= خط مستقيم: لو لفيت من أوله لآخره تبقى لفيت نص لفة، يعني `180°`. || A straight line: turning from one end to the other is half a turn, `180°`.
+= خط تاني قسمها حتتين: واحدة `115°`، والتانية مش عارفينها. || Another line splits it in two: one is `115°`, the other we do not know.
+= رجعهم جنب بعض: لازم يكملوا النص لفة، يبقى `180° − 115° = 65°`. || Put them back together: they must fill the half turn, so `180° − 115° = 65°`.
+
+# complementary : متتامتان; متتامتين; زاويه قائمه; مجموع 90; complementary; right angle
+! together show=right angles=[35]
+= ركن الكتاب: ربع لفة بالظبط، يعني `90°`. || The corner of a book: exactly a quarter turn, `90°`.
+= خط قسمها حتتين: واحدة `35°`، والتانية كام؟ || A line splits it in two: one is `35°`. And the other?
+= الاتنين مع بعض لازم يملوا الركن: `90° − 35° = 55°`. دول {زاويتين متتامتين|complementary angles}. || Together they must fill the corner: `90° − 35° = 55°`. These are complementary angles.
+
+# aroundpoint : زوايا متجمعه حول نقطه; حول نقطه; مجموع 360; angles around a point; angles at a point; full turn; sum 360
+! together show=point angles=[130,110]
+= لفة كاملة حوالين نقطة: `360°`. || A full turn around a point: `360°`.
+= قطّعناها حتت زي التورتة: `130°` و`110°` وحتة مش معروفة. || Cut it into slices like a cake: `130°`, `110°` and one unknown.
+= لازم يقفلوا الدايرة من غير فراغ: `360° − 130° − 110° = 120°`. || They must close the circle without a gap: `360° − 130° − 110° = 120°`.
+
+# opposite : متقابلتان راس; متقابلتين راس; تقابل راس; زوايا متقابله; vertically opposite; opposite angles; vertical angles; intersecting lines
+! opposite angle=50?
+= خطين زي المقص: كل ما تفتح ناحية، الناحية اللي قصادها بتفتح زيها. || Two lines like scissors: open one side and the opposite side opens just as much.
+= خد الزاوية ولفها نص لفة: غطت اللي قصادها بالظبط. {المتقابلتان بالرأس|vertically opposite angles} متساويتين. || Take the angle and turn it half a turn: it covers the opposite one exactly. Vertically opposite angles are equal.
+= واللي جنبها بتكمل الخط المستقيم: `180° − $[angle]° = $[180-angle]°`. || The one beside it completes the straight line: `180° − $[angle]° = $[180-angle]°`.
+
+# trianglesum : مجموع زوايا مثلث; مجموع قياسات زوايا; زوايا مثلث 180; زوايا مثلث; angle sum; angles of a triangle; angles in a triangle; sum of the angles
+! triangle_sum a=60 b=48
+= مثلث، وفيه 3 زوايا مختلفين. || A triangle with three different angles.
+= قص الزوايا التلاتة وحطهم جنب بعض: عملوا خط مستقيم! يبقى مجموعهم `180°`. || Cut off the three angles and put them side by side: a straight line! So they add up to `180°`.
+= جرب مثلث تاني شكله مختلف خالص: برضه خط مستقيم. دايماً `180°`. || Try a completely different triangle: a straight line again. Always `180°`.
+
+# exteriorangle : زاويه خارجه; خارجه مثلث; زاويه خارجيه; exterior angle; remote interior
+! exterior a=55 b=60
+= مد ضلع المثلث لبره: الزاوية اللي بتتعمل اسمها {الزاوية الخارجة|exterior angle}. كام؟ || Extend a side of the triangle: the angle outside is the exterior angle. How big is it?
+= بص على الزاويتين البعاد عنها جوه المثلث: `55°` و`60°`. || Look at the two far angles inside the triangle: `55°` and `60°`.
+= انقلهم مكانها: ملوها بالظبط. يبقى الخارجة `55° + 60° = 115°`. || Move them there: they fill it exactly. So the exterior angle is `55° + 60° = 115°`.
+
+# congruence : تطابق; مثلثان متطابقان; متطابقين; حالات تطابق; ثلاثه اضلاع; congruen; congruent triangles; sss.; identical triangles
+! congruent show=sss
+= مثلثين، واحد منهم ملفوف. هما نفس المثلث ولا لأ؟ || Two triangles, one of them turned. Are they the same triangle or not?
+= لفه وحطه فوق التاني: غطاه بالظبط. ده معنى {التطابق|congruence}. || Turn it and lay it on the other: it covers it exactly. That is congruence.
+= ومش محتاج تقص وتجرب: لو {الأضلاع|sides} التلاتة زي بعض، المثلثين متطابقين. || No need to cut and try: when the three sides match, the triangles are congruent.
+
+# congruencesas : ضلعان وزاويه محصوره; ضلعين زاويه محصوره; زاويه محصوره; sas.; included angle; two sides and the angle
+! congruent show=sas
+= مثلثين، واحد منهم ملفوف. هل هما متطابقين؟ || Two triangles, one of them turned. Are they congruent?
+= لفه وحطه فوق التاني: ركب عليه بالظبط. || Turn it and lay it on the other: it fits exactly.
+= يكفيك ضلعين والزاوية اللي محصورة بينهم: هما اللي بيثبتوا شكل المثلث كله. || Two sides and the angle between them are enough: they fix the whole triangle.
+
+# congruenceasa : زاويتان وضلع; زاويتين وضلع; ضلع مرسوم بين; asa.; two angles and the side
+! congruent show=asa
+= مثلثين، واحد منهم ملفوف. هل هما متطابقين؟ || Two triangles, one of them turned. Are they congruent?
+= لفه وحطه فوق التاني: ركب عليه بالظبط. || Turn it and lay it on the other: it fits exactly.
+= يكفيك زاويتين والضلع اللي بينهم: الخطين اللي طالعين منهم هيتقابلوا في نقطة واحدة بس. || Two angles and the side between them are enough: the lines from them can meet at only one point.
+
+# pythagoras : فيثاغورس; فيثاغورث; وتر مثلث; مثلث قائم; مربع وتر; pythagor; hypotenuse; right triangle; right angled
+! pythagoras up=3 across=4
+= مثلث قائم: ضلعين معروفين `3` و`4`، والضلع الطويل مجهول. || A right triangle: two sides are known, `3` and `4`, and the long one is not.
+= ابني مربع على كل ضلع: واحد فيه `9` بلاطات، والتاني `16`. || Build a square on each side: one takes `9` tiles, the other `16`.
+= انقل كل البلاط لمربع {الوتر|hypotenuse}: ملاه بالظبط! `9 + 16 = 25`، يبقى الضلع `5`. || Move all the tiles to the square on the hypotenuse: they fill it exactly! `9 + 16 = 25`, so the side is `5`.
+
+# cosratio : جيب تمام; جتا.; مجاور علي وتر; cos.; cosine; adjacent over hypotenuse
+! trig up=3 across=4 show=cos
+= قف عند الزاوية: الضلع اللي جنبك هو {المجاور|adjacent}، والطويل {الوتر|hypotenuse}. || Stand at the angle: the side beside you is the adjacent, the long one is the hypotenuse.
+= حط المجاور جنب الوتر وقارن: بياخد `0.8` منه. ده `cos θ`. || Put the adjacent next to the hypotenuse and compare: it is `0.8` of it. That is `cos θ`.
+= صغّر المثلث أو كبّره: النسبة ثابتة طول ما الزاوية ثابتة. || Shrink the triangle or grow it: the ratio stays as long as the angle stays.
+
+# tanratio : ظل زاويه; ظا.; مقابل علي مجاور; tan.; tangent ratio; opposite over adjacent; angle of elevation; زاويه ارتفاع; زاويه انخفاض
+! trig up=3 across=4 show=tan
+= قف عند الزاوية: قصادك {المقابل|opposite}، وجنبك {المجاور|adjacent}. || Stand at the angle: the opposite side is in front of you, the adjacent beside you.
+= قارن المقابل بالمجاور: `3 ÷ 4 = 0.75`. ده `tan θ`، يعني بتطلع قد إيه مع كل خطوة لقدام. || Compare the opposite with the adjacent: `3 ÷ 4 = 0.75`. That is `tan θ`: how much you rise for each step forward.
+= صغّر المثلث أو كبّره: النسبة ثابتة طول ما الزاوية ثابتة. || Shrink the triangle or grow it: the ratio stays as long as the angle stays.
+
+# unitcircle : دائره وحده; متطابقات مثلثيه; متطابقه; داله جيب; منحني جيب; جا2; معادلات مثلثيه; unit circle; trigonometric identit; sine curve; sine graph; sin graph; identities; sin²
+! unitcircle
+= نقطة بتلف على دايرة نصف قطرها `1`: بعدها يمين وشمال هو `cos θ`، وارتفاعها هو `sin θ`. || A point goes round a circle of radius `1`: how far right it is, is `cos θ`, how high it is, is `sin θ`.
+= لفها لفة كاملة وارسم ارتفاعها: طلعت الموجة دي. هو ده شكل `sin`. || Take it all the way round and draw its height: this wave comes out. That is the shape of `sin`.
+= والتلاتة دول دايماً مثلث قائم وتره `1`، فبفيثاغورس: `sin² θ + cos² θ = 1`. || These three always make a right triangle with hypotenuse `1`, so by Pythagoras: `sin² θ + cos² θ = 1`.
+
+# sinerule : قاعده جيب; قانون جيب; قاعده جيوب; sine rule; law of sines
+! sine_rule
+= مثلث مش قائم. كل ضلع قصاده زاوية من نفس اللون. || A triangle without a right angle. Every side faces the angle of the same colour.
+= نزّل {الارتفاع|height}: نقدر نحسبه من الناحية الزرقا ومن الناحية الحمرا، وهو نفس الارتفاع. || Drop the height: it can be worked out from the blue side and from the red side, and it is the same height.
+= يبقى كل ضلع على `sin` الزاوية اللي قصاده بيطلع نفس الرقم. دي {قاعدة الجيب|sine rule}. || So every side divided by the `sin` of its opposite angle gives the same number: the sine rule.
+
+# cosinerule : قاعده جيب تمام; قانون جيب تمام; cosine rule; law of cosines
+! cosine_rule
+= ضلعين بينهم `90°`: مربع الضلع التالت قد مربعاتهم بالظبط، زي فيثاغورس. || Two sides with `90°` between them: the square of the third equals their squares together, like Pythagoras.
+= اقفل الزاوية: الضلع التالت يقصر ومربعه يقل. افتحها: يطول ومربعه يزيد. || Close the angle: the third side gets shorter and its square smaller. Open it: longer and bigger.
+= الفرق ده هو `2ab cos C`. يعني {قاعدة جيب التمام|cosine rule} هي فيثاغورس بعد التصليح. || That difference is `2ab cos C`. The cosine rule is Pythagoras, corrected.
+
+# inscribed : زاويه محيطيه; محيطيه; زاويه مركزيه; مركزيه ضعف; قوس; مشتركه قوس; inscribed angle; central angle; angle at the centre; angle at the circumference; twice; subtend
+! centre angle=40?
+= قوس من الدايرة: بنبص له من المركز، فبنشوفه بزاوية `$[2*angle]°`. || An arc of the circle: from the centre we see it at an angle of `$[2*angle]°`.
+= ابعد وبص لنفس القوس من على الدايرة: الزاوية بقت النص، `$[angle]°`. || Go further and look at the same arc from the circle: the angle is half, `$[angle]°`.
+= امشي على الدايرة زي ما تحب: الزاوية {المحيطية|inscribed} فضلت `$[angle]°`. || Walk along the circle as you like: the inscribed angle stays `$[angle]°`.
+
+# semicircle : نصف دائره; زاويه محيطيه نصف; قطر دائره; زاويه مرسومه نصف; semicircle; angle in a semicircle; diameter
+! centre show=semicircle angle=90
+= القطر بيقسم الدايرة نصين، والزاوية عند المركز `180°`. || The diameter cuts the circle in half, and the angle at the centre is `180°`.
+= بص للقطر من على الدايرة: الزاوية نصها، يعني `90°` بالظبط. || Look at the diameter from the circle: half of that, exactly `90°`.
+= روح أي مكان على الدايرة: دايماً زاوية قايمة. || Go anywhere on the circle: always a right angle.
+
+# cyclicquad : رباعي دائري; شكل رباعي دائري; زاويتان متقابلتان متكاملتان; cyclic quadrilateral; opposite angles cyclic; cyclic
+! cyclic
+= شكل رباعي رؤوسه الأربعة على الدايرة: ده {رباعي دائري|cyclic quadrilateral}. || A quadrilateral with its four corners on the circle: a cyclic quadrilateral.
+= خد زاوية واللي قصادها: جنب بعض عملوا خط مستقيم، `180°`. || Take an angle and the one opposite: side by side they make a straight line, `180°`.
+= والاتنين التانيين كمان. كل متقابلتين مجموعهم `180°`. || The other two as well. Every opposite pair adds up to `180°`.
+
+# tangent : مماس; مماسان; مماسه; قطعه مماسه; نقطه تماس; tangent to; tangent line; tangents; tangent segment; point of contact
+! tangent
+= خط بيقطع الدايرة في نقطتين. ابعده شوية شوية لحد ما يلمسها في نقطة واحدة: بقى {مماس|tangent}. || A line cuts the circle at two points. Move it away until it touches at only one: now it is a tangent.
+= نصف القطر عند نقطة اللمس عمودي على المماس: `90°`. || The radius to the touching point is perpendicular to the tangent: `90°`.
+= ومن أي نقطة بره، المماسين للدايرة طولهم واحد. || From any point outside, the two tangents to the circle are equally long.
+
+# chord : وتر دائره; عمودي علي وتر; منتصف وتر; اوتار; chord; perpendicular to a chord; bisects
+! chord
+= دايرة وفيها {وتر|chord}، وخط من المركز. || A circle with a chord, and a line from the centre.
+= اطبق الدايرة زي الورقة: النصين ركبوا على بعض، ونص الوتر على نصه التاني. || Fold the circle like paper: the halves match, and half of the chord lies on the other half.
+= يبقى العمودي من المركز بيقسم الوتر نصين متساويين. || So the perpendicular from the centre cuts the chord into two equal halves.
+
+# circumference : محيط دائره; محيط; باي; ط نق; circumference; pi.; perimeter of a circle
+! circumference
+= عجلة قطرها `d`، وعليها علامة عند الأرض. || A wheel with diameter `d` and a mark at the ground.
+= لفها لفة واحدة: الخط اللي سابته على الأرض هو محيطها. || Roll it once: the line it leaves on the ground is its circumference.
+= قيس الخط بالقطر: `3` مرات وحتة صغيرة. الرقم ده هو `π`. || Measure the line with the diameter: `3` times and a little more. That number is `π`.
+
+# circlearea : مساحه دائره; مساحه قرص; area of a circle; circle area; πr²; area of the circle
+! area_circle
+= دايرة متقسمة شرايح زي البيتزا. || A circle cut into slices like a pizza.
+= افرد الشرايح جنب بعض، واحدة فوق وواحدة تحت: قربوا يبقوا مستطيل. || Lay the slices side by side, one up and one down: nearly a rectangle.
+= عرضه نص المحيط `π r`، وارتفاعه `r`. يبقى المساحة `π r²`. || Its width is half the circumference, `π r`, its height is `r`. So the area is `π r²`.
+
+# rectanglearea : مساحه مستطيل; مساحه مربع; متر مربع; وحده مربعه; area of a rectangle; square units; square metres; area
+! area_rect a=5 b=3
+= مستطيل عرضه `5`. صف واحد من المربعات بياخد `5`. || A rectangle `5` wide. One row takes `5` squares.
+= وعندنا `3` صفوف زي بعض: `5 × 3 = 15` مربع. دي {المساحة|area}. || And there are `3` equal rows: `5 × 3 = 15` squares. That is the area.
+
+# parallelogramarea : مساحه متوازي; area of a parallelogram; parallelogram area
+! area_parallelogram
+= متوازي أضلاع. مساحته كام؟ || A parallelogram. What is its area?
+= قص المثلث اللي على الجنب وانقله الناحية التانية: بقى مستطيل. || Cut the triangle at the side and move it to the other: it became a rectangle.
+= يبقى المساحة {القاعدة|base} × {الارتفاع|height}. خد بالك: الارتفاع، مش الضلع المايل. || So the area is base × height. Careful: the height, not the slanted side.
+
+# trianglearea : مساحه مثلث; نصف قاعده; area of a triangle; triangle area; half base
+! area_triangle
+= مثلث له {قاعدة|base} و{ارتفاع|height}. || A triangle with a base and a height.
+= هات مثلث زيه واقلبه جنبه: عملوا متوازي أضلاع. || Bring an identical triangle and turn it beside the first: a parallelogram.
+= يبقى المثلث نصه بالظبط: `½ × b × h`. || So the triangle is exactly half: `½ × b × h`.
+
+# trapeziumarea : شبه منحرف; مساحه شبه منحرف; trapezium; trapezoid
+! area_trapezium
+= {شبه منحرف|trapezium}: ضلعين متوازيين، واحد أطول من التاني. || A trapezium: two parallel sides, one longer than the other.
+= هات واحد زيه واقلبه جنبه: بقوا متوازي أضلاع قاعدته `a + b`. || Bring an identical one and turn it beside the first: a parallelogram with base `a + b`.
+= والواحد نصهم: `½ × (a + b) × h`. || And one of them is half: `½ × (a + b) × h`.
+
+# boxvolume : حجم متوازي مستطيلات; حجم مكعب; حجم صندوق; متوازي مستطيلات; متر مكعب; volume of a cuboid; cuboid; volume of a box; cubic; rectangular prism; volume
+! volume_box a=4 b=3 h=3
+= حجم الصندوق = كام مكعب يملاه. أول صف فيه `4`. || The volume of a box is how many cubes fill it. The first row has `4`.
+= `3` صفوف جنب بعض عملوا دور كامل: `4 × 3 = 12`. || `3` rows make a full layer: `4 × 3 = 12`.
+= و`3` أدوار فوق بعض: `12 × 3 = 36` مكعب. ده {الحجم|volume}. || And `3` layers on top of each other: `12 × 3 = 36` cubes. That is the volume.
+
+# cylindervolume : حجم اسطوانه; اسطوانه; منشور; حجم منشور; cylinder; volume of a cylinder; prism
+! volume_cylinder
+= ابدأ بقرص واحد زي العملة: مساحته `π r²`. || Start with one disc like a coin: its area is `π r²`.
+= رص عملات فوق بعض لحد الارتفاع `h`: الحجم = مساحة القاعدة × الارتفاع. || Stack coins up to the height `h`: volume = area of the base × height.
+
+# conevolume : مخروط; حجم مخروط; cone; volume of a cone; one third
+! pour show=cone
+= مخروط وأسطوانة: نفس القاعدة ونفس الارتفاع. || A cone and a cylinder: same base, same height.
+= املا المخروط ماية وصبه في الأسطوانة: وصلت للتلت بس. || Fill the cone with water and pour it in the cylinder: only a third.
+= `3` مرات وتتملي. يبقى حجم المخروط `⅓` حجم الأسطوانة. || `3` times and it is full. So the cone holds `⅓` of the cylinder.
+
+# pyramidvolume : هرم; حجم هرم; هرم رباعي; هرم منتظم; pyramid; volume of a pyramid
+! pour show=pyramid
+= هرم وصندوق: نفس القاعدة ونفس الارتفاع. || A pyramid and a box: same base, same height.
+= املا الهرم ماية وصبه في الصندوق: وصلت للتلت بس. || Fill the pyramid with water and pour it in the box: only a third.
+= `3` مرات ويتملي. يبقى حجم الهرم `⅓ × مساحة القاعدة × الارتفاع`. || `3` times and it is full. So the volume is `⅓` × area of the base × height.
+
+# spherevolume : كره.; حجم كره; نصف كره; sphere; volume of a sphere; hemisphere
+! pour show=sphere
+= نص كورة وأسطوانة على قدها بالظبط. || Half a ball and a cylinder that fits it exactly.
+= املا نص الكورة وصبه في الأسطوانة: وصلت للتلتين، يعني `⅔ π r³`. || Fill the half ball and pour it in the cylinder: two thirds, `⅔ π r³`.
+= والكورة كلها نصين: `⁴⁄₃ π r³`. || And the whole sphere is two halves: `⁴⁄₃ π r³`.
+
+# surfacearea : مساحه سطح; مساحه كليه; مساحه جانبيه; مساحه سطحيه; شبكه مجسم; surface area; total surface; net of; lateral area
+! net
+= صندوق له `6` وشوش، وكل وش قصاده واحد زيه. || A box has `6` faces, and each has a twin opposite.
+= افتحه وافرده على الأرض زي كرتونة: دي {الشبكة|net}. || Open it and lay it flat like a carton: that is its net.
+= مساحة السطح هي مجموع الـ `6` وشوش: كل لون مرتين. || The surface area is all `6` faces together: every colour twice.
+
+# polygonsum : مضلع; مضلعات; مجموع زوايا مضلع; سداسي; خماسي; مضلع منتظم; polygon; hexagon; pentagon; interior angles of a polygon; regular polygon
+! polygon n=6
+= شكل له `6` أضلاع. مجموع زواياه كام؟ || A shape with `6` sides. What do its angles add up to?
+= من رأس واحد وصّل لكل الرؤوس: اتقسم `4` مثلثات، أقل من الأضلاع باتنين. || From one corner join all the others: `4` triangles, two fewer than the sides.
+= وكل مثلث `180°`، يبقى المجموع `4 × 180° = 720°`. || Each triangle has `180°`, so together `4 × 180° = 720°`.
+
+# parallelogramfacts : متوازي اضلاع; خواص متوازي; ضلعان متقابلان; معين.; parallelogram; properties of a parallelogram; opposite sides; rhombus
+! parallelogram angle=62?
+= {متوازي الأضلاع|parallelogram}: كل ضلعين قصاد بعض متوازيين. || A parallelogram: opposite sides are parallel.
+= لفه نص لفة حوالين نصه: نزل على نفسه بالظبط. || Turn it half a turn around its middle: it lands exactly on itself.
+= يبقى الأضلاع اللي قصاد بعض متساوية، والزوايا اللي قصاد بعض متساوية: `$[angle]°` و`$[180-angle]°`. || So opposite sides are equal, and opposite angles are equal: `$[angle]°` and `$[180-angle]°`.
+
+# translation : انتقال; ازاحه شكل; translation; translate; shift
+! transform show=translate
+= {الانتقال|translation}: كل نقطة في الشكل مشيت نفس المشوار، يمين وفوق. الشكل والمقاس زي ما هما. || A translation: every point of the shape walks the same way, right and up. Shape and size stay.
+
+# reflection : انعكاس; محور انعكاس; مراه; reflection; reflect; mirror line
+! transform show=reflect
+= {الانعكاس|reflection}: الشكل اتقلب حوالين المراية، وكل نقطة بقت على نفس البُعد من الناحية التانية. || A reflection: the shape flips over the mirror, and each point is equally far on the other side.
+
+# rotation : دوران; مركز دوران; زاويه دوران; rotation; rotate; centre of rotation; quarter turn
+! transform show=rotate
+= {الدوران|rotation}: الشكل بيلف حوالين نقطة ثابتة، زي عقرب الساعة. هنا ربع لفة، `90°`. || A rotation: the shape turns around a fixed point like the hand of a clock. Here a quarter turn, `90°`.
+
+# enlargement : تمدد; تكبير; تكبير هندسي; معامل تكبير; معامل تشابه; enlargement; dilation; scale factor; enlarge
+! transform show=enlarge
+= {التكبير|enlargement}: امسك خطوط من المركز وابعد كل نقطة مرتين: كل ضلع بقى الضعف، والزوايا زي ما هي. || An enlargement: along lines from the centre every point goes twice as far. Every side doubles, the angles stay.
+
+# distance : بعد بين نقطتين; مسافه بين نقطتين; طول قطعه مستقيمه; distance between two points; distance formula; length of a segment
+! points x1=1 y1=1 x2=5 y2=4 show=distance
+= كل نقطة برقمين: كام خطوة يمين، وكام خطوة فوق. || Every point is two numbers: how many steps right, how many up.
+= عشان تروح من الحمرا للزرقا: `4` يمين و`3` فوق. || To go from the red one to the blue one: `4` right and `3` up.
+= والطريق المستقيم هو وتر المثلث ده: `√(4² + 3²) = 5`. || The straight way is the hypotenuse of this triangle: `√(4² + 3²) = 5`.
+
+# midpoint : منتصف قطعه; نقطه منتصف; احداثي منتصف; midpoint; middle of a segment
+! points x1=1 y1=1 x2=5 y2=4 show=midpoint
+= نقطتين على الشبكة. عايزين اللي في نصهم بالظبط. || Two points on the grid. We want the one exactly halfway.
+= المشوار بينهم: `4` يمين و`3` فوق. || The way between them: `4` right and `3` up.
+= خد نص كل مشوار: يعني متوسط الـ `x` ومتوسط الـ `y`. || Take half of each: the average of the `x` values and the average of the `y` values.
+
+# lineslope : ميل; ميل مستقيم; ميل خط; معادله خط مستقيم; معادله مستقيم; slope; gradient; straight line equation; equation of a line
+! points x1=1 y1=1 x2=5 y2=4 show=slope
+= خط بيعدي على نقطتين. مايل قد إيه؟ || A line through two points. How steep is it?
+= من الأولى للتانية: مشينا `4` لقدام وطلعنا `3` لفوق. || From the first to the second: `4` forward and `3` up.
+= {الميل|slope} = الطلوع ÷ المشي = `3 ÷ 4`، وهو نفسه في أي حتة على الخط. || Slope = rise ÷ run = `3 ÷ 4`, the same anywhere on the line.
+
+# linesmeet : معادلات انيه; معادلتان انيتان; معادلتين; حل معادلتين; نظام معادلات; نقطه تقاطع; تقاطع مستقيمين; simultaneous; two equations; system of equations; intersection of two lines; elimination; substitution method
+! lines m1=1 c1=1 m2=-1 c2=5
+= معادلة فيها `x` و`y` هي خط: كل نقطة عليه حل. || An equation with `x` and `y` is a line: every point on it is a solution.
+= والمعادلة التانية خط تاني، وله حلوله هو. || The second equation is another line with its own solutions.
+= النقطة اللي على الخطين مع بعض هي الحل الوحيد للمعادلتين: `x = 2` و`y = 3`. || The point on both lines is the only solution of both equations: `x = 2` and `y = 3`.
+
+# quadraticroots : معادله تربيعيه; داله تربيعيه; تربيعيه; جذور معادله; قطع مكافئ; مميز; قانون عام; محور تماثل منحني; quadratic; quadratic equation; parabola; roots; vertex; discriminant; quadratic formula
+! quadratic a=1 b=-4 c=3
+= {المعادلة التربيعية|quadratic} شكلها منحنى زي الطبق: بينزل وبعدين يطلع. || A quadratic is a curve like a bowl: it goes down, then up.
+= الحلول هي الأماكن اللي المنحنى بيقطع فيها خط الأرض، يعني `y = 0`: عند `1` وعند `3`. || The solutions are where the curve crosses the ground, `y = 0`: at `1` and at `3`.
+= والمنحنى متماثل: القاع في نص المسافة بين الحلين بالظبط. || The curve is symmetrical: its lowest point is exactly halfway between the two solutions.
+
+# squaresum : مربع كامل; مربع مجموع; مربع حدانيه; فك قوس تربيع; مربع مجموع حدين; perfect square; square of a sum; (a + b)²; expand
+! squares show=sum
+= مربع ضلعه `a + b`: مساحته هي `(a + b)²`. || A square with side `a + b`: its area is `(a + b)²`.
+= جواه مربع `a²` ومربع `b²`، ولسه فيه فراغين! || Inside are the squares `a²` and `b²`, and there are still two gaps!
+= الفراغين مستطيلين `ab` زي بعض. عشان كده فيه `2ab` في النص، متنساهاش. || The gaps are two equal rectangles `ab`. That is why there is `2ab` in the middle, do not forget it.
+
+# differencesquares : فرق بين مربعين; فرق مربعين; difference of two squares; difference of squares; a² − b²
+! squares show=difference
+= مربع كبير `a²`، شلنا منه مربع صغير `b²` من الركن. || A big square `a²`, and a small square `b²` is taken out of its corner.
+= خد الحتة اللي فاضلة ولفها وحطها جنب الباقي: بقى مستطيل. || Take the leftover piece, turn it and put it beside the rest: a rectangle.
+= ضلعيه `a + b` و`a − b`، يبقى `a² − b² = (a + b)(a − b)`. || Its sides are `a + b` and `a − b`, so `a² − b² = (a + b)(a − b)`.
+
+# completesquare : اكمال مربع; اكمال مربع كامل; completing the square; complete the square
+! squares show=complete b=6
+= `x² + 6x`: مربع، وجنبه شريطين كل واحد `3x`. || `x² + 6x`: a square with two strips beside it, `3x` each.
+= انقل شريط لفوق: قربنا نعمل مربع كبير، وناقص ركن. || Move one strip to the top: nearly a big square, only a corner is missing.
+= الركن `3 × 3 = 9`. حطه، يبقى `x² + 6x + 9 = (x + 3)²`. || The corner is `3 × 3 = 9`. Add it: `x² + 6x + 9 = (x + 3)²`.
+
+# trinomial : تحليل مقدار ثلاثي; مقدار ثلاثي; تحليل ثلاثي; ضرب قوسين; فك قوسين; factorise a trinomial; trinomial; factoris; factoriz; two brackets; expanding brackets
+! rectangle a=1 b=2 c=1 d=3
+= `(x + 2)(x + 3)`: القوسين هما ضلعين مستطيل. || `(x + 2)(x + 3)`: the two brackets are the sides of a rectangle.
+= كل حتة فوق بتتضرب في كل حتة على الجنب: أربع مساحات. || Each piece on top multiplies each piece on the side: four areas.
+= اجمعهم: `x² + 5x + 6`. والتحليل هو إنك ترجع من المساحة للضلعين: رقمين ضربهم `6` وجمعهم `5`. || Add them: `x² + 5x + 6`. Factorising goes back from the area to the sides: two numbers with product `6` and sum `5`.
+
+# solveequation : معادله درجه اولي; حل معادله; معادله خطيه; مجهول; طرفي معادله; linear equation; solve the equation; both sides; unknown
+! scale a=2 b=3 c=11
+= {المعادلة|equation} زي ميزان: الكفتين وزنهم زي بعض. في ناحية كيسين مقفولين و`3`، والتانية `11`. || An equation is like a scale: both pans weigh the same. On one side two closed bags and `3`, on the other `11`.
+= شيل `3` من الكفتين: الميزان لسه متساوي، وفضل `8`. || Take `3` off both pans: still level, and `8` is left.
+= قسم الكفتين على `2`: كل كيس فيه `4`. يبقى `x = 4`. || Share both pans by `2`: each bag holds `4`. So `x = 4`.
+
+# fractionadd : جمع كسور; طرح كسور; توحيد مقامات; مقام مشترك; كسور; adding fractions; common denominator; add fractions; subtract fractions; fraction
+! fractions a=1 b=2 c=1 d=3
+= نص شوكولاتة وتلت شوكولاتة: الحتت مش قد بعض، فمينفعش نعدهم مع بعض. || Half a chocolate bar and a third: the pieces are different, so we cannot count them together.
+= قسم الاتنين لحتت زي بعض: النص بقى `3/6` والتلت بقى `2/6`. ده {توحيد المقامات|common denominator}. || Cut both into equal pieces: the half becomes `3/6` and the third `2/6`. That is a common denominator.
+= دلوقتي نعد: `3 + 2 = 5` حتت من `6`. || Now count: `3 + 2 = 5` pieces of `6`.
+
+# fractiontimes : ضرب كسور; كسر من كسر; multiplying fractions; multiply fractions; fraction of a fraction
+! fractions a=2 b=3 c=3 d=4 show=times
+= خد `2/3` من الصينية بالطول. || Take `2/3` of the tray lengthways.
+= وخد `3/4` منها بالعرض. || And take `3/4` of it crossways.
+= الحتت اللي اتلونت مرتين هي الناتج: `6` من `12`. فوق في فوق، وتحت في تحت. || The pieces coloured twice are the answer: `6` of `12`. Top times top, bottom times bottom.
+
+# percent : نسبه مئويه; في الميه; خصم; percent; percentage; discount; per cent
+! parts total=10 take=3
+= دي حاجة كاملة، يعني `100%`، مقسومة `10` حتت زي بعض. || One whole thing, `100%`, cut into `10` equal pieces.
+= ناخد `3` منهم. || Take `3` of them.
+= كل حتة `10%`، يبقى أخدنا `30%`، وفاضل `70%`. || Each piece is `10%`, so we took `30%` and `70%` is left.
+
+# signednumbers : اعداد صحيحه; اعداد سالبه; عدد سالب; جمع اعداد صحيحه; خط اعداد; integers; negative numbers; number line; adding integers
+! numberline start=3 moves=[-5,4]
+= اقف عند `3` على خط الأعداد. || Stand at `3` on the number line.
+= اطرح `5`: امشي `5` ناحية الشمال، عديت الصفر ووصلت `−2`. || Take away `5`: walk `5` to the left, past zero, to `−2`.
+= زوّد `4`: ارجع يمين `4`، وصلت `2`. || Add `4`: go `4` to the right and reach `2`.
+
+# interval : متباينه; متباينات; فتره; فترات; حل متباينه; اكبر من او يساوي; inequalit; interval; greater than; solution set
+! interval a=2 label="x_≥_2"
+= `x ≥ 2`: الحد عند `2`، والدايرة مليانة لأن `2` نفسها تنفع. || `x ≥ 2`: the border is at `2`, and the dot is full because `2` itself counts.
+= جرب الأعداد: اللي قبل `2` بيقع، واللي بعدها كله ينفع. الحل منطقة، مش رقم واحد. || Try the numbers: those before `2` fall, all after it stay. The solution is a whole region, not one number.
+
+# halfopen : فتره مفتوحه; نصف مفتوحه; فتره مغلقه; اتحاد فترات; open interval; closed interval; half open
+! interval a=-1 b=3 eq=0 label="−1_<_x_≤_3"
+= فترة ليها أول وآخر: عند `−1` الدايرة فاضية يعني مش معانا، وعند `3` مليانة يعني معانا. || An interval with a beginning and an end: at `−1` the ring is empty, not included; at `3` the dot is full, included.
+= كل الأعداد اللي بينهم جوه، حتى الكسور، واللي بره بيقع. || All numbers between are inside, even the fractions, and the ones outside fall away.
+
+# powersof : قوي; اسس; ضرب متكرر; قوه عدد; داله اسيه; powers; exponent; repeated multiplication; exponential; index laws; indices
+! powers base=2 n=4
+= كل خطوة بتضرب في `2`: `1, 2, 4, 8, 16`. {الأس|exponent} بيقول ضربت كام مرة: `2⁴ = 16`. || Every step multiplies by `2`: `1, 2, 4, 8, 16`. The exponent says how many times: `2⁴ = 16`.
+= وارجع لورا وعد الخطوات من `16` لـ `1`: `4` خطوات. || Go backwards and count the steps from `16` to `1`: `4` steps.
+
+# logarithm : لوغاريتم; لوغاريتمات; خواص لوغاريتم; logarithm; logarithms; log.
+! powers base=2 n=3
+= اضرب في `2` كل مرة: `1, 2, 4, 8`. يعني `2³ = 8`. || Multiply by `2` each time: `1, 2, 4, 8`. So `2³ = 8`.
+= {اللوغاريتم|logarithm} بيسأل السؤال بالعكس: كام خطوة عشان توصل `8`؟ `3`. يبقى `log₂ 8 = 3`. || The logarithm asks it backwards: how many steps to reach `8`? `3`. So `log₂ 8 = 3`.
+
+# squareroot : جذر تربيعي; جذور; جذر; square root; roots of numbers; surd
+! root side=5
+= عندك `25` بلاطة. عايز تعمل بيهم مربع. || You have `25` tiles and want to make a square.
+= طلع مربع ضلعه `5`. يبقى {الجذر التربيعي|square root} لـ `25` هو `5`: الضلع اللي عمل المساحة. || A square with side `5`. So the square root of `25` is `5`: the side that makes this area.
+
+# imaginary : اعداد مركبه; عدد تخيلي; عدد مركب; مستوي ارجاند; complex number; imaginary; argand
+! quarter a=3 b=2
+= اضرب في `−1`: السهم بيلف نص لفة لورا. || Multiply by `−1`: the arrow turns half a turn.
+= طب مين نص الضربة دي؟ ربع لفة، واسمه `i`. مرتين منه يعملوا `−1`، يعني `i² = −1`. || What is half of that? A quarter turn, called `i`. Two of them make `−1`, so `i² = −1`.
+= والعدد المركب هو عنوان: `3` يمين و`2` فوق، `3 + 2i`. || A complex number is an address: `3` right and `2` up, `3 + 2i`.
+
+# matrixproduct : ضرب مصفوفات; ضرب مصفوفتين; صف في عمود; مصفوفات; matrix multiplication; multiply matrices; row by column; matrices; matrix product
+! matrix A=[[1,2],[3,4]] B=[[5,6],[7,8]]
+= {المصفوفة|matrix} أرقام مرصوصة في صفوف وأعمدة. || A matrix is numbers set in rows and columns.
+= الصف الأول بينزل على العمود الأول: كل رقم مع اللي قدامه، ونجمع: `1 × 5 + 2 × 7 = 19`. || The first row goes to the first column: each number with its partner, then add: `1 × 5 + 2 × 7 = 19`.
+= وكرر مع كل صف وكل عمود: المكان بيتحدد من رقم الصف ورقم العمود. || Do the same with every row and column: the row and the column say where the answer goes.
+
+# limitmeaning : نهايه; نهايات; نهايه داله; اتصال; داله متصله; limit.; limits.; continuity; continuous; approaches
+! limit
+= منحنى فيه نقطة ناقصة، خرم صغير عند `x = 2`. || A curve with one point missing, a small hole at `x = 2`.
+= قرب من الناحيتين: الاتنين رايحين لنفس الارتفاع `L`. دي {النهاية|limit}، حتى لو النقطة مش موجودة. || Come closer from both sides: both head for the same height `L`. That is the limit, even if the point is missing.
+= لو النقطة اتحطت في مكانها بالظبط، المنحنى بقى {متصل|continuous}: ترسمه من غير ما ترفع القلم. || Put the point exactly there and the curve is continuous: you draw it without lifting the pen.
+
+# slopeofcurve : مشتقه; مشتقه اولي; ميل مماس; اشتقاق; قواعد اشتقاق; معدل تغير; derivative; gradient of a curve; slope of the tangent; differentiation; differentiate; rate of change
+! graph f=x^2 from=0 to=4 tangent=2
+= `y = x²` منحنى: ميله بيتغير كل شوية. || `y = x²` is a curve: its slope keeps changing.
+= امشي عليه: في الأول تقريباً مسطح، وبعدين بيبقى أصعب في الطلوع. || Walk along it: nearly flat at first, then steeper and steeper.
+= حط مسطرة تلمسه عند `x = 2`: ميلها `4`. دي {المشتقة|derivative}: `2x` يعني `2 × 2 = 4`. || Lay a ruler touching it at `x = 2`: its slope is `4`. That is the derivative: `2x`, so `2 × 2 = 4`.
+
+# areaundercurve : تكامل; تكامل محدد; مساحه تحت منحني; مساحه محصوره; integration; definite integral; integral; area under the curve
+! graph f=x^2 from=0 to=4 area=[1,3]
+= عايزين المساحة تحت المنحنى `y = x²`، ومفيش قانون لشكل زي ده. || We want the area under the curve `y = x²`, and there is no formula for such a shape.
+= امشي على المنحنى: الارتفاع بيزيد مع كل خطوة. || Walk along the curve: the height grows with every step.
+= املاها بشرايط: كل ما الشرايط ترفع، الغلط يقل. لما بقت رفيعة جداً طلعت `8.67`. ده {التكامل|integration}. || Fill it with strips: the thinner they are, the smaller the mistake. When they are very thin we get `8.67`. That is integration.
+
+# extremum : قيم عظمي; قيم صغري; قيمه عظمي محليه; نقطه حرجه; نقط حرجه; تطبيقات اشتقاق; maximum; minimum; stationary point; turning point; critical point; applications of derivatives
+! quadratic a=-1 b=2 c=3
+= ارمي كورة لفوق: بتطلع، وبتبطأ، وبعدين تنزل. || Throw a ball up: it rises, slows down, then falls.
+= بيبدأ وينتهي عند الأرض، `y = 0`. || It begins and ends at the ground, `y = 0`.
+= عند القمة المنحنى مسطح لحظة: المشتقة صفر، ودي {القيمة العظمى|maximum}. || At the top the curve is flat for a moment: the derivative is zero, and that is the maximum.
+
+# averages : وسط حسابي; متوسط; وسيط; متوسط حسابي; ترتيب بيانات; mean; average; median; middle value
+! data v=[7,3,9,4,2]
+= `5` أرقام مش قد بعض. || `5` unequal numbers.
+= {المتوسط|mean}: اجمعهم وقسمهم بالتساوي، زي ما تسوي الرمل: كل واحد بقى `5`. || The mean: add them and share equally, like levelling sand: each becomes `5`.
+= {الوسيط|median}: رتبهم من الصغير للكبير، واللي في النص بالظبط هو `4`. || The median: sort them from small to big, and the one exactly in the middle is `4`.
+
+# medianeven : وسيط عدد زوجي; وسيط; ربيع; رباعيات; ترتيب تصاعدي; median of an even; quartile; ordered data
+! data v=[4,9,2,7,5,1] show=median
+= `6` أرقام ملخبطين. || `6` numbers in no order.
+= رتبهم وشيل من الطرفين: فاضل اتنين في النص، {فالوسيط|median} بينهم بالظبط: `(4 + 5) ÷ 2 = 4.5`. || Sort them and take away from both ends: two are left in the middle, so the median is halfway: `(4 + 5) ÷ 2 = 4.5`.
+
+# boxdiagonal : قطر متوازي مستطيلات; قطر مكعب; هندسه فراغيه; ابعاد ثلاثيه; diagonal of a cuboid; three dimensional; 3d pythagoras; solid geometry; space diagonal
+! boxdiagonal a=4 b=3 h=5
+= صندوق طوله `4` وعرضه `3` وارتفاعه `5`. أطول عصاية تدخل جواه كام؟ || A box `4` long, `3` wide and `5` high. What is the longest stick that fits inside?
+= امشي على الأرض من ركن لركن: مثلث قائم، يبقى `5`. || First along the floor from corner to corner: a right triangle, so `5`.
+= وبعدين مثلث قائم واقف عليه: القطر من تحت لفوق حوالي `7.07`. || Then a right triangle standing on it: the diagonal from bottom to top is about `7.07`.
+
+# lineplane : مستقيم عمودي علي مستوي; مستقيم ومستوي; تعامد مستقيم; زاويه بين مستقيم ومستوي; مستويات; وضع مستقيمين; perpendicular to a plane; line and a plane; planes; angle between a line and a plane
+! normal
+= عمود نور واقف على الأرض: عمل `90°` مع خط مرسوم على الأرض. || A lamp post stands on the ground: it makes `90°` with a line drawn on the ground.
+= لف الخط زي ما تحب: الزاوية لسه `90°` مع كل خطوط الأرض. ده معنى عمودي على {المستوى|plane}. || Turn the line as you like: still `90°` with every line on the ground. That is perpendicular to the plane.
+= والخط المايل: زاويته مع المستوى هي زاويته مع ضله على الأرض، `θ`. || A slanted line: its angle with the plane is the angle with its shadow on the ground, `θ`.
+
+# straightfunction : داله خطيه; تمثيل داله; رسم بياني داله; داله; علاقه خطيه; linear function; graph of a function; function graph; function machine; plotting
+! machine rule=2x+1 inputs=[1,2,5]
+= {الدالة|function} زي مكنة: بتدخل لها رقم، تعمل نفس الحاجة كل مرة، وتطلع رقم. || A function is like a machine: a number goes in, it does the same thing each time, and a number comes out.
+= دخل `1`: ضربته في `2` وزودت `1`، طلع `3`. || `1` goes in: times `2` plus `1`, out comes `3`.
+= دخل `2`، طلع `5`. || `2` goes in, `5` comes out.
+= دخل `5`، طلع `11`. ولكل رقم داخل فيه رقم واحد بس خارج. || `5` goes in, `11` comes out. For each number in, only one comes out.

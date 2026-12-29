@@ -19,6 +19,7 @@
 @street m=👦 5,5; d=📄 *2 5,1.6 "دين|debt"; w=bar .3 green 8.6,3
 > d show; d go 9.6,0.6; d leave; w fill .8; w glow; m jump
 = ولو حد شال عنك دين، إنت كسبت! عشان كده طرح السالب بيزود. || And if someone takes a debt away from you, you gained! That is why subtracting a negative adds.
+! =signednumbers
 
 # balance : معادله خطيه; معادلات; حل معادله; مجهول; linear equation; solving equation; equations; unknown
 @street p=plank big 5,3; f=block small grey 5,3.7; x=📦 3,2.4 "س|x"; a=🍎 *2 1.9,2.5; b=🍎 *5 7.4,2.5
@@ -41,6 +42,7 @@
 @plain f=frame huge 5,3; q=card:x²+5x+6 big 5,3; l=card:x+2 red 1.6,3; w=card:x+3 5,0.7
 > q show; l go 2.4,3; w go 5,0.9; f glow; l glow; w glow
 = المقدار الجبري كمان مساحة مستطيل، والتحليل بيرجع لضلعيه. || An algebraic expression is also the area of a rectangle, and factorising brings back its two sides.
+! =trinomial
 
 # sets : مجموعات عمليات; اتحاد تقاطع; عمليات احداث; فترات; علاقات اعداد; sets; union; intersection; operations on events; intervals
 @field a=ring big red 3.6,3 "كورة|football"; b=ring big blue 6.4,3 "مزيكا|music"; p=person *2 small red 2.8,3; q=person *2 small blue 7.2,3; r=person small purple 5,3
@@ -52,6 +54,10 @@
 @
 > a glow red; b glow blue; p jump; q jump
 = ولو جمعنا كل اللي في الدايرتين، كل واحد مرة واحدة، يبقى {الاتحاد|union}. || Count everyone in both circles, each once, and that is the union.
+! venn
+= كل نقطة طالب: الدايرة الحمرا اللي بيحبوا الكورة، والزرقا اللي بيحبوا المزيكا. || Every dot is a student: the red circle likes football, the blue circle likes music.
+= اللي في الحتة المشتركة بيحبوا الاتنين: ده {التقاطع|intersection}. || Those in the shared part like both: the intersection.
+= عد كل اللي في الدايرتين، كل واحد مرة واحدة: ده {الاتحاد|union}. || Count everyone in the two circles, each one once: the union.
 
 # probability : احتمال; احتمالات; توقع حدث; احتمال شرطي; متغير عشوائي; probability; conditional probability; random variable
 @class b=frame big 5,3; r=ball red 4.2,3.8; g=ball *3 blue 5.6,3.4; h=✋ big 5,0.7
@@ -74,6 +80,7 @@
 @plain a=dot *7 blue big 3,3; b=dot blue big 6.2,1.2; c=dot blue big 9.2,2; d=dot blue big 6,4.8; e=dot blue big 9.4,4.6; f=dot red big 7.7,3
 > a show; f show; b show; c show; d show; e show
 = متوسط واحد ممكن يخبي حاجتين: ناس قريبة من بعض، وناس متفرقة. ده {التشتت|dispersion}. || One mean can hide two stories: values close together, or spread far apart. That is dispersion.
+! =averages
 
 # slope : ميل خط; ميل; داله خطيه; linear function; slope; gradient; straight line equation
 @street p=plank big 5,4; b=🚲 2,3.4; 
@@ -85,6 +92,7 @@
 @plain p=plank big 5,3; a=card:2 blue 5,5; h=card:4 red 8.8,2.6
 > p turn *-32; a glow; h glow
 = {الميل|slope} = طلعت كام ÷ مشيت كام. || Slope = how much you rose ÷ how far you went.
+! =lineslope
 
 # similarity : تشابه; مثلثات متشابه; تشابه مضلع; نظريات تناسب; تطابق; similar; similarity; congruen; triangle proportionality
 @desert p=🗼 big 7.4,5; m=🧍 3,5; s=☀️ 0.9,0.9
@@ -96,8 +104,12 @@
 @plain a=📐 2.6,3; b=📐 big 7,3
 > a give b =dot; a show; b glow; b grow
 = لو الضل 10 أضعاف، يبقى الطول 10 أضعاف. الشكل واحد والنسبة ثابتة. || If the shadow is 10 times longer, the height is 10 times too. Same shape, constant ratio.
+! similar k=2 side=3
+= مثلثين: واحد صغير وواحد كبير. نفس الشكل؟ || Two triangles, one small and one big. The same shape?
+= حط الصغير في كل ركن من الكبير: الزوايا التلاتة ركبت بالظبط. || Put the small one in each corner of the big one: all three angles fit exactly.
+= يبقى {متشابهين|similar}: كل ضلع في الكبير قد اللي في الصغير مرتين. || So they are similar: every side of the big one is twice the side of the small one.
 
-# trig : نسب مثلثيه; حساب مثلثات; دوال مثلثيه; sin; cos; tan; trigonometric; trigonometry
+# trig : sin cos tan; sin, cos; trig ratios; ratios in a right triangle; نسب مثلثيه; حساب مثلثات; دوال مثلثيه; sin.; جا.; مقابل علي وتر; opposite over hypotenuse; sine.; trigonometric; trigonometry
 @field k=🪁 7.6,1; b=👦 2,5
 > k shake; b link k; k glow
 = طيارة ورق: عارف طول الخيط والزاوية. ارتفاعها كام؟ || A kite: you know the string and the angle. How high is it?
@@ -107,6 +119,10 @@
 @plain a=📐 2.4,3; b=📐 big 5,3; c=📐 huge 8,3
 > a glow; b glow; c glow
 = وكبّر المثلث زي ما تحب: طول ما الزاوية ثابتة، النصيب ده ثابت. اسمه sin. || Make the triangle as big as you like: with the same angle this share is the same. It is called sin.
+! trig up=3 across=4 show=sin
+= مثلث قائم. قف عند الزاوية: اللي قصادك {المقابل|opposite}، والطويل {الوتر|hypotenuse}. || A right triangle. Stand at the angle: the side in front of you is the opposite, the long one is the hypotenuse.
+= حط المقابل جنب الوتر وقارن: بياخد `0.6` منه. ده `sin θ`. || Put the opposite next to the hypotenuse and compare: it is `0.6` of it. That is `sin θ`.
+= صغّر المثلث أو كبّره: النسبة ثابتة طول ما الزاوية ثابتة. || Shrink the triangle or grow it: the ratio stays as long as the angle stays.
 
 # sequence : متتابع; متتابعه حسابيه; متتابعه هندسيه; متسلسله; sequence; arithmetic; geometric; series
 @home a=🪙 *2 1.6,4.6; b=🪙 *4 4,4.2; c=🪙 *6 7.6,3.6
@@ -129,6 +145,7 @@
 @
 > p glow; m show; p show
 = وفوق القمة بالظبط المسطرة نايمة: المشتقة صفر. من هنا بنلاقي أعلى قيمة. || Right on the top the ruler lies flat: the derivative is zero. That is how we find the highest value.
+! =slopeofcurve
 
 # integral : تكامل; مساحه تحت منحني; تكامل محدد; integration; integral; area under
 @field m=mountain huge 5,3.8
@@ -140,6 +157,7 @@
 @plain a=bar .2 red 1.6,3; b=bar .4 red 2.45,3; c=bar .65 red 3.3,3; d=bar .85 red 4.15,3; e=bar .95 red 5,3; f=bar .85 red 5.85,3; g=bar .65 red 6.7,3; h=bar .4 red 7.55,3
 > a glow; c glow &; e glow &; g glow &
 = كل ما الشرايح ترفع، المجموع يقرب من الحقيقي. ده {التكامل|integration}: جمع شرايح رفيعة جدًا. || The thinner the strips, the closer the sum. That is integration: adding very thin strips.
+! =areaundercurve
 
 # vectors : متجهات; متجه; كميه متجه; جمع متجه; vectors; vector; displacement
 @sea b=⛵ 1.6,4.6; w=💨 2,1; o=dot 1.6,4.6
@@ -156,6 +174,7 @@
 @plain a=card:2_3_1 big 2.6,2.6; b=card:10 red 7,1.4; c=card:20 red 7,2.6; d=card:30 red 7,3.8
 > a go 5,1.4; b glow; a go 5,2.6; c glow; a go 5,3.8; d glow
 = وفي الضرب الصف بينزل على العمود: كل عدد في اللي قصاده، وتجمع. || To multiply, the row runs down the column: each number with its partner, then add.
+! =matrixproduct
 
 # powers : قوي اسس; اسس; جذور; جذر تربيعي; جذر تكعيبي; معادلات اسيه; power; exponent; square root; cube root; exponential
 @home a=📄 *2 1.8,3; b=📄 *4 4.2,3; c=📄 *8 7.8,3
@@ -167,6 +186,7 @@
 @plain q=frame huge 5,2.8 "المساحة 25|area 25"; s=card:5 red 5,0.6; t=card:5 red 1.8,2.8
 > q show; s glow; t glow
 = والجذر بيرجع لورا: مربع مساحته 25، ضلعه كام؟ || And the root goes backwards: a square of area 25, what is its side?
+! =powersof
 
 # circle : دائره; زاويه مركزيه; زاويه محيطيه; اقواس; مماس; وتر; circle; central angle; inscribed angle; tangent; arc; chord
 @home p=🍕 huge 5,3
@@ -178,6 +198,10 @@
 @street w=🎡 huge 5,3; b=plank huge grey 5,5.1
 > w spin; b glow
 = والمماس بيلمس الدايرة في نقطة واحدة بس، زي العجلة على الأرض. || A tangent touches the circle in one single point, like a wheel on the ground.
+! centre angle=40?
+= قوس من الدايرة: بنبص له من المركز، فبنشوفه بزاوية `$[2*angle]°`. || An arc of the circle: from the centre we see it at an angle of `$[2*angle]°`.
+= بص لنفس القوس من على الدايرة: الزاوية بقت النص، `$[angle]°`. || Look at the same arc from the circle: the angle is half, `$[angle]°`.
+= امشي على الدايرة زي ما تحب: لسه `$[angle]°`. || Walk along the circle as you like: still `$[angle]°`.
 
 # function : داله; علاقه وداله; نمذجه داله; function; relation; domain
 @street m=🏧 big 5,3; a=card:3 blue 1.4,3; b=card:3 red 5,3
@@ -186,6 +210,7 @@
 @plain a=dot blue big 2,1.2; b=dot blue big 2,3; c=dot blue big 2,4.8; x=dot red big 8,1.8; y=dot red big 8,4.2; f=ring huge blue 2,3; g=ring huge red 8,3
 > a link x; b link x; c link y; f glow blue; g glow red
 = كل عنصر بيخرج منه سهم واحد بس: دي {دالة|function}. || From every element goes exactly one arrow: that is a function.
+! =straightfunction
 
 # inequality : متباينات; متباينه; تباين مثلث; inequalit
 @street p=🎢 big 7.4,5; l=card:140 red 5,1.2; a=🧒 1.4,5; b=👦 big 3,5
@@ -194,6 +219,7 @@
 @plain n=plank huge 5,3; a=dot red big 4,3 "140|140"; b=dot *10 green big 7.4,2.3
 > a glow; b show; b glow green
 = فالحل مجموعة كاملة على خط الأعداد، مش نقطة. || So the solution is a whole part of the number line, not a point.
+! =interval
 
 # complex : اعداد مركبه; عدد تخيلي; عدد مركب; complex number; imaginary
 @plain n=plank huge 5,3; a=dot red big 7.6,3; o=dot grey big 5,3 "0|0"
@@ -202,6 +228,7 @@
 @plain n=plank huge 5,3; m=plank huge 5,3; a=dot red big 7.6,3; o=dot grey big 5,3 "0|0"
 > m turn *90; a go 5,0.6; a glow red
 = طب وربع لفة؟ دي i: لو عملتها مرتين توصل لـ −1. || And a quarter turn? That is i: do it twice and you reach −1.
+! =imaginary
 
 # counting : توافيق; تباديل; ذات حدين; مبدا عد; combination; permutation; binomial; counting
 @home a=👕 *3 2.4,2; b=👖 *2 7.4,2; m=🧍 5,5
@@ -221,6 +248,10 @@
 @plain a=plank red 3.9,3; b=plank red 6.1,3; c=plank blue 5,4.7; m=plank small grey 5,3
 > a turn *-60; b turn *60 &; m turn *90; a glow; b glow &; m glow
 = {المثلث المتساوي الساقين|isosceles triangle} كده: ضلعين زي بعض، فزاويتين القاعدة زي بعض. || An isosceles triangle is like that: two equal sides, so two equal base angles.
+! isosceles angle=62?
+= {المثلث المتساوي الساقين|isosceles triangle}: ضلعين قد بعض بالظبط. || An isosceles triangle: two sides are exactly equal.
+= اطبقه من النص زي ورقة: الناحيتين ركبوا على بعض. || Fold it down the middle like paper: the two halves match.
+= يبقى زاويتين القاعدة متساويتين: `$[angle]° = $[angle]°`، والخط اللي في النص عمودي. || So the base angles are equal: `$[angle]° = $[angle]°`, and the middle line is perpendicular.
 
 # parallel : توازي; مستقيمان متوازيان; زوايا متبادل متناظر; نظريه تاليس; parallel lines; transversal; parallelism; thales
 @street a=plank huge grey 5,2.4; b=plank huge grey 5,4.2; t=🚆 1.4,3.3
@@ -229,6 +260,11 @@
 @plain a=plank huge blue 5,1.6; b=plank huge blue 5,4.2; c=plank huge yellow 5,2.9; x=ball red small 5.9,1.6; y=ball red small 4.1,4.2
 > c turn *-55; x glow; y glow; x give y =dot red
 = خط يقطعهم: بيعمل مع الاتنين نفس الزاوية بالظبط. || A line that cuts them makes exactly the same angle with both.
+! parallel show=all angle=65?
+= زي قضبان القطر: خطين متوازيين عمرهم ما يتقابلوا، وطريق بيقطعهم. || Like railway tracks: two parallel lines never meet, and a road cuts across both.
+= خد الزاوية اللي فوق ونزّلها على الطريق: ركبت بالظبط! دول {زاويتين متناظرتين|corresponding angles}، يعني متساويتين. || Slide the top angle down the road: it fits exactly! These are corresponding angles, and they are equal.
+= لف الزاوية نص لفة: نزلت على اللي في الناحية التانية بالظبط. دي {الزوايا المتبادلة|alternate interior angles}: متساوية، وشكلها حرف Z. || Turn the angle half a turn: it lands exactly on the one across. These are alternate interior angles: equal, in the shape of a Z.
+= ودول جوه وعلى نفس الناحية: حطهم جنب بعض يعملوا خط مستقيم، `$[180-angle]° + $[angle]° = 180°`. || And these are inside on the same side: put them side by side and they make a straight line, `$[180-angle]° + $[angle]° = 180°`.
 
 # quadrilateral : اشكال رباعي; شكل رباعي; متوازي اضلاع; مضلعات; quadrilateral; parallelogram; polygons; rhombus
 @home a=frame big 5,3; h=✋ 1.4,1.4
@@ -237,6 +273,10 @@
 @plain a=📐 big 3.4,3; b=📐 big 6.6,3
 > b turn *180; a go 4.3,3; b go 5.7,3 &; a glow; b glow
 = وأي شكل رباعي مثلثين جنب بعض، فزواياه 2 × 180 = 360. || Any quadrilateral is two triangles together, so its angles are 2 × 180 = 360.
+! polygon n=4
+= شكل له `4` أضلاع. مجموع زواياه كام؟ || A shape with `4` sides. What do its angles add up to?
+= خط واحد من ركن لركن قسمه مثلثين. || One line from corner to corner makes two triangles.
+= وكل مثلث `180°`، يبقى أي شكل رباعي `2 × 180° = 360°`. || Each triangle has `180°`, so any quadrilateral has `2 × 180° = 360°`.
 
 # areavolume : مساحات; مساحه; حجم; اسطوانه; منشور; متر مربع; area; volume; cylinder; prism; surface area
 @home f=frame huge 5,3; t=block *4 blue 5,2.4; u=block *4 red 5,3.8
@@ -261,14 +301,23 @@
 @plain a=📐 2,3; b=📐 5,3; c=📐 8,3
 > a go 3.2,3; b turn *180; c shake; a glow; b glow; c glow
 = والانتقال والدوران بيحركوا الشكل من غير ما يغيروا مقاسه. || Translation and rotation move the shape without changing its size.
+! transform show=all
+= {الانتقال|translation}: كل نقطة مشيت نفس المشوار، يمين وفوق. || Translation: every point walks the same way, right and up.
+= {الانعكاس|reflection}: الشكل اتقلب حوالين المراية، على نفس البُعد. || Reflection: the shape flips over the mirror, equally far away.
+= {الدوران|rotation}: لف ربع لفة حوالين نقطة ثابتة. || Rotation: a quarter turn around a fixed point.
+= {التكبير|enlargement}: كل نقطة بعدت عن المركز مرتين، فالشكل كبر وزواياه زي ما هي. || Enlargement: every point goes twice as far from the centre, so the shape grows and its angles stay.
 
-# radian : قياس دائري; قياس ستيني; زاويه موجهه; زوايا منتسبه; قطاع دائري; radian; directed angle; circular sector; degree measure
+# radian : راديان; قياس دائري; قياس ستيني; زاويه موجهه; زوايا منتسبه; قطاع دائري; radian; directed angle; circular sector; degree measure
 @home c=🕐 huge 5,3; h=plank small red 5,3
 > h turn *90; c glow; h turn *90; h turn *180
 = عقرب الساعة: ربع لفة 90، نص لفة 180، لفة كاملة 360. || A clock hand: a quarter turn 90, half a turn 180, a full turn 360.
 @plain r=ring huge 5,3; a=plank small red 5.9,3; b=dot red *6 7,1.4
 > a glow; b show; r glow; b glow
 = {الراديان|radian}: خد نص القطر وافرده على المحيط. الزاوية اللي بتعملها هي واحد. || A radian: take the radius and lay it along the edge. The angle it makes is one.
+! radian
+= دايرة، ونص قطرها `r`. || A circle and its radius `r`.
+= خد نص القطر ولفه على المحيط: الزاوية اللي اتعملت هي `1 rad`. || Take the radius and lay it along the edge: the angle it makes is `1 rad`.
+= كرر: اللفة الكاملة بتاخد `6.28` نص قطر، يعني `2π`. || Do it again: a full turn takes `6.28` radii, that is `2π`.
 
 # maxmin : قيم عظمي; قيم صغري; قيم قصوي; دراسه منحنيات; برمجه خطي; حل امثل; maximum; minimum; extreme values; curve sketching; optimi; linear programming
 @street b=👦 1.4,5; m=🎢 huge 5,3.6
@@ -277,6 +326,7 @@
 @field a=frame small 1.8,3; b=frame big 5,3; c=plank big green 8.2,4.8; f=🐑 *3 5,3.4
 > a show; c show; b glow; f jump
 = عندك سور طوله ثابت: مستطيل رفيع مساحته صغيرة، والمربع هو الأكبر. كده بنلاقي أحسن حل. || With a fence of fixed length, a thin rectangle has little area and the square the most. That is how the best answer is found.
+! =extremum
 
 # proofinduction : استقراء رياضي; رمز تجميع; مجموع متتابع; mathematical induction; sigma notation; series; sum of
 @home a=🁫 1.6,4.6; b=🁫 3.2,4.6; c=🁫 4.8,4.6; d=🁫 6.4,4.6; e=🁫 8,4.6; h=✋ 0.6,3

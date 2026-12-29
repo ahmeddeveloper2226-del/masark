@@ -47,7 +47,7 @@
 > a push cart 5,5; a shake
 = نفس الزقة والعربية مليانة: الكتلة أكبر، {فالعجلة|فالـ acceleration} أقل. || The same push on a full trolley: more mass, less acceleration.
 @street a=👦 1,5; b=👨 0.2,5; cart=🛒 4,5; load=📦 *3 on:cart
-> b go 2,5; a push cart 9,5; b go 6.6,5 &
+> b go 2,5; a push cart 9,5; b push cart 9,5 &
 = اتنين بيزقوا، يعني قوة أكبر: ترجع تتسارع. قوة أكبر يبقى {عجلة|acceleration} أكبر. || Two people push, a bigger force: it speeds up again. More force, more acceleration.
 
 # newton3 : قانون نيوتن ثالث; فعل ورد فعل; رد فعل; action reaction; newton third
@@ -396,3 +396,122 @@
 @street a=👦 1,5; b=🚜 1.8,2.6; c=📦 2.6,5; d=📦 4,2.6
 > b push d 8.8,2.6; b glow; a push c 8.8,5
 = والاتنين لو عملوا نفس الشغل، اللي خلص أسرع قدرته أكبر. || If both do the same work, the one that finishes sooner has more power.
+
+# uniformmotion : حركه خط مستقيم; سرعه عجله; تسارع; عجله منتظم; مسافه زمن سرعه; motion in a straight line; acceleration; speed distance time; velocity
+! motion v0=0 a=2 t=5
+
+# projectile : مقذوف; مقذوفات; رميه مائل; projectile
+! projectile v=20 angle=45
+
+# netforce : محصله; قوتان متضاد; قوي مؤثر علي جسم; دراسه حركه اجسام; statics; dynamics; استاتيكا; ديناميكا; resultant force; net force; unbalanced
+! forces mass=4 forces=[{"to":"right","size":20,"name":"F"},{"to":"left","size":8,"name":"friction"}]
+
+# wavemotion : موجه; حركه موجي; طول موجي; تردد سعه; خواص موجات; wave; wavelength; amplitude frequency
+! wave wavelength=2 amplitude=0.5 frequency=5
+
+# seriescircuit : توصيل توالي; دائره كهرب; دائره توالي; series circuit; connected in series; electric circuit
+! circuit volts=12 resistors=[2,4]
+
+# parallelcircuit : توصيل توازي; دائره توازي; parallel circuit; connected in parallel
+! circuit volts=12 resistors=[3,6] link=parallel
+
+# convexlens : عدسه; عدسات; عدسه محدب; بؤره; lens; focal length; converging
+! lens f=10 u=30
+
+# magnifier : عدسه مكبر; صوره تقديري; magnifying glass; virtual image
+! lens f=10 u=5
+
+# mirror : انعكاس ضوء; مراه; مرايا; زاويه سقوط; reflection of light; law of reflection; mirror; angle of incidence
+! ray show=reflect angle=40
+= الشعاع بيخبط في المراية ويرتد، زي الكورة على الأرض. || The ray hits the mirror and bounces off, like a ball on the floor.
+= الخط المنقط واقف على المراية. الزاوية قبله هي نفس الزاوية بعده: `40° = 40°`. || The dotted line stands straight on the mirror. The angle before it is the angle after it: `40° = 40°`.
+
+# refraction : انكسار ضوء; انكسار; معامل انكسار; قانون سنل; refraction; refractive index; snell
+! ray show=refract angle=45 n=1.5
+= الضوء داخل من الهوا للماية: بيبطأ، فبيلف وميكملش في نفس الخط. || Light goes from air into water: it slows down, so it bends and leaves its old line.
+= الزاوية جوه أصغر من الزاوية بره: الشعاع قرّب من الخط المنقط. || The angle inside is smaller than outside: the ray moved closer to the dotted line.
+= نسبة الـ sin بين الزاويتين ثابتة دايمًا: ده {معامل الانكسار|refractive index}. || The ratio of the two sines never changes: that is the refractive index.
+
+# totalreflection : انعكاس كلي; زاويه حرج; الياف ضوئي; سراب; total internal reflection; critical angle; optical fib
+! ray show=critical
+= الضوء طالع من الماية للهوا: زاوية صغيرة، فبيخرج وهو ملفوف. || Light goes up from water to air: a small angle, so it gets out, bent.
+= كبّر الزاوية: الشعاع بقى ماشي على سطح الماية بالظبط. دي {الزاوية الحرجة|critical angle}. || Make the angle bigger: the ray now runs along the surface. This is the critical angle.
+= أكبر من كده؟ مفيش خروج! كله بيرتد جوه: {انعكاس كلي|total internal reflection}. || Bigger still? No way out! All of it bounces back inside: total internal reflection.
+
+# solarsystem : نظام شمسي; مجموعه شمسي; كواكب; ارض فضاء; حركه كواكب; solar system; planet; orbit around the sun; earth and space
+! orbit center=☀️_الشمس|☀️_Sun bodies=["☿️_عطارد|☿️_Mercury","🌍_الأرض|🌍_Earth","🪐_زحل|🪐_Saturn"]
+= الشمس في النص، وكل كوكب له طريق حواليها. || The Sun is in the middle and every planet has its own path around it.
+= القريب بيلف بسرعة وطريقه قصير، والبعيد بطيء وسنته طويلة. || The near one is fast and its path is short, the far one is slow and its year is long.
+
+# circularmotion : حركه دائري; قوه جاذبه مركزي; قمر صناعي; circular motion; centripetal; satellite
+! orbit center=🌍_الأرض|🌍_Earth bodies=["🌕_القمر|🌕_Moon"]
+= القمر عايز يمشي في خط مستقيم، لكن الأرض بتشده ناحيتها طول الوقت. || The Moon would go straight on, but the Earth pulls it all the time.
+= الشد ده بيلف طريقه لدايرة. لو الشد وقف، القمر يطير بعيد. || This pull bends its path into a circle. Without the pull, the Moon would fly away.
+
+# sound : صوت; موجات صوتي; صدي; اهتزاز; sound; echo; vibrat
+@class t=🥁 big 2,4.6; a=dot blue *12 5,3.4; k=👧 8.6,5
+> t shake; t give k =dot blue *6; k show
+= الطبلة بتتهز، فبتزق الهوا اللي جنبها، وده يزق اللي بعده، لحد ودنك. || The drum shakes and pushes the air beside it, that air pushes the next, until your ear.
+@space b=🔔 big 3,2.6; k=🧑‍🚀 big 7.5,3.4
+> b shake; k show; b shake
+= في الفضاء مفيش هوا: الجرس بيتهز ومحدش سامع حاجة. || In space there is no air: the bell shakes and nobody hears a thing.
+@desert m=mountain huge 8.2,5; k=👦 1.5,5
+> k give m =dot blue *4; m give k =dot blue *4; k show
+= نادي قدام جبل: الصوت يخبط ويرجعلك. ده {الصدى|echo}. || Shout in front of a mountain: the sound hits it and comes back. That is an echo.
+
+# density : كثافه; يطفو يغوص; قاعده ارشميدس; طفو; density; float sink; archimedes; buoyan
+@plain a=tank 0 big "1 m³" 3,4.4; b=tank 0 big "1 m³" 7,4.4; x=ball red *9 small in:a; y=ball red *2 small in:b
+> a show; b show; x shake; y shake
+= صندوقين نفس الحجم، لكن ده محشور فيه كتير وده فيه شوية: الأول {كثافته|density} أكبر. || Two boxes of the same size, but one is packed and the other is nearly empty: the first has more density.
+@kitchen t=tank .8 huge 5,5; w=🪵 small 4.3,0.8; r=🪨 small 5.8,0.8
+> w fall 4.3,2.7; r fall 5.8,4.6; w glow
+= الخشب كثافته أقل من الماية فبيعوم، والحجر كثافته أكبر فبيغطس. || Wood is less dense than water, so it floats. The stone is denser, so it sinks.
+@sea s=🚢 big 5,3.4; i=block grey small 8.6,2 "iron"
+> i fall 8.6,5; s go 3,3.4; s show
+= والسفينة الحديد؟ جواها هوا كتير، فكثافتها كلها أقل من الماية. || And an iron ship? It is full of air, so as a whole it is less dense than water.
+
+# pressure : ضغط; ضغط سائل; موائع; قاعده باسكال; مكبس; pressure; hydraulic; fluids; pascal
+@kitchen k=🔪 big 3,1.4; t=🍅 big 3,4.6; s=🥄 big 7,1.4; u=🍅 big 7,4.6
+> k fall 3,3.4; t split *2; s fall 7,3.4; u shake
+= نفس الزقة: السكينة حرفها رفيع فقطعت، والمعلقة عريضة مقطعتش. مساحة أصغر، {ضغط|pressure} أكبر. || The same push: the knife is thin and cuts, the spoon is wide and does not. A smaller area gives more pressure.
+@plain t=tank .95 huge 5,5; f=ball yellow big 5,1.4
+> f go 5,2.6; f shrink; f go 5,4.6; f shrink; f shake
+= كل ما تنزل تحت، الماية اللي فوقك أكتر، فالضغط أكبر. || The deeper you go, the more water is above you, so the pressure grows.
+
+# gaslaws : قوانين غاز; ضغط غاز; نموذج جزيئات; قانون بويل; قانون شارل; غاز حجم ضغط; gas law; boyle; charles; particle model
+@home b=🎈 big 5,3
+> b show; b shake
+= البالونة منفوخة ومشدودة. مين اللي بيزقها من جوه؟ || The balloon is round and tight. What pushes it from inside?
+@zoom b; r=ring red huge 5,3; d=dot blue big *10 5,3
+> d shake; d shake; r shake
+= جوه البالونة {جزيئات|particles} بتجري وتخبط في جدارها طول الوقت: الخبطات دي هي الضغط. || Inside the balloon particles run and hit the wall all the time: these hits are the pressure.
+@
+> r heat; d shake; r grow; d grow &; r glow
+= سخنها: الجزيئات تجري أسرع وتخبط أقوى، فالبالونة تكبر. || Heat it: the particles run faster and hit harder, so the balloon grows.
+
+# electricsafety : امان كهرب; صدمه كهرب; فيوز; منصهر; ماس كهرب; electrical safety; electric shock; fuse; short circuit
+@home p=🔌 big 5,4; a=📱 2,2.4; b=💻 5,1.4; c=💡 8,2.4
+> p link a; p link b; p link c; p heat; p glow red
+= أجهزة كتير على فيشة واحدة: التيار بيزيد والسلك بيسخن، وممكن يولع. || Many devices on one plug: the current grows, the wire gets hot and may catch fire.
+@home h=✋ big 3,3.4; d=💧 *3 on:h; p=🔌 big 7.5,3.4
+> h go 5.6,3.4; p give h =⚡ *3; h shake
+= الماية بتسهل مرور الكهربا: إيد مبلولة على فيشة يعني صدمة. || Water lets electricity through: a wet hand on a plug means a shock.
+@plain b=🔋 big 2,3; f=block yellow "الفيوز|fuse" 5,3; l=💡 big 8,3
+> b flow f yellow; f flow l yellow; f heat; f split *2; b stop; f stop
+= {الفيوز|fuse} سلكه رفيع: لو التيار زاد بيسيح هو الأول ويقطع الدايرة، والبيت يسلم. || The fuse has a thin wire: if the current is too big it melts first and breaks the circuit, and the house is safe.
+
+# units : وحده قياس; وحدات قياس; نظام دولي; اداه قياس; قياس وحدات; measurement; si unit; unit of; measuring
+@class t=plank huge 5,4.6; a=✋ big 2.4,3.6; b=✋ small 2.4,2.2
+> a go 5,3.6; a go 7.6,3.6; b go 4,2.2; b go 5.6,2.2; b go 7.2,2.2
+= بتقيس التختة بإيدك طلعت `3`، وأخوك الصغير طلعت معاه `4`. مين الصح؟ || You measure the desk with your hand: `3`. Your little brother gets `4`. Who is right?
+@class t=plank huge 5,4.6; r=📏 huge 5,3.4; w=🌍 big 5,1.4
+> r show; r glow; w spin; w link r
+= عشان كده العالم اتفق على وحدة واحدة: {المتر|metre}. أي حد يقيس يطلعله نفس الرقم. || So the world agreed on one unit: the metre. Whoever measures gets the same number.
+
+# expansion : تمدد حراري; ترمومتر; تمدد معادن; درجه حراره جزيئ; thermal expansion; thermometer; temperature and
+@plain t=tank .3 red 3,3.4; f=🔥 big 6.4,4.6; d=dot red *8 7,2
+> f flow t orange; t fill .9; d shake; d glow
+= الحرارة بتخلي الجزيئات تتحرك أكتر وتاخد مكان أوسع، فالسائل يطلع في {الترمومتر|thermometer}. || Heat makes the particles move more and take more room, so the liquid rises in the thermometer.
+@desert a=plank grey 2.2,5; b=plank grey 7.8,5; s=☀️ big 5,1
+> s glow; a heat; b heat; a go 2.6,5; b go 7.4,5 &; a shake
+= عشان كده بيسيبوا فراغ بين قضبان القطر: في الحر الحديد بيطول. || That is why rails have a gap between them: in the heat the iron gets longer.

@@ -1,12 +1,13 @@
 """Animations: every scene can be drawn, its sentences fit, nothing is invented, a choice is made once."""
 import json
+import re
 
 import pytest
 
 from app.core.exceptions import AIServiceError
 from app.data import arabic_facts
 from app.services import groq_service
-from app.services.animation import build, captions, choose, library, ready, stage
+from app.services.animation import build, captions, choose, figures, library, ready, stage
 from app.services.docstore import store
 from tests.test_api_v2 import api  # noqa: F401
 
@@ -70,10 +71,40 @@ def test_a_choice_must_come_from_the_text():
     assert all("دماغ" not in x for x in got["say"])                                       # only sentences of the text
 
 
-def test_the_board_becomes_an_animation_when_nobody_can_choose():
-    got = choose.from_board("نحل المعادلة.\n`2x + 3 = 11`\nنطرح 3 من الناحيتين.\n`2x = 8`\nنقسم على 2.\n`x = 4`\nده الحل.")
-    assert got["params"]["lines"] == ["2x + 3 = 11", "2x = 8", "x = 4"] and got["say"][0].startswith("نطرح")
-    assert choose.from_board("كلام من غير خطوات") is None
+ANGLES = "الزاويتين المتناظرتين: لو الخطين متوازيين والزاوية اللي فوق 70°، يبقى اللي في نفس المكان تحت 70° برضه.\n`∠1 = 70°`\n`∠2 = ∠1`\n`∠2 = 70°`"
+
+
+def test_shapes_and_never_a_list_of_equations():
+    """When nobody can choose, the figure of this idea comes, with the angle of the text."""
+    got = choose.at_hand(ANGLES, "math", "ar")
+    assert got["params"] == {"name": "corresponding", "style": "ar", "angle": 70.0}
+    p = build(got, deep=True)
+    assert p["v"] == 3 and p["kind"] == "parallel" and p["params"]["angle"] == 70 and "`70° = 70°`" in p["say"][1]
+    assert choose.at_hand("كلام من غير موضوع", "math", "ar") is None and "equation" not in choose.SCENES
+    with pytest.raises(ValueError):
+        choose.check({"kind": "equation", "params": {"lines": ["2x = 8", "x = 4"]}}, "`2x = 8` `x = 4`", "ar", "math")
+    with pytest.raises(ValueError, match="no flat picture"):      # an app that knows only flat pictures gets none
+        build(got)
+
+
+@pytest.mark.parametrize("kind,params", OK)
+def test_three_dimensions_get_the_numbers_worked_out(kind, params):
+    p = build({"kind": kind, "params": params, "say": []}, deep=True, style="en")
+    json.dumps(p, allow_nan=False)
+    assert p["v"] == (1 if kind in ("equation", "cycle", "chain", "timeline", "compare", "tree") else 3)
+    if kind == "circuit":
+        assert p["params"]["I"] == pytest.approx(p["params"]["volts"] / p["params"]["R"])
+    if kind == "reaction":
+        assert all(n for n in p["params"]["count"].values())
+
+
+def test_the_player_is_served_and_only_the_dashboard_may_frame_it(api):  # noqa: F811
+    page = api.get("/stage/player")
+    assert page.status_code == 200 and page.headers["x-frame-options"] == "SAMEORIGIN" and "no-cache" in page.headers["cache-control"]
+    script = page.text.split('src="')[1].split('"')[0]
+    got = api.get(script)
+    assert got.status_code == 200 and "charset=utf-8" in got.headers["content-type"] and "immutable" in got.headers["cache-control"]
+    assert api.get("/health").headers["x-frame-options"] == "DENY" and api.get(script.replace("player.js", "player.html")).status_code == 404
 
 
 def test_arabic_sentences_are_parsed_by_hand(monkeypatch):
@@ -95,6 +126,15 @@ def test_every_film_made_by_hand_plays_as_it_was_written(name):
     """Every order can be carried out, every shot has its sentence, in every language."""
     for style in STYLES:
         spec = ready.spec(name, style)
+        assert not any(re.search(r"(?<!\S)(\S*ـ) \1", x) for x in spec["say"])         # the الـ is said once
+        if ready.shelf()[name]["figure"]:
+            p = build({"kind": "ready", "params": {"name": name, "style": style}}, deep=True)
+            assert p["v"] == 3 and p["kind"] in figures.GEOMETRY | {"pythagoras", "trig"} | set(figures.CALCULATED)
+            assert p["say"] and all(x and not set("{}|$") & set(x) for x in p["say"])
+            if style == "en" and ready.shelf()[name]["shelf"] != "grammar":      # Arabic grammar is about Arabic words
+                assert not any("\u0600" <= c <= "\u06ff" for x in p["say"] for c in x)
+            if spec["kind"] != "film":
+                continue
         made = stage("film", spec["params"], spec["say"])
         assert not made.facts["missed"], made.facts["missed"]
         assert len(made.steps) == len(spec["say"]) >= 2 and all(x["say"] and not set("{}|") & set(x["say"]) for x in made.steps)
@@ -159,14 +199,14 @@ def test_an_animation_is_chosen_once_and_kept(api, monkeypatch):  # noqa: F811
     assert len(kept) == 1 and MOTION[:20] not in json.dumps(kept, ensure_ascii=False, default=str)      # the text itself is not stored
     assert ask("أهلا").json()["animation"] is None and len(asked) == 2
     monkeypatch.setattr(library, "PER_DAY", 1)
-    assert ask(MOTION + " تاني").json()["animation"] is None and len(asked) == 2                         # enough for today
+    assert ask(MOTION + " تاني").json()["animation"] and len(asked) == 2                 # enough for today: a film by hand that fits, nobody is asked
 
 
 def test_nobody_free_to_choose_is_not_remembered(api, monkeypatch):  # noqa: F811
     def down(*a, **k):
         raise AIServiceError("busy")
     monkeypatch.setattr(groq_service, "complete", down)
-    assert api.post("/api/v1/visuals", json={"text": MOTION, "subject": "physics"}).json()["animation"] is None
+    api.post("/api/v1/visuals", json={"text": MOTION, "subject": "physics"})
     assert not store.list("users/u1/visuals")
 
 

@@ -20,7 +20,7 @@ from app.api.routes import (
 from app.core.config import get_settings
 from app.core.exceptions import MasarkError, masark_error_handler
 from app.core.firebase import init_firebase
-from app.core import dashboard
+from app.core import dashboard, stage_files
 from app.core.logging_config import configure_logging
 from app.core.rate_limit import limiter
 from app.services import error_reports
@@ -73,7 +73,7 @@ if settings.ENVIRONMENT == "production":
 async def security_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN" if request.url.path == "/stage/player" else "DENY"  # the dashboard shows it in a frame
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     if settings.ENVIRONMENT == "production":
         response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"
@@ -114,6 +114,7 @@ async def health():
 # --- Routers ---
 app.include_router(legal.router)  # public /privacy and /delete-account pages (no prefix)
 app.include_router(downloads.router)  # public /get install links for the QR code (no prefix)
+stage_files.mount(app)  # /stage: the player of the animations (no prefix)
 dashboard.mount(app)  # the web pages: /teacher, /school, /owner (no prefix)
 prefix = settings.API_V1_PREFIX
 app.include_router(app_config.router, prefix=prefix)

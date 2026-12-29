@@ -245,7 +245,7 @@
 = والإلكترونات مش واقفة بين اتنين، بتلف على الكل، فالحلقة ثابتة جدًا. || The electrons do not stay between two, they belong to all, so the ring is very stable.
 
 # alcohols : كحولات; كحول; مجموعات وظيفي; ايثانول; alcohol; functional group; ethanol; phenol; carboxylic
-@home m=🧍 *3 3,5; a=👨‍🚒 5.6,5; b=👨‍⚕️ 7.4,5; c=👮 9.2,5
+@home m=🧍 *2 2.6,5; a=👨‍🚒 4.8,5; b=👨‍⚕️ 6.4,5; c=👮 8,5
 > m show; a show; b show; c show
 = نفس الإنسان، بس اللي على راسه بيقولك شغلته إيه. || The same human, but what they wear tells you their job.
 @plain a=ball *2 grey big 3,3; o=ball red big 5.2,3 "OH|OH"
@@ -273,3 +273,32 @@
 @plain a=bar .8 red 3,3 "قبل|before"; b=bar .4 blue 7,3 "بعد|after"
 > a show; a give b =🔥 *2; a fill .4; b glow
 = الطاقة مضاعتش: الفرق بين قبل وبعد هو اللي حسيت بيه. || Energy was not lost: the difference between before and after is what you felt.
+
+# mole : مول; عدد افوجادرو; كتله مولي; حساب كيميائي; mole.; moles.; avogadro; molar mass; stoichiometr
+@kitchen e=🥚 *12 4,4.4; b=📦 big 8,4.4 "12"
+> e show; e join b =📦; b glow
+= بدل ما تعد البيض واحدة واحدة بتقول «دستة». الكيميائي عنده دستة بتاعته. || You do not count eggs one by one, you say a dozen. Chemists have their own dozen.
+@plain c=ball grey *9 small 3,3.6; f=ball orange *9 3,3.6 
+> f go 7,3.6; c show; f show
+= دي اسمها {المول|mole}: `6.02 × 10²³` ذرة. مول كربون ومول حديد فيهم نفس العدد. || It is called a mole: `6.02 × 10²³` atoms. A mole of carbon and a mole of iron hold the same number.
+@lab a=⚖️ big 5,4.4; c=block grey "12 g" small 2,4.4; f=block orange "56 g" big 8,4.4
+> c shake; f shake; f glow
+= بس الكتلة مختلفة، لأن ذرة الحديد أتقل: الكربون `12 g` والحديد `56 g`. || But the mass differs, because an iron atom is heavier: carbon `12 g`, iron `56 g`.
+
+# balancing : وزن معادله; موازنه معادله; معادله موزون; قانون بقاء كتله; معادلات كيميائي; balance equation; balanced equation; conservation of mass; chemical equation
+! reaction left=[["H2",2],["O2",1]] right=[["H2O",2]]
+
+# methane : احتراق ميثان; methane burn; burning of methane
+! reaction left=[["CH4",1],["O2",2]] right=[["CO2",1],["H2O",2]]
+
+# ionicbond : رابطه ايوني; كلوريد صوديوم; ايون موجب سالب; ionic bond; sodium chloride; ionic compound
+! bond left=Na right=Cl
+
+# covalentbond : رابطه تساهمي; مشاركه الكترونات; covalent bond; covalent; shared electrons
+! bond left=O right=O
+
+# electronshells : توزيع الكترون; مستوي طاقه الكترون; عدد ذري; تكافؤ; electron configuration; electron shell; electronic structure; valence; atomic number
+! atom element=Na
+
+# melting : انصهار; تبخير; غليان; حالات ماده جزيئ; melting; boiling; states of matter particle; solid liquid gas
+! particles from=solid to=gas
