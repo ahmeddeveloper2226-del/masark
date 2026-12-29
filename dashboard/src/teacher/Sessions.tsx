@@ -1,10 +1,9 @@
 import { useState } from "react";
-import type { Key } from "../i18n";
 import MathText from "../MathText";
-import { ErrorBox, Loading, Meter } from "../ui";
+import { Box, ErrorBox, Facts, Line, Loading, Meta, Meter } from "../ui";
 import type { ClassData, SessionType, Target } from "./api";
 import { go } from "./Home";
-import { Act, Empty, pct, targetReady, toIso, Topics, useLoad, when, Who, why, type Ctx } from "./parts";
+import { Act, pct, Mistakes, targetReady, toIso, Topics, useLoad, when, Who, why, type Ctx } from "./parts";
 
 /** #/c/<class>/sessions · …/sessions/new:<topic> · …/sessions/<id> */
 export function Sessions({ ctx, cls, extra }: { ctx: Ctx; cls: ClassData; extra?: string }) {
@@ -15,16 +14,15 @@ export function Sessions({ ctx, cls, extra }: { ctx: Ctx; cls: ClassData; extra?
   if (extra?.startsWith("new")) return <NewSession key={extra} ctx={ctx} cls={cls} topic={again?.topic ?? extra.slice(4)} target={again?.target} close={() => { setAgain(null); go(base); }} />;
   if (extra) return <Report ctx={ctx} id={extra} back={base} again={(topic, students) => { setAgain({ topic, target: { type: "students", students } }); go(`${base}/new:${topic}`); }} />;
   return (
-    <>
-      <a className="btn" href={`#${base}/new:`}>{t("new_session")}</a>
-      {error ? <ErrorBox t={t} error={error} retry={reload} /> : !list ? <Loading t={t} /> : list.length === 0 ? <Empty title={t("no_sessions")} text={t("no_sessions_text")} /> : (
-        <ul className="people">{list.map((s) => (
-          <li key={s.id}><a href={`#${base}/${s.id}`}>
-            <span className="grow"><b>{s.topic_name}</b><small>{[t(`ty_${s.type}`), s.state === "waiting" ? t("opens", { d: when(s.starts_at, lang) }) : t(s.state === "open" ? "open_now" : "closed"), t("done_of", { a: s.done, b: s.students })].join(" · ")}</small></span>
-            <span className="chev" aria-hidden /></a></li>
+    <Box title={t("l_sessions")} icon="sessions" flush actions={<a className="btn sm" href={`#${base}/new:`}>{t("new_session")}</a>}>
+      {error ? <ErrorBox t={t} error={error} retry={reload} /> : !list ? <Loading t={t} /> : list.length === 0 ? <div className="blank"><b>{t("no_sessions")}</b><p className="muted">{t("no_sessions_text")}</p></div> : (
+        <ul className="lines">{list.map((s) => (
+          <Line key={s.id} href={`#${base}/${s.id}`} icon="sessions" name={s.topic_name} sub={t(`ty_${s.type}`)}
+            facts={[[t("l_starts"), when(s.starts_at, lang)], [t("l_done"), <bdi dir="ltr">{s.done}/{s.students}</bdi>]]}
+            end={<span className={s.state === "open" ? "tag st-resolved" : "tag"}>{s.state === "waiting" ? t("l_starts") : t(s.state === "open" ? "open_now" : "closed")}</span>} />
         ))}</ul>
       )}
-    </>
+    </Box>
   );
 }
 
@@ -40,8 +38,7 @@ function NewSession({ ctx, cls, topic, target: first, close }: { ctx: Ctx; cls: 
   const [starts, setStarts] = useState("");
   const [due, setDue] = useState("");
   return (
-    <form className="panel" onSubmit={(e) => e.preventDefault()}>
-      <h2>{t("new_session")}</h2>
+    <Box title={t("new_session")} icon="sessions" actions={<button type="button" className="btn sm ghost" onClick={close}>{t("cancel")}</button>}><form className="parts" onSubmit={(e) => e.preventDefault()}>
       <Who ctx={ctx} cls={cls} value={target} onChange={setTarget} />
       <Topics ctx={ctx} cls={cls} value={topics} onChange={setTopics} single />
       <div className="choices three">{(["explain", "practice", "test"] as const).map((k) => (
@@ -69,9 +66,8 @@ function NewSession({ ctx, cls, topic, target: first, close }: { ctx: Ctx; cls: 
       </div>
       <div className="row wrap">
         <Act t={t} disabled={reading || !topics.length || !targetReady(target)} run={async () => { await api.newSession(cls.id, { topic_id: topics[0], type, objective, page, target, starts_at: toIso(starts), due_at: toIso(due) }); close(); }}>{t("set_up")}</Act>
-        <button type="button" className="link" onClick={close}>{t("cancel")}</button>
       </div>
-    </form>
+    </form></Box>
   );
 }
 
@@ -83,27 +79,28 @@ function Report({ ctx, id, back, again }: { ctx: Ctx; id: string; back: string; 
   const s = r.summary;
   return (
     <>
-      <a className="link back" href={`#${back}`}><span className="chev flip" aria-hidden />{t("sessions_back")}</a>
-      <h2>{r.topic_name}</h2>
-      <p className="muted">{[t(`ty_${r.type}`), when(r.starts_at, lang), r.objective].filter(Boolean).join(" · ")}</p>
+      <Box title={r.topic_name} icon="sessions" actions={<a className="btn sm ghost" href={`#${back}`}>{t("sessions_back")}</a>}>
+        <Facts items={[[t("l_type"), t(`ty_${r.type}`)], [t("l_starts"), when(r.starts_at, lang)], r.objective && [t("l_goal"), r.objective]]} />
+      </Box>
       <dl className="tiles">
         <div><dt>{t("col_work")}</dt><dd dir="ltr">{s.done}/{s.students}</dd></div>
         <div><dt>{t("score")}</dt><dd>{pct(s.average)}</dd></div>
-        <div><dt>{t("before_after")}</dt>{s.compared ? <><dd>{pct(s.after)}</dd><small>{t("before")} {pct(s.before)} · {t("improved_n", { a: s.improved, b: s.compared })}</small></> : <small>{t("no_compare")}</small>}</div>
+        <div><dt>{t("before_after")}</dt>{s.compared ? <><dd>{pct(s.after)}</dd><Meta items={[`${t("before")} ${pct(s.before)}`, t("improved_n", { a: s.improved, b: s.compared })]} /></> : <small>{t("no_compare")}</small>}</div>
       </dl>
-      {s.mistakes.length > 0 && <p>{t("its_mistakes")}: {s.mistakes.map((m) => `${t(`mis_${m.mistake}` as Key)} (${m.count})`).join(" · ")}</p>}
-      {s.still_weak.length > 0 && <button className="btn ghost" onClick={() => again(r.topic_id, s.still_weak)}>{t("again_for", { n: s.still_weak.length })}</button>}
-      <ul className="list report-list">{r.students.map((x) => (
+      {s.mistakes.length > 0 && <Box title={t("its_mistakes")} icon="exam"><Mistakes list={s.mistakes} t={t} /></Box>}
+      <Box title={t("tab_students")} icon="students" flush actions={s.still_weak.length > 0 && <button className="btn sm" onClick={() => again(r.topic_id, s.still_weak)}>{t("again_for", { n: s.still_weak.length })}</button>}>
+      <ul className="list">{r.students.map((x) => (
         <li key={x.student}>
           <div className="row between top"><b><bdi>{x.name}</bdi></b>{x.status === "done" ? <span className="num">{pct(x.score)}</span> : <span className="tag">{x.status === "none" ? t("not_started") : `${t("going")} ${x.answered}/${x.total}`}</span>}</div>
-          {x.status === "done" && x.after?.estimate != null && <div className="row meter-row"><Meter value={x.after.estimate} label={x.name} /><small>{x.before?.estimate != null && `${t("before")} ${pct(x.before.estimate)} · `}{t("after")} {pct(x.after.estimate)}</small></div>}
+          {x.status === "done" && x.after?.estimate != null && <div className="row meter-row"><Meter value={x.after.estimate} label={x.name} /><Meta items={[x.before?.estimate != null && `${t("before")} ${pct(x.before.estimate)}`, `${t("after")} ${pct(x.after.estimate)}`]} /></div>}
           {x.answers.length > 0 && <details><summary>{t("details")} ({x.answers.length})</summary><ol>{x.answers.map((a, i) => (
             <li key={i}><p dir="auto"><b><MathText text={a.question} /></b></p><p dir="auto"><span className="muted">{t("his_answer")}: </span>{a.answer ? <MathText text={a.answer} /> : t("blank")}</p>
               <p><span className={`verdict v-${a.verdict}`}>{t(`v_${a.verdict}`)}</span> <bdi><MathText text={a.feedback} /></bdi></p></li>
           ))}</ol></details>}
         </li>
       ))}</ul>
-      <p className="foot"><Act t={t} kind="link danger" ask={t("delete_session_q")} run={async () => { await api.deleteSession(id); go(back); }}>{t("remove")}</Act></p>
+      </Box>
+      <p><Act t={t} kind="btn sm ghost danger" ask={t("delete_session_q")} run={async () => { await api.deleteSession(id); go(back); }}>{t("remove")}</Act></p>
     </>
   );
 }

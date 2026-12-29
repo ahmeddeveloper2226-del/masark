@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { type Key } from "../i18n";
-import { ErrorBox, Loading } from "../ui";
-import { Act as Button, Empty, pct, toIso, toLocal, useLoad, when, why } from "../teacher/parts";
+import { Box, ErrorBox, Facts, Line, Loading, Meta } from "../ui";
+import { Act as Button, Mistakes, pct, toIso, toLocal, useLoad, when, why } from "../teacher/parts";
 import { GradeSelect } from "../teacher/Home";
 import type { Draft, SessionType, Staff } from "./api";
 import { sgo, type SCtx } from "./School";
@@ -44,12 +44,11 @@ function Say({ ctx, use }: { ctx: SCtx; use: (d: Draft) => void }) {
   const [text, setText] = useState("");
   const [unclear, setUnclear] = useState("");
   return (
-    <div className="panel">
-      <label>{t("sc_say")}<textarea dir="auto" rows={3} maxLength={1500} placeholder={t("sc_say_ph")} value={text} onChange={(e) => setText(e.target.value)} /></label>
-      <p className="muted small">{t("sc_say_note")}</p>
+    <Box title={t("sc_say")} note={t("sc_say_note")} icon="pen"><div className="parts">
+      <label><span className="sr">{t("sc_say")}</span><textarea dir="auto" rows={3} maxLength={1500} placeholder={t("sc_say_ph")} value={text} onChange={(e) => setText(e.target.value)} /></label>
       {unclear && <p className="note bad" role="status">{t("sc_unclear", { m: unclear })}</p>}
       <div><Button t={t} disabled={text.trim().length < 5} run={async () => { const d = await api.draft(text.trim()); setUnclear(d.unclear); use(d); }}>{t("sc_say_go")}</Button></div>
-    </div>
+    </div></Box>
   );
 }
 
@@ -60,19 +59,15 @@ export function Actions({ ctx, id, extra }: { ctx: SCtx; id?: string; extra?: st
   if (id === "new") return <NewAction key={extra} ctx={ctx} start={extra} />;
   if (id) return <ActionReportPage ctx={ctx} id={id} />;
   return (
-    <>
-      <h2>{t("sc_actions")}</h2>
-      <p className="muted">{t("sc_actions_note")}</p>
-      <a className="btn" href="#/school/act/new">{t("sc_new_action")}</a>
-      {error ? <ErrorBox t={t} error={error} retry={reload} /> : !list ? <Loading t={t} /> : list.length === 0 ? <Empty title={t("sc_no_actions")} text={t("sc_no_actions_text")} /> : (
-        <ul className="people">{list.map((a) => (
-          <li key={a.id}><a href={`#/school/act/${a.id}`}>
-            <span className="grow"><b><bdi>{a.title}</bdi></b>
-              <small>{[a.subject_name, a.topic_name, t(`ty_${a.type}` as Key), t(`sc_state_${a.state}` as Key, { d: when(a.starts_at, lang) }), t("sc_done_of", { a: a.done, b: a.students })].join(" · ")}</small></span>
-            <span className="chev" aria-hidden /></a></li>
+    <Box title={t("sc_actions")} note={t("sc_actions_note")} icon="sessions" flush actions={<a className="btn sm" href="#/school/act/new">{t("sc_new_action")}</a>}>
+      {error ? <ErrorBox t={t} error={error} retry={reload} /> : !list ? <Loading t={t} /> : list.length === 0 ? <div className="blank"><b>{t("sc_no_actions")}</b><p className="muted">{t("sc_no_actions_text")}</p></div> : (
+        <ul className="lines">{list.map((a) => (
+          <Line key={a.id} href={`#/school/act/${a.id}`} icon="sessions" name={a.title} sub={t(`ty_${a.type}` as Key)}
+            facts={[[t("l_subject"), a.subject_name], [t("l_topic"), a.topic_name], [t("l_done"), <bdi dir="ltr">{a.done}/{a.students}</bdi>]]}
+            end={<span className={a.state === "open" ? "tag st-resolved" : "tag"}>{t(`sc_state_${a.state}` as Key, { d: when(a.starts_at, lang) })}</span>} />
         ))}</ul>
       )}
-    </>
+    </Box>
   );
 }
 
@@ -96,10 +91,8 @@ function NewAction({ ctx, start }: { ctx: SCtx; start?: string }) {
   if (teachers) return <NewTraining ctx={ctx} draft={{ subject: f.subject_slug, topic: f.topic_id, objective: f.objective, teachers, title: f.title, from_text: f.from_text, due: f.due, starts: f.starts }} />;
   return (
     <>
-      <a className="link tight" href="#/school/act">{t("sc_back")}</a>
-      <h2>{t("sc_new_action")}</h2>
       <Say ctx={ctx} use={use} />
-      <form className="panel" onSubmit={(e) => e.preventDefault()}>
+      <Box title={t("sc_new_action")} icon="sessions" actions={<a className="btn sm ghost" href="#/school/act">{t("sc_back")}</a>}><form className="parts" onSubmit={(e) => e.preventDefault()}>
         <label>{t("sc_title_l")}<input dir="auto" maxLength={120} value={f.title} onChange={(e) => set({ ...f, title: e.target.value })} /></label>
         <div className="fields">
           <label>{t("sc_subject")}<select value={f.subject_slug} onChange={(e) => set({ ...f, subject_slug: e.target.value, topic_id: "", classes: [] })}>
@@ -115,7 +108,7 @@ function NewAction({ ctx, start }: { ctx: SCtx; start?: string }) {
           <div className="chips">{(["classes", "weak"] as const).map((k) => <button key={k} type="button" className="chip" aria-pressed={f.mode === k} onClick={() => set({ ...f, mode: k })}>{t(`sc_mode_${k}`)}</button>)}</div>
           <div className="chips" role="group" aria-label={t("sc_pick_classes")}>{mine.map((c) => {
             const on = f.classes.includes(c.id);
-            return <button key={c.id} type="button" className="chip" aria-pressed={on} onClick={() => set({ ...f, classes: on ? f.classes.filter((x) => x !== c.id) : [...f.classes, c.id] })}>{c.name} · {c.teacher}</button>;
+            return <button key={c.id} type="button" className="chip" aria-pressed={on} onClick={() => set({ ...f, classes: on ? f.classes.filter((x) => x !== c.id) : [...f.classes, c.id] })}>{c.name} ({c.teacher})</button>;
           })}</div>
           {f.subject_slug && mine.length === 0 && <p className="muted small">{t("sc_no_classes")}</p>}
         </fieldset>
@@ -128,7 +121,7 @@ function NewAction({ ctx, start }: { ctx: SCtx; start?: string }) {
             starts_at: toIso(f.starts), due_at: toIso(f.due), from_text: f.from_text });
           sgo(`/school/act/${a.id}`);
         }}>{t("sc_start")}</Button></div>
-      </form>
+      </form></Box>
     </>
   );
 }
@@ -141,29 +134,27 @@ function ActionReportPage({ ctx, id }: { ctx: SCtx; id: string }) {
   const s = r.summary;
   return (
     <>
-      <a className="link tight" href="#/school/act">{t("sc_back")}</a>
-      <h2><bdi>{r.title}</bdi></h2>
-      <p className="muted">{[r.subject_name, r.topic_name, t(`ty_${r.type}` as Key), t(`sc_state_${r.state}` as Key, { d: when(r.starts_at, lang) }), r.objective].filter(Boolean).join(" · ")}</p>
+      <Box title={<bdi>{r.title}</bdi>} icon="sessions" actions={<a className="btn sm ghost" href="#/school/act">{t("sc_back")}</a>}>
+        <Facts items={[[t("l_subject"), r.subject_name], [t("l_topic"), r.topic_name], [t("l_type"), t(`ty_${r.type}` as Key)], [t("l_status"), t(`sc_state_${r.state}` as Key, { d: when(r.starts_at, lang) })], r.objective && [t("l_goal"), r.objective]]} />
+      </Box>
       <dl className="tiles">
         <div><dt>{t("sc_took_part")}</dt><dd>{s.started}/{s.students}</dd></div>
         <div><dt>{t("sc_finished")}</dt><dd>{s.done}</dd></div>
         <div><dt>{t("sc_score")}</dt><dd>{pct(s.average)}</dd></div>
-        <div><dt>{t("sc_moved")}</dt><dd>{t("sc_moved_n", { a: s.improved, b: s.compared })}</dd><small>{pct(s.before)} → {pct(s.after)} → {pct(s.now)}</small></div>
+        <div><dt>{t("sc_moved")}</dt><dd>{t("sc_moved_n", { a: s.improved, b: s.compared })}</dd><small dir="ltr">{pct(s.before)} → {pct(s.after)} → {pct(s.now)}</small></div>
       </dl>
       {s.still_weak > 0 && <p className="note">{t("sc_still_weak", { n: s.still_weak })}</p>}
-      {s.mistakes.length > 0 && <p className="muted">{s.mistakes.map((m) => `${t(`mis_${m.mistake}` as Key)} (${m.count})`).join(" · ")}</p>}
-      <h3>{t("sc_per_class")}</h3>
-      <div className="table-wrap"><table>
+      {s.mistakes.length > 0 && <Box title={t("its_mistakes")} icon="exam"><Mistakes list={s.mistakes} t={t} /></Box>}
+      <Box title={t("sc_per_class")} icon="classes" flush><div className="table-wrap"><table className="stack-table">
         <thead><tr><th>{t("sc_class_page")}</th><th>{t("sc_took_part")}</th><th>{t("sc_finished")}</th><th>{t("sc_score")}</th><th>{t("sc_moved")}</th></tr></thead>
-        <tbody>{r.per_class.map((c) => <tr key={c.id}><th scope="row"><bdi>{c.name}</bdi><small><bdi>{c.teacher}</bdi></small></th><td className="num">{c.started}/{c.students}</td><td className="num">{c.done}</td><td className="num">{pct(c.average)}</td><td className="num">{c.improved}/{c.compared}</td></tr>)}</tbody>
-      </table></div>
-      <h3>{t("sc_per_student")}</h3>
-      <div className="table-wrap"><table>
+        <tbody>{r.per_class.map((c) => <tr key={c.id}><th scope="row"><bdi>{c.name}</bdi><small><bdi>{c.teacher}</bdi></small></th><td className="num" data-l={t("sc_took_part")}><bdi dir="ltr">{c.started}/{c.students}</bdi></td><td className="num" data-l={t("sc_finished")}>{c.done}</td><td className="num" data-l={t("sc_score")}>{pct(c.average)}</td><td className="num" data-l={t("sc_moved")}><bdi dir="ltr">{c.improved}/{c.compared}</bdi></td></tr>)}</tbody>
+      </table></div></Box>
+      <Box title={t("sc_per_student")} icon="students" flush><div className="table-wrap"><table className="stack-table">
         <thead><tr><th>{t("sc_students")}</th><th>{t("sc_class_page")}</th><th>{t("sc_score")}</th><th>{t("sc_level_then")}</th></tr></thead>
-        <tbody>{r.rows.map((x) => <tr key={x.student + x.class}><th scope="row"><bdi>{x.name}</bdi><small>{t(`sc_status_${x.status}` as Key)}</small></th><td><bdi>{x.class}</bdi></td><td className="num">{pct(x.score)}</td>
-          <td className="num" dir="ltr">{pct(x.before)} → {pct(x.after)} → {pct(x.now)}</td></tr>)}</tbody>
-      </table></div>
-      {r.state !== "cancelled" && <p className="foot"><Button t={t} kind="link danger" ask={t("sc_cancel_q")} run={async () => { await api.cancelAction(id); await reload(); }}>{t("sc_cancel_action")}</Button></p>}
+        <tbody>{r.rows.map((x) => <tr key={x.student + x.class}><th scope="row"><bdi>{x.name}</bdi><small>{t(`sc_status_${x.status}` as Key)}</small></th><td data-l={t("sc_class_page")}><bdi>{x.class}</bdi></td><td className="num" data-l={t("sc_score")}>{pct(x.score)}</td>
+          <td className="num" data-l={t("sc_level_then")}><bdi dir="ltr">{pct(x.before)} → {pct(x.after)} → {pct(x.now)}</bdi></td></tr>)}</tbody>
+      </table></div></Box>
+      {r.state !== "cancelled" && <p><Button t={t} kind="btn sm ghost danger" ask={t("sc_cancel_q")} run={async () => { await api.cancelAction(id); await reload(); }}>{t("sc_cancel_action")}</Button></p>}
     </>
   );
 }
@@ -180,30 +171,27 @@ export function Trainings({ ctx, id, extra }: { ctx: SCtx; id?: string; extra?: 
   if (id) return <TrainingReportPage ctx={ctx} id={id} />;
   return (
     <>
-      <h2>{t("sc_trainings")}</h2>
-      <p className="muted">{t("sc_trainings_note")}</p>
-      <a className="btn" href="#/school/train/new">{t("sc_new_training")}</a>
+      <Box title={t("sc_trainings")} note={t("sc_trainings_note")} icon="train" flush actions={<a className="btn sm" href="#/school/train/new">{t("sc_new_training")}</a>}>
+        {error ? <ErrorBox t={t} error={error} retry={reload} /> : !list ? <Loading t={t} /> : list.length === 0 ? <div className="blank"><p className="muted">{t("sc_no_trainings")}</p></div> : (
+          <ul className="lines">{list.map((x) => (
+            <Line key={x.id} href={`#/school/train/${x.id}`} icon="train" name={x.title || x.topic} sub={x.subject_name}
+              facts={[[t("l_topic"), x.topic], [t("l_done"), <bdi dir="ltr">{x.done}/{x.teachers}</bdi>]]}
+              end={<span className={x.state === "open" ? "tag st-resolved" : "tag"}>{t(`sc_state_${x.state}` as Key, { d: when(x.starts_at, lang) })}</span>} />
+          ))}</ul>
+        )}
+      </Box>
       {needs && (
-        <section>
-          <h3>{t("sc_needs")}</h3>
-          <p className="muted small">{t("sc_needs_note", { n: needs.days })}</p>
+        <Box title={t("sc_needs")} note={t("sc_needs_note", { n: needs.days })} icon="students" flush>
           {needs.suggestions.length === 0 ? <p className="muted">{t("sc_needs_none")}</p> : (
             <ul className="list">{needs.suggestions.map((n) => (
               <li key={n.uid + n.topic_id} className="row between wrap">
-                <span><b><bdi>{n.name}</bdi></b> · {n.subject} · {n.topic}<small>{t("sc_need_row", { a: pct(n.theirs), b: pct(n.others), n: n.students })}</small></span>
-                <a className="link tight" href={`#/school/train/new/${n.subject_slug}:${n.topic_id}:${n.uid}`}>{t("sc_train_on")}</a>
+                <span className="grow"><b><bdi>{n.name}</bdi></b><Meta items={[n.subject, n.topic]} /></span>
+                <Facts items={[[t("l_average"), <span className="num">{pct(n.theirs)}</span>], [t("l_other"), <span className="num">{pct(n.others)}</span>], [t("l_students"), n.students]]} />
+                <a className="btn sm ghost" href={`#/school/train/new/${n.subject_slug}:${n.topic_id}:${n.uid}`}>{t("sc_train_on")}</a>
               </li>
             ))}</ul>
           )}
-        </section>
-      )}
-      {error ? <ErrorBox t={t} error={error} retry={reload} /> : !list ? <Loading t={t} /> : list.length === 0 ? <p className="muted">{t("sc_no_trainings")}</p> : (
-        <ul className="people">{list.map((x) => (
-          <li key={x.id}><a href={`#/school/train/${x.id}`}>
-            <span className="grow"><b><bdi>{x.title || x.topic}</bdi></b>
-              <small>{[x.subject_name, x.topic, t(`sc_state_${x.state}` as Key, { d: when(x.starts_at, lang) }), t("sc_done_of", { a: x.done, b: x.teachers })].join(" · ")}</small></span>
-            <span className="chev" aria-hidden /></a></li>
-        ))}</ul>
+        </Box>
       )}
     </>
   );
@@ -219,12 +207,12 @@ function LessonPicker({ ctx, subject, grade, value, onChange }: { ctx: SCtx; sub
   const order = units.flatMap((u) => u.topics.map((x) => x.id));
   const put = (list: string[]) => onChange(order.filter((x) => list.includes(x)).slice(0, MOST_LESSONS));
   return (
-    <fieldset className="lessons"><legend>{t("tr_lessons")} · {t("tr_lessons_n", { n: value.length })}</legend>
+    <fieldset className="lessons"><legend>{t("tr_lessons")} ({t("tr_lessons_n", { n: value.length })})</legend>
       {units.map((u) => {
         const ids = u.topics.map((x) => x.id), all = ids.every((x) => value.includes(x));
         return (
           <details key={u.id} open={ids.some((x) => value.includes(x)) || undefined}>
-            <summary>{u.name}{ids.some((x) => value.includes(x)) && ` · ${ids.filter((x) => value.includes(x)).length}/${ids.length}`}</summary>
+            <summary>{u.name}{ids.some((x) => value.includes(x)) && ` (${ids.filter((x) => value.includes(x)).length}/${ids.length})`}</summary>
             <div className="chips">
               {ids.length > 1 && <button type="button" className="chip" aria-pressed={all} disabled={!all && value.length >= MOST_LESSONS} onClick={() => put(all ? value.filter((x) => !ids.includes(x)) : [...value, ...ids])}><b>{t("tr_all_unit")}</b></button>}
               {u.topics.map((x) => { const on = value.includes(x.id); return <button key={x.id} type="button" className="chip" aria-pressed={on} disabled={!on && value.length >= MOST_LESSONS} onClick={() => put(on ? value.filter((y) => y !== x.id) : [...value, x.id])}>{x.name}</button>; })}
@@ -246,9 +234,7 @@ function NewTraining({ ctx, draft }: { ctx: SCtx; draft: { subject: string; topi
   const [grade, setGrade] = useYear(f.topics[0] ?? f.topic_id, classes, f.subject_slug);
   return (
     <>
-      <a className="link tight" href="#/school/train">{t("sc_back")}</a>
-      <h2>{t("sc_new_training")}</h2>
-      <form className="panel" onSubmit={(e) => e.preventDefault()}>
+      <Box title={t("sc_new_training")} icon="train" actions={<a className="btn sm ghost" href="#/school/train">{t("sc_back")}</a>}><form className="parts" onSubmit={(e) => e.preventDefault()}>
         <fieldset><legend>{t("tr_path")}</legend><div className="choices">{(["skill", "learn"] as const).map((k) => (
           <label key={k} className="choice"><input type="radio" name="path" checked={f.path === k} onChange={() => set({ ...f, path: k })} /><span><b>{t(`tr_path_${k}`)}</b><small>{t(`tr_path_${k}_note`)}</small></span></label>
         ))}</div></fieldset>
@@ -281,7 +267,7 @@ function NewTraining({ ctx, draft }: { ctx: SCtx; draft: { subject: string; topi
             sgo(`/school/train/${x.id}`);
           } catch (x) { setNote(why(x, t)); }
         }}>{t("sc_start")}</Button></div>
-      </form>
+      </form></Box>
     </>
   );
 }
@@ -294,28 +280,30 @@ function TrainingReportPage({ ctx, id }: { ctx: SCtx; id: string }) {
   const s = r.summary;
   return (
     <>
-      <a className="link tight" href="#/school/train">{t("sc_back")}</a>
-      <h2><bdi>{r.title || r.topic}</bdi></h2>
-      <p className="muted">{[r.subject_name, r.topic, t(`sc_state_${r.state}` as Key, { d: when(r.starts_at, lang) }), r.objective].filter(Boolean).join(" · ")}</p>
+      <Box title={<bdi>{r.title || r.topic}</bdi>} icon="train" actions={<a className="btn sm ghost" href="#/school/train">{t("sc_back")}</a>}>
+        <Facts items={[[t("l_subject"), r.subject_name], [t("l_topic"), r.topic], [t("l_status"), t(`sc_state_${r.state}` as Key, { d: when(r.starts_at, lang) })], r.objective && [t("l_goal"), r.objective]]} />
+      </Box>
       <dl className="tiles">
         <div><dt>{t("sc_took_part")}</dt><dd>{s.started}/{s.teachers}</dd></div>
         <div><dt>{t("sc_finished")}</dt><dd>{s.done}</dd></div>
         <div><dt>{t("sc_t_score")}</dt><dd>{pct(s.average)}</dd></div>
         <div><dt>{t("sc_students_then")}</dt><dd>{t("sc_moved_n", { a: s.improved, b: s.compared })}</dd></div>
       </dl>
+      <Box title={t("l_teachers")} icon="students" flush>
       <ul className="list">{r.rows.map((x) => (
         <li key={x.uid}>
-          <div className="row between wrap"><b><bdi>{x.name}</bdi></b><span>{t(`sc_status_${x.status}` as Key)} · {pct(x.score)} · {t("sc_t_asked", { n: x.asked })}</span></div>
-          <small dir="ltr">{t("sc_students_then")}: {pct(x.students_before)} → {pct(x.students_after)}</small>
+          <div className="row between wrap"><b><bdi>{x.name}</bdi></b><span className={x.status === "done" ? "tag st-resolved" : "tag"}>{t(`sc_status_${x.status}` as Key)}</span></div>
+          <Facts items={[[t("sc_t_score"), <span className="num">{pct(x.score)}</span>], [t("l_asked"), x.asked], [t("sc_students_then"), <bdi dir="ltr">{pct(x.students_before)} → {pct(x.students_after)}</bdi>]]} />
           {x.stage && x.status !== "done" && <p className="row between"><span className="small">{t("tr_stage_now", { s: t(`st_${x.stage}` as Key) })}</span><span className="meter"><i style={{ inlineSize: pct(x.step / x.steps) }} /></span></p>}
-          {x.first && <details><summary>{x.last ? t("tr_from_to", { a: pct(x.first.score), b: pct(x.last.score) }) : `${t("st_baseline")} · ${pct(x.first.score)}`}</summary><Rubric t={t} now={x.last ?? x.first} before={x.last ? x.first : null} /></details>}
+          {x.first && <details><summary>{x.last ? t("tr_from_to", { a: pct(x.first.score), b: pct(x.last.score) }) : `${t("st_baseline")}: ${pct(x.first.score)}`}</summary><Rubric t={t} now={x.last ?? x.first} before={x.last ? x.first : null} /></details>}
           {x.lessons && x.lessons.length > 0 && <details open={x.status === "done"}><summary>{x.result ? t(x.result.approved ? "tr_approved" : "tr_not_yet") : t("tr_per_lesson")}</summary>
             {x.result && <Dimensions t={t} d={x.result} />}
-            <ul className="list">{x.lessons.map((l, i) => <li key={i}><b><bdi>{l.name}</bdi></b><p className="small">{[l.test !== null && `${t("st_test")} ${pct(l.test)} (${t("tr_tries", { n: l.tries })})`, l.design !== null && `${t("st_design")} ${pct(l.design)}`,
-              l.teaching !== null && `${t("d_teaching")} ${pct(l.teaching)}`, l.engagement !== null && `${t("d_engagement")} ${pct(l.engagement)}`].filter(Boolean).join(" · ") || "—"}</p></li>)}</ul></details>}
+            <ul className="list">{x.lessons.map((l, i) => <li key={i}><b><bdi>{l.name}</bdi></b><Meta items={[l.test !== null && `${t("st_test")} ${pct(l.test)} (${t("tr_tries", { n: l.tries })})`, l.design !== null && `${t("st_design")} ${pct(l.design)}`,
+              l.teaching !== null && `${t("d_teaching")} ${pct(l.teaching)}`, l.engagement !== null && `${t("d_engagement")} ${pct(l.engagement)}`]} /></li>)}</ul></details>}
         </li>
       ))}</ul>
-      <p className="foot"><Button t={t} kind="link danger" ask={t("sc_delete_training_q")} run={async () => { await api.deleteTraining(id); sgo("/school/train"); }}>{t("remove")}</Button></p>
+      </Box>
+      <p><Button t={t} kind="btn sm ghost danger" ask={t("sc_delete_training_q")} run={async () => { await api.deleteTraining(id); sgo("/school/train"); }}>{t("remove")}</Button></p>
     </>
   );
 }

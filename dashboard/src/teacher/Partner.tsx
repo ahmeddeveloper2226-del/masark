@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { day, type Key } from "../i18n";
+import { Box } from "../ui";
 import type { ClassData, PartnerClass } from "./api";
 import { Act, useLoad, type Ctx } from "./parts";
 
@@ -16,16 +17,11 @@ export function Partner({ ctx, cls }: { ctx: Ctx; cls: ClassData }) {
   const ready = waiting.filter((r) => pick(r));
   const nameOf = (uid: string | null) => p.members.find((m) => m.student === uid)?.name ?? "";
   return (
-    <section>
-      <div className="row between wrap">
-        <h2>{t("pt_title", { n: name })}</h2>
-        {p.connected && <Act t={t} kind="link danger" ask={t("pt_end_q", { n: name })} run={async () => { await api.partnerEnd(cls.id); setCode(null); await reload(); }}>{t("pt_end")}</Act>}
-      </div>
-      <p className="muted small">{t("pt_note", { n: name })}</p>
+    <Box title={t("pt_title", { n: name })} note={t("pt_note", { n: name })} icon="school" actions={p.connected && <Act t={t} kind="btn sm ghost danger" ask={t("pt_end_q", { n: name })} run={async () => { await api.partnerEnd(cls.id); setCode(null); await reload(); }}>{t("pt_end")}</Act>}>
       {!p.connected && (code
-        ? <div className="id-card"><div className="grow"><h2>{t("code")}</h2><p>{t("pt_code", { n: name })}</p></div><output dir="ltr">{code}</output>
+        ? <div className="id-card"><div className="grow"><h3>{t("code")}</h3><p>{t("pt_code", { n: name })}</p></div><output dir="ltr">{code}</output>
             <button className="btn ghost" onClick={() => reload()}>{t("pt_check")}</button></div>
-        : <Act t={t} run={async () => setCode((await api.partnerCode(cls.id)).code)}>{t("pt_connect", { n: name })}</Act>)}
+        : <Act t={t} kind="btn ghost" run={async () => setCode((await api.partnerCode(cls.id)).code)}>{t("pt_connect", { n: name })}</Act>)}
       {p.connected && p.rows.length === 0 && <p className="note">{t("pt_waiting_list", { n: name, d: day(p.since!, lang) })}</p>}
       {waiting.length > 0 && (
         <>
@@ -49,9 +45,9 @@ export function Partner({ ctx, cls }: { ctx: Ctx; cls: ClassData }) {
         <ul className="list">{p.rows.filter((r) => r.state !== "teacher").map((r) => (
           <li key={r.id} className="row between"><span><bdi>{nameOf(r.student)}</bdi></span>
             <span className="row"><span className={`tag ${r.state === "active" ? "st-resolved" : r.state === "declined" ? "st-weak" : ""}`}>{t(`pt_${r.state}` as Key)}</span>
-              {r.state === "student" && <Act t={t} kind="link tight" run={async () => setValue(await api.partnerMatch(cls.id, r.id, null))}>{t("pt_undo")}</Act>}</span></li>
+              {r.state === "student" && <Act t={t} kind="btn sm ghost" run={async () => setValue(await api.partnerMatch(cls.id, r.id, null))}>{t("pt_undo")}</Act>}</span></li>
         ))}</ul>
       )}
-    </section>
+    </Box>
   );
 }

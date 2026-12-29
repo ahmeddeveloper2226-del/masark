@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ApiError, type Academic, type Api, type Assessment, type Event, type Homework, type Plan, type Progress, type Student, type Topic } from "./api";
 import { day, gradeName, type Key, type Lang, type T } from "./i18n";
 import { Papers } from "./Papers";
-import { ErrorBox, Loading, Meter, StatusTag } from "./ui";
+import { Band, Box, ErrorBox, Facts, Loading, Meta, Meter, StatusTag } from "./ui";
 import MathText from "./MathText";
 
 interface Data { progress?: Progress; homework?: Homework; academic?: Academic; timeline?: Event[]; plan?: Plan }
@@ -33,69 +33,57 @@ export function StudentPage({ api, t, lang, student, back, left }: Props) {
         : !data ? <Loading t={t} />
         : <div className="cols">
             <div>
-              <section>
-                <h2>{t("needs_work")}</h2>
+              <Box title={t("needs_work")} icon="work" flush>
                 {shares("results") && data.academic ? <NeedsWork a={data.academic} t={t} lang={lang} /> : <NotShared t={t} />}
-              </section>
+              </Box>
               {shares("results") && <Papers api={api} t={t} lang={lang} student={student} changed={load} />}
               {data.academic && (
-                <section>
-                  <h2>{t("results")}</h2>
+                <Box title={t("results")} icon="exam" flush>
                   {data.academic.recent.length === 0 && <p className="muted">{t("no_results")}</p>}
                   <ul className="list">{data.academic.recent.map((a) => <Result key={a.id} a={a} t={t} lang={lang} />)}</ul>
-                </section>
+                </Box>
               )}
               {data.timeline && data.timeline.length > 0 && (
-                <section>
-                  <h2>{t("timeline")}</h2>
+                <Box title={t("timeline")} icon="period" flush>
                   <Timeline events={data.timeline} t={t} lang={lang} />
-                </section>
+                </Box>
               )}
             </div>
             <div>
-              <section>
-                <h2>{t("progress")}</h2>
+              <Box title={t("progress")} icon="overview">
                 {data.progress ? <Lectures p={data.progress} t={t} /> : <NotShared t={t} />}
-              </section>
+              </Box>
               {data.homework && (
-                <section>
-                  <h2>{t("homework")}</h2>
+                <Box title={t("homework")} icon="work">
                   <HomeworkList h={data.homework} t={t} lang={lang} />
-                </section>
+                </Box>
               )}
               {data.academic && data.academic.subjects.length > 0 && (
-                <section>
-                  <h2>{t("level")}</h2>
+                <Box title={t("level")} icon="overview">
                   <p className="muted small">{t("level_note")}</p>
                   <ul className="meters">
                     {data.academic.subjects.map((s) => (
                       <li key={s.subject_slug}>
                         <div className="row between"><b>{s.subject_name}</b><span className="num">{Math.round(s.level * 100)}%</span></div>
                         <Meter value={s.level} label={s.subject_name} />
-                        <small>{t("topics_n", { n: s.topics })}{s.needs_work > 0 && ` · ${t("weak_n", { n: s.needs_work })}`}</small>
+                        <Meta items={[t("topics_n", { n: s.topics }), s.needs_work > 0 && t("weak_n", { n: s.needs_work })]} />
                       </li>
                     ))}
                   </ul>
-                </section>
+                </Box>
               )}
-              {student.subjects.length === 0 && <section>
-                <h2>{t("plan")}</h2>
+              {student.subjects.length === 0 && <Box title={t("plan")} icon="period">
                 {data.plan ? <Week p={data.plan} t={t} lang={lang} /> : <NotShared t={t} />}
-              </section>}
+              </Box>}
             </div>
           </div>;
 
   return (
     <main className="page">
-      <button className="link back" onClick={back}><span className="chev flip" aria-hidden />{t("back")}</button>
-      <div className="head">
-        <div className="grow">
-          <h1><bdi>{student.name}</bdi></h1>
-          <p className="muted">{gradeName(student.grade, lang, t)}</p>
-          {student.subjects.length > 0 && data?.academic && <p className="muted small">{t("only_subject", { s: data.academic.subjects[0]?.subject_name ?? data.progress?.progress.subjects[0]?.subject_name ?? t("subject") })}</p>}
-        </div>
-        <button className="link danger" onClick={stop}>{t("unfollow")}</button>
-      </div>
+      <Band back={{ onClick: back, text: t("back") }} title={<bdi>{student.name}</bdi>} sub={<>
+        <Facts items={[[t("l_year"), gradeName(student.grade, lang, t)]]} />
+        {student.subjects.length > 0 && data?.academic && <p className="small">{t("only_subject", { s: data.academic.subjects[0]?.subject_name ?? data.progress?.progress.subjects[0]?.subject_name ?? t("subject") })}</p>}
+      </>}><button className="btn sm ghost" onClick={stop}>{t("unfollow")}</button></Band>
       {body}
     </main>
   );
@@ -110,7 +98,7 @@ function NeedsWork({ a, t, lang }: { a: Academic; t: T; lang: Lang }) {
       <ul className="list">{a.needs_work.map((x) => <TopicRow key={x.topic_id} x={x} t={t} lang={lang} />)}</ul>
       {a.resolved.length > 0 && (
         <>
-          <h3>{t("fixed")}</h3>
+          <p className="list-title"><b>{t("fixed")}</b></p>
           <ul className="list">{a.resolved.map((x) => <TopicRow key={x.topic_id} x={x} t={t} lang={lang} />)}</ul>
         </>
       )}
@@ -130,7 +118,7 @@ function TopicRow({ x, t, lang }: { x: Topic; t: T; lang: Lang }) {
         <Meter value={x.estimate ?? 0} label={x.name} />
         <span className="num">{Math.round((x.estimate ?? 0) * 100)}%</span>
       </div>
-      <small>{facts.filter(Boolean).join(" · ")}</small>
+      <Meta items={facts} />
       {x.history.length > 1 && (
         <small className="path">
           {x.history.map((h) => `${t(`st_${h.status}`)} (${day(h.at, lang)})`).join(lang === "ar" ? " ← " : " → ")}
@@ -147,10 +135,10 @@ function Result({ a, t, lang }: { a: Assessment; t: T; lang: Lang }) {
   return (
     <li>
       <div className="row between top">
-        <span><b>{a.subject_name}</b> · {a.title}</span>
+        <b>{a.title || a.subject_name}</b>
         <span className="num" dir="ltr">{result}</span>
       </div>
-      <small>{t(`kind_${a.kind}` as Key)} · {t(`src_${a.source}` as Key)} · {day(a.at, lang)}</small>
+      <Meta items={[a.title && a.subject_name, t(`kind_${a.kind}` as Key), t(`src_${a.source}` as Key), day(a.at, lang)]} />
       {items.length > 0 && (
         <details>
           <summary>{t("details")} ({items.length})</summary>
@@ -196,7 +184,7 @@ function HomeworkList({ h, t, lang }: { h: Homework; t: T; lang: Lang }) {
   const row = (i: Homework["open"][number]) => (
     <li key={i.lecture_id}>
       <div className="row between top">
-        <span><b>{i.subject_name}</b> · {i.lecture_title}</span>
+        <span><b>{i.lecture_title}</b><small>{i.subject_name}</small></span>
         <span className={`tag hw-${i.status}`}>{i.status === "checked" && i.score != null ? `${Math.round(i.score * 100)}%` : t(`hw_${i.status}`)}</span>
       </div>
       {i.late && i.due && <small className="warn">{t("hw_late", { d: day(i.due, lang) })}</small>}
@@ -206,7 +194,7 @@ function HomeworkList({ h, t, lang }: { h: Homework; t: T; lang: Lang }) {
   return (
     <>
       <p className={h.counts.late > 0 || h.counts.stuck > 0 ? "note bad" : "note"}>
-        {h.open.length === 0 ? t("hw_all_done") : [t("hw_left", { n: h.open.length }), h.counts.late > 0 && t("hw_late_n", { n: h.counts.late }), h.counts.stuck > 0 && t("hw_stuck_n", { n: h.counts.stuck })].filter(Boolean).join(" · ")}
+        {h.open.length === 0 ? t("hw_all_done") : <Meta items={[t("hw_left", { n: h.open.length }), h.counts.late > 0 && t("hw_late_n", { n: h.counts.late }), h.counts.stuck > 0 && t("hw_stuck_n", { n: h.counts.stuck })]} />}
       </p>
       <ul className="list">{h.open.slice(0, 6).map(row)}</ul>
       {h.open.length > 6 && <details><summary>{t("hw_more", { n: h.open.length - 6 })}</summary><ul className="list">{h.open.slice(6).map(row)}</ul></details>}
@@ -220,7 +208,7 @@ function Timeline({ events, t, lang }: { events: Event[]; t: T; lang: Lang }) {
   const row = (e: Event, k: number) => (
     <li key={k}>
       <time dateTime={e.at}>{day(e.at, lang)}</time>
-      <span className="grow"><bdi>{e.title || what(e)}</bdi><small>{e.subject_name} · {what(e)}</small></span>
+      <span className="grow"><bdi>{e.title || what(e)}</bdi><Meta items={[e.subject_name, what(e)]} /></span>
       {e.type === "result" && e.score != null && <span className="num">{Math.round(e.score * 100)}%</span>}
     </li>
   );
@@ -245,8 +233,8 @@ function Week({ p, t, lang }: { p: Plan; t: T; lang: Lang }) {
             {p.tasks.filter((x) => x.day === d).map((x) => (
               <li key={x.id} className={x.is_done ? "done" : ""}>
                 <span className="tick" aria-hidden>{x.is_done ? "✓" : ""}</span>
-                <span className="grow">{x.subject_name} · {x.lecture_title}
-                  <small>{t(x.kind === "homework" ? "homework_task" : x.kind)} · {t("minutes", { n: x.estimated_minutes })}</small></span>
+                <span className="grow"><b>{x.lecture_title}</b>
+                  <Meta items={[x.subject_name, t(x.kind === "homework" ? "homework_task" : x.kind), t("minutes", { n: x.estimated_minutes })]} /></span>
               </li>
             ))}
           </ul>

@@ -3,7 +3,7 @@ import Animation from "../Animation";
 import type { Key, T } from "../i18n";
 import MathText from "../MathText";
 import type { Program } from "../stage";
-import { ErrorBox, Loading } from "../ui";
+import { Band, ErrorBox, Facts, Loading, Meta } from "../ui";
 import { Act, pct, useLoad } from "../teacher/parts";
 import type { FullLesson, Judged, Marked, Run, SchoolApi } from "./api";
 
@@ -37,9 +37,8 @@ export function TrainingRun({ api, t, id }: { api: SchoolApi; t: T; id: string }
   const ctx: Ctx = { api, t, r, go };
   return (
     <div ref={top} className="training">
-      <a className="link tight" href="#/">{t("sc_back")}</a>
-      <h1><bdi>{r.title || r.topic}</bdi></h1>
-      <p className="muted">{[r.school, r.subject_name, r.topic, r.objective].filter(Boolean).join(" · ")}</p>
+      <Band back={{ href: "#/", text: t("sc_back") }} title={<bdi>{r.title || r.topic}</bdi>}
+        sub={<Facts items={[[t("l_school"), <bdi>{r.school}</bdi>], [t("l_subject"), r.subject_name], r.topic !== r.title && [t("l_topic"), r.topic], r.objective && [t("l_goal"), r.objective]]} />} />
       {!r.stage ? <p className="note">{t("tr_old", { n: pct(r.score) })}</p> : <>
         <Stages r={r} t={t} />
         {missing ? (failed
@@ -191,7 +190,7 @@ function Say({ api, t, id, name, label, rows = 5, least = 20, send, button, voic
 }
 
 function Feedback({ t, m }: { t: T; m: Marked }) {
-  return <p className={`note ${m.score >= 0.6 ? "good" : "bad"}`} dir="auto"><b>{pct(m.score)}</b> <MathText text={m.feedback} />{m.tries && m.tries > 1 ? <small> · {t("tr_tries", { n: m.tries })}</small> : null}</p>;
+  return <p className={`note ${m.score >= 0.6 ? "good" : "bad"}`} dir="auto"><b>{pct(m.score)}</b> <MathText text={m.feedback} />{m.tries && m.tries > 1 ? <small> ({t("tr_tries", { n: m.tries })})</small> : null}</p>;
 }
 
 /** Four described levels for every point: filled = now, outlined mark = the first recording. */
@@ -217,7 +216,7 @@ export function JudgedView({ t, j, before }: { t: T; j: Judged; before?: Judged 
   return (
     <section className="judged">
       <p className="big-score"><b>{pct(j.score)}</b>{before && <span className="muted" dir="ltr">{pct(before.score)} → {pct(j.score)}</span>}
-        <small>{[w ? `${t("tr_wpm", { n: w })}: ${t(w > 165 ? "tr_fast" : w < 90 ? "tr_slow" : "tr_ok_pace")}` : "", t("tr_asked", { n: j.measured.questions })].filter(Boolean).join(" · ")}</small></p>
+        <Meta items={[w ? `${t("tr_wpm", { n: w })}: ${t(w > 165 ? "tr_fast" : w < 90 ? "tr_slow" : "tr_ok_pace")}` : "", t("tr_asked", { n: j.measured.questions })]} /></p>
       <Rubric t={t} now={j} before={before} />
       <p className="small">{t("tr_rubric_note")}</p>
       <div className="two">
@@ -227,7 +226,7 @@ export function JudgedView({ t, j, before }: { t: T; j: Judged; before?: Judged 
         ))}</ul></div>
       </div>
       <details><summary>{t("tr_why")}</summary><ul className="list">{Object.entries(j.why).map(([k, x]) => (
-        <li key={k} dir="auto"><b>{t(`c_${k}` as Key)} · {j.marks[k]}/4</b><p><MathText text={x.say} /></p>{x.quote && <p className="small quote">{t("tr_you_said", { q: x.quote })}</p>}</li>
+        <li key={k} dir="auto"><b>{t(`c_${k}` as Key)} ({j.marks[k]}/4)</b><p><MathText text={x.say} /></p>{x.quote && <p className="small quote">{t("tr_you_said", { q: x.quote })}</p>}</li>
       ))}</ul></details>
       {j.text && <details><summary>{t("tr_your_text")}</summary><p dir="auto" className="pre">{j.text}</p></details>}
     </section>
@@ -415,7 +414,7 @@ function MapStage(c: Ctx) {
   });
   useEffect(() => { sessionStorage.setItem(key, JSON.stringify(rows)); }, [key, rows]);
   if (r.map && r.full_map)
-    return <section><h2>{t("tr_map_full")} · {pct(r.map.score)}</h2><CurriculumMap t={t} names={names} full={r.full_map} mine={r.map.mine} marks={r.map.marks} /><Next {...c} /></section>;
+    return <section><h2>{t("tr_map_full")}: {pct(r.map.score)}</h2><CurriculumMap t={t} names={names} full={r.full_map} mine={r.map.mine} marks={r.map.marks} /><Next {...c} /></section>;
   const put = (i: number, v: Partial<Row>) => setRows(rows.map((x, k) => (k === i ? { ...x, ...v } : x)));
   const full = (x: Row) => FIELDS.every((f) => x[f].trim().length >= 3);
   return (
@@ -586,7 +585,7 @@ function Result({ t, r, go }: Ctx) {
       {d.approved ? <p className="note good">{t("tr_approved_text")}</p>
         : <><p className="note">{t("tr_redo_text", { d: d.low.map((x) => t(`d_${x}` as Key)).join("، "), l: r.lessons![d.redo!.lesson].name })}</p><p className="next"><Act t={t} run={() => go("redo")}>{t("tr_redo")}</Act></p></>}
       {d.lessons.length > 1 && <><h3>{t("tr_per_lesson")}</h3><ul className="list">{d.lessons.map((x, i) => (
-        <li key={i}><b><bdi>{r.lessons![i].name}</bdi></b><p className="small">{DIMS.map((k) => `${t(`d_${k}`)} ${pct(x[k])}`).join(" · ")}</p></li>
+        <li key={i}><b><bdi>{r.lessons![i].name}</bdi></b><Meta items={DIMS.map((k) => `${t(`d_${k}`)} ${pct(x[k])}`)} /></li>
       ))}</ul></>}
       {r.full_map && r.full_map.length > 1 && <details><summary>{t("tr_map_full")}</summary><CurriculumMap t={t} names={r.lessons!.map((x) => x.name)} full={r.full_map} /></details>}
     </section>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { day, type Key } from "../i18n";
+import { Box, Meta } from "../ui";
 import type { ClassData, Order, OrderPage } from "./api";
 import { Act, Topics, useLoad, type Ctx } from "./parts";
 
@@ -15,18 +16,18 @@ function Row({ o, ctx: { t, lang, api }, name, changed }: { o: Order; ctx: Ctx; 
   return (
     <li>
       <div className="row between top">
-        <span><b>{t(`ok_${o.kind}` as Key)}</b><small>{[day(o.created_at, lang), ...(o.spec.topic_names ?? []), ...(o.spec.tasks ?? []).map((x) => t(`ot_${x}` as Key))].join(" · ")}</small></span>
+        <span><b>{t(`ok_${o.kind}` as Key)}</b><Meta items={[day(o.created_at, lang), ...(o.spec.topic_names ?? []), ...(o.spec.tasks ?? []).map((x) => t(`ot_${x}` as Key))]} /></span>
         <span className={`tag ${TONE[o.state]}`}>{t(`os_${o.state}` as Key)}</span>
       </div>
       {o.message && <p className="note" dir="auto">{name}: {o.message}</p>}
       {o.team && (
         <p>{o.team.assistants.map((a) => (a.role ? `${a.name} (${a.role})` : a.name)).join(lang === "ar" ? "، " : ", ")}
-          <small>{o.team.office_hours.map((h) => `${new Date(2024, 0, 1 + h.day).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB", { weekday: "long" })} ${h.from}–${h.to}`).join(" · ")}</small>
-          {o.team.contact.startsWith("https://") ? <a className="link tight" href={o.team.contact} target="_blank" rel="noreferrer">{t("o_contact")}</a> : <bdi dir="ltr">{o.team.contact}</bdi>}</p>
+          <Meta items={o.team.office_hours.map((h) => `${new Date(2024, 0, 1 + h.day).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB", { weekday: "long" })} ${h.from}–${h.to}`)} />
+          {o.team.contact.startsWith("https://") ? <a className="btn sm ghost" href={o.team.contact} target="_blank" rel="noreferrer">{t("o_contact")}</a> : <bdi dir="ltr">{o.team.contact}</bdi>}</p>
       )}
       <div className="row wrap">
-        {o.works.map((w, i) => <a key={w} className="link tight" href={`#/w/${w}`}>{t("o_open")}{o.works.length > 1 && ` ${i + 1}`}</a>)}
-        {OPEN.includes(o.state) && <Act t={t} kind="link tight danger" ask={t(o.state === "active" ? "o_end_q" : "o_cancel_q")} run={async () => { await api.cancelOrder(o.id); await changed(); }}>{t(o.state === "active" ? "o_end" : "cancel")}</Act>}
+        {o.works.map((w, i) => <a key={w} className="btn sm ghost" href={`#/w/${w}`}>{t("o_open")}{o.works.length > 1 && ` ${i + 1}`}</a>)}
+        {OPEN.includes(o.state) && <Act t={t} kind="btn sm ghost danger" ask={t(o.state === "active" ? "o_end_q" : "o_cancel_q")} run={async () => { await api.cancelOrder(o.id); await changed(); }}>{t(o.state === "active" ? "o_end" : "cancel")}</Act>}
       </div>
     </li>
   );
@@ -41,10 +42,8 @@ export function OrderMaterials({ ctx, cls, page, changed }: { ctx: Ctx; cls: Cla
   if (!page.materials && orders.length === 0) return null;
   const name = page.name[lang];
   return (
-    <section className="panel">
-      <div className="row between wrap"><h2>{t("o_title", { n: name })}</h2>{page.materials && !open && <button className="btn" onClick={() => setOpen(true)}>{t("o_new")}</button>}</div>
-      <p className="muted small">{t("o_note", { n: name })}</p>
-      {open && (
+    <Box title={t("o_title", { n: name })} note={t("o_note", { n: name })} icon="send" actions={page.materials && !open && <button className="btn sm ghost" onClick={() => setOpen(true)}>{t("o_new")}</button>}>
+      {(open || orders.length > 0) && <>{open && (
         <form onSubmit={(e) => e.preventDefault()}>
           <div className="chips">{(["homework", "exam", "classified"] as const).map((k) => <button key={k} type="button" className="chip" aria-pressed={f.kind === k} onClick={() => set({ ...f, kind: k })}>{t(`ok_${k}`)}</button>)}</div>
           <Topics ctx={ctx} cls={cls} value={f.topics} onChange={(topics) => set({ ...f, topics: topics.slice(0, 10) })} />
@@ -60,8 +59,8 @@ export function OrderMaterials({ ctx, cls, page, changed }: { ctx: Ctx; cls: Cla
           </div>
         </form>
       )}
-      {orders.length > 0 && <ul className="list">{orders.map((o) => <Row key={o.id} o={o} ctx={ctx} name={name} changed={changed} />)}</ul>}
-    </section>
+      {orders.length > 0 && <ul className="list">{orders.map((o) => <Row key={o.id} o={o} ctx={ctx} name={name} changed={changed} />)}</ul>}</>}
+    </Box>
   );
 }
 
@@ -77,11 +76,9 @@ export function Assistants({ ctx, cls }: { ctx: Ctx; cls: ClassData }) {
   if (!page || (!page.assistants && orders.length === 0)) return null;
   const name = page.name[lang], running = orders.some((o) => OPEN.includes(o.state));
   return (
-    <section>
-      <div className="row between wrap"><h2>{t("oa_title")}</h2>{page.assistants && !running && !open && <button className="btn" onClick={() => setOpen(true)}>{t("oa_new")}</button>}</div>
-      <p className="muted small">{t("oa_note", { n: name })}</p>
-      {open && (
-        <form className="panel" onSubmit={(e) => e.preventDefault()}>
+    <Box title={t("oa_title")} note={t("oa_note", { n: name })} icon="students" actions={page.assistants && !running && !open && <button className="btn sm ghost" onClick={() => setOpen(true)}>{t("oa_new")}</button>}>
+      {(open || orders.length > 0) && <>{open && (
+        <form onSubmit={(e) => e.preventDefault()}>
           <fieldset><legend>{t("oa_tasks")}</legend>
             {TASKS.map((x) => <label key={x} className="tickbox"><input type="checkbox" checked={f.tasks.includes(x)} onChange={() => set({ ...f, tasks: f.tasks.includes(x) ? f.tasks.filter((y) => y !== x) : [...f.tasks, x] })} />{t(`ot_${x}`)}</label>)}
           </fieldset>
@@ -98,7 +95,7 @@ export function Assistants({ ctx, cls }: { ctx: Ctx; cls: ClassData }) {
           </div>
         </form>
       )}
-      {orders.length > 0 && <ul className="list">{orders.map((o) => <Row key={o.id} o={o} ctx={ctx} name={name} changed={reload} />)}</ul>}
-    </section>
+      {orders.length > 0 && <ul className="list">{orders.map((o) => <Row key={o.id} o={o} ctx={ctx} name={name} changed={reload} />)}</ul>}</>}
+    </Box>
   );
 }

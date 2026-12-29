@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ErrorBox, Loading } from "../ui";
+import { ErrorBox, Icon, Loading, Meta } from "../ui";
 import type { ClassData, Message } from "./api";
 import { Act, useLoad, when, type Ctx } from "./parts";
 
@@ -24,15 +24,15 @@ export function Messages({ ctx, cls, with: uid, read }: { ctx: Ctx; cls: ClassDa
         ))}
       </nav>
       <section>
-        <h2><bdi>{student?.name ?? t("to_class")}</bdi></h2>
-        {!student && <p className="muted small">{t("one_way")}</p>}
+        <header className="box-head"><Icon name="messages" /><div className="grow"><h2><bdi>{student?.name ?? t("to_class")}</bdi></h2>{!student && <p>{t("one_way")}</p>}</div></header>
+        <div className="talk-body">
         {error ? <ErrorBox t={t} error={error} retry={reload} /> : !list ? <Loading t={t} /> : (
           <div className="bubbles">
             {list.length === 0 && <p className="muted">{t("no_msgs")}</p>}
             {list.map((m) => (
               <div key={m.id} className={m.from === "student" ? "bubble" : "bubble mine"}>
                 <p dir="auto">{m.text}</p>
-                <small>{[m.group && t("to_group", { g: cls.groups.find((g) => g.id === m.group)?.name ?? "—" }), when(m.at, lang)].filter(Boolean).join(" · ")}</small>
+                <Meta items={[m.group && t("to_group", { g: cls.groups.find((g) => g.id === m.group)?.name ?? "—" }), when(m.at, lang)]} />
               </div>
             ))}
             <div ref={end} />
@@ -50,6 +50,7 @@ export function Messages({ ctx, cls, with: uid, read }: { ctx: Ctx; cls: ClassDa
             setText("");
           }}>{t("send_msg")}</Act></div>
         </form>
+        </div>
       </section>
     </div>
   );

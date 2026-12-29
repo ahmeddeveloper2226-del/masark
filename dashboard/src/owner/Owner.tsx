@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { day, type Lang, type T } from "../i18n";
-import { ErrorBox, Loading } from "../ui";
+import { Band, Box, ErrorBox, Loading, Meta } from "../ui";
 import { Act, useLoad } from "../teacher/parts";
 import type { OwnedSchool, OwnerApi, SchoolRequest } from "./api";
 
@@ -15,9 +15,9 @@ export function OwnerPage({ api, t, lang }: { api: OwnerApi; t: T; lang: Lang })
   if (!desk) return <Loading t={t} />;
   return (
     <>
-      <div className="head"><div className="grow"><h1>{t("ow_title")}</h1><p className="muted">{t("ow_only")}</p></div></div>
-      <section>
-        <h2>{t("ow_waiting")}{desk.waiting.length > 0 && <span className="dot">{desk.waiting.length}</span>}</h2>
+      <Band title={t("ow_title")} sub={<p>{t("ow_only")}</p>} />
+      <div className="stack">
+      <Box icon="bell" title={<>{t("ow_waiting")}{desk.waiting.length > 0 && <span className="dot">{desk.waiting.length}</span>}</>}>
         {desk.waiting.length === 0 ? (
           <p className="muted">{t("ow_none")}</p>
         ) : (
@@ -32,9 +32,8 @@ export function OwnerPage({ api, t, lang }: { api: OwnerApi; t: T; lang: Lang })
           </>
         )}
         <div className="note share"><p>{t("ow_share")}</p><Copy t={t} text={`${home()}#/register`} show /></div>
-      </section>
-      <section className="followed">
-        <h2>{t("ow_schools")}</h2>
+      </Box>
+      <Box icon="school" title={t("ow_schools")}>
         {desk.schools.length === 0 && <p className="muted">{t("ow_no_schools")}</p>}
         {desk.schools.map((s) => <SchoolCard key={s.id} s={s} api={api} t={t} lang={lang} changed={reload} />)}
         <details>
@@ -47,9 +46,9 @@ export function OwnerPage({ api, t, lang }: { api: OwnerApi; t: T; lang: Lang })
             <div><Act t={t} disabled={name.trim().length < 3} run={async () => { await api.add(name.trim(), city.trim()); setName(""); setCity(""); await reload(); }}>{t("ow_add_go")}</Act></div>
           </form>
         </details>
-      </section>
+      </Box>
       {desk.refused.length > 0 && (
-        <details className="followed">
+        <details className="box-body box">
           <summary>{t("ow_refused", { n: desk.refused.length })}</summary>
           {desk.refused.map((r) => (
             <RequestCard key={r.id} r={r} t={t} lang={lang}>
@@ -58,18 +57,19 @@ export function OwnerPage({ api, t, lang }: { api: OwnerApi; t: T; lang: Lang })
           ))}
         </details>
       )}
+      </div>
     </>
   );
 }
 
 const Contact = ({ c }: { c: { person: string; job: string; phone: string } }) => (
-  <p><bdi>{c.person}</bdi> · <bdi>{c.job}</bdi> · <a className="link tight" dir="ltr" href={`tel:${c.phone}`}>{c.phone}</a></p>
+  <p className="row wrap"><b><bdi>{c.person}</bdi></b><bdi>{c.job}</bdi><a className="btn sm ghost" dir="ltr" href={`tel:${c.phone}`}>{c.phone}</a></p>
 );
 
 function RequestCard({ r, t, lang, children }: { r: SchoolRequest; t: T; lang: Lang; children: React.ReactNode }) {
   return (
     <article className="panel school-card">
-      <div><h3><bdi>{r.school}</bdi></h3><small><bdi>{r.city}</bdi> · {t("ow_asked", { d: day(r.created_at, lang) })}</small></div>
+      <div><h3><bdi>{r.school}</bdi></h3><Meta items={[r.city, t("ow_asked", { d: day(r.created_at, lang) })]} /></div>
       <Contact c={r} />
       {r.note && <p className="pre muted"><bdi>{r.note}</bdi></p>}
       <div className="row wrap">{children}</div>
@@ -82,7 +82,7 @@ function SchoolCard({ s, api, t, lang, changed }: { s: OwnedSchool; api: OwnerAp
   return (
     <article className="panel school-card">
       <div className="row between wrap top">
-        <div><h3><bdi>{s.name}</bdi></h3><small>{s.city && <><bdi>{s.city}</bdi> · </>}{t("ow_facts", { s: s.students, c: s.classes, p: s.staff })}</small></div>
+        <div><h3><bdi>{s.name}</bdi></h3><Meta items={[s.city, t("ow_facts", { s: s.students, c: s.classes, p: s.staff })]} /></div>
         <span className={`tag ${s.paused ? "st-weak" : s.admins ? "st-resolved" : ""}`}>{t(state)}</span>
       </div>
       {s.contact && <Contact c={s.contact} />}
@@ -93,9 +93,9 @@ function SchoolCard({ s, api, t, lang, changed }: { s: OwnedSchool; api: OwnerAp
         </div>
       )}
       <div className="row wrap">
-        {!s.paused && <Act t={t} kind="link tight" ask={s.code ? t("ow_new_code_q") : undefined} run={async () => { await api.newCode(s.id); await changed(); }}>{t("ow_new_code")}</Act>}
-        {s.paused ? <Act t={t} kind="link tight" run={async () => { await api.pause(s.id, false); await changed(); }}>{t("ow_resume")}</Act>
-          : <Act t={t} kind="link tight danger" ask={t("ow_pause_q", { n: s.name })} run={async () => { await api.pause(s.id, true); await changed(); }}>{t("ow_pause")}</Act>}
+        {!s.paused && <Act t={t} kind="btn sm ghost" ask={s.code ? t("ow_new_code_q") : undefined} run={async () => { await api.newCode(s.id); await changed(); }}>{t("ow_new_code")}</Act>}
+        {s.paused ? <Act t={t} kind="btn sm ghost" run={async () => { await api.pause(s.id, false); await changed(); }}>{t("ow_resume")}</Act>
+          : <Act t={t} kind="btn sm ghost danger" ask={t("ow_pause_q", { n: s.name })} run={async () => { await api.pause(s.id, true); await changed(); }}>{t("ow_pause")}</Act>}
       </div>
     </article>
   );

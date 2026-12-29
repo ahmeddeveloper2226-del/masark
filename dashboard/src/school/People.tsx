@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { day, type Key } from "../i18n";
-import { ErrorBox, Loading } from "../ui";
+import { Box, ErrorBox, Facts, Loading, Meta } from "../ui";
 import { Act, useLoad } from "../teacher/parts";
 import type { Department, SchoolRole } from "./api";
 import type { SCtx } from "./School";
@@ -28,66 +28,61 @@ export function People({ ctx }: { ctx: SCtx }) {
   const keep = async (list: Partial<Department>[]) => { await api.departments(list); await reload(); };
   return (
     <>
-      <section>
-        <h2>{t("sc_departments")}</h2>
+      <Box title={t("sc_departments")} icon="classes" flush actions={admin && editing !== "new" && <button type="button" className="btn sm" onClick={() => setEditing("new")}>{t("sc_add_dep")}</button>}>
         {s.departments.length === 0 && <p className="muted">{t("sc_dep_none")}</p>}
         <ul className="list">{s.departments.map((d) => editing === d.id ? (
           <li key={d.id}><DepartmentForm ctx={ctx} catalog={catalog ?? []} start={d} save={(x) => keep(s.departments.map((o) => (o.id === d.id ? { ...x, id: d.id } : o)))} close={() => setEditing(null)} /></li>
         ) : (
           <li key={d.id} className="row between wrap">
-            <span><b><bdi>{d.name}</bdi></b><small>{d.subjects.map(subjectName).join(lang === "ar" ? "، " : ", ")}</small></span>
+            <span className="grow"><b><bdi>{d.name}</bdi></b><span className="chips small-chips">{d.subjects.map((x) => <span key={x} className="tag">{subjectName(x)}</span>)}</span></span>
             {admin && <span className="row">
-              <button type="button" className="link tight" onClick={() => setEditing(d.id)}>{t("sc_dep_edit")}</button>
-              <Act t={t} kind="link tight danger" ask={t("sc_dep_remove_q", { n: d.name })} run={() => keep(s.departments.filter((o) => o.id !== d.id))}>{t("remove")}</Act>
+              <button type="button" className="btn sm ghost" onClick={() => setEditing(d.id)}>{t("sc_dep_edit")}</button>
+              <Act t={t} kind="btn sm ghost danger" ask={t("sc_dep_remove_q", { n: d.name })} run={() => keep(s.departments.filter((o) => o.id !== d.id))}>{t("remove")}</Act>
             </span>}
           </li>
         ))}</ul>
-        {admin && (editing === "new"
-          ? <DepartmentForm ctx={ctx} catalog={catalog ?? []} save={(x) => keep([...s.departments, x])} close={() => setEditing(null)} />
-          : <p><button type="button" className="btn ghost" onClick={() => setEditing("new")}>{t("sc_add_dep")}</button></p>)}
-      </section>
+        {admin && editing === "new" && <div className="box-pad last"><DepartmentForm ctx={ctx} catalog={catalog ?? []} save={(x) => keep([...s.departments, x])} close={() => setEditing(null)} /></div>}
+      </Box>
       {admin && (
-        <section>
-          <h2>{t("sc_codes")}</h2>
-          <p className="muted small">{t("sc_codes_note")}</p>
-          <div className="row wrap">
+        <Box title={t("sc_codes")} note={t("sc_codes_note")} icon="code" flush>
+          <div className="box-pad form-row">
             <label>{t("sc_role")}<select value={role} onChange={(e) => setRole(e.target.value as SchoolRole)}>{(["teacher", "head", "admin"] as const).map((r) => <option key={r} value={r}>{t(`sc_role_${r}`)}</option>)}</select></label>
             {role === "head" && <label>{t("sc_department")}<select value={dep} onChange={(e) => setDep(e.target.value)}><option value="">{t("sc_choose")}</option>{s.departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
             <Act t={t} disabled={role === "head" && !dep} run={async () => { await api.newCode(role, role === "head" ? [dep] : []); await reload(); }}>{t("sc_new_code")}</Act>
           </div>
           <ul className="list">{s.codes.map((c) => (
-            <li key={c.code} className="row between">
-              <span><b className="code" dir="ltr">{c.code}</b> <small>{[t(`sc_role_${c.role}`), ...c.departments.map(depName), t("sc_expires", { d: day(c.expires_at, lang) })].filter(Boolean).join(" · ")}</small></span>
+            <li key={c.code} className="row between wrap">
+              <b className="code big" dir="ltr">{c.code}</b><Facts items={[[t("sc_role"), t(`sc_role_${c.role}`)], c.departments.length > 0 && [t("sc_department"), c.departments.map(depName).join("، ")], [t("l_expires"), day(c.expires_at, lang)]]} />
               <span className="row">
-                <button type="button" className="link tight" onClick={() => navigator.clipboard.writeText(t("sc_code_message", { n: me.name, c: c.code, u: `${location.origin}/${c.role === "teacher" ? "teacher" : "school"}` })).then(() => setCopied(c.code), () => {})}>{t(copied === c.code ? "copied" : "sc_code_copy")}</button>
-                <Act t={t} kind="link tight danger" run={async () => { await api.dropCode(c.code); await reload(); }}>{t("remove")}</Act>
+                <button type="button" className="btn sm ghost" onClick={() => navigator.clipboard.writeText(t("sc_code_message", { n: me.name, c: c.code, u: `${location.origin}/${c.role === "teacher" ? "teacher" : "school"}` })).then(() => setCopied(c.code), () => {})}>{t(copied === c.code ? "copied" : "sc_code_copy")}</button>
+                <Act t={t} kind="btn sm ghost danger" run={async () => { await api.dropCode(c.code); await reload(); }}>{t("remove")}</Act>
               </span>
             </li>
           ))}</ul>
-        </section>
+        </Box>
       )}
-      <section>
-        <h2>{t("sc_people")}</h2>
+      <Box title={t("sc_people")} icon="students" flush>
         <ul className="list">{s.staff.map((p) => (
           <li key={p.uid}>
-            <div className="row between wrap">
-              <span><b><bdi>{p.name}</bdi></b><small>{[t(`sc_role_${p.role}` as Key), ...p.departments.map(depName), p.subjects.map(subjectName).join("، ")].filter(Boolean).join(" · ")}</small></span>
+            <div className="person">
+              <span className="avatar" aria-hidden>{p.name.replace(/^(Mr|Mrs|Ms|Dr)\.? /, "").slice(0, 1)}</span>
+              <span className="grow"><b><bdi>{p.name}</bdi></b><Meta items={[t(`sc_role_${p.role}` as Key), ...p.departments.map(depName), ...p.subjects.map(subjectName)]} /></span>
               {admin && (
-                <span className="row wrap">
+                <span className="person-acts">
                   <select aria-label={t("sc_role")} value={p.role} onChange={(e) => change(p.uid, { role: e.target.value as SchoolRole, ...(e.target.value === "head" && !p.departments.length && s.departments[0] ? { departments: [s.departments[0].id] } : {}) })}>
                     {(["teacher", "head", "admin"] as const).map((r) => <option key={r} value={r}>{t(`sc_role_${r}`)}</option>)}
                   </select>
                   {p.role === "head" && <select aria-label={t("sc_department")} value={p.departments[0] ?? ""} onChange={(e) => change(p.uid, { departments: [e.target.value] })}>
                     {s.departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>}
-                  <Act t={t} kind="link tight danger" ask={t("sc_remove_q")} run={async () => { await api.removePerson(p.uid); await reload(); }}>{t("remove")}</Act>
+                  <Act t={t} kind="btn sm ghost danger" ask={t("sc_remove_q")} run={async () => { await api.removePerson(p.uid); await reload(); }}>{t("remove")}</Act>
                 </span>
               )}
             </div>
             {refused === p.uid && <p role="alert" className="note bad">{t(s.departments.length ? "sc_role_no" : "sc_role_no_dep")}</p>}
-            {p.classes.length > 0 && <small className="muted">{p.classes.map((c) => `${c.name} · ${subjectName(c.subject_slug)} · ${t("students_n", { n: c.students })}`).join(" | ")}</small>}
+            {p.classes.length > 0 && <div className="chips small-chips person-classes">{p.classes.map((c) => <span key={c.id} className="tag"><bdi>{c.name}</bdi> ({t("students_n", { n: c.students })})</span>)}</div>}
           </li>
         ))}</ul>
-      </section>
+      </Box>
     </>
   );
 }
@@ -98,7 +93,7 @@ function DepartmentForm({ ctx: { t, lang }, catalog, start, save, close }: { ctx
   const [subjects, setSubjects] = useState<string[]>(start?.subjects ?? []);
   const [missing, setMissing] = useState<Key | null>(null);
   return (
-    <form className="panel" onSubmit={(e) => e.preventDefault()}>
+    <form onSubmit={(e) => e.preventDefault()}>
       <h3>{t(start ? "sc_dep_edit" : "sc_dep_new")}</h3>
       <label>{t("sc_dep_name")}<input autoFocus maxLength={60} placeholder={t("sc_dep_ph")} value={name} onChange={(e) => { setName(e.target.value); setMissing(null); }} /></label>
       <fieldset><legend>{t("sc_dep_subjects")}</legend>

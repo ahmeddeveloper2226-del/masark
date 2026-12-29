@@ -1,4 +1,5 @@
 import { doorsAr, doorsEn } from "./doors";
+import { layoutAr, layoutEn } from "./layoutStrings";
 import { ownerAr, ownerEn } from "./owner/strings";
 import { schoolAr, schoolEn } from "./school/strings";
 import { trainingAr, trainingEn } from "./school/trainingStrings";
@@ -12,6 +13,7 @@ const ar = {
   ...trainingAr,
   ...ownerAr,
   ...doorsAr,
+  ...layoutAr,
   app: "مسارك",
   intro: "فصولك وواجباتك وامتحاناتك ومستوى كل طالب في مكان واحد.",
   email: "البريد الإلكتروني",
@@ -109,6 +111,7 @@ const en: Record<keyof typeof ar, string> = {
   ...trainingEn,
   ...ownerEn,
   ...doorsEn,
+  ...layoutEn,
   app: "Masark",
   intro: "Your classes, homework, exams and every student's level in one place.",
   email: "Email",

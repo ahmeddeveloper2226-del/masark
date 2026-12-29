@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { day, gradeName, type Lang, type T } from "../i18n";
-import { ErrorBox, Loading } from "../ui";
+import { Band, Box, ErrorBox, Loading, Meta } from "../ui";
 import { Act, Days, Empty, useLoad, type Ctx } from "./parts";
 
 const GRADES = ["secondary:year_3", "secondary:year_2", "secondary:year_1", "prep:year_3", "prep:year_2", "prep:year_1"];
@@ -14,27 +14,30 @@ export function TeacherHome({ ctx, children }: { ctx: Ctx; children: React.React
   if (!home) return <Loading t={t} />;
   return (
     <>
-      <TeacherId code={home.code} t={t} />
-      <div className="head">
-        <h1 className="grow">{t("classes")}</h1>
-        {!adding && <button className="btn" onClick={() => setAdding(true)}>{t("new_class")}</button>}
+      <Band title={t("classes")}><TeacherId code={home.code} t={t} /></Band>
+      <div className="cols wide-first">
+        <div>
+          {adding && <NewClass ctx={ctx} close={() => setAdding(false)} />}
+          {home.classes.length === 0 ? !adding && <Empty title={t("no_classes")} text={t("no_classes_text")}><button className="btn" onClick={() => setAdding(true)}>{t("new_class")}</button></Empty> : (
+            <Box title={t("classes")} icon="classes" actions={!adding && <button className="btn sm" onClick={() => setAdding(true)}>{t("new_class")}</button>}>
+              <div className="class-grid">{home.classes.map((c) => (
+                <a key={c.id} className="class-card" href={`#/c/${c.id}`}>
+                  <span className="class-top">
+                    <span className="avatar" aria-hidden>{c.name.slice(0, 2)}</span>
+                    <span className="grow"><b><bdi>{c.name}</bdi></b><Meta items={[c.subject_name, gradeName(c.grade, lang, t)]} /></span>
+                    <span className="chev" aria-hidden />
+                  </span>
+                  <span className="class-low">
+                    <span><small>{t("l_students")}</small><b>{c.students}</b></span>
+                    <span className={c.to_check > 0 ? "now" : ""}><small>{t("l_check")}</small><b>{c.to_check}</b></span>
+                  </span>
+                </a>
+              ))}</div>
+            </Box>
+          )}
+        </div>
+        <div><News ctx={ctx} />{children}</div>
       </div>
-      {adding && <NewClass ctx={ctx} close={() => setAdding(false)} />}
-      {home.classes.length === 0 && !adding && <Empty title={t("no_classes")} text={t("no_classes_text")} />}
-      <ul className="people">
-        {home.classes.map((c) => (
-          <li key={c.id}>
-            <a href={`#/c/${c.id}`}>
-              <span className="avatar" style={{ background: "var(--soft)", color: "var(--brand-strong)" }} aria-hidden>{c.name.slice(0, 1)}</span>
-              <span className="grow"><b><bdi>{c.name}</bdi></b><small>{c.subject_name} · {gradeName(c.grade, lang, t)} · {t("students_n", { n: c.students })}</small></span>
-              {c.to_check > 0 && <span className="tag">{t("to_check_n", { n: c.to_check })}</span>}
-              <span className="chev" aria-hidden />
-            </a>
-          </li>
-        ))}
-      </ul>
-      <News ctx={ctx} />
-      {children}
     </>
   );
 }
@@ -43,28 +46,28 @@ export function TeacherHome({ ctx, children }: { ctx: Ctx; children: React.React
 function News({ ctx: { api, t, lang } }: { ctx: Ctx }) {
   const { value: box } = useLoad(api.inbox, [api]);
   useEffect(() => { if (box?.unseen) api.inboxSeen().catch(() => {}); }, [api, box]);
-  if (!box?.items.length) return null;
-  const row = (i: (typeof box.items)[number]) => <li key={i.id}><b dir="auto">{i.title}</b>{!i.seen && <span className="tag"> {t("news_new")}</span>}<small dir="auto">{i.body} · {day(i.at, lang)}</small></li>;
+  if (!box) return null;
+  const row = (i: (typeof box.items)[number]) => <li key={i.id}><div className="row between top"><b dir="auto">{i.title}</b><span className="row">{!i.seen && <span className="tag">{t("news_new")}</span>}<small>{day(i.at, lang)}</small></span></div><p className="small" dir="auto">{i.body}</p></li>;
   return (
-    <section className="followed">
-      <h2>{t("news")}</h2>
+    <Box title={t("news")} icon="bell" flush>
+      {box.items.length === 0 && <p className="muted">{t("l_nothing_new")}</p>}
       <ul className="list">{box.items.slice(0, 4).map(row)}</ul>
       {box.items.length > 4 && <details><summary>{t("older")} ({box.items.length - 4})</summary><ul className="list">{box.items.slice(4, 30).map(row)}</ul></details>}
-    </section>
+    </Box>
   );
 }
 
 export function TeacherId({ code, t }: { code: string; t: T }) {
   const [copied, setCopied] = useState(false);
   return (
-    <section className="id-card">
+    <div className="id-card">
       <div className="grow">
         <h2>{t("my_id")}</h2>
         <p>{t("my_id_text")}</p>
       </div>
       <output dir="ltr">{code}</output>
       <button className="btn ghost" onClick={() => navigator.clipboard.writeText(code).then(() => setCopied(true), () => {})}>{t(copied ? "copied" : "copy")}</button>
-    </section>
+    </div>
   );
 }
 
@@ -73,7 +76,7 @@ function NewClass({ ctx, close }: { ctx: Ctx; close: () => void }) {
   const { value: subjects } = useLoad(api.catalog, [api]);
   const [f, set] = useState({ name: "", subject_slug: "math", grade: GRADES[0], lang: "en", upload_days: [] as number[], offline_days: [] as number[] });
   return (
-    <form className="panel" onSubmit={(e) => e.preventDefault()}>
+    <Box title={t("new_class")} icon="classes"><form onSubmit={(e) => e.preventDefault()}>
       <div className="fields">
         <label>{t("class_name")}<input maxLength={60} placeholder={t("class_name_ph")} value={f.name} onChange={(e) => set({ ...f, name: e.target.value })} /></label>
         <label>{t("subject")}<select value={f.subject_slug} onChange={(e) => set({ ...f, subject_slug: e.target.value })}>
@@ -87,7 +90,7 @@ function NewClass({ ctx, close }: { ctx: Ctx; close: () => void }) {
         <Act t={t} disabled={!f.name.trim()} run={async () => { const c = await api.createClass({ ...f, name: f.name.trim() }); go(`/c/${c.id}/students`); }}>{t("create")}</Act>
         <button type="button" className="link" onClick={close}>{t("cancel")}</button>
       </div>
-    </form>
+    </form></Box>
   );
 }
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Api, Paper, PaperItem, PaperSummary, Student } from "./api";
 import { day, type Key, type Lang, type T } from "./i18n";
-import { Loading } from "./ui";
+import { Box, Loading, Meta } from "./ui";
 import MathText from "./MathText";
 
 interface Props { api: Api; t: T; lang: Lang; student: Student; changed: () => void }
@@ -18,19 +18,18 @@ export function Papers({ api, t, lang, student, changed }: Props) {
   useEffect(load, [load]);
 
   return (
-    <section>
-      <h2>{t("papers")}</h2>
+    <Box title={t("papers")} icon="photo" flush>
       {!list ? <p className="muted">{t("loading")}…</p> : list.length === 0 ? <p className="muted">{t("no_papers")}</p> : (
         <ul className="list">
           {list.map((p) => (
             <li key={p.id}>
               <div className="row between top">
-                <span><b>{p.subject_name}</b> · <bdi>{p.title || t(`kind_${p.kind}` as Key)}</bdi></span>
+                <b><bdi>{p.title || t(`kind_${p.kind}` as Key)}</bdi></b>
                 {p.marks != null && <span className="num" dir="ltr">{n(p.marks)}/{n(p.max_marks)}</span>}
               </div>
-              <small>{t(statusKey(p))} · {day(p.at, lang)}</small>
+              <Meta items={[p.subject_name, t(statusKey(p)), day(p.at, lang)]} />
               {(p.status === "review" || p.status === "confirmed") && (
-                <button className="link" aria-expanded={open === p.id} onClick={() => setOpen(open === p.id ? null : p.id)}>
+                <button className="btn sm ghost" aria-expanded={open === p.id} onClick={() => setOpen(open === p.id ? null : p.id)}>
                   {open === p.id ? t("close") : p.verified === "teacher" ? t("open") : t("pap_check")}
                 </button>
               )}
@@ -39,7 +38,7 @@ export function Papers({ api, t, lang, student, changed }: Props) {
           ))}
         </ul>
       )}
-    </section>
+    </Box>
   );
 }
 
@@ -114,11 +113,11 @@ function Check({ api, t, student, id, done }: { api: Api; t: T; student: Student
                 {r.item.note && <p dir="auto"><span className="muted">{t("pap_note")}: </span><MathText text={r.item.note} /></p>}
                 {r.marks.trim() === "" && (
                   <p className="row">
-                    <button type="button" className="link" onClick={() => edit(i, { marks: r.max.trim() || "1", max: r.max.trim() || "1" })}>✓ {t("pap_right")}</button>
-                    <button type="button" className="link" onClick={() => edit(i, { marks: "0", max: r.max.trim() || "1" })}>✗ {t("pap_wrong")}</button>
+                    <button type="button" className="btn sm ghost" onClick={() => edit(i, { marks: r.max.trim() || "1", max: r.max.trim() || "1" })}>✓ {t("pap_right")}</button>
+                    <button type="button" className="btn sm ghost" onClick={() => edit(i, { marks: "0", max: r.max.trim() || "1" })}>✗ {t("pap_wrong")}</button>
                   </p>
                 )}
-                <small>{[r.item.mistake && t(`mis_${r.item.mistake}` as Key), ...r.item.topics.map((x) => x.name)].filter(Boolean).join(" · ")}</small>
+                <Meta items={[r.item.mistake && t(`mis_${r.item.mistake}` as Key), ...r.item.topics.map((x) => x.name)]} />
                 {changed && <small className="warn">{t("pap_changed", { n: n(r.item.read_marks) })}</small>}
               </li>
             );

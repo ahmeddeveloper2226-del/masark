@@ -13,7 +13,7 @@ import { ClassPage } from "./teacher/ClassPage";
 import { TeacherHome } from "./teacher/Home";
 import { ReportPage } from "./teacher/Report";
 import { WorkPage } from "./teacher/Work";
-import { ErrorBox, Loading } from "./ui";
+import { Box, ErrorBox, Line, Loading } from "./ui";
 
 const savedLang = (): Lang => (localStorage.getItem("lang") === "en" ? "en" : "ar");
 
@@ -188,7 +188,7 @@ function NewTeacher({ api, t, name, done }: { api: Api; t: T; name: string; done
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   return (
-    <form onSubmit={async (e) => {
+    <form className="box-form" onSubmit={async (e) => {
       e.preventDefault();
       setBusy(true);
       setError(null);
@@ -227,24 +227,16 @@ function Home({ api, t, lang }: { api: Api; t: T; lang: Lang }) {
   const followed = students.filter((s) => !s.subjects.length); // a class's students are inside the class
   const add = <AddStudent api={api} t={t} label={t("add")} added={(uid) => load().then(() => setOpen(uid))} />;
   const list = (
-    <>
-      {add}
-      {followed.length > 0 && <ul className="people">
-            {followed.map((s) => (
-              <li key={s.uid}>
-                <a href={`#/s/${encodeURIComponent(s.uid)}`}>
-                  <span className="avatar" aria-hidden>{s.name.slice(0, 1).toUpperCase()}</span>
-                  <span className="grow"><b><bdi>{s.name}</bdi></b><small>{gradeName(s.grade, lang, t)}</small></span>
-                  <span className="chev" aria-hidden />
-                </a>
-              </li>
-            ))}
-          </ul>}
-    </>
+    <Box title={t("followed")} icon="code" flush>
+      {followed.length > 0 && <ul className="lines">{followed.map((s) => (
+        <Line key={s.uid} href={`#/s/${encodeURIComponent(s.uid)}`} icon="students" name={s.name} sub={gradeName(s.grade, lang, t)} facts={[]} />
+      ))}</ul>}
+      <div className="box-pad last">{add}</div>
+    </Box>
   );
   return (
     <main className="page">
-      <TeacherHome ctx={ctx}><TeacherSchool api={api} t={t} lang={lang} /><details className="followed" open={followed.length > 0}><summary>{t("followed")}</summary>{list}</details></TeacherHome>
+      <TeacherHome ctx={ctx}><TeacherSchool api={api} t={t} lang={lang} />{list}</TeacherHome>
       <Foot api={api} t={t} />
     </main>
   );
@@ -296,7 +288,7 @@ function SchoolCode({ api, t, session, joined }: { api: Api; t: T; session: Sess
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   return (
-    <form className="code-form" onSubmit={async (e) => {
+    <form className="code-form box-form" onSubmit={async (e) => {
       e.preventDefault();
       setBusy(true);
       setError(null);

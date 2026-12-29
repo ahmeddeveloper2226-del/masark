@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import type { ApiError } from "../api";
 import { day, type Key } from "../i18n";
 import MathText from "../MathText";
-import { ErrorBox, Loading, Meter } from "../ui";
+import { Box, ErrorBox, Loading, Meter } from "../ui";
 import type { ClassData, ClassReport, Moved } from "./api";
-import { Empty, pct, type Ctx } from "./parts";
+import { Empty, Mistakes, pct, type Ctx } from "./parts";
 
 export const shiftDay = (iso: string, days: number) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); };
 
@@ -24,26 +24,24 @@ export function Period({ ctx, cls }: { ctx: Ctx; cls: ClassData }) {
   }, [api, cls.id, period, on]);
   useEffect(load, [load]);
   const people = (title: Key, list: Moved[]) => list.length > 0 && (
-    <section><h2>{t(title)}</h2><ul className="list">{list.map((p) => (
+    <Box title={t(title)} icon="students" flush><ul className="list">{list.map((p) => (
       <li key={p.student} className="row between"><a className="plain" href={`#/c/${cls.id}/report/${encodeURIComponent(p.student)}`}><b><bdi>{p.name}</bdi></b></a><span className="num" dir="ltr">{pct(p.old)} → {pct(p.now)}</span></li>
-    ))}</ul></section>
+    ))}</ul></Box>
   );
   const topics = (title: Key, list: ClassReport["fixed"]) => list.length > 0 && (
-    <section><h2>{t(title)}</h2><ul className="list">{list.map((x) => <li key={x.topic_id}><b>{x.name}</b><small>{t("students_n", { n: x.students })}</small></li>)}</ul></section>
+    <Box title={t(title)} icon="work" flush><ul className="list">{list.map((x) => <li key={x.topic_id} className="row between"><b>{x.name}</b><small>{t("students_n", { n: x.students })}</small></li>)}</ul></Box>
   );
   return (
     <div className="report">
-      <div className="inline no-print">
-        <span className="chips">{(["week", "month"] as const).map((p) => <button key={p} className="chip" aria-pressed={period === p} onClick={() => { setPeriod(p); setOn(undefined); }}>{t(`r_${p}`)}</button>)}</span>
-        <button className="btn ghost" onClick={() => print()}>{t("rep_print")}</button>
+      <div className="toolbar">
+        <span className="chips no-print">{(["week", "month"] as const).map((p) => <button key={p} className="chip" aria-pressed={period === p} onClick={() => { setPeriod(p); setOn(undefined); }}>{t(`r_${p}`)}</button>)}</span>
+        {r && <span className="when"><button className="btn sm ghost no-print" onClick={() => setOn(shiftDay(r.start, -1))}>{t("r_prev")}</button>
+          <span><b>{day(r.start, lang)} – {day(r.end, lang)}</b>{r.running && <small>{t("r_running")}</small>}</span>
+          <button className="btn sm ghost no-print" disabled={r.running} onClick={() => setOn(shiftDay(r.end, 1))}>{t("r_next")}</button></span>}
+        <button className="btn sm no-print" onClick={() => print()}>{t("rep_print")}</button>
       </div>
       {error ? <ErrorBox t={t} error={error} retry={load} /> : !r ? <Loading t={t} /> : (
         <>
-          <div className="row between wrap">
-            <h2>{day(r.start, lang)} – {day(r.end, lang)}{r.running && <small> · {t("r_running")}</small>}</h2>
-            <span className="row no-print"><button className="link" onClick={() => setOn(shiftDay(r.start, -1))}>{t("r_prev")}</button>
-              <button className="link" disabled={r.running} onClick={() => setOn(shiftDay(r.end, 1))}>{t("r_next")}</button></span>
-          </div>
           {r.results === 0 && r.given === 0 ? <Empty title={t("r_empty")} text="" /> : (
             <>
               <dl className="tiles">
@@ -54,19 +52,19 @@ export function Period({ ctx, cls }: { ctx: Ctx; cls: ClassData }) {
               </dl>
               <div className="cols">
                 <div>
-                  {r.topics.length > 0 && <section><h2>{t("hard_topics")}</h2><ul className="list">{r.topics.map((x) => (
-                    <li key={x.topic_id}><div className="row between top"><b>{x.name}</b><a className="link tight no-print" href={`#/c/${cls.id}/sessions/new:${encodeURIComponent(x.topic_id)}`}>{t("make_session")}</a></div>
-                      <div className="row meter-row"><Meter value={x.average} label={x.name} /><span className="num">{pct(x.average)}</span></div><small>{t("weak_of", { a: x.students, b: x.of })}</small></li>))}</ul></section>}
-                  {r.questions.length > 0 && <section><h2>{t("cp_questions")}</h2><ul className="list">{r.questions.map((q, i) => (
-                    <li key={i}><p dir="auto"><MathText text={q.question} /></p><small>{t("cp_got", { n: pct(q.average), s: q.answers })}</small></li>))}</ul></section>}
-                  {r.mistakes.length > 0 && <section><h2>{t("rep_mistakes")}</h2><p>{r.mistakes.map((m) => `${t(`mis_${m.mistake}` as Key)} (${m.count})`).join(" · ")}</p></section>}
+                  {r.topics.length > 0 && <Box title={t("hard_topics")} icon="work" flush><ul className="list">{r.topics.map((x) => (
+                    <li key={x.topic_id}><div className="row between top"><b>{x.name}</b><a className="btn sm ghost no-print" href={`#/c/${cls.id}/sessions/new:${encodeURIComponent(x.topic_id)}`}>{t("make_session")}</a></div>
+                      <div className="row meter-row"><Meter value={x.average} label={x.name} /><span className="num">{pct(x.average)}</span></div><small>{t("weak_of", { a: x.students, b: x.of })}</small></li>))}</ul></Box>}
+                  {r.questions.length > 0 && <Box title={t("cp_questions")} icon="exam" flush><ul className="list">{r.questions.map((q, i) => (
+                    <li key={i}><p dir="auto"><MathText text={q.question} /></p><small>{t("cp_got", { n: pct(q.average), s: q.answers })}</small></li>))}</ul></Box>}
+                  {r.mistakes.length > 0 && <Box title={t("rep_mistakes")} icon="exam"><Mistakes list={r.mistakes} t={t} /></Box>}
                 </div>
                 <div>
                   {people("cp_improved", r.improved)}
                   {people("cp_falling", r.falling)}
                   {topics("r_fixed", r.fixed)}
                   {topics("r_new_weak", r.new_weak)}
-                  {r.quiet.length > 0 && <section><h2>{t("cp_quiet")}</h2><p>{r.quiet.join(lang === "ar" ? "، " : ", ")}</p></section>}
+                  {r.quiet.length > 0 && <Box title={t("cp_quiet")} icon="students"><div className="chips small-chips">{r.quiet.map((n, i) => <span key={i} className="tag"><bdi>{n}</bdi></span>)}</div></Box>}
                 </div>
               </div>
             </>

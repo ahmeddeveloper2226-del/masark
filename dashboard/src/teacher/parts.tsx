@@ -195,3 +195,8 @@ export const targetReady = (v: Target) => v.type !== "students" || (v.students?.
 export const Empty = ({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) => (
   <section className="empty"><h2>{title}</h2><p className="muted">{text}</p>{children}</section>
 );
+
+/** The kinds of mistakes with how often each happened. */
+export const Mistakes = ({ list, t }: { list: { mistake: string; count: number }[]; t: T }) => (
+  <ul className="counts">{list.map((m) => <li key={m.mistake}><span>{t(`mis_${m.mistake}` as Key)}</span><b className="num">{m.count}</b></li>)}</ul>
+);

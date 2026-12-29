@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { day, type Key } from "../i18n";
-import { ErrorBox, Loading, Meter } from "../ui";
+import { day, gradeName, type Key } from "../i18n";
+import { Band, Box, ErrorBox, Facts, Loading, Meta, Meter, WithNav, type IconName } from "../ui";
 import type { ClassData, Lecture, Overview, StudentRow } from "./api";
 import { Community } from "./Community";
 import { go, GradeSelect, LangSelect, TeacherId } from "./Home";
@@ -16,24 +16,19 @@ import { WorkList } from "./Work";
 
 const TABS = ["overview", "students", "work", "sessions", "period", "community", "messages", "settings"] as const;
 type Tab = (typeof TABS)[number];
+const ICON: Record<Tab, IconName> = { overview: "overview", students: "students", work: "work", sessions: "sessions", period: "period", community: "community", messages: "messages", settings: "settings" };
 
 export function ClassPage({ ctx, id, tab: wanted, extra }: { ctx: Ctx; id: string; tab?: string; extra?: string }) {
-  const { api, t } = ctx;
+  const { api, t, lang } = ctx;
   const { value: cls, error, reload } = useLoad(() => api.class(id), [api, id]);
   const tab: Tab = TABS.includes(wanted as Tab) ? (wanted as Tab) : "overview";
   const unread = cls?.members.reduce((n, m) => n + m.unread, 0) ?? 0;
   return (
     <main className="page">
-      <a className="link back" href="#/"><span className="chev flip" aria-hidden />{t("all_classes")}</a>
+      <Band back={{ href: "#/", text: t("all_classes") }} title={cls ? <bdi>{cls.name}</bdi> : "…"}
+        sub={cls && <Facts items={[[t("l_subject"), cls.subject_name], [t("l_year"), gradeName(cls.grade, lang, t)], [t("l_students"), cls.members.length], !!cls.school && [t("l_school"), <bdi>{cls.school}</bdi>]]} />} />
       {error ? (error.status === 404 ? <p className="empty">{t("class_gone")}</p> : <ErrorBox t={t} error={error} retry={reload} />) : !cls ? <Loading t={t} /> : (
-        <>
-          <h1><bdi>{cls.name}</bdi></h1>
-          <p className="muted">{cls.subject_name} · {t("students_n", { n: cls.members.length })}</p>
-          <nav className="tabs">
-            {TABS.map((x) => (
-              <a key={x} href={`#/c/${id}/${x}`} aria-current={x === tab ? "page" : undefined} ref={x === tab ? (el) => el?.scrollIntoView({ block: "nearest", inline: "center" }) : undefined}>{t(`tab_${x}` as Key)}{x === "messages" && unread > 0 && <span className="dot">{unread}</span>}</a>
-            ))}
-          </nav>
+        <WithNav label={t("l_sections")} on={tab} items={TABS.map((x) => ({ id: x, href: `#/c/${id}/${x}`, icon: ICON[x], text: t(`tab_${x}` as Key), count: x === "messages" ? unread : 0 }))}>
           {tab === "overview" && <OverviewTab ctx={ctx} cls={cls} />}
           {tab === "students" && <Students ctx={ctx} cls={cls} reload={reload} />}
           {tab === "work" && <WorkList ctx={ctx} cls={cls} />}
@@ -41,8 +36,8 @@ export function ClassPage({ ctx, id, tab: wanted, extra }: { ctx: Ctx; id: strin
           {tab === "period" && <Period ctx={ctx} cls={cls} />}
           {tab === "community" && <Community ctx={ctx} cls={cls} />}
           {tab === "messages" && <Messages ctx={ctx} cls={cls} with={extra} read={reload} />}
-          {tab === "settings" && <><Settings ctx={ctx} cls={cls} reload={reload} /><ClassSchoolBox ctx={ctx} cls={cls} reload={reload} /><Partner ctx={ctx} cls={cls} /><Assistants ctx={ctx} cls={cls} /></>}
-        </>
+          {tab === "settings" && <Settings ctx={ctx} cls={cls} reload={reload} />}
+        </WithNav>
       )}
     </main>
   );
@@ -75,41 +70,37 @@ function OverviewTab({ ctx, cls }: { ctx: Ctx; cls: ClassData }) {
       </dl>
       <div className="cols">
         <div>
-          <section>
-            <h2>{t("who_needs")}</h2>
+          <Box title={t("who_needs")} icon="students" flush>
             {help.length === 0 && <p className="muted">{t("nobody_needs")}</p>}
             <ul className="list">{help.map((x) => (
-              <li key={x.student}>
-                <div className="row between top"><a className="plain" href={`#/c/${cls.id}/report/${encodeURIComponent(x.student)}`}><b><bdi>{x.name}</bdi></b></a><span className="num">{pct(x.level)}</span></div>
-                <div className="chips small-chips">{x.needs_help.map((r) => <span key={r} className="tag st-weak">{t(`need_${r}`)}</span>)}</div>
+              <li key={x.student} className="row between wrap">
+                <span className="grow"><a className="plain" href={`#/c/${cls.id}/report/${encodeURIComponent(x.student)}`}><b><bdi>{x.name}</bdi></b></a>
+                  <span className="chips small-chips">{x.needs_help.map((r) => <span key={r} className="tag st-weak">{t(`need_${r}`)}</span>)}</span></span>
+                <Facts items={[[t("l_level"), <span className="num">{pct(x.level)}</span>]]} />
               </li>
             ))}</ul>
-          </section>
-          <section>
-            <h2>{t("hard_topics")}</h2>
-            <p className="muted small">{t("hard_topics_note")}</p>
+          </Box>
+          <Box title={t("hard_topics")} note={t("hard_topics_note")} icon="work" flush>
             <ul className="list">{o.topics.slice(0, 12).map((x) => (
               <li key={x.topic_id}>
-                <div className="row between top"><b>{x.name}</b>
-                  {x.weak > 0 && <a className="link tight" href={`#/c/${cls.id}/sessions/new:${encodeURIComponent(x.topic_id)}`}>{t("make_session")}</a>}</div>
-                {x.weak > 0 && <Act t={t} kind="link tight" run={homeworkOn(x)}>{t("make_homework")}</Act>}
+                <div className="row between top"><b>{x.name}</b><small>{t("weak_of", { a: x.weak, b: x.students })}</small></div>
                 <div className="row meter-row"><Meter value={x.average} label={x.name} /><span className="num">{pct(x.average)}</span></div>
-                <small>{t("weak_of", { a: x.weak, b: x.students })}</small>
+                {x.weak > 0 && <div className="row wrap"><a className="btn sm ghost" href={`#/c/${cls.id}/sessions/new:${encodeURIComponent(x.topic_id)}`}>{t("make_session")}</a>
+                  <Act t={t} kind="btn sm ghost" run={homeworkOn(x)}>{t("make_homework")}</Act></div>}
               </li>
             ))}</ul>
-          </section>
+          </Box>
         </div>
         <div>
-          <section><h2>{t("trend")}</h2><Weeks weeks={o.weeks} ctx={ctx} /></section>
-          <section>
-            <h2>{t("common_mistakes")}</h2>
+          <Box title={t("trend")} icon="overview"><Weeks weeks={o.weeks} ctx={ctx} /></Box>
+          <Box title={t("common_mistakes")} icon="exam" flush>
             {o.mistakes.length === 0 && <p className="muted">—</p>}
             <ul className="list">{o.mistakes.map((m) => (
-              <li key={m.topic_id + m.mistake}><b>{m.name}</b><small>{t(`mis_${m.mistake}` as Key)} · {t("mistake_row", { c: m.count, s: m.students })}</small></li>
+              <li key={m.topic_id + m.mistake}><b>{m.name}</b><Meta items={[t(`mis_${m.mistake}` as Key), t("mistake_row", { c: m.count, s: m.students })]} /></li>
             ))}</ul>
-          </section>
-          <p className="muted small row between">{t("as_of", { t: new Date(o.at).toLocaleTimeString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { hour: "numeric", minute: "2-digit" }) })}
-            <Act t={t} kind="link tight" run={async () => setValue(await api.overview(cls.id, true))}>{t("refresh")}</Act></p>
+          </Box>
+          <p className="small row between">{t("as_of", { t: new Date(o.at).toLocaleTimeString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { hour: "numeric", minute: "2-digit" }) })}
+            <Act t={t} kind="btn sm ghost" run={async () => setValue(await api.overview(cls.id, true))}>{t("refresh")}</Act></p>
         </div>
       </div>
     </>
@@ -147,38 +138,36 @@ function Students({ ctx, cls, reload }: { ctx: Ctx; cls: ClassData; reload: () =
   const saveGroups = async (groups: object[]) => { await api.editClass(cls.id, { groups }); reload(); };
   return (
     <>
-      <TeacherId code={cls.code} t={t} />
+      <Box><TeacherId code={cls.code} t={t} /></Box>
       {cls.members.length > 0 && (
-        <section>
-          <div className="row between"><h2>{t("tab_students")}</h2><button className="link" onClick={() => setByName(!byName)}>{t(byName ? "sort_need" : "sort_name")}</button></div>
-          <div className="scroll">
-            <table>
+        <Box title={t("tab_students")} icon="students" flush actions={<button className="btn sm ghost" onClick={() => setByName(!byName)}>{t(byName ? "sort_need" : "sort_name")}</button>}>
+          <div className="table-wrap">
+            <table className="stack-table">
               <thead><tr><th>{t("col_name")}</th><th>{t("col_level")}</th><th>{t("col_change")}</th><th>{t("col_work")}</th><th>{t("col_group")}</th><th /></tr></thead>
               <tbody>{rows.map((m) => {
                 const n = numbers.get(m.student);
                 return (
                   <tr key={m.student}>
                     <th scope="row"><a className="plain" href={`#/s/${encodeURIComponent(m.student)}`}><bdi>{m.name}</bdi></a>
-                      {n && n.needs_help.length > 0 && <small className="warn">{n.needs_help.map((r) => t(`need_${r}`)).join(" · ")}</small>}</th>
-                    <td className="num">{pct(n?.level)}</td>
-                    <td>{n?.change == null ? "—" : <span className={n.change <= -0.05 ? "warn" : ""}>{signed(n.change)} {t(n.change >= 0.05 ? "up" : n.change <= -0.05 ? "down" : "same")}</span>}</td>
-                    <td dir="ltr">{n ? `${n.given - n.missing}/${n.given}` : "—"}</td>
-                    <td><select aria-label={`${t("col_group")}: ${m.name}`} value={m.group ?? ""} onChange={(e) => api.setGroup(cls.id, m.student, e.target.value || null).then(reload, () => alert(t("err_any")))}>
+                      {n && n.needs_help.length > 0 && <span className="chips small-chips">{n.needs_help.map((r) => <span key={r} className="tag st-weak">{t(`need_${r}`)}</span>)}</span>}</th>
+                    <td className="num" data-l={t("col_level")}>{pct(n?.level)}</td>
+                    <td data-l={t("col_change")}>{n?.change == null ? "—" : <span className={n.change <= -0.05 ? "warn" : ""}>{signed(n.change)} {t(n.change >= 0.05 ? "up" : n.change <= -0.05 ? "down" : "same")}</span>}</td>
+                    <td data-l={t("col_work")}><bdi dir="ltr">{n ? `${n.given - n.missing}/${n.given}` : "—"}</bdi></td>
+                    <td data-l={t("col_group")}><select aria-label={`${t("col_group")}: ${m.name}`} value={m.group ?? ""} onChange={(e) => api.setGroup(cls.id, m.student, e.target.value || null).then(reload, () => alert(t("err_any")))}>
                       <option value="">{t("no_group")}</option>{cls.groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></td>
                     <td className="row-actions">
-                      <a className="link tight" href={`#/c/${cls.id}/report/${encodeURIComponent(m.student)}`}>{t("report")}</a>
-                      <a className="link tight" href={`#/c/${cls.id}/messages/${encodeURIComponent(m.student)}`}>{t("message")}</a>
-                      <Act t={t} kind="link tight danger" ask={t("take_out_q", { name: m.name })} run={async () => { await api.takeOut(cls.id, m.student); reload(); }}>{t("take_out")}</Act>
+                      <a className="btn sm ghost" href={`#/c/${cls.id}/report/${encodeURIComponent(m.student)}`}>{t("report")}</a>
+                      <a className="btn sm ghost" href={`#/c/${cls.id}/messages/${encodeURIComponent(m.student)}`}>{t("message")}</a>
+                      <Act t={t} kind="btn sm ghost danger" ask={t("take_out_q", { name: m.name })} run={async () => { await api.takeOut(cls.id, m.student); reload(); }}>{t("take_out")}</Act>
                     </td>
                   </tr>
                 );
               })}</tbody>
             </table>
           </div>
-        </section>
+        </Box>
       )}
-      <section>
-        <h2>{t("groups")}</h2>
+      <Box title={t("groups")} icon="classes">
         <div className="chips">{cls.groups.map((g) => (
           <span key={g.id} className="chip still"><bdi>{g.name}</bdi> ({cls.members.filter((m) => m.group === g.id).length})
             <button type="button" aria-label={`${t("remove")} ${g.name}`} onClick={() => confirm(t("sure_q")) && saveGroups(cls.groups.filter((x) => x.id !== g.id)).catch(() => alert(t("err_any")))}>✕</button></span>
@@ -187,7 +176,7 @@ function Students({ ctx, cls, reload }: { ctx: Ctx; cls: ClassData; reload: () =
           <input aria-label={t("group_name")} placeholder={t("group_name")} maxLength={40} value={group} onChange={(e) => setGroup(e.target.value)} />
           <Act t={t} kind="btn ghost" disabled={!group.trim()} run={async () => { await saveGroups([...cls.groups, { name: group.trim() }]); setGroup(""); }}>{t("add_group")}</Act>
         </form>
-      </section>
+      </Box>
     </>
   );
 }
@@ -222,25 +211,27 @@ function Settings({ ctx, cls, reload }: { ctx: Ctx; cls: ClassData; reload: () =
     </form>
   );
   return (
-    <div className="cols">
-      <section>
-        <div className="row between"><h2>{t("schedule")}</h2>{open !== "new" && <button className="btn" onClick={() => { set(blank); setOpen("new"); }}>{t("add_lecture")}</button>}</div>
-        <p className="muted small">{t("schedule_note")}</p>
-        {open === "new" && form}
+    <div className="cols even">
+     <div>
+      <Box title={t("schedule")} note={t("schedule_note")} icon="period" flush actions={open !== "new" && <button className="btn sm" onClick={() => { set(blank); setOpen("new"); }}>{t("add_lecture")}</button>}>
+        {open === "new" && <div className="box-pad">{form}</div>}
         {cls.lectures.length === 0 && open !== "new" && <p className="muted">{t("no_lectures_yet")}</p>}
         <ul className="list">{[...cls.lectures].reverse().map((l) => (
           <li key={l.id}>{open === l.id ? form : (
             <>
-              <div className="row between top"><b>{day(l.lecture_date, lang, true)}{l.title && <> · <bdi>{l.title}</bdi></>}</b>
-                <span className="row"><button className="link tight" onClick={() => edit(l)}>{t("edit")}</button>
-                  <Act t={t} kind="link tight danger" ask={t("remove_lecture_q")} run={async () => { await api.deleteLecture(cls.id, l.id); await reload(); }}>{t("remove")}</Act></span></div>
-              <small>{[t(l.type), ...l.topics.map((x) => x.name)].join(" · ")}</small>
+              <div className="row between top"><span className="grow"><b><bdi>{l.title || day(l.lecture_date, lang, true)}</bdi></b><Meta items={[l.title && day(l.lecture_date, lang, true), t(l.type)]} /></span>
+                <span className="row"><button className="btn sm ghost" onClick={() => edit(l)}>{t("edit")}</button>
+                  <Act t={t} kind="btn sm ghost danger" ask={t("remove_lecture_q")} run={async () => { await api.deleteLecture(cls.id, l.id); await reload(); }}>{t("remove")}</Act></span></div>
+              {l.topics.length > 0 && <div className="chips small-chips">{l.topics.map((x) => <span key={x.id} className="tag">{x.name}</span>)}</div>}
             </>
           )}</li>
         ))}</ul>
-      </section>
-      <section>
-        <h2>{t("settings")}</h2>
+      </Box>
+      <Partner ctx={ctx} cls={cls} />
+      <Assistants ctx={ctx} cls={cls} />
+     </div>
+     <div>
+      <Box title={t("settings")} icon="settings">
         <form onSubmit={(e) => e.preventDefault()} onChange={() => setSaved(false)}>
           <label>{t("class_name")}<input maxLength={60} value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} /></label>
           <label>{t("grade")}<GradeSelect value={c.grade} onChange={(grade) => setC({ ...c, grade })} lang={lang} t={t} /></label>
@@ -250,8 +241,10 @@ function Settings({ ctx, cls, reload }: { ctx: Ctx; cls: ClassData; reload: () =
           <label className="tickbox"><input type="checkbox" checked={c.open} onChange={(e) => setC({ ...c, open: e.target.checked })} />{t("open_class")}</label>
           <div className="row wrap"><Act t={t} disabled={!c.name.trim()} run={async () => { await api.editClass(cls.id, { ...c, name: c.name.trim() }); await reload(); setSaved(true); }}>{t("save")}</Act>{saved && <span className="muted" role="status">{t("saved")}</span>}</div>
         </form>
-        <p className="foot"><Act t={t} kind="link danger" ask={t("delete_class_q")} run={async () => { await api.deleteClass(cls.id); go("/"); }}>{t("delete_class")}</Act></p>
-      </section>
+      </Box>
+      <ClassSchoolBox ctx={ctx} cls={cls} reload={reload} />
+      <p><Act t={t} kind="btn sm ghost danger" ask={t("delete_class_q")} run={async () => { await api.deleteClass(cls.id); go("/"); }}>{t("delete_class")}</Act></p>
+     </div>
     </div>
   );
 }
