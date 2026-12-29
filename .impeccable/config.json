@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "backend/app/stage/player.html"
+        ],
+        "createdAt": "2026-12-29T04:24:44.418Z",
+        "reason": "agent decision: the only match, line 5, is the literal build placeholder PARTS, replaced with modulepreload links by stage_files.py before serving; the page itself has no text"
+      }
+    ]
+  }
+}
