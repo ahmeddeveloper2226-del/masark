@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from app.models.subject import LectureType
 from app.core.exceptions import MasarkError
-from app.services import curriculum, subject_catalog
+from app.services import books, curriculum, subject_catalog
 from app.services import firestore_service as db
 from app.services.schedule_service import lecture_completed, to_date
 
@@ -37,6 +37,8 @@ def next_number(lectures: list[dict]) -> int:
 def topic_fields(uid: str, topic_ids: list[str] | None) -> dict:
     """Checked topic ids for a lecture doc, with the names of the student's own topics beside them."""
     ids = list(dict.fromkeys(topic_ids or []))
+    for t in ids:
+        books.want(t)  # somebody will learn it: read it in the book
     for t in ids:
         if not curriculum.is_valid(uid, t):
             raise MasarkError("Unknown topic.", status_code=422)

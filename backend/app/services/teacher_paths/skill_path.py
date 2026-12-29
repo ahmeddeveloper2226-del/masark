@@ -189,20 +189,4 @@ def _min(d: dict, k: str) -> int:
 
 
 def _drawn(k: str, lang: str) -> dict:
-    return animation.build({"kind": "skill", "params": {"name": k}, "say": SAY[k][0 if lang == "ar" else 1]})
-
-
-SAY = {
-    "hook": (["أول دقيقة: لو بدأت بالعنوان والتعريف، الفصل بينام.", "ابدأ بسؤال أو موقف غريب إجابته جوه الدرس.", "دلوقتي هم اللي عايزين يعرفوا، والدرس بقى إجابة لسؤالهم."],
-             ["The first minute: start with the title and the definition, and the class falls asleep.", "Start with a question or a surprise whose answer is inside the lesson.", "Now they want to know, and the lesson answers their own question."]),
-    "simplify": (["الفكرة كلها مرة واحدة بتبقى كركبة في دماغ الطالب.", "فكها لخطوات صغيرة، كل خطوة فيها فكرة واحدة.", "كلام بسيط الأول، وبعده المصطلح. كده يمشي معاك للآخر."],
-                 ["The whole idea at once is a tangle in the student's head.", "Undo it into small steps with one idea in each.", "Simple words first, the term after. Now they can follow to the end."]),
-    "analogy": (["ابدأ بحاجة الطالب عارفها كويس من حياته.", "حط جنبها الحاجة الجديدة اللي بتشتغل بنفس الطريقة.", "قول مين هنا قصاد مين هناك، وقول كمان التشبيه بيقف فين."],
-                ["Start with something the student knows well.", "Put the new thing next to it, the one that works the same way.", "Say what stands for what, and also where the comparison stops."]),
-    "story": (["واحد عنده هدف، وده يخلينا نمشي معاه.", "بتقابله مشكلة، واللي يعرفه مش كفاية يحلها.", "فكرة الدرس هي اللي بتحلها، فبتفضل في الدماغ."],
-              ["Somebody wants something, so we walk along.", "A problem comes, and what they know is not enough.", "The idea of the lesson solves it, and that is why it stays."]),
-    "question": (["اسأل سؤال يخليهم يفكروا، مش \"فاهمين؟\".", "استنى شوية. السكوت ده وقت التفكير.", "الإجابات بتوريك مين فهم ومين محتاج طريقة تانية."],
-                 ["Ask something that makes them think, not \"do you understand?\".", "Wait a little. This silence is the time to think.", "The answers show who understood and who needs another way."]),
-    "scaffold": (["الدرس سلم: كل درجة قايمة على اللي قبلها.", "في الأول اطلع معاهم وساعدهم في كل درجة.", "بعدها قلل المساعدة لحد ما يوصلوا لوحدهم."],
-                 ["A lesson is a staircase: every step stands on the one before.", "At first climb with them and help on every step.", "Then help less and less, until they get there alone."]),
-}
+    return animation.build({"kind": "ready", "params": {"name": k, "style": lang}})  # data/films/teaching.txt

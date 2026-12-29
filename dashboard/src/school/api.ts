@@ -20,7 +20,7 @@ export interface Overview {
   teachers: (Agg & { uid: string; name: string; subjects: string[] })[];
   topics: TopicRow[]; need_help: HelpRow[]; trend: { start: string; end: string; average: number | null; results: number }[];
 }
-export interface Person { uid: string; name: string; role: SchoolRole; departments: string[]; subjects: string[]; joined_at: string; classes: { id: string; name: string; subject_slug: string; students: number }[] }
+export interface Person { uid: string; name: string; role: SchoolRole; departments: string[]; subjects: string[]; joined_at: string; classes: { id: string; name: string; subject_slug: string; grade: string; students: number }[] }
 export interface Staff { departments: Department[]; codes: { code: string; role: SchoolRole; departments: string[]; expires_at: string }[]; staff: Person[] }
 export interface TopicUnit { id: string; name: string; topics: { id: string; name: string }[] }
 export type SessionType = "explain" | "practice" | "test";
@@ -95,7 +95,7 @@ export const schoolApi = (call: Call, form: Form) => ({
   departments: (list: Partial<Department>[]) => call<Department[]>("PUT", "/school/departments", list),
   setPerson: (uid: string, body: Partial<Pick<Person, "role" | "departments" | "subjects">>) => call("PATCH", `/school/staff/${e(uid)}`, body),
   removePerson: (uid: string) => call("DELETE", `/school/staff/${e(uid)}`),
-  topics: (slug: string) => call<TopicUnit[]>("GET", `/school/subjects/${e(slug)}/topics`),
+  topics: (slug: string, grade: string) => call<TopicUnit[]>("GET", `/school/subjects/${e(slug)}/topics?grade=${e(grade)}`),
   actions: () => call<Action[]>("GET", "/school/actions"),
   act: (body: object) => call<Action>("POST", "/school/actions", body),
   draft: (text: string) => call<Draft>("POST", "/school/actions/draft", { text }),

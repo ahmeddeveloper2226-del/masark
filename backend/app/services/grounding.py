@@ -39,7 +39,12 @@ _ALIASES: dict[str, list[str]] = {
     "geography": ["جغرافيا", "الجغرافيا", "جغرافية", "geography"],
     "philosophy": ["فلسفة", "الفلسفة", "منطق", "philosophy", "logic"],
     "psychology": ["علم نفس", "علم النفس", "علم الاجتماع", "psychology", "sociology"],
-    "economics": ["اقتصاد", "الاقتصاد", "إحصاء", "احصاء", "economics", "statistics"],
+    "economics": ["اقتصاد", "الاقتصاد", "economics"],
+    "statistics": ["إحصاء", "احصاء", "الإحصاء", "statistics"],
+    "science": ["علوم", "العلوم", "ساينس"],
+    "integrated_science": ["علوم متكاملة", "العلوم المتكاملة", "integrated science"],
+    "social_studies": ["دراسات", "الدراسات", "دراسات اجتماعية", "الدراسات الاجتماعية", "social studies"],
+    "english_plus": ["مستوى رفيع", "المستوى الرفيع", "hello plus"],
     "religion": ["دين", "تربية دينية", "التربية الدينية", "religion"],
 }
 
@@ -101,7 +106,11 @@ def _contains_word(text: str, term: str) -> bool:
 def mentioned_subject_slugs(text: str) -> set[str]:
     """Catalog subjects named in `text` (any language / common spelling)."""
     low = (text or "").lower()
-    return {slug for slug, words in _TERMS.items() if any(_contains_word(low, w) for w in words)}
+    whole = {slug for slug in ("integrated_science", "economics", "english_plus") if any(_contains_word(low, w) for w in _TERMS[slug])}
+    for slug in whole:  # "علوم متكاملة" is one subject, not that and "علوم"
+        for w in _TERMS[slug]:
+            low = re.sub(re.escape(w), " ", low) if " " in w else low
+    return whole | {slug for slug, words in _TERMS.items() if any(_contains_word(low, w) for w in words)}
 
 
 def slugs_for_names(names: Iterable[str]) -> set[str]:

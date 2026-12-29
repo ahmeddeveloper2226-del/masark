@@ -1,0 +1,242 @@
+= integrated_science | 1 | ar الامتحان_علوم_متكاملة_1_ثانوي_ترم_1_ذاكرولي @+1 | en المعاصر_ساينس_1_ثانوي_ترم_1_ذاكرولي
+# النظام البيئي المائي | Aquatic Ecosystems
+الغلاف المائي على كوكب الأرض | Hydrosphere on Planet Earth | 7 | 4
+الخواص الكيميائية للماء | Chemical Properties of Water | 18 | 14
+الخواص الفيزيائية للماء | Physical Properties of Water | 38 | 34
+المحاليل المائية وخواصها | Aqueous Solutions and their Properties | 79 | 76
+الأهمية البيولوجية للماء | Biological Importance of Water | 100 | 95
+التكيفات البيولوجية للكائنات الحية في البيئة المائية | Biological Adaptations of Living Organisms in the Aquatic Environments | 120 | 114
+تأثير غازات الهواء الجوي على البيئات المائية | Effect of Atmospheric Air Gases on Aquatic Environments | 136 | 130
+تأثير الضوء والإشعاع الشمسي على البيئات المائية | Effect of Light and Solar Radiation on Aquatic Environments | 154 | 150
+تأثير الضغط المائي على الكائنات الحية | Effect of Water Pressure on Organisms | 164 | 161
+التوازن البيئي ودور الإنسان في استدامة الحياة المائية | Ecological Balance and the Role of Humans in the Sustainability of Aquatic Life | 175 | 172
+# الغلاف الجوي | The Atmosphere
+مكونات وطبقات الغلاف الجوي | Components and Layers of the Atmosphere | 196 | 195
+التفاعلات الكيميائية في الغلاف الجوي | Chemical Reactions in the Atmosphere | 217 | 216
+العوامل الفيزيائية وتأثيرها في الغلاف الجوي | Physical Factors and their Effect on the Atmosphere | 228 | 227
+الغلاف الجوي ودور العلم في استدامته | The Atmosphere and the Role of Science in its Sustainability | 263 | 261
+. نهاية |  | 287 | 285
+
+= integrated_science | 2 | ar ذاكرولي_الامتحان_علوم_متكاملة_1_ث_ترم_2 | en ذاكرولي_المعاصر_ساينس_1_ث_ترم_2
+# الغلاف الحيوي | Biosphere
+الغلاف الحيوي واستقراره | Biosphere and its Stability |  | 4
+العمليات الحيوية في الكائنات الحية واستقرار الغلاف الحيوي | Biological Processes in Living Organisms and the Stability of the Biosphere |  | 47
+الإخراج والاتزان الداخلي ودورهما في استقرار الغلاف الحيوي | Excretion and Homeostasis, and Their Role in the Stability of the Biosphere |  | 84
+الإحساس والاستجابة ودورهما في تفاعل الكائنات الحية مع الغلاف الحيوي | Sensation and Response, and Their Role in the Interaction of Living Organisms with the Biosphere |  | 109
+تطبيقات النانو تكنولوجي واستدامة الغلاف الحيوي | Nanotechnology Applications and Biosphere Sustainability |  | 132
+# الغلاف الصخري | Lithosphere
+الغلاف الصخري واستقرار كوكب الأرض وتوازنه | Lithosphere, and the Stability and Balance of Earth |  | 159
+المواد المكونة للغلاف الصخري ودورها في استقرار الأرض واستمرارها | Materials Composing Lithosphere and Their Role in Earth's Stability and Continuity |  | 182
+الغلاف الصخري واستدامة موارد الطاقة | The Lithosphere and the Sustainability of Energy Resources |  | 204
+. نهاية |  |  | 222
+
+= math | 1 | ar المعاصر_رياضيات_1_ثانوي_ترم_1_ذاكرولي @-2 | en المعاصر_ماث_1_ثانوي_ترم_1_ذاكرولي
+# الجبر والعلاقات والدوال | Algebra, relations and functions
+مقدمة عن الأعداد المركبة | An introduction to complex numbers | 10 | 7
+تحديد نوع جذري المعادلة التربيعية | Determining the types of roots of a quadratic equation | 24 | 15
+العلاقة بين جذري معادلة الدرجة الثانية ومعاملات حدودها | Relation between the two roots of the second degree equation and the coefficients of its terms | 35 | 20
+تكوين المعادلة التربيعية متى علم جذراها | Forming the quadratic equation whose two roots are known | 48 | 27
+إشارة الدالة | Sign of a function | 61 | 33
+متباينات الدرجة الثانية في مجهول واحد | Quadratic inequalities in one variable | 76 | 43
+# حساب المثلثات | Trigonometry
+الزاوية الموجهة | Directed angle | 88 | 50
+القياس الستيني والقياس الدائري لزاوية | Degree measure and radian measure of an angle | 99 | 58
+الدوال المثلثية | Trigonometric functions | 113 | 66
+الزوايا المنتسبة | Related angles | 129 | 76
+التمثيل البياني للدوال المثلثية | Graphing trigonometric functions | 155 | 91
+إيجاد قياس زاوية بمعلومية إحدى نسبها المثلثية | Finding the measure of an angle given one of its trigonometric ratios | 164 | 97
+# التشابه | Similarity
+تشابه المضلعات | Similarity of polygons | 178 | 106
+تشابه المثلثات | Similarity of triangles | 189 | 112
+العلاقة بين مساحتي سطحي مضلعين متشابهين | The relation between the areas of two similar polygons | 212 | 120
+تطبيقات التشابه في الدائرة | Applications of similarity in the circle | 230 | 128
+# نظريات التناسب في المثلث | The triangle proportionality theorems
+المستقيمات المتوازية والأجزاء المتناسبة | Parallel lines and proportional parts | 251 | 137
+نظرية تاليس | Talis' theorem | 264 | 142
+منصفا الزاوية والأجزاء المتناسبة | Angle bisectors and proportional parts | 275 | 146
+تابع منصفي الزاوية والأجزاء المتناسبة (عكس نظرية 3) | Follow: Angle bisectors and proportional parts (converse of theorem 3) | 294 | 152
+. نهاية |  |  | 155
+
+= math | 2 | ar ذاكرولي_المعاصر_رياضيات_1_ث_ترم_2 @-4 | en ذاكرولي - المعاصر - ماث - 1 ث - ترم 2
+# المصفوفات | Matrices
+تنظيم البيانات في مصفوفات | Organizing data in matrices | 8 | 6
+جمع وطرح المصفوفات | Adding and subtracting matrices | 27 | 16
+ضرب المصفوفات | Multiplying matrices | 41 | 23
+المحددات | Determinants | 59 | 32
+المعكوس الضربي للمصفوفة | Multiplicative inverse of a matrix | 86 | 47
+# البرمجة الخطية | Linear programming
+المتباينة الخطية - حل أنظمة من المتباينات الخطية بيانيًا | Linear inequalities - solving systems of linear inequalities graphically | 102 | 58
+البرمجة الخطية والحل الأمثل | Linear programming and optimization | 121 | 69
+# حساب المثلثات | Trigonometry
+المتطابقات المثلثية | Trigonometric identities | 136 | 80
+حل المعادلات المثلثية | Solving trigonometric equations | 152 | 87
+حل المثلث القائم الزاوية | Solving the right-angled triangle | 167 | 96
+زوايا الارتفاع وزوايا الانخفاض | Angles of elevation and angles of depression | 180 | 101
+القطاع الدائري | Circular sector | 189 | 105
+القطعة الدائرية | Circular segment | 207 | 111
+المساحات | Areas | 221 | 116
+# المتجهات | Vectors
+الكميات القياسية والكميات المتجهة والقطعة المستقيمة الموجهة | Scalars, vectors and directed line segments | 238 | 126
+المتجهات | Vectors | 248 | 131
+العمليات على المتجهات | Operations on vectors | 271 | 143
+# الخط المستقيم | Straight line
+تقسيم قطعة مستقيمة | Division of a line segment | 294 | 154
+معادلة الخط المستقيم | Equation of the straight line | 314 | 163
+قياس الزاوية بين مستقيمين | Measure of the angle between two straight lines | 345 | 177
+طول العمود المرسوم من نقطة إلى خط مستقيم | The length of the perpendicular from a point to a straight line | 356 | 181
+. نهاية |  |  | 186
+
+= arabic | 1 | ar الامتحان_لغة_عربية_1_ثانوي_ترم_1_ذاكرولي @-2
+# القراءة
+مكارم الأخلاق وحاتم الطائي |  | 17
+قيم اجتماعية |  | 32
+تكنولوجيا المعلومات |  | 46
+# البلاغة
+الحقيقة والمجاز |  | 63
+علم البيان (التشبيه - الاستعارة) |  | 67
+علم البديع |  | 88
+علم المعاني |  | 94
+. تدريبات |  | 101
+# الأدب
+الأدب في العصر الجاهلي |  | 114
+الأدب في عصر صدر الإسلام |  | 129
+الأدب في العصر الأموي |  | 138
+. نواتج |  | 148
+# النصوص الأدبية
+شباب تسامى للعلا وكهول |  | 162
+العفو مأمول |  | 177
+ابدأ بنفسك |  | 190
+قيم الحياة الزوجية |  | 202
+من أجل حياة كريمة |  | 217
+آداب صناعة الكتاب |  | 229
+# النحو
+كان الناقصة والتامة |  | 244
+أفعال المقاربة والرجاء والشروع (كاد وأخواتها) |  | 254
+. تدريبات |  | 262
+اسم الفاعل وإعماله |  | 267
+صيغ المبالغة وإعمالها |  | 277
+اسم المفعول وإعماله |  | 284
+. أسئلة |  | 293
+# التعبير
+التعبير الوظيفي |  | 313
+التعبير الإبداعي |  | 317
+# القصة
+أبو الفوارس عنترة بن شداد |  | 326
+
+= arabic | 2 | ar ذاكرولي_الامتحان_لغة_عربية_1_ث_ترم_2 @-2
+# القراءة
+العمل التطوعي |  | 14
+وصية إلى ولدي |  | 27
+حرية الذين يعلمون |  | 37
+# البلاغة
+الكناية |  | 58
+المجاز المرسل |  | 64
+. تدريبات |  | 74
+# الأدب
+العصر العباسي |  | 86
+سمات الأدب في العصر العباسي |  | 91
+نهضة الشعر في العصر الحديث |  | 100
+تطور الشعر المعاصر |  | 108
+. نواتج |  | 115
+# النصوص الأدبية
+البيت وطن |  | 125
+مصر تتحدث عن نفسها |  | 138
+باسم الشهداء |  | 151
+مصر مطلع البدور |  | 166
+الحقوق والواجبات |  | 180
+من سمات الشخصية المصرية |  | 193
+# النحو
+المستثنى بـ (إلا) |  | 211
+المستثنى بـ (غير - سوى) |  | 218
+المستثنى بـ (خلا - عدا - حاشا) |  | 222
+. تدريبات |  | 226
+الاسم المقصور (تثنيته وجمعه جمعًا سالمًا) |  | 231
+الاسم المنقوص (تثنيته وجمعه جمعًا سالمًا) |  | 238
+الاسم الممدود (تثنيته وجمعه جمعًا سالمًا) |  | 243
+المثنى وملحقاته |  | 247
+جمع المذكر السالم وملحقاته |  | 253
+جمع المؤنث السالم وملحقاته |  | 257
+إسناد الأفعال إلى الضمائر |  | 261
+. أسئلة |  | 270
+# التعبير
+التعبير الوظيفي |  | 291
+التعبير الإبداعي |  | 295
+# القصة
+أبو الفوارس عنترة بن شداد |  | 301
+
+= history | 1 | ar الامتحان_تاريخ_1_ثانوي_ترم_1_ذاكرولي @-2
+# مدخل لدراسة حضارة مصر والعالم القديم
+الحضارة والتاريخ |  | 7
+مصادر دراسة الحضارات |  | 25
+عوامل قيام الحضارات |  | 42
+. بنك أسئلة |  | 54
+# حضارة مصر القديمة (الفرعونية)
+ملامح من تاريخ مصر القديمة (الفرعونية) |  | 65
+الحياة الاقتصادية |  | 80
+الحياة السياسية والإدارية |  | 100
+الحياة الاجتماعية |  | 118
+الحياة الدينية |  | 133
+الحياة الثقافية والفكرية |  | 144
+. بنك أسئلة |  | 165
+
+= history | 2 | ar ذاكرولي_الامتحان_تاريخ_1_ث_ترم_2 @-3
+# حضارة بلاد العراق القديم وحضارة فينيقيا
+حضارة بلاد العراق القديم |  | 6
+حضارة فينيقيا |  | 27
+. بنك أسئلة |  | 47
+# حضارة اليونان وحضارة الرومان
+الحضارة اليونانية «الإغريقية» رائدة الفكر والثقافة الغربية |  | 56
+مصر تحت حكم البطالمة |  | 77
+الحضارة الرومانية |  | 98
+مصر تحت حكم الرومان |  | 118
+. بنك أسئلة |  | 136
+
+= philosophy | 1 | ar الامتحان_فلسفة_1_ثانوي_ترم_1_ذاكرولي @-4
+# الفلسفة
+التفكير الإنساني |  | 7
+الفلسفة وطبيعة الموقف الفلسفي |  | 69
+# المنطق
+مبادئ المنطق (الحدود والقضايا) |  | 141
+الاستدلال (تعريفه وأنواعه) |  | 218
+. اختبارات |  | 260
+
+= philosophy | 2 | ar ذاكرولي_الامتحان_فلسفة_1_ث_ترم_2 @-3
+# الفلسفة
+الفلسفة والأخلاق البيئية والبيوطبية |  | 7
+الأخلاق المهنية ودور القيم الفلسفية في حياة الفرد |  | 56
+# المنطق
+المنهج العلمي (تقليدي - معاصر) |  | 98
+المنطق الرياضي (طبيعته ودوره في الذكاء الاصطناعي) |  | 145
+. اختبارات |  | 181
+
+= english | 1 | en المعاصر_لغة_انجليزية_1_ثانوي_ترم_1_ذاكرولي @-2
+# الوحدات 1 - 3 | Units 1 - 3
+ | Unit 1: Egypt's Heritage |  | 16
+ | Unit 2: Hands Help, Hearts Care |  | 79
+ | Unit 3: Truth vs. Lies |  | 134
+. | Review 1 |  | 195
+# الوحدات 4 - 6 | Units 4 - 6
+ | Unit 4: Save and Shine |  | 203
+ | Unit 5: Using Technology at Schools |  | 259
+ | Unit 6: Job Hunting |  | 313
+. | Review 2 |  | 369
+# القصة | The Story
+ | The Old Man and the Sea |  | 376
+
+= english | 2 | en ذاكرولي_المعاصر_لغة_انجليزية_1_ث_ترم_2 @-3
+# الوحدات 7 - 9 | Units 7 - 9
+ | Unit 7: The Daily Beat of Different Lands |  | 9
+ | Unit 8: Building Bridges with Words |  | 60
+ | Unit 9: Building a Better Future |  | 109
+. | Review 3 |  | 162
+# الوحدات 10 - 12 | Units 10 - 12
+ | Unit 10: Shopping and Money |  | 169
+ | Unit 11: Food & Culture |  | 222
+ | Unit 12: People and Places |  | 275
+. | Review 4 |  | 322
+
+= french | 1 | en المعاصر_لغة_فرنسية_1_ثانوي_ترم_1_ذاكرولي
+# الوحدة 1 | Unité 1: Le Club de ma classe
+ | Se présenter |  | 5
+ | Présenter et identifier ses copains |  | 21
+ | Parler du caractère |  | 34

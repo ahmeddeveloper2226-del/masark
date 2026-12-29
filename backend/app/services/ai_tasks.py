@@ -67,7 +67,7 @@ def create(teacher: str, cls: dict, data: dict) -> dict:
         raise MasarkError("The end has to be after the start.", status_code=422)
     tid, waits = new_id(), starts > now_utc()
     store.set(_t(tid), {"teacher": teacher, "class_id": cls["id"], "subject_slug": cls["subject_slug"], "topic_id": data["topic_id"],
-                        "custom_topics": topic["custom_topics"], "about": curriculum.about(teacher, data["topic_id"]),
+                        "custom_topics": topic["custom_topics"], "about": curriculum.about(teacher, data["topic_id"]) if topic["custom_topics"] else "",
                         "page": (data.get("page") or "").strip()[:egyptian_books.MAX_NOTES],
                         "level": (cls.get("grade") or "secondary:year_3").replace(":", " "), "type": data["type"], "objective": data.get("objective") or "",
                         "target": classroom.clean_target(cls, data.get("target")), "starts_at": starts, "due_at": data.get("due_at"),
@@ -97,7 +97,7 @@ def _write_lessons(tid: str) -> None:
     for style, _n in styles.most_common():
         path = lesson_path(t, style)
         lesson_library.ensure(path, {
-            "subject": academic._subject_label(slug, None, "en"), "slug": slug, "level": t["level"], "topic": topic_name(t, "en"),
+            "subject": academic._subject_label(slug, None, "en"), "slug": slug, "level": t["level"], "topic": topic_name(t, "en"), "topic_id": t["topic_id"],
             "unit": unit["unit_en"] if unit else "", "lang": style, **{k: t.get(k) or "" for k in ("objective", "page")},
             "about": t.get("about") or curriculum.about(t["teacher"], t["topic_id"])},
             {"task": tid} if path == lesson_library.task_path(tid, style) else None)
@@ -203,7 +203,7 @@ def begin(student: str, tid: str, today: date, lang: str, live: bool = False) ->
     if state != "open":
         raise MasarkError("This has not started yet." if state == "waiting" else "The time is over.", status_code=409)
     classroom.give_topics(student, t.get("custom_topics"))
-    if t.get("about"):
+    if t.get("about") and t["topic_id"].startswith("x."):
         curriculum.add_custom(student, t["subject_slug"], topic_name(t, lang), t["about"])
     before = _topic_state(student, t["topic_id"])
     unit = curriculum.get(t["topic_id"])

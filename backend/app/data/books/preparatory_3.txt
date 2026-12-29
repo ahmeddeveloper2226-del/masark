@@ -1,0 +1,232 @@
+= science | 1 | ar الامتحان_علوم_3_اعدادي_ترم_1_ذاكرولي | en المعاصر_ساينس_3_اعدادي_ترم_1_ذاكرولي
+# التفاعلات الكيميائية وآثارها البيئية | Chemical Reactions and Their Environmental Impacts
+أنواع التفاعلات الكيميائية | Types of Chemical Reactions |  | 9
+تفاعلات الاحتراق والتلوث البيئي | Combustion Reactions and Environmental Pollution |  | 52
+التدخين ومخاطره | Smoking and Its Hazards |  | 85
+# الكهربية والمغناطيسية | Electricity and Magnetism
+التيار الكهربي | Electric Current |  | 109
+الدوائر الكهربية | Electric Circuits |  | 163
+القوى الكهربية والمغناطيسية | Electric and Magnetic Forces |  | 213
+# تنوع الصفات في الكائنات الحية | Variation of Traits in Living Organisms
+الوراثة وتنوع الصفات | Heredity and Variation of Traits |  | 244
+الانتخاب الطبيعي والانتخاب الصناعي | Natural Selection and Artificial Selection |  | 293
+# تأريخ كوكب الأرض | Dating Planet Earth
+السجل الحفري | The Fossil Record |  | 326
+الأزمنة الجيولوجية | Geologic Time |  | 358
+. نهاية |  |  | 380
+
+= science | 2 | ar ذاكرولي_الامتحان_علوم_3_ع_ترم_2 @-6 | en ذاكرولي_المعاصر_ساينس_3_ع_ترم_2 @-3
+# التفاعلات الكيميائية | Chemical Reactions
+التفاعلات الكيميائية | Chemical Reactions | 13 | 8
+سرعة التفاعلات الكيميائية | Rate of Chemical Reaction | 55 | 48
+# الطاقة الكهربية والنشاط الإشعاعي | Electric Energy and Radioactivity
+الخصائص الفيزيائية للتيار الكهربي | Physical Properties of the Electric Current | 92 | 80
+التيار الكهربي والأعمدة الكهربية | Electric Current and Cells | 144 | 125
+النشاط الإشعاعي والطاقة النووية | Radioactivity and Nuclear Energy | 173 | 154
+# الجينات والوراثة | Genetics
+المبادئ الأساسية للوراثة | The Main Principles of Heredity | 194 | 174
+# الهرمونات | Hormones
+التنظيم الهرموني في الإنسان | Hormones in the Human Body | 246 | 226
+. | Glossary |  | 250
+
+= math | 1 | ar المعاصر_رياضيات_3_اعدادي_ترم_1_ذاكرولي | en المعاصر_ماث_3_اعدادي_ترم_1_ذاكرولي
+# الأعداد والعمليات عليها | Numbers and operations on them
+قوى القوى | Powers of Powers |  | 4
+المعادلات الأسية | Exponential Equations |  | 15
+# الجبر | Algebra
+الدالة التربيعية | Quadratic Function |  | 34
+مجموعة الأصفار الحقيقية لدوال كثيرات الحدود | Set of Real Zeros of Polynomial Functions |  | 51
+دوال الكسور الجبرية النسبية | Rational Algebraic Functions |  | 64
+المجال المشترك وتساوي دوال الكسور الجبرية النسبية | Common Domain and Equivalent Rational Algebraic Functions |  | 77
+جمع وطرح الكسور الجبرية النسبية | Adding and Subtracting Rational Algebraic Fractions |  | 88
+ضرب وقسمة الكسور الجبرية النسبية | Multiplying and Dividing Rational Algebraic Fractions |  | 98
+# الهندسة | Geometry
+تشابه المضلعات | Similarity of Polygons |  | 118
+تشابه المثلثات | Similarity of Triangles |  | 132
+التمدد | Dilation |  | 149
+النسب المثلثية للزاوية الحادة | Trigonometric Ratios of an Acute Angle |  | 162
+النسب المثلثية لبعض الزوايا الخاصة | Trigonometric Ratios of Some Special Angles |  | 176
+العلاقة بين ميلي المستقيمين المتوازيين والمتعامدين | The Relation between the Slopes of two Parallel and Perpendicular Straight Lines |  | 193
+معادلة الخط المستقيم | Equation of the Straight Line |  | 209
+# الإحصاء | Statistics
+مقاييس التشتت: المدى والمدى الربيعي | Measures of Dispersion: Range and Interquartile Range |  | 238
+مقاييس التشتت: الانحراف المعياري | Measures of Dispersion: Standard Deviation |  | 250
+. نهاية |  |  | 270
+
+= math | 2 | ar ذاكرولي_المعاصر_رياضيات_3_ع_ترم_2 | en ذاكرولي - المعاصر - ماث - 3 ع - ترم 2
+# المعادلات | Equations
+حل معادلتين من الدرجة الأولى في متغيرين بيانيًا وجبريًا | Solving two equations of the first degree in two variables graphically and algebraically |  | 6
+حل معادلة من الدرجة الثانية في مجهول واحد بيانيًا وجبريًا | Solving an equation of the second degree in one unknown graphically and algebraically |  | 16
+حل معادلتين في متغيرين إحداهما من الدرجة الأولى والأخرى من الدرجة الثانية | Solving two equations in two variables, one of the first degree and the other of the second degree |  | 23
+# دوال الكسور الجبرية والعمليات عليها | Algebraic fractional functions and the operations on them
+مجموعة أصفار الدالة كثيرة الحدود | Set of zeroes of a polynomial function |  | 28
+الدالة الكسرية الجبرية | Algebraic fractional function |  | 32
+تساوي كسرين جبريين | Equality of two algebraic fractions |  | 37
+جمع وطرح الكسور الجبرية | Adding and subtracting algebraic fractions |  | 42
+ضرب وقسمة الكسور الجبرية | Multiplying and dividing algebraic fractions |  | 47
+# الاحتمال | Probability
+العمليات على الأحداث | Operations on events |  | 53
+الحدث المكمل والفرق بين حدثين | Complementary event and the difference between two events |  | 60
+# الدائرة | The circle
+تعاريف ومفاهيم أساسية | Basic definitions and concepts |  | 70
+وضع نقطة ومستقيم بالنسبة لدائرة | Position of a point and a straight line with respect to a circle |  | 77
+وضع دائرة بالنسبة لدائرة أخرى | Position of a circle with respect to another circle |  | 82
+تعيين الدائرة | Identifying the circle |  | 88
+علاقة أوتار الدائرة بمركزها | The relation between the chords of a circle and its centre |  | 94
+# الزوايا والأقواس في الدائرة | Angles and arcs in the circle
+الزاوية المركزية وقياس الأقواس | Central angles and measuring arcs |  | 101
+العلاقة بين الزاويتين المحيطية والمركزية المشتركتين في نفس القوس | The relation between the inscribed and central angles subtended by the same arc |  | 109
+الزوايا المحيطية المرسومة على نفس القوس | Inscribed angles subtended by the same arc |  | 118
+الشكل الرباعي الدائري وخواصه | The cyclic quadrilateral and its properties |  | 122
+حالات إثبات أن الشكل الرباعي دائري | Proving that a quadrilateral is cyclic |  | 128
+العلاقة بين مماسات الدائرة | The relation between the tangents of a circle |  | 134
+الزاوية المماسية | Angles of tangency |  | 141
+. نهاية |  |  | 148
+
+= social_studies | 1 | ar الامتحان_دراسات_3_اعدادي_ترم_1_ذاكرولي @-4
+# الملامح الطبيعية والحضارية لقارات العالم الجديد
+موقع ومظاهر سطح قارات العالم الجديد |  | 14
+الحضارات القديمة في الأمريكتين |  | 44
+الكشوف الجغرافية لقارات العالم الجديد |  | 63
+# مصر في عصر «محمد علي» وخلفائه
+تولية «محمد علي» حكم مصر وتثبيت دعائم حكمه |  | 86
+«محمد علي» وبناء الدولة الحديثة في مصر |  | 105
+مصر في عصر خلفاء «محمد علي» |  | 130
+# النظم البيئية في قارات العالم الجديد
+نظم الغابات والحشائش في قارات العالم الجديد |  | 158
+النظم البيئية الصحراوية والمائية في قارات العالم الجديد |  | 181
+التغير المناخي وتأثيره على النظم البيئية |  | 207
+# الحركة الوطنية في مواجهة الاحتلال البريطاني
+الثورة العرابية وبداية الاحتلال البريطاني لمصر |  | 230
+كفاح الحركة الوطنية وبناء الوعي الوطني (مصطفى كامل ومحمد فريد) |  | 255
+
+= social_studies | 2 | ar ذاكرولي_الامتحان_دراسات_3_ع_ترم_2
+# الموارد والأنشطة الاقتصادية في العالم
+النشاط الزراعي وموارده في العالم |  | 7
+الرعي والثروة الحيوانية والسمكية في العالم |  | 29
+النشاط التعديني في العالم |  | 47
+النشاط الصناعي في العالم |  | 68
+# نماذج لبعض الدول النامية والمتقدمة
+جمهورية الهند (من الدول النامية) |  | 81
+جمهورية البرازيل الاتحادية |  | 97
+جمهورية نيجيريا الاتحادية |  | 113
+ألمانيا الاتحادية (من الدول المتقدمة) |  | 129
+الولايات المتحدة الأمريكية |  | 143
+# ثورة يوليو والصراع العربي الإسرائيلي
+ثورة 23 يوليو 1952م |  | 163
+مصر والقضية الفلسطينية |  | 180
+حرب أكتوبر 1973م |  | 200
+مصر والصراع العربي الإسرائيلي |  | 215
+ثورتا 25 يناير 2011م و30 يونيه 2013م |  | 228
+# الحياة السياسية وعلاقات مصر الدولية
+الحياة النيابية والحزبية ودور المرأة في العمل الوطني |  | 240
+مصر والمنظمات الإقليمية والدولية |  | 255
+. نهاية |  | 270
+
+= arabic | 1 | ar الامتحان_لغة_عربية_3_اعدادي_ترم_1_ذاكرولي @-4
+# الوحدة الأولى: قيم تحمي شبابنا
+آداب التعامل مع الوالدين (نص استماع) |  | 32
+أغلى من الذهب (نص قراءة) |  | 40
+الصداقة - د. شوقي ضيف (نص قراءة) |  | 56
+تحية للشباب - أحمد شوقي (نص شعري) |  | 68
+. امتحان |  | 84
+# الوحدة الثانية: نحو تفكير سليم
+ثمرة القراءة (نص استماع) |  | 88
+أفضل النعم (نص قراءة) |  | 96
+خير جليس - د. أحمد زكي (نص قراءة) |  | 110
+تاج الفضائل - الإمام علي بن أبي طالب (نص شعري) |  | 124
+. امتحان |  | 138
+# الوحدة الثالثة: أنا والمستقبل
+بناء المستقبل في عصر الآلة (نص استماع) |  | 142
+حرفتك بين يديك (نص قراءة) |  | 150
+مستقبل مصر في الزراعة (نص قراءة) |  | 166
+اصنع بيدك مجدك - معروف الرصافي (نص شعري) |  | 184
+. امتحان |  | 201
+# النحو
+اسم الفاعل |  | 227
+اسم المفعول |  | 237
+صيغ المبالغة |  | 248
+اسم المكان |  | 256
+اسم الزمان |  | 263
+اسم الآلة |  | 269
+. امتحانات |  | 276
+# الإملاء
+الألف اللينة في الأسماء والأفعال والحروف |  | 301
+الهمزة في بداية الكلمة ووسطها |  | 304
+الهمزة المتطرفة |  | 307
+# التعبير الكتابي
+كتابة نص إقناعي |  | 317
+كتابة تقرير صحفي |  | 323
+
+= arabic | 2 | ar ذاكرولي_الامتحان_لغة_عربية_3_ع_ترم_2 @-2
+# الوحدة الأولى: لحظات غيرت التاريخ
+سفينة نوح عليه السلام (نصوص) |  | 10
+الحياة دقائق وثوان (قراءة) |  | 27
+خلال كريمة (نصوص) |  | 40
+# الوحدة الثانية: نحو حياة أفضل
+رسالة إلى ابني (نصوص) |  | 55
+وادي الكنانة (نصوص) |  | 73
+فالق الحب والنوى (قراءة) |  | 90
+# الوحدة الثالثة: كن جميلًا
+استعن بالله (نصوص) |  | 104
+الحمامة المطوقة (قراءة) |  | 116
+حب الوطن (نصوص) |  | 128
+المشروعات الصغيرة (قراءة) |  | 143
+. ثوابت نحوية |  | 158
+# النحو
+اسم الفاعل |  | 169
+صيغ المبالغة |  | 178
+اسم المفعول |  | 185
+اسما الزمان والمكان |  | 195
+اسم الآلة |  | 205
+أسلوب التفضيل وصوغ اسم التفضيل |  | 211
+. امتحانات |  | 222
+# الإملاء
+كتابة الهمزة في أول الكلمة |  | 249
+الهمزة المتوسطة |  | 252
+الهمزة المتطرفة |  | 252
+الحروف التي تكتب ولا تنطق (الزائدة) |  | 254
+الحروف التي تنطق ولا تكتب (المحذوفة) |  | 254
+علامات الترقيم |  | 257
+. قطع إملائية |  | 259
+# التعبير
+التعبير الوظيفي |  | 263
+التعبير الإبداعي |  | 270
+
+= english | 1 | en المعاصر_لغة_انجليزية_3_اعدادي_ترم_1_ذاكرولي @-5
+# الوحدات 1 - 3 | Units 1 - 3
+ | Unit 1: Personal Identity |  | 27
+ | Unit 2: Communication with Family and Friends |  | 74
+ | Unit 3: Artificial Intelligence |  | 118
+. | Review 1 |  | 162
+# الوحدات 4 - 6 | Units 4 - 6
+ | Unit 4: Screen Time |  | 166
+ | Unit 5: Design Thinking |  | 207
+ | Unit 6: Why Do We Like Stories? |  | 247
+. | Review 2 |  | 288
+# القصة | The Story
+ | The School Garden Project |  | 291
+
+= english | 2 | en ذاكرولي_المعاصر_لغة_انجليزية_3_ع_ترم_2 @-5
+# الوحدات 7 - 9 | Units 7 - 9
+ | Unit 7: Sports |  | 10
+ | Unit 8: Cultures and Traditions |  | 50
+ | Unit 9: Courage and Survival |  | 92
+. | Review 3 |  | 130
+# الوحدات 10 - 12 | Units 10 - 12
+ | Unit 10: Animal Adaptations |  | 135
+ | Unit 11: Stories on the Move |  | 176
+ | Unit 12: Leadership and Teamwork |  | 219
+. | Review 4 |  | 257
+
+= english_plus | 1 | en المعاصر_هالو_بلس_3_اعدادي_ترم_1_ذاكرولي @-4
+# الوحدات 1 - 3 | Units 1 - 3
+ | Unit 1: My world |  | 25
+ | Unit 2: Changes |  | 82
+ | Unit 3: Ambitions |  | 133
+. | Project 1 |  | 185
+# الوحدات 4 - 6 | Units 4 - 6
+ | Unit 4: Traditional stories |  | 187
+ | Unit 5: News and media |  | 239
+ | Unit 6: Literature: The Prisoner of Zenda |  | 290
+. | Project 2 |  | 319

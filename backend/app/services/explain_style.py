@@ -16,8 +16,8 @@ from app.services import subject_catalog
 
 STYLES = ("ar", "ar_pure", "en")
 # language schools study these in Arabic too
-_TAUGHT_IN_ARABIC = {"arabic", "history", "geography", "philosophy", "psychology", "religion"}
-_LANGUAGES = {"english", "french"}
+_TAUGHT_IN_ARABIC = {"arabic", "history", "geography", "philosophy", "psychology", "religion", "social_studies"}
+_LANGUAGES = {"english", "french", "english_plus"}
 
 
 def _slug(subject: str | None) -> str:

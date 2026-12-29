@@ -1,0 +1,330 @@
+# ratio : نسبه تناسب; تناسب; معدل وحده; نسبه مئويه; ratio; proportion; unit rate; percent
+@kitchen a=🍋 *2 2,3; b=🥛 *1 5,3; j=tank 0 big 8,4.6
+> a give j =🍋 *2; b give j =💧; j fill .4; j glow yellow
+= عصير لشخص واحد: 2 لمونة مع كوباية ماية. || Juice for one: 2 lemons with one glass of water.
+@kitchen a=🍋 *4 2,3; b=🥛 *2 5,3; j=tank .4 big 8,4.6
+> a show; b show; a give j =🍋 *4; j fill .8; j glow yellow
+= لشخصين: الاتنين اتضاعفوا سوا، فالطعم فضل نفسه. ده {التناسب|proportion}. || For two people both doubled together, so the taste stayed the same: proportion.
+@kitchen a=🍋 *2 2,3; b=🥛 *4 5,3; j=tank .4 big 8,4.6
+> b give j =💧 *4; j fill 1; j shake; j glow blue
+= لو زودت الماية بس، النسبة اتغيرت والطعم راح. || Add water only: the ratio changed and the taste is gone.
+
+# integers : اعداد صحيحه; اعداد سالبه; عدد سالب; معكوس جمعي; عمليات اعداد نسبيه; integers; negative number; operations on integers; additive inverse
+@street h=frame big 5,3; p=🛗 5,3; a=card:3 8,1.4; b=card:0 blue 8,3; c=card:−2 red 8,4.7
+> b glow; p go 5,1.4; a glow; p go 5,4.7; c glow
+= الأرضي هو الصفر. فوقه موجب، والجراج تحته سالب. || The ground floor is zero. Above is positive, the garage below is negative.
+@plain a=charge+ *5 3,2; b=charge- *3 7,2 
+> a show; b show; b join a; a split *2 =charge+; a1 glow
+= الموجب والسالب بيلغوا بعض: 5 مع −3 يفضل 2. || Positive and negative cancel: 5 with −3 leaves 2.
+@street m=👦 5,5; d=📄 *2 5,1.6 "دين|debt"; w=bar .3 green 8.6,3
+> d show; d go 9.6,0.6; d leave; w fill .8; w glow; m jump
+= ولو حد شال عنك دين، إنت كسبت! عشان كده طرح السالب بيزود. || And if someone takes a debt away from you, you gained! That is why subtracting a negative adds.
+
+# balance : معادله خطيه; معادلات; حل معادله; مجهول; linear equation; solving equation; equations; unknown
+@street p=plank big 5,3; f=block small grey 5,3.7; x=📦 3,2.4 "س|x"; a=🍎 *2 1.9,2.5; b=🍎 *5 7.4,2.5
+> x show; a show; b show; p glow
+= كيس مقفول وتفاحتين، قصادهم 5 تفاحات، والميزان متعادل. كام في الكيس؟ || A closed bag and 2 apples balance 5 apples. How many are in the bag?
+@street p=plank big 5,3; f=block small grey 5,3.7; x=📦 3,2.4 "س|x"; a=🍎 *2 1.9,2.5; b=🍎 *3 6.8,2.5; c=🍎 *2 8.3,2.5
+> a go 1,4.8; p turn *6; c go 9,4.8; p turn *-6; p glow
+= شيل تفاحتين من ناحية يميل. لازم تشيل زيهم من الناحية التانية. || Take 2 from one side and it tips. You must take 2 from the other as well.
+@street p=plank big 5,3; f=block small grey 5,3.7; x=📦 3,2.4; b=🍎 *3 7,2.5
+> x become =🍎 *3; b glow; p glow
+= فضل الكيس لوحده قصاد 3: ده هو المجهول. || The bag is alone against 3: that is the unknown.
+
+# factorise : تحليل; عامل مشترك; تحليل ثلاثي; factoriz; factoris; common factor; quadratic; معادله تربيعيه
+@field a=🌱 *12 5,3.4
+> a show; a shake
+= 12 شتلة عايز تزرعهم مستطيل. الضلعين كام؟ || 12 seedlings to plant in a rectangle. What are the two sides?
+@field a=🌱 *4 5,2.4; b=🌱 *4 5,3.2; c=🌱 *4 5,4; l=card:3 red 2,3.2; w=card:4 5,1.2
+> a show; b show; c show; l glow; w glow
+= 3 صفوف في 4: لقينا الضلعين اللي بيضربوا في بعض. ده {التحليل|factorising}. || 3 rows of 4: we found the two sides that multiply. That is factorising.
+@plain f=frame huge 5,3; q=card:x²+5x+6 big 5,3; l=card:x+2 red 1.6,3; w=card:x+3 5,0.7
+> q show; l go 2.4,3; w go 5,0.9; f glow; l glow; w glow
+= المقدار الجبري كمان مساحة مستطيل، والتحليل بيرجع لضلعيه. || An algebraic expression is also the area of a rectangle, and factorising brings back its two sides.
+
+# sets : مجموعات عمليات; اتحاد تقاطع; عمليات احداث; فترات; علاقات اعداد; sets; union; intersection; operations on events; intervals
+@field a=ring big red 3.6,3 "كورة|football"; b=ring big blue 6.4,3 "مزيكا|music"; p=person *2 small red 2.8,3; q=person *2 small blue 7.2,3; r=person small purple 5,3
+> a show; p show; b show; q show; r glow
+= دايرة للي بيحبوا الكورة، ودايرة للي بيحبوا المزيكا. || One circle for those who like football, one for those who like music.
+@
+> r glow; r jump; r show
+= اللي واقف في النص بيحب الاتنين: ده {التقاطع|intersection}. || Whoever stands in the middle likes both: the intersection.
+@
+> a glow red; b glow blue; p jump; q jump
+= ولو جمعنا كل اللي في الدايرتين، كل واحد مرة واحدة، يبقى {الاتحاد|union}. || Count everyone in both circles, each once, and that is the union.
+
+# probability : احتمال; احتمالات; توقع حدث; احتمال شرطي; متغير عشوائي; probability; conditional probability; random variable
+@class b=frame big 5,3; r=ball red 4.2,3.8; g=ball *3 blue 5.6,3.4; h=✋ big 5,0.7
+> h go 5,1.6; b shake; r glow; g glow blue
+= كيس فيه كورة حمرا و3 زرقا. مد إيدك من غير ما تبص. || A bag with one red ball and 3 blue. Reach in without looking.
+@plain r=ball red 1.8,3; g=ball *3 blue 4.4,3; b=bar .25 red 8,3 "الاحتمال|probability"
+> r show; g show; b glow
+= الأحمر فرصة من 4 فرص: ربع. || Red is one chance out of 4: a quarter.
+@plain r=ball red 2,3; g=ball blue 4,3; b=bar .25 red 8,3 "الاحتمال|probability"
+> g show; b fill .5; b glow; r glow
+= لو اتشال اتنين زرق الأول، الفرصة كبرت لنص. المعلومة الجديدة بتغير الاحتمال. || Take two blue ones out first and the chance grows to a half. New information changes the probability.
+
+# mean : وسط حسابي; متوسط; وسيط; منوال; تشتت; انحراف معياري; مدي; mean; average; dispersion; standard deviation; median
+@home a=bar .2 red 3,3; b=bar .9 yellow 5,3; c=bar .4 blue 7,3
+> a show; b show; c show
+= تلات أصحاب معاهم فلوس مش متساوية. || Three friends with unequal money.
+@
+> b give a =💰 *2; a fill .5 &; b fill .5; b give c =💰; c fill .5; a glow; b glow &; c glow &
+= لو حطوها على بعض واتقسمت بالتساوي، نصيب كل واحد هو {الوسط الحسابي|mean}. || Pool it and share equally, and each share is the mean.
+@plain a=dot *7 blue big 3,3; b=dot blue big 6.2,1.2; c=dot blue big 9.2,2; d=dot blue big 6,4.8; e=dot blue big 9.4,4.6; f=dot red big 7.7,3
+> a show; f show; b show; c show; d show; e show
+= متوسط واحد ممكن يخبي حاجتين: ناس قريبة من بعض، وناس متفرقة. ده {التشتت|dispersion}. || One mean can hide two stories: values close together, or spread far apart. That is dispersion.
+
+# slope : ميل خط; ميل; داله خطيه; linear function; slope; gradient; straight line equation
+@street p=plank big 5,4; b=🚲 2,3.4; 
+> p turn *-8; b go 5,3; b go 8,2.4
+= مطلع خفيف: بتمشي كتير وتعلى شوية. || A gentle hill: you go far and rise a little.
+@street p=plank big 5,3.6; b=🚲 2,4.4
+> p turn *-32; b shake; b go 4,3.6; b shake
+= مطلع جامد: كل خطوة لقدام بتعليك كتير. ده ميل أكبر. || A steep hill: every step forward lifts you a lot. That is a greater slope.
+@plain p=plank big 5,3; a=card:2 blue 5,5; h=card:4 red 8.8,2.6
+> p turn *-32; a glow; h glow
+= {الميل|slope} = طلعت كام ÷ مشيت كام. || Slope = how much you rose ÷ how far you went.
+
+# similarity : تشابه; مثلثات متشابه; تشابه مضلع; نظريات تناسب; تطابق; similar; similarity; congruen; triangle proportionality
+@desert p=🗼 big 7.4,5; m=🧍 3,5; s=☀️ 0.9,0.9
+> s flow m; s show; p show
+= عايز تعرف طول البرج من غير ما تطلعه؟ استعمل ضله. || Want the height of a tower without climbing? Use its shadow.
+@desert m=🧍 1.2,4; a=plank small yellow 2.3,5; p=🗼 big 5.2,4; b=plank grey 7.4,5
+> a glow; b glow; m glow; p glow
+= إنت وضلك مثلث صغير، والبرج وضله مثلث كبير بنفس الشكل. || You and your shadow make a small triangle, the tower and its shadow a big one of the same shape.
+@plain a=📐 2.6,3; b=📐 big 7,3
+> a give b =dot; a show; b glow; b grow
+= لو الضل 10 أضعاف، يبقى الطول 10 أضعاف. الشكل واحد والنسبة ثابتة. || If the shadow is 10 times longer, the height is 10 times too. Same shape, constant ratio.
+
+# trig : نسب مثلثيه; حساب مثلثات; دوال مثلثيه; sin; cos; tan; trigonometric; trigonometry
+@field k=🪁 7.6,1; b=👦 2,5
+> k shake; b link k; k glow
+= طيارة ورق: عارف طول الخيط والزاوية. ارتفاعها كام؟ || A kite: you know the string and the angle. How high is it?
+@plain a=plank 5,3; g=angle 3,4.6 "الزاوية|angle"; h=bar .3 red 8.6,3 "الارتفاع|height"
+> a turn *-20; g glow; a turn *-55; h fill .85; h glow
+= كل ما الزاوية تكبر، الارتفاع ياخد نصيب أكبر من الخيط. || The bigger the angle, the bigger the share of the string that is height.
+@plain a=📐 2.4,3; b=📐 big 5,3; c=📐 huge 8,3
+> a glow; b glow; c glow
+= وكبّر المثلث زي ما تحب: طول ما الزاوية ثابتة، النصيب ده ثابت. اسمه sin. || Make the triangle as big as you like: with the same angle this share is the same. It is called sin.
+
+# sequence : متتابع; متتابعه حسابيه; متتابعه هندسيه; متسلسله; sequence; arithmetic; geometric; series
+@home a=🪙 *2 1.6,4.6; b=🪙 *4 4,4.2; c=🪙 *6 7.6,3.6
+> a show; b show; c show; c glow
+= بتحوّش 2 جنيه كل يوم: 2، 4، 6. نفس الزيادة: {متتابعة حسابية|arithmetic sequence}. || You save 2 pounds every day: 2, 4, 6. The same step: an arithmetic sequence.
+@home a=👦 1.4,3; b=person *2 small 3.8,3; c=person *4 small 7.8,3
+> a give b =📱 *2; b give c =📱 *4; c glow
+= إشاعة: كل واحد بيقولها لاتنين. 1، 2، 4، 8. بنضرب: {متتابعة هندسية|geometric sequence}. || A rumour: each tells two more. 1, 2, 4, 8. We multiply: a geometric sequence.
+@plain a=bar .3 blue 3.4,3 "جمع|adding"; b=bar .05 red 6.6,3 "ضرب|multiplying"
+> a fill .4; b fill .15; a fill .5; b fill .45; a fill .6; b fill 1; b glow
+= في الأول الضرب شكله أهدى، وبعدها بيسبق كل حاجة. || At first multiplying looks slower, then it overtakes everything.
+
+# derivative : مشتقه; تفاضل; معدل تغير; اشتقاق; مشتقات; derivative; differentiation; rate of change
+@street c=🚗 1.4,5; g=bar .2 yellow 8.8,2.6 "السرعة|speed"
+> c go 3,5; g fill .5; c go 7,5; g fill .9; g glow
+= العداد بيقولك سرعتك دلوقتي حالًا، مش متوسط المشوار. || The speedometer says your speed right now, not the average of the trip.
+@plain m=mountain huge 5,3.4; p=plank small 2.6,3.6
+> p turn *-50; p go 3.6,2.2; p go 5,0.7; p turn *50; p glow
+= على الجبل: حط مسطرة تلمس الأرض تحت رجلك. ميلها هو {المشتقة|derivative} عند النقطة دي. || On a mountain, lay a ruler touching the ground at your foot. Its slope is the derivative at that point.
+@
+> p glow; m show; p show
+= وفوق القمة بالظبط المسطرة نايمة: المشتقة صفر. من هنا بنلاقي أعلى قيمة. || Right on the top the ruler lies flat: the derivative is zero. That is how we find the highest value.
+
+# integral : تكامل; مساحه تحت منحني; تكامل محدد; integration; integral; area under
+@field m=mountain huge 5,3.8
+> m show; m shake
+= عايز مساحة شكل ملوش قانون؟ || Need the area of a shape without a formula?
+@plain a=bar .3 2.6,3; b=bar .6 3.8,3; c=bar .9 5,3; d=bar .7 6.2,3; e=bar .4 7.4,3
+> a show; b show; c show; d show; e show
+= قطعه شرايح مستطيلات، كل واحدة مساحتها سهلة. || Cut it into rectangular strips, each with an easy area.
+@plain a=bar .2 red 1.6,3; b=bar .4 red 2.45,3; c=bar .65 red 3.3,3; d=bar .85 red 4.15,3; e=bar .95 red 5,3; f=bar .85 red 5.85,3; g=bar .65 red 6.7,3; h=bar .4 red 7.55,3
+> a glow; c glow &; e glow &; g glow &
+= كل ما الشرايح ترفع، المجموع يقرب من الحقيقي. ده {التكامل|integration}: جمع شرايح رفيعة جدًا. || The thinner the strips, the closer the sum. That is integration: adding very thin strips.
+
+# vectors : متجهات; متجه; كميه متجه; جمع متجه; vectors; vector; displacement
+@sea b=⛵ 1.6,4.6; w=💨 2,1; o=dot 1.6,4.6
+> o arrow 8,4.6 blue; w arrow 2,4 red; b go 8,4.6
+= موتور المركب بيزق لقدام، والريح بتزق على جنب. || The boat's motor pushes forward and the wind pushes sideways.
+@map b=⛵ 1.6,1.2; a=⛳ 8.4,4.6; o=dot 1.6,1.2
+> o arrow 8.4,1.2 blue; o arrow 1.6,4.6 red; b go 8.4,4.6; a glow
+= المركب مشي لا كده ولا كده: مشي القطر. ده {جمع المتجهات|adding vectors}. || The boat went neither way: it took the diagonal. That is adding vectors.
+
+# matrices : مصفوفات; مصفوفه; ضرب مصفوف; matrices; matrix; inverse of a matrix
+@street s=🛒 *3 1.6,5; f=card:2_3_1 6,1.6; g=card:5_1_4 blue 6,3
+> f show; g show; f glow; g glow
+= محل فيه فرعين و3 أصناف: رتب الأرقام صفوف وأعمدة، دي {مصفوفة|matrix}. || A shop with two branches and 3 items: put the numbers in rows and columns, that is a matrix.
+@plain a=card:2_3_1 big 2.6,2.6; b=card:10 red 7,1.4; c=card:20 red 7,2.6; d=card:30 red 7,3.8
+> a go 5,1.4; b glow; a go 5,2.6; c glow; a go 5,3.8; d glow
+= وفي الضرب الصف بينزل على العمود: كل عدد في اللي قصاده، وتجمع. || To multiply, the row runs down the column: each number with its partner, then add.
+
+# powers : قوي اسس; اسس; جذور; جذر تربيعي; جذر تكعيبي; معادلات اسيه; power; exponent; square root; cube root; exponential
+@home a=📄 *2 1.8,3; b=📄 *4 4.2,3; c=📄 *8 7.8,3
+> a show; b show; c show; c glow
+= اطوي ورقة: طبقتين، 4، 8. كل طية بتضرب في 2. || Fold a sheet: 2 layers, 4, 8. Each fold multiplies by 2.
+@space e=🌍 big 2,4; m=🌕 8.6,1; p=📄 3.4,3
+> p grow; p go 5.6,2; p grow; p go 8,1.2; m glow
+= لو قدرت تطويها 42 مرة هتوصل القمر! دي قوة الأس. || If you could fold it 42 times it would reach the Moon! That is the power of an exponent.
+@plain q=frame huge 5,2.8 "المساحة 25|area 25"; s=card:5 red 5,0.6; t=card:5 red 1.8,2.8
+> q show; s glow; t glow
+= والجذر بيرجع لورا: مربع مساحته 25، ضلعه كام؟ || And the root goes backwards: a square of area 25, what is its side?
+
+# circle : دائره; زاويه مركزيه; زاويه محيطيه; اقواس; مماس; وتر; circle; central angle; inscribed angle; tangent; arc; chord
+@home p=🍕 huge 5,3
+> p show; p split *4 =🍕; p1 glow
+= قطعة بيتزا: الزاوية عند النص هي اللي بتحدد حجم القوس. || A slice of pizza: the angle at the centre decides the length of the arc.
+@plain r=ring huge 5,3; o=dot red big 5,3 "المركز|centre"; a=dot yellow big 6.8,1.3; b=dot yellow big 6.8,4.7; c=dot blue big 2.6,3
+> o link a; o link b; o glow red; c link a; c link b; c glow blue
+= نفس القوس من بعيد بيبان أصغر: من على الدايرة الزاوية نص اللي عند المركز. || The same arc looks smaller from further: from the circle the angle is half of the one at the centre.
+@street w=🎡 huge 5,3; b=plank huge grey 5,5.1
+> w spin; b glow
+= والمماس بيلمس الدايرة في نقطة واحدة بس، زي العجلة على الأرض. || A tangent touches the circle in one single point, like a wheel on the ground.
+
+# function : داله; علاقه وداله; نمذجه داله; function; relation; domain
+@street m=🏧 big 5,3; a=card:3 blue 1.4,3; b=card:3 red 5,3
+> a go 4,3; a leave; m shake; b become =card:7 red; b go 8.4,3; b glow
+= مكنة: تدخل رقم، تعمل عليه نفس الحاجة كل مرة، وتطلع رقم. || A machine: put a number in, it always does the same thing, and a number comes out.
+@plain a=dot blue big 2,1.2; b=dot blue big 2,3; c=dot blue big 2,4.8; x=dot red big 8,1.8; y=dot red big 8,4.2; f=ring huge blue 2,3; g=ring huge red 8,3
+> a link x; b link x; c link y; f glow blue; g glow red
+= كل عنصر بيخرج منه سهم واحد بس: دي {دالة|function}. || From every element goes exactly one arrow: that is a function.
+
+# inequality : متباينات; متباينه; تباين مثلث; inequalit
+@street p=🎢 big 7.4,5; l=card:140 red 5,1.2; a=🧒 1.4,5; b=👦 big 3,5
+> l glow; a shake; b go 6,5; b glow
+= "لازم طولك أكتر من 140": ده مش رقم واحد، ده كل اللي فوقه. || "You must be taller than 140": not one number but all above it.
+@plain n=plank huge 5,3; a=dot red big 4,3 "140|140"; b=dot *10 green big 7.4,2.3
+> a glow; b show; b glow green
+= فالحل مجموعة كاملة على خط الأعداد، مش نقطة. || So the solution is a whole part of the number line, not a point.
+
+# complex : اعداد مركبه; عدد تخيلي; عدد مركب; complex number; imaginary
+@plain n=plank huge 5,3; a=dot red big 7.6,3; o=dot grey big 5,3 "0|0"
+> a show; a go 2.4,3; o show
+= الضرب في −1 بيلفك نص لفة على خط الأعداد. || Multiplying by −1 turns you half a turn on the number line.
+@plain n=plank huge 5,3; m=plank huge 5,3; a=dot red big 7.6,3; o=dot grey big 5,3 "0|0"
+> m turn *90; a go 5,0.6; a glow red
+= طب وربع لفة؟ دي i: لو عملتها مرتين توصل لـ −1. || And a quarter turn? That is i: do it twice and you reach −1.
+
+# counting : توافيق; تباديل; ذات حدين; مبدا عد; combination; permutation; binomial; counting
+@home a=👕 *3 2.4,2; b=👖 *2 7.4,2; m=🧍 5,5
+> a show; b show; a give m =👕 *3; b give m =👖 *2; m glow
+= 3 تيشرتات و2 بنطلون: كل تيشرت يلبس مع الاتنين، يبقى 6 أشكال. || 3 shirts and 2 trousers: each shirt goes with both, so 6 looks.
+@street a=🏃 2,5; b=🏃‍♀️ 4.4,5; c=🥇 7,2; d=🥈 9,3
+> a go 7,5; c glow; b go 9,5; d glow; a show
+= مين أول ومين تاني؟ الترتيب فارق: {تباديل|permutations}. || Who is first and who second? Order matters: permutations.
+@home a=person red 3,5; b=person blue 5,5; h=🤝 4,2
+> a go 3.6,5; b go 4.4,5; h glow
+= أما سلام بين اتنين فالترتيب مش فارق: {توافيق|combinations}. || But in a handshake order does not matter: combinations.
+
+# isosceles : متساوي ساقين; مثلث متساوي; محور تماثل; isosceles; axis of symmetry
+@home a=👕 big 5,3; p=plank small grey 5,3
+> p turn *90; a glow; a show; p glow
+= لما تطبق التيشرت من النص، الناحيتين يطبقوا على بعض بالظبط. || Fold a shirt down the middle and the two sides match exactly.
+@plain a=plank red 3.9,3; b=plank red 6.1,3; c=plank blue 5,4.7; m=plank small grey 5,3
+> a turn *-60; b turn *60 &; m turn *90; a glow; b glow &; m glow
+= {المثلث المتساوي الساقين|isosceles triangle} كده: ضلعين زي بعض، فزاويتين القاعدة زي بعض. || An isosceles triangle is like that: two equal sides, so two equal base angles.
+
+# parallel : توازي; مستقيمان متوازيان; زوايا متبادل متناظر; نظريه تاليس; parallel lines; transversal; parallelism; thales
+@street a=plank huge grey 5,2.4; b=plank huge grey 5,4.2; t=🚆 1.4,3.3
+> t go 8.6,3.3; a glow; b glow
+= قضبان القطر: المسافة بينهم ثابتة، ومهما امتدوا مبيتقابلوش. || Railway tracks: the distance never changes and they never meet.
+@plain a=plank huge blue 5,1.6; b=plank huge blue 5,4.2; c=plank huge yellow 5,2.9; x=ball red small 5.9,1.6; y=ball red small 4.1,4.2
+> c turn *-55; x glow; y glow; x give y =dot red
+= خط يقطعهم: بيعمل مع الاتنين نفس الزاوية بالظبط. || A line that cuts them makes exactly the same angle with both.
+
+# quadrilateral : اشكال رباعي; شكل رباعي; متوازي اضلاع; مضلعات; quadrilateral; parallelogram; polygons; rhombus
+@home a=frame big 5,3; h=✋ 1.4,1.4
+> h go 3.4,1.6; h hit a; a shake; a glow
+= برواز 4 ضلوع من غير مسامير جامدة: يزقه إيدك يميل، والضلوع زي ما هي. || A frame of 4 sides with loose joints: push it and it leans, yet the sides stay the same.
+@plain a=📐 big 3.4,3; b=📐 big 6.6,3
+> b turn *180; a go 4.3,3; b go 5.7,3 &; a glow; b glow
+= وأي شكل رباعي مثلثين جنب بعض، فزواياه 2 × 180 = 360. || Any quadrilateral is two triangles together, so its angles are 2 × 180 = 360.
+
+# areavolume : مساحات; مساحه; حجم; اسطوانه; منشور; متر مربع; area; volume; cylinder; prism; surface area
+@home f=frame huge 5,3; t=block *4 blue 5,2.4; u=block *4 red 5,3.8
+> t show; u show; f glow
+= {المساحة|area} = كام بلاطة تغطي الأرض. || Area = how many tiles cover the floor.
+@kitchen a=🥫 big 2.4,4.4; t=tank 0 big 7.4,4.4; c=🪙 *4 4.8,3
+> c go 5,4; a glow; t fill .3; t fill .6; t fill .9
+= {والحجم|volume} = طبقات فوق بعض: مساحة القاعدة × الارتفاع. || Volume = layers on layers: the area of the base × the height.
+
+# coordinates : احداثيات; احداثي; بعد بين نقطتين; مستوي احداثي; ضرب ديكارتي; نقطه مستقيم; coordinates; coordinate plane; distance between two points; cartesian
+@map a=🏠 2,4.6; b=🏫 7.6,1.6; m=👦 2,4.6
+> m go 7.6,4.6; m go 7.6,1.6; b glow
+= "امشي يمين 4 شوارع واطلع 3": رقمين بس يوصلوك لأي مكان. || "Go right 4 streets and up 3": only two numbers take you anywhere.
+@map a=🏠 2,4.6; b=🏫 7.6,1.6; c=🐦 2,4.4; k=dot grey 7.6,4.6
+> a link k; k link b; c go 7.4,1.8; a link b; b glow
+= أما العصفور فبيقطعها على القطر: ده البُعد بين نقطتين، بفيثاغورس. || A bird flies the diagonal: that is the distance between two points, by Pythagoras.
+
+# transform : تمدد; تحويلات هندسيه; انعكاس; دوران; انتقال; dilation; enlargement; reflection; translation; rotation
+@home l=lamp 1.2,3; h=✋ small 3.4,3; s=✋ big 8,3
+> l flow h; s grow; s glow
+= إيدك قدام اللمبة وضلها على الحيطة: نفس الشكل، أكبر. ده {تمدد|dilation}. || Your hand before a lamp and its shadow on the wall: the same shape, bigger. That is a dilation.
+@plain a=📐 2,3; b=📐 5,3; c=📐 8,3
+> a go 3.2,3; b turn *180; c shake; a glow; b glow; c glow
+= والانتقال والدوران بيحركوا الشكل من غير ما يغيروا مقاسه. || Translation and rotation move the shape without changing its size.
+
+# radian : قياس دائري; قياس ستيني; زاويه موجهه; زوايا منتسبه; قطاع دائري; radian; directed angle; circular sector; degree measure
+@home c=🕐 huge 5,3; h=plank small red 5,3
+> h turn *90; c glow; h turn *90; h turn *180
+= عقرب الساعة: ربع لفة 90، نص لفة 180، لفة كاملة 360. || A clock hand: a quarter turn 90, half a turn 180, a full turn 360.
+@plain r=ring huge 5,3; a=plank small red 5.9,3; b=dot red *6 7,1.4
+> a glow; b show; r glow; b glow
+= {الراديان|radian}: خد نص القطر وافرده على المحيط. الزاوية اللي بتعملها هي واحد. || A radian: take the radius and lay it along the edge. The angle it makes is one.
+
+# maxmin : قيم عظمي; قيم صغري; قيم قصوي; دراسه منحنيات; برمجه خطي; حل امثل; maximum; minimum; extreme values; curve sketching; optimi; linear programming
+@street b=👦 1.4,5; m=🎢 huge 5,3.6
+> b go 3,3; b go 4.6,1.4; b glow; b go 7.4,4
+= فوق خالص في لحظة مبتطلعش ولا بتنزل: دي القمة. || At the very top there is a moment when you neither rise nor fall: the peak.
+@field a=frame small 1.8,3; b=frame big 5,3; c=plank big green 8.2,4.8; f=🐑 *3 5,3.4
+> a show; c show; b glow; f jump
+= عندك سور طوله ثابت: مستطيل رفيع مساحته صغيرة، والمربع هو الأكبر. كده بنلاقي أحسن حل. || With a fence of fixed length, a thin rectangle has little area and the square the most. That is how the best answer is found.
+
+# proofinduction : استقراء رياضي; رمز تجميع; مجموع متتابع; mathematical induction; sigma notation; series; sum of
+@home a=🁫 1.6,4.6; b=🁫 3.2,4.6; c=🁫 4.8,4.6; d=🁫 6.4,4.6; e=🁫 8,4.6; h=✋ 0.6,3
+> h hit a; a turn *70; b turn *70; c turn *70; d turn *70; e turn *70
+= دومينو: لو الأولى وقعت، وكل واحدة بتوقع اللي بعدها، يبقى كلهم هيقعوا. || Dominoes: if the first falls and each one knocks the next, all will fall.
+@plain a=block blue 2,4; b=block *2 blue 4.4,4; c=block *3 blue 7.8,4; k=✅ big 5,1.4
+> a glow; a arrow b; b glow; b arrow c; c glow; k glow
+= {الاستقراء الرياضي|mathematical induction}: صح للأول، ومن أي واحد للي بعده، فصح للكل. || Mathematical induction: true for the first, and from any one to the next, so true for all.
+
+# correlation : ارتباط; انحدار; معامل ارتباط; correlation; regression; scatter
+@class a=📚 2,1.4; b=🏆 8.4,1.4; p=dot *3 green 2.6,4.4; q=dot *3 green 5,3.4; r=dot *3 green 7.4,2.4
+> p show; q show; r show; a glow; b glow
+= كل ما ساعات المذاكرة تزيد، الدرجة بتزيد: النقط طالعة مع بعض. ده {ارتباط طردي|positive correlation}. || The more hours of study, the higher the mark: the points climb together. That is a positive correlation.
+@plain l=plank huge yellow 5,3.4; p=dot *3 green big 2.6,4.6; q=dot *3 green big 5,3.1; r=dot *3 green big 7.4,2.6
+> l turn *-22; l glow; r glow
+= {وخط الانحدار|regression line} يعدي وسطهم، ونتوقع بيه اللي لسه محصلش. || The regression line runs through the middle, and with it we predict what has not happened yet.
+@street a=🍦 *3 2.6,3; b=🕶 *3 7.4,3; s=☀️ big 5,0.9
+> a jump; b jump; s glow; s arrow a; s arrow b
+= بس خلي بالك: الآيس كريم والنضارات بيزيدوا سوا، ومحدش سبب التاني. السبب الشمس! || But careful: ice cream and sunglasses rise together and neither causes the other. The sun does!
+
+# normaldist : توزيع طبيعي; توزيع احتمالي; توزيع معياري; normal distribution; probability distribution; bell curve
+@class a=person small red 1.4,5; b=person *2 small yellow 3.2,5; c=person *6 small green 5.6,4.4; d=person *2 small yellow 8,5; e=person small red 9.5,5
+> c show; c glow; b show; d show; a show; e show
+= أطوال الفصل: أغلبهم قريبين من المتوسط، والطويل جدًا والقصير جدًا قليلين. || Heights in a class: most are near the mean, and the very tall and very short are few.
+@plain a=bar .1 2,3; b=bar .4 3.5,3; c=bar 1 5,3; d=bar .4 6.5,3; e=bar .1 8,3
+> c glow; b show; d show; a show; e show
+= ارسمها أعمدة تطلع زي الجرس: ده {التوزيع الطبيعي|normal distribution}. || Draw it as bars and a bell appears: the normal distribution.
+
+# samples : عينات; عينه; تنظيم بيانات; تمثيل بيانات; رباعيات; جدول تكراري; ساق اوراق; sampling; samples; organizing data; quartile; frequency table; stem and leaf
+@kitchen p=🍲 huge 5,4; s=🥄 5,1; b=👦 9,5
+> s fall 5,3; p shake; s go 8,2.6; b glow
+= معلقة واحدة تعرّفك طعم الحلة كلها، بشرط إنك قلّبت كويس: دي {العينة|sample}. || One spoon tells you the taste of the whole pot, if you stirred well: that is a sample.
+@class a=dot *5 red 2,2; b=dot *5 blue 5,2; c=dot *5 green 8,2; x=bar .3 red 2,4; y=bar .9 blue 5,4; z=bar .5 green 8,4
+> a fall 2,3; b fall 5,3; c fall 8,3; y glow
+= وبعد ما تجمع، رتّب: كل نوع لوحده، فالعين تشوف الأكتر على طول. || After collecting, sort: each kind by itself, and the eye sees at once which is most.
+
+# expressions : تعبيرات رياضي; حدود جبري; مقادير جبري; حد جبري; ضرب مقادير; كسور جبري; قسمه كثيرات; algebraic expression; algebraic term; like terms; polynomial; algebraic fraction
+@kitchen a=🍎 *3 2.4,2; b=🍌 *2 5.2,2; c=🍎 *2 8,2; t=table big 5,4.8
+> a go 3,4; c go 5,4; c glow; a glow; b go 8.4,4
+= 3 تفاح مع 2 تفاح = 5 تفاح. والموز لوحده، مينفعش يتجمع معاهم. || 3 apples and 2 apples make 5 apples. Bananas stay apart, they cannot be added to them.
+@plain a=card:3x red 2.4,2; b=card:2y yellow 5,2; c=card:2x red 7.6,2; r=card:5x+2y big 5,4.4
+> a go 4,4.4; c go 6,4.4; a glow; c glow; r glow
+= في الجبر زيهم: x مع x، و y مع y. دي {الحدود المتشابهة|like terms}. || Algebra is the same: x with x, y with y. Those are like terms.
+
+# scientificform : صيغه علمي; اعداد حقيقي; اعداد نسبي; scientific notation; standard form; real numbers; irrational
+@space e=🌍 small 1.6,3; s=☀️ big 8.6,3; a=🚗 1.6,1.6
+> e show; s show; a go 7,1.6; s glow
+= الشمس بعيدة 150,000,000 كم: لو سقت عربية من غير وقوف تاخد أكتر من 170 سنة! || The Sun is 150,000,000 km away: driving without a stop would take over 170 years!
+@plain a=card:150000000 big 5,1.4; b=card:1.5 red big 3.6,4; c=card:×_10⁸ big yellow 6.4,4
+> a show; a shrink; b glow; c glow
+= فبدل صف الأصفار نكتب 1.5 في 10 أس 8: ده {الصيغة العلمية|scientific notation}. || Instead of a row of zeros we write 1.5 times 10 to the power 8: scientific notation.

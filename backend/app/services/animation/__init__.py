@@ -1,13 +1,15 @@
 """Animations that explain (see stage.py for how one is made, choose.py for how one is chosen)."""
 from __future__ import annotations
 
+from . import film as f
+from . import ready
 from . import scenes_maths as m
 from . import scenes_world as w
 
-SCENES = {f.__name__: f for f in (
-    m.graph, m.scale, m.numberline, m.parts, m.rectangle, m.triangle, m.machine, m.bars, m.equation, m.motion, m.projectile, m.forces, m.vectors, m.wave,
+SCENES = {x.__name__: x for x in (
+    f.film, m.graph, m.scale, m.numberline, m.parts, m.rectangle, m.triangle, m.machine, m.bars, m.equation, m.motion, m.projectile, m.forces, m.vectors, m.wave,
     m.circuit, m.lens, w.atom, w.bond, w.reaction, w.particles, w.diffusion, w.cross, w.orbit, w.cycle, w.chain, w.timeline, w.compare, w.tree,
-    w.sentence, w.skill)}
+    w.sentence)}
 
 
 def stage(kind: str, params: dict, say: list[str] | None = None):
@@ -25,5 +27,10 @@ def stage(kind: str, params: dict, say: list[str] | None = None):
 
 def build(spec: dict) -> dict:
     """{kind, params, say} -> the finished animation. Raises ValueError like stage()."""
+    if spec.get("kind") == "ready":          # a film made by hand is kept by its name: it gets better when the film does
+        p = spec.get("params") or {}
+        if p.get("name") not in ready.shelf():
+            raise ValueError("no such film")
+        spec = ready.spec(p["name"], str(p.get("style") or "ar"))
     say = [" ".join(str(x or "").split()) for x in spec.get("say") or [] if not isinstance(x, (dict, list))]
     return stage(str(spec.get("kind")), spec.get("params"), say).program()

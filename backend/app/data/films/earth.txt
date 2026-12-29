@@ -1,0 +1,128 @@
+# watercycle : دوره ماء; تبخر تكثف; water cycle; evaporation condensation; hydrosphere
+@sea s=☀️ 1.4,0.8; w=💧 *4 5,4.6
+> s flow w; w heat; w become =☁️ big; w go 5,1
+= الشمس بتسخن البحر، فجزء منه يطلع بخار من غير ما نشوفه. || The sun warms the sea and part of it rises as vapour we do not see.
+@field c=☁️ *3 2,1; m=mountain big 7.6,5; r=💧 *4 7,1.4
+> c go 7,1; c cool; r fall 7,4.6; r leave
+= فوق الجو برد، فالبخار يرجع نقط: سحاب، وبعدين مطر. || High up it is cold, the vapour turns to drops: clouds, then rain.
+@field m=mountain big 1.6,5; r=💧 *3 2.6,2; p=🌾 *3 6,5; s=🌊 *2 9,5
+> r go 5,4.6; p grow; r go 8.6,4.6; s glow
+= المطر يمشي أنهار، يسقي الزرع، ويرجع البحر. نفس الماية من أيام الفراعنة! || Rain runs in rivers, waters the crops and returns to the sea. The same water since the Pharaohs!
+
+# moonphases : خسوف قمر; كسوف شمس; اطوار قمر; lunar eclipse; solar eclipse; phases of the moon
+@home l=lamp big 1.4,3; b=🏀 5,3; w=⚾ 8.6,3
+> l glow; l flow b; w cool; w show
+= لمبة وكورة قدامها كورة أصغر: الكبيرة عملت ضل على الصغيرة. || A lamp, a ball and a smaller ball behind it: the big one throws a shadow on the small one.
+@space s=☀️ huge 1.2,3; e=🌍 big 5.4,3; m=🌕 8.6,0.8
+> s flow e; m go 8.6,3; m become =🌑; m glow red
+= في {خسوف القمر|lunar eclipse} الأرض بتقف بين الشمس والقمر، فالقمر يدخل في ضلها. || In a lunar eclipse the Earth stands between Sun and Moon, and the Moon enters its shadow.
+@space s=☀️ huge 1.2,3; m=🌑 5.2,0.8; e=🌍 big 8.4,3
+> m go 5.2,3; s flow m; e show
+= ولو القمر هو اللي وقف في النص، ده {كسوف الشمس|solar eclipse}. || If it is the Moon that stands in the middle, that is a solar eclipse.
+
+# seasons : فصول سنه; دوران ارض; ليل ونهار; مجموعه شمسيه; seasons; day and night; solar system; rotation of the earth
+@space s=☀️ big 1.4,3; e=🌍 huge 7,3
+> s flow e; e spin; e show
+= الأرض بتلف حوالين نفسها: الناحية اللي قدام الشمس نهار، والتانية ليل. || The Earth turns round itself: the side facing the Sun has day, the other night.
+@space s=☀️ big 5,3; o=ring huge 5,3; e=🌍 small 7.2,3
+> e go 5,0.9; e go 2.8,3; e go 5,5.1; e go 7.2,3
+= وفي نفس الوقت بتلف حوالين الشمس، لفة كل سنة. || At the same time it goes round the Sun, once a year.
+@space s=☀️ big 1.4,3; e=🌍 big 7,3; p=plank small grey 7,3
+> p turn *67; s arrow e; e glow red
+= ولأن محورها مايل، مرة نصنا إحنا اللي ناحية الشمس: صيف. ومرة العكس: شتا. || Because its axis leans, our half sometimes faces the Sun: summer. And sometimes not: winter.
+
+# plates : حركه صفائح; زلزال; زلازل; براكين; تشكيل سطح; طيات فوالق; تراكيب جيولوجي; plate tectonic; earthquake; volcano; fold; fault; changes in earth; geological structures; lithosphere
+@home e=🥚 huge 5,3.4
+> e show; e shake; e split *3
+= بيضة مسلوقة قشرتها مكسرة حتت: كده بالظبط قشرة الأرض. || A boiled egg with a cracked shell: the Earth's crust is just like that.
+@plain a=block huge yellow 2.4,3; b=block huge green 7.6,3; h=🔥 *4 5,5
+> h heat; a attract b; a shake; b shake &
+= الحتت دي عايمة على صخر سخن وبتتحرك كام سنتي في السنة. || The pieces float on hot rock and move a few centimetres a year.
+@field a=block huge yellow 2,5; b=block huge green 8,5; m=mountain huge 5,5.4 <bottom
+> a go 3.4,5; b go 6.6,5 &; m glow; m shake
+= لو خبطوا في بعض تطلع جبال، ولو اتزحلقوا فجأة يحصل زلزال. || Where they push together mountains rise, and when they slip suddenly there is an earthquake.
+
+# rockcycle : دوره صخور; صخور ناري; صخور رسوبي; صخور متحول; rock cycle; igneous; sedimentary; metamorphic; minerals
+@field v=🌋 big 2.4,5; r=🪨 big 6,5
+> v shake; v give r =🔥 *3; r heat; r glow
+= صهير سخن طلع وبرد: ده {صخر ناري|igneous rock}، زي الجرانيت اللي في أسوان. || Hot magma came out and cooled: igneous rock, like the granite of Aswan.
+@sea r=🪨 2,1.6; s=dot yellow *12 5,4.6; b=block yellow big 8,5
+> r split *5 =dot yellow; s fall 8,3; s join b; b grow
+= الريح والماية فتتوه رمل، والرمل اترصّ في قاع البحر طبقة فوق طبقة: {صخر رسوبي|sedimentary rock}، زي حجر الهرم. || Wind and water ground it to sand, laid in layers on the sea bed: sedimentary rock, like the stones of the Pyramids.
+@plain a=block huge grey 5,1; b=block big yellow 5,3; f=🔥 *4 5,5.2
+> a go 5,1.7; f heat; b shake; b become =block purple big
+= ولو اتدفن تحت ضغط وحرارة يتغير {لصخر متحول|metamorphic rock}: الحجر الجيري يبقى رخام. || Buried under pressure and heat it changes to metamorphic rock: limestone becomes marble.
+
+# fossils : حفريات; سجل حفري; زمن جيولوجي; fossil; geologic time
+@sea f=🐟 big 5,3; s=dot yellow *12 5,1
+> f fall 5,5; f shake; s fall 5,4.6
+= سمكة ماتت ونزلت القاع، والطين غطاها بسرعة. || A fish died, sank, and mud covered it quickly.
+@plain a=plank huge yellow 5,1.4; b=plank huge red 5,2.6; c=plank huge grey 5,3.8; d=plank huge purple 5,5; f=🐟 5,5
+> a show; f become =🐟 grey; f glow; d glow
+= طبقات فوق طبقات، وملايين السنين، والعضم بقى حجر: {حفرية|fossil}. || Layer on layer, millions of years, and the bones became stone: a fossil.
+@desert m=👷 2,5; w=🐋 6.4,5
+> m go 4.4,5; w show; w glow
+= في وادي الحيتان بالفيوم لقوا حيتان في الصحرا: يعني المكان ده كان بحر! || In Whale Valley in Fayoum whales were found in the desert: so this place was once a sea!
+
+# winds : رياح; ضغط جوي; نسيم بر بحر; مناخ حراره ضغط; طقس; wind; atmospheric pressure; weather; climate; air pressure
+@sea s=☀️ big 5,0.7; b=land yellow big 1.6,4.6; w=🏖 1.6,3
+> s flow b; b heat; b arrow 1.6,0.6 red
+= في المصيف بالنهار: الرمل يسخن بسرعة، والهوا فوقه يسخن ويطلع. || At the beach by day: the sand heats fast, and the air over it warms and rises.
+@
+> s flow w; b arrow 0.6,1 red; w show
+= مكانه بقى فاضي: {ضغط منخفض|low pressure}. || It leaves room behind: low pressure.
+@sea b=land yellow big 1.6,4.6; k=⛵ 8,4; d=dot blue big *8 7.4,2.8
+> d go 3,2.8; b glow; k go 5,4; d show
+= فهوا البحر البارد يجري يملى المكان: دي الريح. من الضغط العالي للواطي دايمًا. || So cool sea air runs in to fill it: that is wind. Always from high pressure to low.
+
+# greenhouse : احتباس حراري; تغير مناخي; تلوث هواء; global warming; greenhouse; climate change
+@street c=🚗 big 5,5; s=☀️ 1.4,0.9
+> s flow c; c heat; c shake
+= عربية مقفولة في الشمس: الحر يدخل ومبيعرفش يطلع. || A closed car in the sun: heat gets in and cannot get out.
+@space e=🌍 huge 5,3.2; g=ring huge 5,3.2; s=☀️ big 1,0.8; f=🏭 8.8,3
+> f flow e grey; g glow; s flow e; e heat
+= غازات المصانع والعربيات عملت حوالين الأرض غطا زي ده. || Gases from factories and cars made a cover like that round the Earth.
+@sea i=🧊 big 3,2.6; b=🐧 on:i; h=🏠 8.6,4
+> i heat; i shrink; b shake; h shake
+= فالتلج بيدوب، والبحر يعلى، والدلتا بتاعتنا في خطر. || So ice melts, the sea rises, and our Delta is in danger.
+
+# waterdensity : كثافه ماء; تلج يطفو; جليد طبقه; ثلج كثاف; شذوذ ماء; كثافه ماء جليد; خواص فيزيائيه ماء; density of water; ice floats; physical properties of water; aquatic
+@kitchen t=tank .8 big 5,5; i=🧊 5,1
+> i fall 5,3.2; i shake; i show
+= غريبة: التلج بيعوم! كل حاجة تانية لما تتجمد بتغطس. || Strange: ice floats! Almost everything else sinks when it freezes.
+@inside a=molecule:H2O *4 2.6,3; b=molecule:H2O *3 small 7.4,3
+> a shake; b grow; b glow blue; b show
+= لما الماية تتجمد جزيئاتها تبعد عن بعض، فتبقى أخف. || When water freezes its molecules move apart, so it is lighter.
+@sea i=plank huge blue 5,3.4; f=🐟 *3 5,5
+> i cool; f go 3,5; f go 7,5; f glow
+= فالبحيرة تتجمد من فوق بس، والسمك عايش تحت. || So a lake freezes only on top, and fish live below.
+
+# atmosphere : غلاف جوي; طبقات غلاف; اوزون; atmosphere; ozone layer; layers of the atmosphere
+@field p=✈️ 1.4,2.6; b=🐦 3,4; c=☁️ *2 5.4,3; r=🚀 8.4,5
+> b go 5,4; p go 5.6,1.6; r go 8.4,0.5
+= كل ما تطلع لفوق الهوا يخف، والغلاف الجوي طبقات فوق بعض. || The higher you go the thinner the air, and the atmosphere is layers on layers.
+@plain a=plank huge blue 5,4.8 "طقس|weather"; b=plank huge purple 5,3.2 "أوزون|ozone"; s=☀️ 5,0.5; e=⚡ *3 5,1.4
+> a show; b glow purple; e hit b; e leave
+= طبقة {الأوزون|ozone} واقفة درع قدام {الأشعة فوق البنفسجية|ultraviolet rays}. || The ozone layer stands as a shield against ultraviolet rays.
+
+# nile : نهر نيل; دلتا; فيضان; زراعه ري; نشاط زراعي; موارد مائيه; nile; delta; agriculture; water resources
+@map m=mountain big 5,5 "المنبع|source"; r=dot blue big *8 5,3.6; d=land green 5,1 "الدلتا|Delta"
+> m give r =dot blue *3; r go 5,1.8; d glow green
+= النيل ماشي من الجنوب للشمال، من الأراضي العالية للواطية. || The Nile runs from south to north, from high land to low.
+@field w=🌊 *3 1.8,5; s=dot yellow *10 2,3.6 "طمي|silt"; p=🌾 *4 7.4,5
+> w go 4,5; s go 7,4.4; p grow; p glow
+= زمان كان بيفيض كل سنة ويسيب طمي خصب. || It used to flood every year and leave fertile silt.
+@desert w=🌊 *2 1.6,5; h=🏠 *3 3.6,5; e=🌵 *3 8,5
+> h show; h glow; e show
+= عشان كده أغلب المصريين عايشين على شريط ضيق جنب النهر. || That is why most Egyptians live on a narrow strip beside the river.
+
+# forests : نظم غابات; نظم حشائش; نظم صحاري; غابات مداريه; نطاقات نباتي; forest; grassland; desert ecosystem
+@field s=☀️ big 5,0.7; t=🌳 *6 big 4.6,4; r=🌧 8,1
+> s flow t; r flow t blue; t grow
+= عند خط الاستواء: حر ومطر طول السنة، فالغابة كثيفة. || At the equator: heat and rain all year, so the forest is thick.
+@field g=🌾 *8 4,5; z=🦓 *2 7.4,5; l=🦁 9.4,5; r=🌧 2,1
+> r leave; l go 8.4,5; z go 5,5; g show
+= نبعد شوية: المطر في موسم واحد، فحشائش وحيوانات بتجري. || A little further: rain in one season only, so grass and running animals.
+@desert c=🐪 2,5; k=🌵 *2 8,5
+> c go 6,5; k show; c glow
+= نبعد أكتر: مطر نادر، فصحرا، والحي فيها لازم يوفر الماية. || Further still: rain is rare, so desert, and whatever lives there must save water.

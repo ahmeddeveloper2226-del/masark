@@ -29,7 +29,7 @@ import structlog
 from app.core.config import get_settings
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
 from app.data import arabic_facts
-from app.services import academic, ai_budget, curriculum, explain_style, groq_service, mathtext, plan_sync, teaching, vision, weak_spots
+from app.services import academic, ai_budget, books, curriculum, explain_style, groq_service, mathtext, plan_sync, points, teaching, vision, weak_spots
 from app.services import firestore_service as db
 from app.services.docstore import new_id, now_utc, store
 from app.services.schedule_service import to_date
@@ -240,7 +240,7 @@ def _explain(uid: str, pid: str, paper: dict, item: dict, lang: str) -> dict:
     board = saved["board"] if saved and saved.get("of") == _same(item) and not _draft(saved) else None
     if not board:
         board = teaching.make_board(
-            subject=subject, language=words, paper=[f"{i.get('number') or ''}. {i['question']}" for i in paper.get("items") or []],
+            subject=subject, language=words, book=books.for_topics((item.get("topic_ids") or [])[:2], 3500), paper=[f"{i.get('number') or ''}. {i['question']}" for i in paper.get("items") or []],
             level=f"{profile.get('academic_level') or 'secondary'} {profile.get('academic_year') or ''}".strip(),
             question={"question": item["question"], "student_answer": item.get("answer") or "(nothing written)",
                       "marks": f"{item.get('marks')}/{item.get('max_marks')}", "teacher_note": item.get("note") or "",
@@ -311,12 +311,13 @@ def _analyse(uid: str, paper: dict, rows: list[dict]) -> list[dict]:
     words of the question decide, and then the lecture's own topics."""
     slug = paper["subject_slug"]
     lang = explain_style.choice(db.get_user(uid), slug)
-    known = {t["id"]: t["en"] for t in curriculum.all_for(slug)} | {c["id"]: c["name"] for c in curriculum.custom_for(uid, slug)}
+    grade = points.grade_key(db.get_user(uid) or {})
+    known = {t["id"]: t["en"] for t in curriculum.all_for(slug, grade)} | {c["id"]: c["name"] for c in curriculum.custom_for(uid, slug)}
     lecture = db.get_lecture(uid, paper["enrollment_id"], paper["lecture_id"]) if paper.get("lecture_id") else None
     default = academic.lecture_topics(lecture) if lecture else []
     out = []
     for r in rows:
-        guess = curriculum.suggest(slug, r["question"], 1)
+        guess = curriculum.suggest(slug, r["question"], 1, grade) or curriculum.suggest(slug, r["question"], 1)
         blank = not r["answer"] and r["marks"] == 0
         out.append({"topic_ids": guess or default[:1], "mistake": "blank" if blank else None, "feedback": ""})
     questions = [{"n": i, "question": r["question"], "answer": r["answer"], "marks": r["marks"], "max": r["max_marks"],
@@ -349,7 +350,7 @@ QUESTIONS
             n = it.get("n") if isinstance(it, dict) else None
             if not isinstance(n, int) or not 0 <= n < len(rows):
                 continue
-            if it.get("topic") in known:
+            if it.get("topic") in known or curriculum.has(slug, str(it.get("topic"))):
                 out[n]["topic_ids"] = [it["topic"]]
             if _lost(rows[n]):
                 if it.get("mistake") in academic.MISTAKES:

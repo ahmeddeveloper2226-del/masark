@@ -37,14 +37,14 @@ def add_paper(uid, score, days_ago, source="teacher", title="Paper", topic=OHM, 
 # ----------------------------------------------------------------------------- spaces, search, questions
 def test_posts_live_in_topic_spaces(world):
     a = ok(_post(world, lesson="Ohm's law"))                                           # recognised from the lesson's name
-    assert a["topic_id"] == OHM and a["topic_name"]
+    assert a["topic_id"].startswith("physics.s3") and "Ohm" in a["topic_name"]          # the lesson of their book
     assert ok(_post(world, subject_slug="physics", kind="question", lesson="ليه التيار بيتقسم على التوازي؟"))["topic_id"] is None  # one common word is not enough
     b = ok(_post(world, lesson="Chapter 3", topic_id=NEWTON, kind="note"))
     assert b["topic_id"] == NEWTON and b["kind"] == "note"
     assert _post(world, topic_id="math.algebra.quadratics").status_code == 422         # not of this subject
     assert _post(world, topic_id="x.physics.abc").status_code == 422                   # a private topic means nothing to others
     space = ok(world.get(f"{C}/spaces?subject=physics"))
-    assert {t["topic_id"]: t["posts"] for t in space} == {OHM: 1, NEWTON: 1}
+    assert {t["topic_id"]: t["posts"] for t in space} == {a["topic_id"]: 1, NEWTON: 1}
     assert [p["id"] for p in ok(world.get(f"{C}/posts?topic={NEWTON}"))["posts"]] == [b["id"]]
     doc = store.get(f"community/secondary:year_3/posts/{a['id']}")                     # a post from before topics existed
     doc.pop("topic_id"), doc.pop("id")

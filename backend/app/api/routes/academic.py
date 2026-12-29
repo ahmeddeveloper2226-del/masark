@@ -61,11 +61,12 @@ def _known_subject(uid: str, slug: str) -> None:
 
 @router.get("/curriculum/{subject}")
 @limiter.limit("60/minute")
-def topic_tree(subject: str, request: Request, text: str = Query(default="", max_length=120),
+def topic_tree(subject: str, request: Request, text: str = Query(default="", max_length=120), grade: str | None = Query(default=None, max_length=30),
                user: CurrentUser = Depends(get_current_user)):
     _known_subject(user.uid, subject)
-    return {"subject_slug": subject, "units": curriculum.tree_for(user.uid, subject, _lang(user.uid)),
-            "suggested": curriculum.suggest(subject, text) if text.strip() else [],
+    grade = grade or points.grade_key(db.get_user(user.uid) or {})  # a teacher asks for the year of the class
+    return {"subject_slug": subject, "units": curriculum.tree_for(user.uid, subject, _lang(user.uid), grade),
+            "suggested": curriculum.suggest(subject, text, grade=grade) if text.strip() else [],
             "max_per_lecture": curriculum.MAX_TOPICS_PER_LECTURE}
 
 

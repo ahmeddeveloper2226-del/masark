@@ -5,6 +5,9 @@ A topic id is "subject.unit.topic", e.g. "math.algebra.quadratics". One tree ser
 curriculum and IGCSE; `find_by_code` maps an outside syllabus reference ("0625:4.2") to our topics,
 which is how Sahahly's IGCSE results will land on the same topics as everything else.
 
+The lessons of the school books (books.py) are topics too. Wherever the school year is known (`grade`: "secondary:year_3"), a subject
+with a book has exactly the lessons of that book; the general tree is for everything else, and its topics stay valid everywhere.
+
 Students and teachers are never blocked by a missing topic:
   * custom topics        "x.<subject>.<hash>"  (kept per student, users/{uid}/custom_topics)
   * a lecture's own id   "lec.<lecture id>"    (used until the lecture is given a topic)
@@ -17,6 +20,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from app.data import arabic_facts
+from app.services import books
 from app.services.docstore import now_utc, store
 
 _FILE = Path(__file__).resolve().parent.parent / "data" / "curriculum.txt"
@@ -54,11 +58,20 @@ def _tree() -> dict[str, dict]:
 
 
 def get(topic_id: str) -> dict | None:
-    return _tree().get(topic_id)
+    return _tree().get(topic_id) or books.get(topic_id)
 
 
-def all_for(subject: str) -> list[dict]:
-    return [t for t in _tree().values() if t["subject"] == subject]
+def all_for(subject: str, grade: str | None = None) -> list[dict]:
+    """The lessons of that year's book, in its order; without a year or a book the general topics. grade "all": both, of every year."""
+    general = [t for t in _tree().values() if t["subject"] == subject]
+    if grade == "all":
+        return general + [t for t in books.catalogue().values() if t["subject"] == subject]
+    return books.lessons(subject, grade) or general
+
+
+def has(subject: str, topic_id: str) -> bool:
+    t = get(topic_id)
+    return bool(t) and t["subject"] == subject
 
 
 def subjects() -> list[str]:
@@ -87,18 +100,18 @@ def _words(text: str) -> set[str]:
             if w.startswith(prefix) and len(w) - len(prefix) >= 3:
                 w = w[len(prefix):]
                 break
-        if len(w) >= 3 and w not in ("the", "and", "for", "درس", "محاضره", "قانون", "lesson", "law"):
+        if len(w) >= 3 and w not in ("the", "and", "for", "with", "from", "علي", "الي", "بين", "درس", "محاضره", "قانون", "lesson", "law"):
             out.add(w)
     return out
 
 
-def suggest(subject: str, text: str, limit: int = 4) -> list[str]:
+def suggest(subject: str, text: str, limit: int = 4, grade: str | None = None) -> list[str]:
     """Topics whose name shares words with a lesson name ("قانون أوم" -> Ohm's law). No AI."""
     want = _words(text)
     if not want:
         return []
     scored = []
-    for t in all_for(subject):
+    for t in all_for(subject, grade):
         names = _words(t["ar"]) | _words(t["en"])
         hit = sum(1 for w in want if w in names) + sum(
             0.5 for w in want if w not in names and len(w) >= 4 and any(n.startswith(w) or w.startswith(n) for n in names if len(n) >= 4))
@@ -107,12 +120,12 @@ def suggest(subject: str, text: str, limit: int = 4) -> list[str]:
     return [tid for _, _, tid in sorted(scored)[:limit]]
 
 
-def recognise(subject: str, text: str) -> str | None:
+def recognise(subject: str, text: str, grade: str | None = None) -> str | None:
     """The topic a lesson's name surely means, or None: most of its words must be the topic's own. A wrong topic is
     worse than none, so this is stricter than `suggest`, where a person still chooses."""
     want = _words(text)
     best = None
-    for t in all_for(subject) if want else []:
+    for t in all_for(subject, grade) if want else []:
         names = _words(t["ar"]) | _words(t["en"])
         hit = sum(w in names for w in want)
         if hit / len(want) >= 0.6 and (best is None or (hit, -len(names)) > best[0]):
@@ -137,22 +150,38 @@ def custom_for(uid: str, subject: str | None = None) -> list[dict]:
 
 def about(uid: str, topic_id: str) -> str:
     if not topic_id.startswith("x.") or "/" in topic_id:
-        return arabic_facts.facts(topic_id)
+        t = books.get(topic_id)
+        return arabic_facts.by_name(t["ar"]) if t and t["subject"] == "arabic" else arabic_facts.facts(topic_id)
     return (store.get(f"users/{uid}/custom_topics/{topic_id}") or {}).get("about") or ""
 
 
 def is_valid(uid: str, topic_id: str) -> bool:
     if topic_id.startswith("x."):
         return "/" not in topic_id and store.get(f"users/{uid}/custom_topics/{topic_id}") is not None
-    return topic_id in _tree()
+    return get(topic_id) is not None
 
 
-def tree_for(uid: str, subject: str, lang: str) -> list[dict]:
-    """Units -> topics of one subject, in the student's language, with their own topics last."""
+_YEARS = {"p": ("إعدادي", "Prep"), "s": ("ثانوي", "Secondary")}
+_NTH = {"1": "أولى", "2": "تانية", "3": "تالتة"}
+
+
+def _unit_name(t: dict, k: str, every_year: bool) -> str:
+    name, y = t[f"unit_{k}"], t.get("year")
+    if not y:
+        return name
+    if t["term"]:
+        name += f" (الترم {'الأول' if t['term'] == 1 else 'التاني'})" if k == "ar" else f" (Term {t['term']})"
+    if every_year:
+        name = (f"{_NTH[y[1]]} {_YEARS[y[0]][0]}" if k == "ar" else f"{_YEARS[y[0]][1]} {y[1]}") + f" - {name}"
+    return name
+
+
+def tree_for(uid: str, subject: str, lang: str, grade: str | None = None) -> list[dict]:
+    """Units -> topics of one subject, in the student's language, with their own topics last. `year` of a unit: the book it is from ("s3")."""
     k = "ar" if lang == "ar" else "en"
     units: dict[str, dict] = {}
-    for t in all_for(subject):
-        u = units.setdefault(t["unit_id"], {"id": t["unit_id"], "name": t[f"unit_{k}"], "topics": []})
+    for t in all_for(subject, grade):
+        u = units.setdefault(t["unit_id"], {"id": t["unit_id"], "name": _unit_name(t, k, grade == "all"), "year": t.get("year"), "topics": []})
         u["topics"].append({"id": t["id"], "name": t[k], "curricula": t["curricula"]})
     mine = custom_for(uid, subject)
     if mine:

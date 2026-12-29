@@ -1,0 +1,486 @@
+= physics | 0 | en Physics_English_Sec3
+# الكهربية التيارية والكهرومغناطيسية: التيار الكهربي وقانون أوم وقانونا كيرشوف | Electric Current, Ohm's Law and Kirchhoff's Laws
+التيار الكهربي وتوصيل المقاومات على التوالي والتوازي | Electric current and connecting resistors in series and parallel |  | 8
+قانون أوم للدائرة المغلقة | Ohm's law for a closed circuit |  | 13
+قانونا كيرشوف | Kirchhoff's laws |  | 18
+. | Summary |  | 24
+# التأثير المغناطيسي للتيار الكهربي وأجهزة القياس | Magnetic Effects of Electric Current and Measuring Instruments
+المجال المغناطيسي لتيار يمر في سلك مستقيم وملف دائري | Magnetic field due to current in a straight wire and a circular loop |  | 31
+المجال المغناطيسي لتيار يمر في ملف لولبي | Magnetic field due to current in a solenoid |  | 36
+القوة المغناطيسية المؤثرة على سلك يمر به تيار | Force due to a magnetic field acting on a wire carrying current |  | 38
+عزم الازدواج المؤثر على ملف يمر به تيار | Torque acting on a rectangular coil carrying current |  | 41
+الجلفانومتر ذو الملف المتحرك والأميتر | The moving coil galvanometer and the ammeter |  | 44
+الفولتميتر والأوميتر | The voltmeter and the ohmmeter |  | 47
+. | Summary |  | 52
+# الحث الكهرومغناطيسي | Electromagnetic Induction
+قانون فاراداي وقاعدة لنز | Faraday's law and Lenz's rule |  | 60
+الحث المتبادل والحث الذاتي والتيارات الدوامية | Mutual induction, self induction and eddy currents |  | 64
+مولد التيار المتردد (الدينامو) | The alternating current generator (dynamo) |  | 70
+المحول الكهربي | The transformer |  | 77
+المحرك الكهربي (الموتور) | The DC motor |  | 83
+. | Summary |  | 86
+# دوائر التيار المتردد | Alternating Current Circuits
+التيار المتردد والأميتر الحراري | Alternating current and the hot wire ammeter |  | 97
+دوائر التيار المتردد: المقاومة والملف | AC circuits: the resistor and the inductive coil |  | 99
+دوائر التيار المتردد: المكثف | AC circuits: the capacitor |  | 102
+المعاوقة ودوائر RL و RC و RLC | Impedance and RL, RC and RLC circuits |  | 106
+الدائرة المهتزة ودائرة الرنين | The oscillating circuit and the tuned (resonant) circuit |  | 110
+. | Summary |  | 114
+# مقدمة في الفيزياء الحديثة: ازدواجية الموجة والجسيم | Modern Physics: Wave Particle Duality
+إشعاع الجسم الأسود وتفسير بلانك | Black body radiation and Planck's interpretation |  | 118
+الانبعاث الحراري والتأثير الكهروضوئي | Thermionic emission and the photoelectric effect |  | 122
+تأثير كومتون وخواص الفوتون | The Compton effect and photon properties |  | 126
+الطبيعة الموجية للجسيم والميكروسكوب الإلكتروني | The wave nature of a particle and the electron microscope |  | 129
+. | Summary |  | 132
+# الأطياف الذرية | Atomic Spectra
+نموذج بور وطيف ذرة الهيدروجين | Bohr's model and the hydrogen spectrum |  | 136
+المطياف وأنواع الأطياف | The spectrometer and types of spectra |  | 140
+الأشعة السينية | X-rays |  | 142
+. | Summary |  | 147
+# الليزر | Lasers
+الانبعاث التلقائي والانبعاث المستحث وخصائص الليزر | Spontaneous and stimulated emission and properties of the laser |  | 150
+نظرية عمل الليزر ومكوناته وليزر الهيليوم - نيون | Theory of laser action, its components and the He-Ne laser |  | 156
+تطبيقات الليزر | Applications of lasers |  | 164
+. | Summary |  | 168
+# الإلكترونيات الحديثة | Modern Electronics
+أشباه الموصلات النقية والمطعمة | Pure and doped semiconductors |  | 172
+الوصلة الثنائية (الدايود) | The pn junction (diode) |  | 179
+الترانزستور | The transistor |  | 184
+الإلكترونيات الرقمية والبوابات المنطقية | Digital electronics and logic gates |  | 188
+. | Summary |  | 193
+
+= chemistry | 0 | en Chemistry_English_Sec3
+# العناصر الانتقالية | Transition elements
+سلاسل العناصر الانتقالية وأهمية عناصر السلسلة الأولى | The transition series and importance of the first series elements |  | 7
+التركيب الإلكتروني وحالات التأكسد | Electronic configuration and oxidation states |  | 12
+الخواص العامة للعناصر الانتقالية | General properties of the transition elements |  | 16
+الحديد وخاماته واستخلاصه | Iron, its ores and its extraction |  | 20
+السبائك وأنواعها | Alloys and their types |  | 23
+خواص الحديد وأكاسيده | Properties of iron and iron oxides |  | 24
+. | Questions |  | 29
+# التحليل الكيميائي | Chemical analysis
+التحليل الكيفي: الكشف عن الشقوق الحامضية | Qualitative analysis: detecting acidic radicals |  | 34
+التحليل الكيفي: الكشف عن الشقوق القاعدية | Qualitative analysis: detecting basic radicals |  | 43
+التحليل الكمي الحجمي (المعايرة) | Quantitative volumetric analysis (titration) |  | 46
+التحليل الكمي الوزني | Quantitative gravimetric analysis |  | 50
+. | Questions |  | 53
+# الاتزان الكيميائي | Chemical equilibrium
+الاتزان في الأنظمة والتفاعلات التامة والانعكاسية | Equilibrium, complete and reversible reactions |  | 59
+معدل التفاعل الكيميائي وقانون فعل الكتلة | Rate of reaction and the law of mass action |  | 61
+العوامل المؤثرة على الاتزان وقاعدة لوشاتيليه | Factors affecting equilibrium and Le Chatelier's principle |  | 65
+الاتزان الأيوني وقانون أستفالد | Ionic equilibrium and Ostwald's law |  | 70
+الحاصل الأيوني للماء والأس الهيدروجيني pH | Ionic product of water and pH |  | 76
+حاصل الإذابة | Solubility product |  | 80
+. | Questions |  | 82
+# الكيمياء الكهربية | Electrochemistry
+الخلايا الجلفانية | Galvanic cells |  | 87
+قياس جهود الأقطاب وسلسلة الجهود الكهربية | Electrode potentials and the electromotive series |  | 91
+الخلايا الأولية والخلايا الثانوية وإنتاج الطاقة الكهربية | Primary and secondary cells |  | 95
+تآكل المعادن وطرق الوقاية منه | Corrosion of metals and protection from it |  | 102
+الخلايا الإلكتروليتية وقانونا فاراداي | Electrolytic cells and Faraday's laws |  | 105
+تطبيقات على التحليل الكهربي | Applications of electrolysis |  | 112
+. | Questions |  | 116
+# الكيمياء العضوية: الهيدروكربونات | Organic chemistry: Hydrocarbons
+مقدمة في الكيمياء العضوية والمشابهة الجزيئية | Introduction to organic chemistry and isomerism |  | 121
+الكشف عن العناصر وتصنيف المركبات العضوية | Detecting elements and classifying organic compounds |  | 126
+الألكانات: تسميتها وخواصها والميثان | Alkanes: naming, properties and methane |  | 128
+الألكينات والبلمرة | Alkenes and polymerization |  | 136
+الألكاينات | Alkynes |  | 144
+الهيدروكربونات الحلقية والبنزين العطري | Cyclic hydrocarbons and benzene |  | 148
+. | Questions |  | 157
+# الكيمياء العضوية: مشتقات الهيدروكربونات | Organic chemistry: Hydrocarbon derivatives
+المجموعات الوظيفية وتسمية الكحولات وتصنيفها | Functional groups, naming and classifying alcohols |  | 162
+تحضير الكحولات وخواصها | Preparation and properties of alcohols |  | 167
+الفينولات | Phenols |  | 177
+. | Questions |  | 181
+الأحماض الكربوكسيلية | Carboxylic acids |  | 184
+. | Questions |  | 191
+الإسترات | Esters |  | 193
+. | Questions |  | 199
+
+= biology | 0 | en Biology_English_Sec3
+# الدعامة والحركة | Support and movement in living organisms
+الدعامة في النبات والجهاز الهيكلي في الإنسان | Support in plants and the human skeletal system |  | 6
+الحركة في الكائنات الحية: الحركة في النبات | Movement in living organisms: movement in plants |  | 12
+الجهاز العضلي وآلية انقباض العضلات | The muscular system and the mechanism of muscle contraction |  | 15
+. | Questions |  | 21
+# التنسيق الهرموني | Hormonal co-ordination in living organisms
+الهرمونات وخصائصها والغدة النخامية | Hormones, their characteristics and the pituitary gland |  | 24
+الغدة الدرقية والغدد جارات الدرقية | The thyroid and parathyroid glands |  | 29
+الغدتان الكظريتان والبنكرياس والغدد التناسلية | The adrenal glands, the pancreas and the gonads |  | 32
+. | Questions |  | 36
+# التكاثر | Reproduction in living organisms
+أهمية التكاثر وطرق التكاثر اللاجنسي | Importance of reproduction and asexual reproduction |  | 40
+التكاثر الجنسي وتعاقب الأجيال | Sexual reproduction and alternation of generations |  | 46
+التكاثر في النباتات الزهرية | Reproduction in flowering plants |  | 52
+الجهاز التناسلي الذكري والأنثوي في الإنسان | The human male and female reproductive systems |  | 59
+دورة الطمث والإخصاب والحمل | The menstrual cycle, fertilization and pregnancy |  | 66
+منع الحمل والتوائم وأطفال الأنابيب | Contraception, twins and test tube babies |  | 72
+. | Questions |  | 76
+# المناعة | Immunity in living organisms
+المناعة في النبات | Immunity in plants |  | 84
+الجهاز المناعي في الإنسان | The human immune system |  | 89
+الأجسام المضادة: تركيبها وطرق عملها | Antibodies: structure and mechanisms of action |  | 96
+آلية عمل الجهاز المناعي في الإنسان | How the human immune system works |  | 99
+. | Questions |  | 107
+# الحمض النووي DNA والمعلومات الوراثية | Nucleic acid DNA and genetic information
+أدلة أن DNA هو المادة الوراثية | Evidence that DNA is the genetic material |  | 112
+تركيب DNA وتضاعفه وإصلاح عيوبه | Structure, replication and repair of DNA |  | 117
+DNA في أوليات وحقيقيات النواة وتركيب المحتوى الجيني | DNA in prokaryotes and eukaryotes and the genome |  | 123
+الطفرات | Mutations |  | 127
+. | End |  | 130
+# الأحماض النووية وتخليق البروتين | Nucleic acids and protein synthesis
+تركيب البروتينات والأحماض النووية الريبوزية RNA | Structure of proteins and ribonucleic acids (RNA) |  | 132
+الشفرة الوراثية وتخليق البروتين | The genetic code and protein synthesis |  | 136
+التكنولوجيا الجزيئية والجينوم البشري | Molecular technology and the human genome |  | 140
+. | Questions |  | 148
+# الأحياء وعلوم الأرض | Earth science
+مادة الأرض وعلم الجيولوجيا ومكونات كوكب الأرض | The material of the Earth and its components |  | 155
+التراكيب الجيولوجية: الطيات والفوالق والفواصل وعدم التوافق | Geological structures: folds, faults, joints and unconformity |  | 159
+المعادن وخواصها | Minerals and their properties |  | 165
+الصخور النارية | Igneous rocks |  | 173
+الصخور الرسوبية | Sedimentary rocks |  | 179
+الصخور المتحولة ودورة الصخور | Metamorphic rocks and the rock cycle |  | 182
+
+= math | 0 | en pure_Mathematics_ENGLISH_Sec3 @+4
+# الجبر: نظرية ذات الحدين | Algebra: Binomial theorem
+نظرية ذات الحدين بأس صحيح موجب | Binomial theorem for integer positive power |  | 4
+إيجاد الحد المشتمل على س^ك من مفكوك ذات الحدين | Finding the term containing x^k in the expansion of binomial |  | 12
+النسبة بين حدين متتاليين من مفكوك ذات الحدين | Ratio between two consecutive terms of the binomial expansion |  | 17
+# الجبر: الأعداد المركبة | Algebra: Complex numbers
+الصورة المثلثية للعدد المركب | The trigonometric form of a complex number |  | 24
+نظرية ديموافر | De Moivre's theorem |  | 36
+الجذور التكعيبية للواحد الصحيح | The cubic roots of unity |  | 41
+# الهندسة والقياس في بعدين وثلاثة أبعاد | Geometry and measurement in two and three dimensions
+النظام الإحداثي المتعامد في ثلاثة أبعاد | The 3D orthogonal coordinate system |  | 48
+المتجهات في الفراغ | Vectors in space |  | 54
+ضرب المتجهات | Vector multiplication |  | 63
+# الخطوط المستقيمة والمستويات في الفراغ | Straight lines and planes in space
+معادلة المستقيم في الفراغ | The equation of a straight line in space |  | 80
+معادلة المستوى في الفراغ | The equation of a plane in space |  | 90
+. | Prerequisites |  | 102
+# التفاضل: الاشتقاق وتطبيقاته | Calculus: Differentiation and its applications
+الاشتقاق الضمني والبارامتري | Implicit and parametric differentiation |  | 106
+المشتقات العليا للدالة | Higher derivatives of the function |  | 112
+مشتقات الدوال الأسية واللوغاريتمية | Derivatives of the exponential and logarithmic functions |  | 116
+المعدلات الزمنية المرتبطة | Related time rates |  | 126
+# التفاضل: سلوك الدالة ورسم المنحنيات | Calculus: Behavior of the function and curve sketching
+تزايد وتناقص الدوال | Increasing and decreasing functions |  | 136
+القيم العظمى والصغرى (القيم القصوى) | Maximum and minimum values |  | 140
+دراسة المنحنيات | Studying curves |  | 146
+تطبيقات على القيم العظمى والصغرى | Applications on maximum and minimum values |  | 156
+# التكامل المحدد وتطبيقاته | Calculus: The definite integral and its applications
+تكامل الدوال الأسية واللوغاريتمية | Integration of the exponential and logarithmic functions |  | 164
+طرق التكامل | Methods of integration |  | 170
+التكامل المحدد | Definite integration |  | 180
+تطبيقات على التكامل المحدد | Applications on definite integral |  | 187
+
+= math | 0 | en applied_Mathematics_ENGLISH_Sec3 @+4
+# الاستاتيكا: العزوم | Statics: Moments
+عزم قوة بالنسبة لنقطة في نظام إحداثي ثنائي الأبعاد | The moment of a force about a point in a 2-D coordinate system |  | 10
+# الاستاتيكا: القوى المستوية المتوازية | Statics: Parallel coplanar forces
+محصلة القوى المتوازية المستوية | The resultant of parallel coplanar forces |  | 22
+اتزان مجموعة من القوى المستوية | The equilibrium of a system of coplanar forces |  | 32
+# الاستاتيكا: الازدواجات | Statics: Couples
+الازدواجات | Couples |  | 42
+الازدواج المحصل | Resultant couple |  | 50
+. | Prerequisites |  | 60
+# الديناميكا: الحركة في خط مستقيم | Dynamics: Rectilinear motion
+تفاضل وتكامل الدوال المتجهة | Differentiation and integration of the vector functions |  | 72
+# الديناميكا: تطبيقات على قوانين نيوتن للحركة | Dynamics: Applications on Newton's laws of motion
+حركة الأجسام متغيرة الكتلة أو العجلة | Motion of bodies with variable mass or acceleration |  | 88
+حركة الأجسام المتصلة | Motion of connected bodies |  | 95
+الدفع | Impulse |  | 112
+# الديناميكا: الشغل والطاقة والقدرة | Dynamics: Work, energy and power
+الشغل | Work |  | 124
+الطاقة | Energy |  | 136
+القدرة | Power |  | 150
+
+= statistics | 0 | en Statistics_English_Sec3 @+4
+# الارتباط والانحدار | Correlation and regression
+الارتباط | Correlation |  | 4
+الانحدار | Regression |  | 16
+# مقاييس متقدمة في الإحصاء | Advanced measurements in statistics
+عرض وتمثيل البيانات بطريقة الساق والأوراق | Stem-and-leaf data representation |  | 28
+الرباعيات وتمثيلها بيانيًا | Quartiles and their graphic representation |  | 34
+نصف المدى الربيعي | Semi-interquartile range |  | 44
+# الاحتمال | Probability
+حساب الاحتمال | Calculating probability |  | 50
+الاحتمال الشرطي | Conditional probability |  | 68
+الأحداث المستقلة | Independent events |  | 77
+# المتغيرات العشوائية والتوزيعات الاحتمالية | Random variables and probability distributions
+المتغير العشوائي المتقطع | Discrete random variable |  | 86
+التوقع (المتوسط) والتباين للمتغير العشوائي المتقطع | Expectation (mean) and variance of a discrete random variable |  | 93
+التوزيع الهندسي وتوزيع ذي الحدين | Geometric and binomial distributions |  | 100
+دالة كثافة الاحتمال للمتغير العشوائي المتصل | Density function of the continuous random variable |  | 108
+# التوزيع الطبيعي | Normal distribution
+التوزيع الطبيعي | Normal distribution |  | 116
+بعض التطبيقات العملية للتوزيع الطبيعي | Some practical applications of the normal distribution |  | 130
+التقدير الإحصائي وفترات الثقة | Estimation and confidence intervals |  | 136
+
+= arabic | 0 | ar Arabic_language_Sec3 @+5
+# القراءة
+إرادة التغيير |  | 2
+أبو الريحان البيروني |  | 9
+القدس مدينة عربية إسلامية |  | 14
+العلم في الإسلام |  | 19
+قيم إنسانية |  | 23
+# الأدب والنصوص: الشعر ومدارسه
+مدرسة الإحياء والبعث وجيل التطوير |  | 29
+غربة وحنين - أحمد شوقي |  | 34
+المدارس الرومانتيكية: الاتجاه الوجداني |  | 43
+المساء - خليل مطران |  | 46
+مدرسة الديوان |  | 53
+في رثاء مي - العقاد |  | 57
+مدرسة أبولو |  | 64
+أهواك يا وطني - محمود حسن إسماعيل |  | 70
+مدرسة المهاجر |  | 78
+من أنت يا نفسي - ميخائيل نعيمة |  | 85
+الواقعية والشعر الجديد: المدرسة الجديدة |  | 93
+النسور - محمد إبراهيم أبو سنة |  | 100
+# الأدب والنصوص: النثر وفنونه
+المقال: التكافل الاجتماعي في الإسلام - أحمد حسن الزيات |  | 111
+الرواية |  | 120
+القصة القصيرة: الكنيسة نورت - إبراهيم أصلان |  | 121
+المسرحية |  | 130
+# البلاغة: مفاهيم نقدية
+التجربة الشعرية |  | 138
+الوحدة الفنية |  | 141
+# التدريبات اللغوية
+النطق والإملاء |  | 145
+الأبنية |  | 152
+النواسخ |  | 164
+في إعراب الاسم |  | 172
+في إعراب الفعل |  | 182
+الأدوات |  | 190
+الممنوع من الصرف |  | 198
+. تدريبات |  | 202
+
+= arabic | 0 | ar Arabic_language_NAHO_Sec3 @+6
+# النحو: الكلمة وأقسامها
+الكلام المفيد وأجزاؤه وأقسام الكلمة |  | 1
+# النحو: الاسم وأقسامه
+المذكر والمؤنث |  | 5
+المفرد والمثنى والجمع |  | 7
+النكرة والمعرفة |  | 10
+المقصور والمنقوص والممدود |  | 22
+# النحو: الفعل وأقسامه
+أقسام الفعل: الزمن والبنية والتصرف |  | 25
+الفعل اللازم والمتعدي والمبني للمعلوم والمجهول |  | 27
+اسم الفعل |  | 31
+# النحو: المعرب والمبني
+المعرب والمبني من الأسماء |  | 33
+الأسماء الخمسة |  | 45
+الممنوع من الصرف |  | 46
+المعرب والمبني من الأفعال |  | 50
+الأفعال الخمسة وإعرابها |  | 56
+# النحو: مرفوعات الأسماء
+المبتدأ والخبر |  | 57
+كان وأخواتها |  | 64
+أفعال المقاربة والرجاء والشروع |  | 66
+إن وأخواتها |  | 70
+لا النافية للجنس |  | 73
+الفاعل ونائب الفاعل |  | 77
+# النحو: منصوبات الأسماء
+المفعول به |  | 81
+المفعول المطلق ولأجله ومعه |  | 83
+ظرفا الزمان والمكان |  | 84
+الحال وأنواعها |  | 88
+الاستثناء وأنواعه |  | 90
+المنادى |  | 93
+التمييز |  | 96
+# النحو: مجرورات الأسماء
+المجرور بحرف الجر |  | 103
+المجرور بالإضافة |  | 107
+# النحو: التوابع
+النعت |  | 109
+العطف |  | 112
+التوكيد |  | 115
+البدل |  | 118
+# النحو: الأساليب
+أسلوب الشرط |  | 119
+أسلوب القسم |  | 123
+أسلوب المدح والذم |  | 125
+أسلوب التعجب |  | 126
+أسلوب الإغراء والتحذير |  | 128
+أسلوب الاختصاص |  | 131
+أسلوب الاستفهام |  | 133
+# النحو: الجمل
+الجمل التي لها محل من الإعراب |  | 135
+الجمل التي لا محل لها من الإعراب |  | 140
+# الصرف: الميزان الصرفي والمشتقات
+الميزان الصرفي والكشف في المعاجم |  | 145
+إسناد الأفعال إلى الضمائر |  | 149
+المصدر وصوغه |  | 155
+اسم الفاعل وصيغ المبالغة واسم المفعول وعملها |  | 161
+الصفة المشبهة واسم التفضيل |  | 165
+أسماء الزمان والمكان والآلة |  | 168
+# الإملاء
+همزتا الوصل والقطع |  | 171
+علامات الترقيم |  | 173
+. المحتويات |  | 175
+
+= history | 0 | ar History_Sec3 @+4
+# الحملة الفرنسية على مصر والشام
+محاولات فرنسا لاحتلال مصر وعوامل مجيء الحملة وأوضاع مصر قبلها |  | 1
+مقاومة المصريين للحملة الفرنسية وجلاؤها وآثارها |  | 6
+# بناء الدولة الحديثة في مصر
+الصراع السياسي بعد خروج الحملة وتولية محمد علي الحكم |  | 13
+تدعيم محمد علي لسلطته ومظاهر بناء الدولة الحديثة |  | 16
+السياسة الخارجية وحروب محمد علي وتسوية لندن 1840 |  | 25
+انهيار سياسة الاحتكار ومصر في عهد عباس وسعيد |  | 32
+إسماعيل ومشروع استقلال مصر |  | 38
+# مصر منذ الثورة العرابية حتى الحرب العالمية الأولى
+الأوضاع المالية والسياسية والتدخل الأجنبي |  | 43
+الثورة العرابية |  | 47
+الاحتلال البريطاني لمصر وأحوالها تحت الاحتلال |  | 53
+الحركة الوطنية: مصطفى كامل ومحمد فريد والأحزاب السياسية |  | 59
+# مصر بعد الحرب العالمية الأولى
+ثورة 1919 |  | 67
+من دستور 1923 إلى معاهدة 1936 |  | 71
+ثورة 23 يوليو 1952: أسبابها وقيامها ومبادئها |  | 78
+إنجازات ثورة يوليو ودوائر السياسة الخارجية |  | 82
+# التوسع الاستعماري في البلاد العربية قبل الحرب العالمية الأولى
+الاستعمار في الخليج والجنوب العربي والجزائر |  | 89
+الاستعمار في تونس ومراكش وليبيا والكفاح حتى الاستقلال |  | 93
+# البلاد العربية بعد الحرب العالمية الأولى
+مصير الدولة العثمانية والثورة العربية 1916 |  | 100
+سوريا ولبنان والعراق من الانتداب إلى الاستقلال |  | 104
+# مصر وقضايا العالم العربي المعاصر
+القومية العربية وجامعة الدول العربية |  | 108
+القضية الفلسطينية حتى حرب 1948 |  | 115
+العدوان الثلاثي 1956 وعدوان يونيو 1967 وحرب الاستنزاف |  | 124
+حرب أكتوبر 1973 |  | 129
+معاهدة السلام بين مصر وإسرائيل |  | 136
+# ثورتا 25 يناير 2011 و30 يونيو 2013
+ثورة 25 يناير وثورة 30 يونيو |  | 140
+. أسئلة |  | 143
+
+= geography | 0 | ar Geography_Sec3 @+7
+# الجغرافيا السياسية
+مدخل لدراسة الجغرافيا السياسية |  | 1
+# الدولة في الجغرافيا السياسية
+الدولة (تعريفها وأنواعها) |  | 10
+المقومات الطبيعية لقوة الدولة |  | 18
+المقومات البشرية لقوة الدولة |  | 31
+النظام السياسي والانتخابي بالدولة |  | 39
+# المشكلات السياسية
+الحدود السياسية (مفهومها وأهميتها ووظائفها) |  | 44
+أنواع الحدود السياسية |  | 51
+تطور خريطة العالم السياسية والمشكلات المرتبطة بها |  | 60
+مشكلات اقتصادية ذات بعد سياسي |  | 70
+مشكلات اجتماعية ذات بعد سياسي |  | 74
+# التكتلات الاقتصادية والأحلاف العسكرية
+التكتلات الاقتصادية |  | 82
+الأحلاف العسكرية |  | 97
+# العلاقات الدولية والنظام الدولي الجديد
+ماهية العلاقات الدولية |  | 104
+النظام العالمي الجديد |  | 109
+. مفاهيم |  | 113
+
+= religion | 0 | ar Islamic_religion_Sec3 @+6
+# دروس وعبر
+من وصايا لقمان الحكيم - سورة لقمان |  | 2
+الدعوة إلى الله |  | 13
+دروس من غزوات الرسول ﷺ |  | 20
+# الإسلام والتنوع
+من السنن الكونية |  | 30
+فضل الصلاة |  | 39
+الملائكة وجوهر الإيمان |  | 47
+# التسامح في الإسلام
+جزاء الابتلاء |  | 54
+الإسلام وقبول الآخر |  | 59
+الإمام البخاري |  | 65
+# منزلة العقل في الإسلام
+الإسلام وعالم الغيب |  | 72
+أساليب الرسول ﷺ في الدعوة |  | 77
+الإسلام وتحرير العقل |  | 82
+# التكافل في الإسلام
+الإسلام وفقه التكافل |  | 90
+التكافل في الميراث |  | 100
+سماحة الإسلام في احتساب الزكاة |  | 107
+# الإسلام والعفة
+سورة النور: آداب وأحكام |  | 116
+من قصص الأنبياء في تحقيق العفة |  | 127
+صيانة الأعراض في الإسلام |  | 132
+
+= psychology | 0 | ar Psychology_Sociology_Sec3 @+5
+# علم النفس: الذكاء والتعلم
+الذكاء الواحد والذكاءات المتعددة |  | 5
+نظريات التعلم وتطبيقاتها التربوية |  | 10
+مبادئ التعلم الجيد وأسس الاستذكار الفعال |  | 19
+. أسئلة |  | 22
+# علم النفس: النمو الإنساني
+النمو: تعريفه ومبادئه والعوامل المؤثرة فيه |  | 28
+النمو في مرحلة الطفولة |  | 33
+النمو في المراهقة |  | 41
+. أسئلة |  | 46
+# علم النفس: الشخصية وأساليب التوافق النفسي والاجتماعي
+الشخصية |  | 51
+الاتجاهات والقيم |  | 56
+أساليب التوافق |  | 62
+أساليب حل الصراعات ومواجهة الإحباطات |  | 67
+. أسئلة |  | 70
+# علم الاجتماع: نظرية علم الاجتماع والعمليات الاجتماعية
+النظرية الاجتماعية بناؤها ووظائفها |  | 75
+التفاعل الاجتماعي والعلاقات الاجتماعية |  | 78
+العمليات الاجتماعية |  | 81
+الظاهرة الاجتماعية |  | 85
+. أسئلة |  | 88
+# علم الاجتماع: الثقافة والعمل
+الثقافة من منظور علم الاجتماع |  | 93
+ثقافة العمل التطوعي |  | 95
+ثقافة العمل الحر |  | 98
+. أسئلة |  | 101
+# علم الاجتماع وبعض القضايا المجتمعية
+توظيف البحوث الاجتماعية في خدمة قضايا التنمية |  | 103
+العولمة |  | 105
+التطرف |  | 108
+. أسئلة |  | 112
+
+= english | 1 | en English_language_Sec3_tr1
+# الوحدات 1 - 3 | Units 1 - 3
+ | Unit 1: Inside the World of Care |  | 12
+ | Unit 2: The Power of Machines |  | 24
+ | Unit 3: Protect Nature, Protect Future |  | 36
+. | Review |  | 47
+# الوحدات 4 - 6 | Units 4 - 6
+ | Unit 4: Marine Life |  | 55
+ | Unit 5: From Muscles to Mindset |  | 68
+ | Unit 6: Let's Hang Out! |  | 82
+. | Review |  | 96
+
+= french | 0 | en Une_deuxieme_langue_francaise_Sec3 @+1
+# اللغة الفرنسية الثانية | Deuxième langue
+ | Unité 1: Le Club des sportifs |  | 6
+ | Unité 2: Le Club des gourmands |  | 20
+. | Bilan |  | 36
+ | Unité 3: Le Club des explorateurs |  | 38
+ | Unité 4: Le Club des voyageurs |  | 52
+. | Bilan |  | 68
+
+= french | 0 | en Premiere_langue_francaise_SB_Sec3
+# اللغة الفرنسية الأولى: الدروس 1 - 6 | Première langue: Leçons 1 - 6
+ | Une nouvelle créatrice |  | 5
+ | Apprendre une langue étrangère |  | 9
+ | Suppositions |  | 13
+ | Quelle époque ! |  | 17
+ | La ligne des Cévennes |  | 21
+ | Protection des animaux sauvages |  | 25
+. | Bilan 1 |  | 29
+# اللغة الفرنسية الأولى: الدروس 7 - 12 | Première langue: Leçons 7 - 12
+ | Les grands événements |  | 31
+ | Coup de cœur |  | 35
+ | L'entreprise en difficulté |  | 39
+ | Accidents de la route: à qui la faute ? |  | 43
+ | Dépenses des Français |  | 47
+ | Opinions sur le travail |  | 51
+. | Bilan 2 |  | 55
+# اللغة الفرنسية الأولى: الدروس 13 - 18 | Première langue: Leçons 13 - 18
+ | Un chercheur |  | 57
+ | École, écoles |  | 61
+ | Projets |  | 65
+ | La Terre se réchauffe |  | 69
+ | Deux femmes, deux générations |  | 73
+ | Un petit service |  | 77
+. | Bilan 3 |  | 81

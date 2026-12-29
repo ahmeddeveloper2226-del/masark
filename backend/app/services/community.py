@@ -211,7 +211,7 @@ def spaces(uid: str, grade: str, lang: str, subject: str) -> list[dict]:
             c["open"] += r.get("kind") == "question" and not r.get("answer")
             c["picked"] += bool(r.get("pick"))
     k = "ar" if lang == "ar" else "en"
-    return [{"topic_id": t["id"], "name": t[k], "unit": t[f"unit_{k}"], **n[t["id"]]} for t in curriculum.all_for(subject) if t["id"] in n]
+    return [{"topic_id": t["id"], "name": t[k], "unit": t[f"unit_{k}"], **n[t["id"]]} for t in curriculum.all_for(subject, "all") if t["id"] in n]
 
 
 def contributions(uid: str, grade: str) -> dict:
@@ -261,7 +261,7 @@ def create_post(uid: str, profile: dict, grade: str, lang: str, today: date, *, 
     pid = new_id()
     post = {
         "subject_slug": subject_slug, "subject_name": subject_label(subject_slug, lang), "lesson": lesson[:120],
-        "topic_id": _topic(subject_slug, topic_id, lesson),
+        "topic_id": _topic(subject_slug, topic_id, lesson, grade),
         "kind": kind, "text": text[:8000], "attachments": attachments,
         "author_uid": uid, "author_name": points.public_name(profile), "grade": grade,
         "created_at": now_utc(), "helpful_count": 0, "comment_count": 0, "votes": {},
@@ -276,14 +276,14 @@ def create_post(uid: str, profile: dict, grade: str, lang: str, today: date, *, 
     return get_post(uid, grade, lang, today, pid)
 
 
-def _topic(subject: str, topic_id: str | None, lesson: str) -> str | None:
+def _topic(subject: str, topic_id: str | None, lesson: str, grade: str | None = None) -> str | None:
     """Only topics of the shared curriculum: a student's own topic means nothing to the others."""
     if topic_id:
         t = curriculum.get(topic_id)
         if not t or t["subject"] != subject:
             raise MasarkError("Choose a topic of this subject.", status_code=422)
         return topic_id
-    return curriculum.recognise(subject, lesson)
+    return curriculum.recognise(subject, lesson, grade)
 
 
 def edit_post(uid: str, grade: str, lang: str, today: date, pid: str, *, lesson: str | None, text: str | None, topic_id: str | None) -> dict:
@@ -295,7 +295,7 @@ def edit_post(uid: str, grade: str, lang: str, today: date, pid: str, *, lesson:
     if len(text) < (10 if post["kind"] == "question" else 30) and not post.get("attachments"):
         raise MasarkError("Write at least a few lines, or add a photo / PDF.", status_code=422)
     moderation.check_text(lesson, text)
-    changes = {"lesson": lesson, "text": text, "topic_id": _topic(post["subject_slug"], topic_id or None, lesson), "edited_at": now_utc()}
+    changes = {"lesson": lesson, "text": text, "topic_id": _topic(post["subject_slug"], topic_id or None, lesson, grade), "edited_at": now_utc()}
     if text != post["text"] and post.get("pick"):  # the teacher recommended the other text
         changes["pick"] = None
         points.revoke(uid, f"pick:{pid}")

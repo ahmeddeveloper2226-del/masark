@@ -42,6 +42,11 @@ def room_for_a_second_look() -> bool:
     return _room(get_settings().SECOND_LOOK_SHARE)
 
 
+def room_for_books(night: bool = False) -> bool:
+    """Reading a school book (books.py): behind the papers of the students."""
+    return _room(get_settings().BOOKS_SHARE * (0.5 if night else 1))
+
+
 def _room(share: float) -> bool:
     cfg = get_settings()
     if cfg.VISION_TOKENS_PER_DAY <= 0:

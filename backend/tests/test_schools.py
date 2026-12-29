@@ -6,7 +6,7 @@ from datetime import timedelta
 import pytest
 
 from app.core.exceptions import AIServiceError
-from app.services import academic, ai_tasks, groq_service, notification_service, school_insights, schools, teacher_training
+from app.services import academic, ai_tasks, curriculum, groq_service, notification_service, school_insights, schools, teacher_training
 from app.services.docstore import now_utc, store
 from app.services.teacher_paths import learn_path
 from app import school_cli
@@ -179,7 +179,7 @@ def test_the_ai_turns_words_into_a_draft_and_nothing_runs_by_itself(campus, monk
     monkeypatch.setattr(groq_service, "complete", lambda prompt, **k: (json.dumps(said), "m"))
     as_user(s, "a1")
     d = ok(s.post(f"{P}/school/actions/draft", json={"text": "اعمل مراجعة لقانون أوم للضعاف في 3A من بكرة لمدة 5 أيام"}))
-    assert d["topic_id"] == OHM and d["classes"] == [s.cls] and d["mode"] == "weak" and d["type"] == "practice"
+    assert "ohm" in curriculum.label(d["topic_id"], "en").lower() and d["classes"] == [s.cls] and d["mode"] == "weak" and d["type"] == "practice"
     assert ai_tasks.of_class(s.cls) == []                                                # a draft only
     monkeypatch.setattr(groq_service, "complete", lambda prompt, **k: (json.dumps({**said, "audience": "teachers", "teachers": []}), "m"))
     d = ok(s.post(f"{P}/school/actions/draft", json={"text": "train the physics teachers on Ohm's law"}))

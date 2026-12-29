@@ -1,0 +1,133 @@
+# conditioning : تعلم شرطي; بافلوف; نظريات تعلم; conditioning; pavlov; learning theor
+@home d=🐕 big 6,5; b=🔔 2,2; f=🍖 3,5
+> f go by:d; d jump .2; d glow
+= الكلب شاف الأكل، فريقه سال. ده طبيعي. || The dog saw food and its mouth watered. That is natural.
+@home d=🐕 big 6,5; b=🔔 2,2; f=🍖 3,5
+> b shake; f go by:d; d glow; b shake; d show
+= كل مرة قبل الأكل: جرس. جرس... أكل. جرس... أكل. || Every time before the food: a bell. Bell... food. Bell... food.
+@home d=🐕 big 6,5; b=🔔 2,2
+> b shake; b shake; d glow; d jump .2
+= بعدها الجرس لوحده يكفي! المخ ربط الاتنين ببعض: ده {التعلم الشرطي|conditioning}. || Then the bell alone is enough! The brain linked the two: that is conditioning.
+
+# motivation : دوافع; دافع; دافعيه; حاجات ماسلو; motiv; maslow; needs
+@desert m=🧑 2,5; w=💧 big 8.6,5
+> m shake; m go by:w; w join m; m glow
+= عطشان؟ في حاجة جواك بتزقك تتحرك لحد ما تشرب. ده {الدافع|motive}. || Thirsty? Something inside pushes you to move until you drink. That is a motive.
+@plain s=stairs huge 5,3.4; m=👦 2,3.4; a=🍞 1,1.4; b=🏠 3.6,1; c=❤️ 6,0.6
+> a glow; m go 4.4,2.4; b glow; m go 6,1.6; c glow
+= الأكل الأول، وبعده الأمان، وبعده الحب والتقدير. درجة فوق درجة. || Food first, then safety, then love and respect. Step upon step.
+
+# emotion : انفعال; انفعالات; غضب خوف; emotion; anger; fear
+@street b=👦 3,5; d=🐕 big 9,5 <right
+> d go 6.6,5; b shake; b heat; b go 0.9,5
+= كلب جري عليك: قلبك دق، وجسمك جهز للجري قبل ما تفكر. || A dog ran at you: your heart pounded and your body was ready to run before you thought.
+@body h=❤️ big 3,3; m=💪 big 7,3; b=🧠 big 5,0.9
+> b give h =⚡; h shake; h flow m red; m glow
+= الانفعال بيغير الجسم فعلًا: نبض أسرع ودم أكتر للعضلات. || Emotion really changes the body: a faster pulse, more blood to the muscles.
+@home p=🎈 big 3,3; b=👦 7,5
+> p grow; p shake; b give p =dot; p shrink; b glow
+= الغضب زي بالونة: لو طلّعت الهوا بالراحة بالكلام، متفرقعش. || Anger is like a balloon: let the air out slowly by talking and it does not burst.
+
+# conflict : صراع نفسي; احباط; اساليب توافق; حل صراع; حيل دفاعي; frustration; conflict; adjustment; coping
+@street b=👦 5,5; a=🎓 1.2,5; c=⚽ 9,5
+> b go 3.4,5; b go 6.6,5; b go 5,5; b shake
+= نفسك تذاكر ونفسك تلعب في نفس الوقت: كل واحدة بتشدك. ده {الصراع|conflict}. || You want to study and to play at once: each pulls you. That is conflict.
+@street b=👦 1.6,5; w=wall big 5.4,5; g=🏆 8.8,5
+> b hit w; b shake; b hit w; w show
+= ولما حيطة تقف بينك وبين هدفك: {إحباط|frustration}. || When a wall stands between you and your goal: frustration.
+@street b=👦 1.6,5; w=wall big 5.4,5; g=🏆 8.8,5; s=stairs 3.4,5
+> b go 3.6,3.4; b jump 7.4,5; b go by:g; g glow
+= اللي بيتوافق صح مبيكسرش دماغه في الحيطة: بيدور على طريق تاني. || Good coping is not beating your head on the wall but finding another way.
+
+# growth : نمو طفوله; مراهقه; مبادئ نمو; child development; adolescence; growth; childhood
+@home a=👶 1.4,5; b=🧒 4,5; c=👦 6.6,5; d=👨 big 9,5
+> a glow; b glow; c glow; d glow
+= النمو رحلة بترتيب ثابت: محدش بيجري قبل ما يمشي. || Growth is a journey in a fixed order: nobody runs before walking.
+@field a=🌱 *3 3,5; w=💧 *3 3,1; b=🌱 *3 7.4,5
+> w fall 3,4; a become =🌳 *3; a show; b show
+= البذرة هي {الوراثة|heredity}، والماية والشمس هي {البيئة|environment}. الاتنين مع بعض يعملوك. || The seed is heredity, water and sun are environment. Both together make you.
+@home h=🧠 big 5,2; b=👦 5,5; f=⚡ *3 5,0.5
+> b grow; h heat; f hit h; b shake
+= في المراهقة الجسم بيجري والمشاعر بتعلى، والعقل لسه بيلحقهم. ده طبيعي. || In adolescence the body races and feelings rise while judgement is still catching up. It is normal.
+
+# intelligence : ذكاء; ذكاءات متعدده; intelligence; multiple intelligences
+@field a=🐟 1.6,5; b=🐒 4.6,5; c=🐘 8,5; t=🌳 huge 4.8,2.6
+> b jump 4.8,1.6; b glow; a shake; c shake
+= لو الامتحان "اطلع الشجرة"، القرد بس هو الشاطر. ده عدل؟ || If the test is "climb the tree", only the monkey is clever. Is that fair?
+@class a=🎨 1.6,3; b=⚽ 3.8,3; c=🎵 6,3; d=🧮 8.2,3
+> a glow; b glow; c glow; d glow
+= الذكاء أنواع: رسم، وحركة، ومزيكا، وأرقام، وكلام، وفهم الناس. || Intelligence has kinds: drawing, movement, music, numbers, words, understanding people.
+
+# studymemory : تعلم جيد; استذكار فعال; ذاكره; نسيان; study skill; memory; forgetting; effective learning
+@home b=👦 3,5; k=📚 *4 6,5; m=bar 1 green 8.8,3 "الذاكرة|memory"
+> k join b; b shake; m fill .3; m show
+= ذاكرت كله ليلة واحدة؟ بعد يومين أغلبه طار. || You studied it all in one night? In two days most of it is gone.
+@home b=👦 3,5; k=📖 6,5; m=bar 1 green 8.8,3 "الذاكرة|memory"
+> m fill .6; k give b =💡; m fill .9; m fill .8; k give b =💡; m fill 1
+= راجع بعد يوم، وبعد أسبوع: كل مرة النسيان بيبقى أبطأ. || Review after a day, then after a week: each time you forget more slowly.
+@class b=👦 3,5; q=❓ big 6,2.6
+> q go 4.6,3; b shake; b glow; q become =✅
+= واسأل نفسك من غير ما تبص: ده أقوى من إنك تقرا عشر مرات. || And ask yourself without looking: that beats reading ten times.
+
+# socialgroup : جماعه اجتماعي; بناء اجتماعي; نظم اجتماعي; تفاعل اجتماعي; علاقات اجتماعي; علم اجتماع; ظاهره اجتماعي; social group; social structure; sociology; society; social interaction
+@street a=person *5 grey small 5,5; b=🚌 9,5
+> b go 7,5; a show; a shake
+= ناس واقفة على محطة: زحمة، مش جماعة. مفيش حاجة رابطاهم. || People at a bus stop: a crowd, not a group. Nothing ties them.
+@field a=person teal 2,5; b=person teal 5,3; c=person teal 8,5; t=⚽ 5,5
+> a link b; b link c; c link a; a give c =⚽; b glow
+= فريق كورة: هدف واحد، وكل واحد له دور، وقواعد. دي {جماعة|group}. || A football team: one goal, a role for each, and rules. That is a group.
+@home h=🏠 big 2,5; s=🏫 big 5,5; m=🕌 big 8,5
+> h glow; h link s; s glow; s link m; m glow
+= والمجتمع بناء: أسرة ومدرسة ودين وقانون، كل واحد شايل حتة. || Society is a building: family, school, religion and law, each carries a part.
+
+# socialchange : تغير اجتماعي; عولمه; ثقافه; تطرف; عمل تطوعي; social change; globalization; culture; extremism; volunteer
+@home g=👴 2,5; l=✉️ 4,3; b=👦 8.4,5; p=📱 6.6,3
+> g give l =✏️; l go 9.4,1; b give p =dot; p glow
+= جدك كان بيستنى الجواب أسبوع، وإنت بتبعت في ثانية. الاختراع غيّر العلاقات كلها. || Your grandfather waited a week for a letter, you send in a second. An invention changed all relations.
+@space e=🌍 huge 5,3; a=📱 1.4,1.4; b=🍔 8.6,1.4; c=🎬 1.4,4.6; d=👕 8.6,4.6
+> a flow e; b flow e; c flow e; d flow e; e glow
+= {العولمة|globalisation}: نفس الموبايل ونفس الأكل ونفس الفيلم في كل حتة. || Globalisation: the same phone, food and film everywhere.
+@field t=🌳 huge 5,5; w=💨 *3 1,3
+> w go 9,3; t shake; t glow; t show
+= خد من كل العالم، بس خلي جدرك ثابت في أرضك. || Take from the whole world, but keep your roots in your own soil.
+
+# logic : استدلال; استنباط استقراء; منطق قضايا; قياس; logic; deduction; induction reasoning; syllogism; argument
+@field a=🦢 *4 3,5; b=👦 8,5; q=🦢 6,1.4
+> a show; b show; q go 6.4,4; b glow
+= شفت 100 بجعة بيضا فقلت: كل البجع أبيض. من أمثلة لقاعدة: ده {الاستقراء|induction}. || You saw 100 white swans and said: all swans are white. From examples to a rule: induction.
+@field a=🦢 *4 3,5; c=🐦 big 8,5 <right
+> c go 6.4,5; a shake; c show
+= مثال واحد مختلف يكسر القاعدة، فالاستقراء محتمل، مش أكيد. || One different example breaks the rule, so induction is probable, not certain.
+@plain a=ring huge red 5,3 "كل إنسان بيموت|all humans are mortal"; b=ring blue 5,3; s=person teal small 1,3
+> a glow red; s go in:b; s glow; a show
+= أما لو القاعدة أكيدة وسقراط إنسان، يبقى سقراط جوه الدايرة حتمًا: ده {الاستنباط|deduction}. || But if the rule is certain and Socrates is human, he must be inside the circle: deduction.
+
+# scientificmethod : منهج علمي; خطوات منهج; فرض تجربه ملاحظه; مناهج بحث; تفكير علمي; scientific method; hypothesis; experiment; research method
+@home p=🪴 *2 5,5; b=👧 2,5
+> b go 3.4,5; p shake; b show
+= {ملاحظة|observation}: زرعتين زي بعض، واحدة دبلت. ليه؟ || Observation: two equal plants and one wilted. Why?
+@lab a=🪴 3,5; b=🪴 7,5; w=💧 *3 3,1.4; s=☀️ 7,1
+> w fall 3,3.6; a grow; b shrink; b show
+= {فرض|hypothesis}: يمكن الماية. {تجربة|experiment}: نفس كل حاجة، إلا الماية. || Hypothesis: maybe water. Experiment: keep everything the same except the water.
+@lab a=🪴 big 3,5; b=🪴 small 7,5; n=📓 5,2.4
+> a give n =✅; b give n =❌; n glow
+= النتيجة هي اللي بتحكم، مش رأينا. ولو طلع غلط نجرب فرض تاني. || The result decides, not our opinion. If it is wrong, we try another hypothesis.
+
+# philosophy : فلسفه; موقف فلسفي; تفكير فلسفي; تفكير ناقد; اخلاق بيئي; قيم اخلاق; philosoph; critical thinking; ethics
+@street p=person *5 grey small 2,5; a=👦 6,5; q=❓ big 6,1.6
+> p go 9,5; a show; q glow
+= الكل ماشي في نفس الطريق. واحد وقف وسأل: ليه؟ من هنا بدأت الفلسفة. || Everyone walks the same way. One stops and asks: why? That is where philosophy began.
+@plain b=📦 huge 5,3.4; a=👀 big 2,3; c=👀 big 8,3
+> a show; c show; b shake; b become =🎁 huge
+= والفيلسوف بيبص للحاجة من كل ناحية، وميقبلش فكرة من غير دليل. || A philosopher looks at a thing from every side and accepts no idea without evidence.
+@field t=🌳 *3 6.6,5; m=👨 1.6,5; k=👧 9.4,5
+> m go 3,5; m glow; k jump; t glow green
+= وبيسأل: أقدر أقطع الشجر... بس هل من حقي؟ وحق اللي جاي بعدي فين؟ || And asks: I can cut the trees... but may I? And what about those who come after me?
+
+# personality : شخصيه; اتجاهات قيم; نشاه علم نفس; علم نفس تعريف; سلوك; personality; attitude; values; psychology; behaviour
+@sea i=🧊 huge 5,3.4; s=⛵ 1.4,3.6
+> s go 3,3.6; i show; i glow blue
+= الشخصية زي جبل تلج: السلوك هو الحتة اللي باينة بس. || Personality is like an iceberg: behaviour is only the part you see.
+@inside h=🧠 huge 5,3; a=🧬 1.4,1.4; b=🏠 8.6,1.4; c=📖 5,5.2
+> a give h =dot red *2; b give h =dot yellow *2; c give h =dot blue *2; h glow
+= تحتها: وراثة، وبيت، وخبرات. وعلم النفس بيدور على ليه الإنسان بيعمل كده. || Beneath it: heredity, home, experience. Psychology asks why people do what they do.

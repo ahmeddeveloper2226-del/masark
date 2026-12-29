@@ -1,0 +1,144 @@
+= history | 1 | ar الامتحان_تاريخ_2_ثانوي_بكالوريا_ترم_1_ذاكرولي @-3
+# مصر بين الماضي والحاضر
+بناء الدولة المصرية واستمرارها عبر التاريخ |  | 9
+الدولة المصرية القديمة ومقاومة الاحتلال |  | 41
+التحولات الكبرى في مصر (العصر الوسيط) |  | 69
+التحولات الكبرى في مصر (العصر الحديث) |  | 94
+. بنك أسئلة |  | 121
+# تحولات القوة وبناء الوعي بمصر في العصر الحديث والمعاصر
+سياسات الاحتلال بمصر في العصر الحديث |  | 136
+صمود الشعب المصري ومقاومة الاحتلال |  | 165
+ثورة 23 يوليو 1952 م والتحولات الكبرى في مصر |  | 190
+الهوية الوطنية في مواجهة الاستعمار الجديد |  | 216
+. بنك أسئلة |  | 235
+# مصر وقضايا التحرر الوطني في الوطن العربي وإفريقيا
+حركات التحرر الوطني ضد الاحتلال الفرنسي والإيطالي في العالم العربي |  | 254
+حركات التحرر الوطني ضد الاحتلال البريطاني والإسباني في العالم العربي |  | 286
+مرتكزات الدور المصري إقليميًا ودوليًا |  | 309
+دور مصر في دعم حركات التحرر الوطني |  | 330
+. بنك أسئلة |  | 352
+
+= geography | 1 | ar الامتحان_جغرافيا_2_ثانوي_ترم_1_ذاكرولي @-2
+# مدخل إلى جغرافية التنمية
+جغرافية التنمية ومجالاتها |  | 8
+التقنيات الحديثة ودورها في جغرافية التنمية |  | 25
+. بنك أسئلة |  | 43
+# جغرافية التنمية وموارد البيئة
+البيئة نظامها ومواردها |  | 57
+الموارد المائية وأساليب إدارتها |  | 77
+الموارد المعدنية ومصادر الطاقة وأساليب إدارتها |  | 101
+. بنك أسئلة |  | 123
+
+= psychology | 1 | ar الامتحان_علم_نفس_2_ثانوي_ترم_1_ذاكرولي @-3
+# علم النفس: أساسيات فهم علم النفس
+نشأة علم النفس وتطوره |  | 8
+تعريف علم النفس وأهدافه |  | 21
+مجالات علم النفس وفروعه |  | 35
+مناهج البحث في علم النفس |  | 50
+. اختبار |  | 68
+# علم النفس: الدوافع والانفعالات في حياتنا اليومية
+دوافع السلوك الإنساني |  | 71
+الانفعالات |  | 85
+أساليب التوافق |  | 100
+أساليب حل الصراعات ومواجهة الإحباطات |  | 117
+. اختبار |  | 134
+# علم الاجتماع: تعريفه - رواده - منهجية دراسته
+تعريف علم الاجتماع وأهمية دراسته |  | 138
+الرواد المؤسسون لعلم الاجتماع |  | 149
+مناهج البحث في علم الاجتماع |  | 161
+فروع علم الاجتماع |  | 172
+. اختبار |  | 185
+# علم الاجتماع: البناء الاجتماعي والتنشئة الاجتماعية والضبط الاجتماعي
+البناء الاجتماعي |  | 188
+الجماعات الاجتماعية |  | 199
+النظم الاجتماعية |  | 207
+التغير الاجتماعي |  | 218
+. اختبار |  | 232
+
+= arabic | 1 | ar الامتحان_لغة_عربية_2_ثانوي_بكالوريا_ترم_1_ذاكرولي @-3
+# النصوص المعلوماتية (القراءة)
+العلم بين القانون والضمير |  | 46
+التقنية وصناعة الرأي العام |  | 66
+حقوق الإنسان بين العالمية والخصوصية |  | 88
+# النصوص النثرية
+الخلق جوهر الفضيلة - المنفلوطي |  | 108
+بين الذوق والعقل - أحمد أمين |  | 130
+الحرية الفكرية - العقاد |  | 154
+. نواتج |  | 176
+# النصوص الشعرية
+العلم نور - الرصافي |  | 187
+أثر الكلمة وحفظ اللسان - صالح بن عبد القدوس |  | 206
+يا أخي الإنسان - إيليا أبو ماضي |  | 224
+. نصوص الاستماع |  | 246
+
+= math | 1 | ar المعاصر_رياضيات_2_ثانوي_بكالوريا_ترم_1_ذاكرولي
+# البراهين الجبرية | Algebraic proofs
+نظرية ذات الحدين ونظرية متعددة الحدود وتطبيقاتهما | Binomial and multinomial theorems and applications | 4
+قسمة كثيرات الحدود (ناتج القسمة والباقي) | Dividing polynomials (quotient and remainder) | 17
+العمليات على التعبيرات النسبية والكسور المركبة | Operations on rational expressions and complex fractions | 25
+المتطابقات وإثبات المتطابقات | Identities and proving identities | 37
+إثبات المتباينات (المتوسط الحسابي والمتوسط الهندسي) | Proving inequalities (arithmetic and geometric means) | 52
+# المتتابعات | Sequences
+المتتابعات والحدود العامة | Sequences and general terms | 62
+المتتابعة الحسابية | Arithmetic sequence | 69
+مجموع المتتابعة الحسابية | Sum of an arithmetic sequence | 80
+المتتابعة الهندسية | Geometric sequence | 94
+مجموع المتتابعة الهندسية | Sum of a geometric sequence | 102
+رمز التجميع Σ | Summation notation Σ | 109
+مجموع المتتابعات الكسرية وحاصل ضرب (حسابية × هندسية) | Sums of fractional and (arithmetic × geometric) sequences | 121
+مجموع المتتابعة والحد العام ومتتابعة الفروق والمتتابعات المجمعة | Sum and general term, sequence of differences and grouped sequences | 130
+علاقات التكرار | Recurrence relations | 139
+الاستقراء الرياضي | Mathematical induction | 147
+# الأعداد المركبة والمعادلات | Complex numbers and equations
+الأعداد المركبة والعمليات عليها والجذور التربيعية للأعداد السالبة | Complex numbers, their operations and square roots of negative numbers | 160
+حلول المعادلات التربيعية ومميزها | Solutions of quadratic equations and the discriminant | 174
+العلاقة بين الجذرين والمعاملات وتحليل المقادير التربيعية | Relation between roots and coefficients, factorising quadratics | 182
+تكوين المعادلة التربيعية بمعلومية جذريها وإشارتا الجذرين | Forming a quadratic equation from its roots and the signs of the roots | 196
+نظرية الباقي | The remainder theorem | 208
+القسمة التركيبية ونظرية العوامل والمعادلات ذات الدرجة العالية | Synthetic division, the factor theorem and higher degree equations | 216
+المعادلة التكعيبية والجذور التكعيبية للواحد والجذور المتكررة | Cubic equations, cube roots of unity and repeated roots | 226
+# الهندسة والمعادلات | Geometry and equations
+التقسيم الداخلي والخارجي والمسافة بين نقطتين والنقاط المتماثلة | Internal and external division, distance between two points and symmetric points | 235
+معادلة الخط المستقيم والمستقيمات المتوازية والمتعامدة | Equation of a straight line, parallel and perpendicular lines | 261
+المسافة بين نقطة ومستقيم ومساحة المثلث | Distance between a point and a line, and area of a triangle | 278
+معادلة الدائرة وشروط تكوينها | Equation of a circle and the conditions for it | 290
+نقاط تقاطع الدائرة والمستقيم وطول الوتر والمماس | Intersection of a circle and a line, chord length and tangent | 304
+الوضع النسبي لدائرتين ونقاط تقاطعهما | Relative position of two circles and their intersection | 315
+. نهاية |  | 323
+
+= english | 1 | en المعاصر_لغة_انجليزية_2_ثانوي_بكالوريا_ترم_1_ذاكرولي
+# الوحدة 1 | Unit 1: Living Well in a Complex World
+ | Social Media and Self-Image |  | 10
+ | Exploring Modern Lifestyles |  | 43
+ | Whose Responsibility Is It? |  | 71
+ | Understanding Mental Health |  | 88
+# الوحدة 2 | Unit 2: Leisure Time
+ | Screen Time and Young People |  | 122
+ | Creative Arts as Leisure Activities |  | 139
+ | Sport and Physical Activity as Leisure |  | 165
+ | Not Exactly a Relaxing Day |  | 183
+# الوحدة 3 | Unit 3: Echoes of the Past
+ | Sites of Memory |  | 210
+ | The Museum as a Storyteller |  | 229
+ | The Viral Past |  | 256
+ | Social Media and Historical Events |  | 271
+# الوحدة 4 | Unit 4: The Power of Choice
+ | Food Waste |  | 295
+ | Beyond the Brand |  | 321
+ | Digital Consumption |  | 340
+ | Black Friday and Sales Culture |  | 357
+# الوحدة 5 | Unit 5: The Greenhouse Effect
+ | The Climate Crisis |  | 389
+ | Renewable Energy - Powering a Sustainable Future |  | 417
+
+= french | 1 | en المعاصر_لغة_فرنسية_2_ثانوي_ترم_1_ذاكرولي
+# الوحدة 1 | Unité 1: Le Club des citadins
+ | Décrire son quartier et sa ville |  | 39
+ | Indiquer un itinéraire |  | 53
+ | Parler des professions |  | 67
+. | Unité 2 |  | 81
+# الوحدة 2 | Unité 2: Le Club des photographes
+ | Parler du climat et des saisons |  | 85
+ | Identifier des lieux |  | 98
+ | Dire d'où on vient et annoncer des projets |  | 113
+. | Aide-mémoire |  | 126

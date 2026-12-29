@@ -25,7 +25,7 @@ import structlog
 
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
 from app.services import (
-    academic, classroom, curriculum, groq_service, lesson_library, mathtext, notification_service, schools, speech, subject_catalog, teacher_paths,
+    academic, books, classroom, curriculum, groq_service, lesson_library, mathtext, notification_service, schools, speech, subject_catalog, teacher_paths,
 )
 from app.services.docstore import new_id, now_utc, store
 from app.services.teacher_paths import learn_path, skill_path
@@ -72,7 +72,7 @@ def create(m: dict, data: dict) -> dict:
     if m["role"] == "teacher" or (only is not None and subject not in only) or not subject_catalog.get(subject):
         raise MasarkError("Your role in the school does not allow this.", status_code=403)
     topic, path = data.get("topic_id"), data.get("path") or "skill"
-    known = [t["id"] for t in curriculum.all_for(subject)]
+    known = [t["id"] for t in curriculum.all_for(subject, "all")]
     topics = [x for x in known if x in (data.get("topics") or [])] if path == "learn" else []  # in the order of the curriculum
     if len(topics) > learn_path.MOST:
         raise MasarkError(f"Choose up to {learn_path.MOST} lessons.", status_code=422)
@@ -94,6 +94,8 @@ def create(m: dict, data: dict) -> dict:
                         "subject_slug": subject, "topic_id": topic, "topics": topics or ([topic] if topic else []), "path": path, "focus": focus, "objective": (data.get("objective") or "").strip()[:500],
                         "teachers": teachers, "starts_at": starts, "due_at": data.get("due_at"), "announced": starts <= now_utc(),
                         "from_text": data.get("from_text") or "", "created_at": now_utc()})
+    for x in topics or [topic]:
+        books.want(x)
     t = store.get(_t(tid))
     if t["announced"]:
         _announce(t)
@@ -271,8 +273,9 @@ def _for(uid: str, tid: str) -> dict:
 def _about(t: dict) -> str:
     """What every prompt has to know."""
     what = topic_text(t, "en") if t.get("path") != "learn" or len(t.get("topics") or []) < 2 else "several lessons of the curriculum"
-    return (f"Subject: {_sub(t['subject_slug'], 'en')}, Egyptian preparatory and secondary school. Topic: {what}."
+    return (f"Subject: {_sub(t['subject_slug'], 'en')}, Egyptian {books.grade_of(t.get('topic_id') or '') or 'preparatory and secondary school'}. Topic: {what}."
             + (f" THE RULES, checked by an expert, nothing may go against them:\n{curriculum.about('', t['topic_id'])}\n" if t.get("topic_id") and t["subject_slug"] == "arabic" else "")
+            + (f"\n{books.for_topics(t.get('topics') or [t.get('topic_id')], 3000, rules=False)}\nThis book is the main reference: what it teaches, in its order and with its terms, is what counts.\n" if any(books.get(x or "") for x in t.get("topics") or [t.get("topic_id")]) else "")
             + (f" What the school wants from this training (data): {t['objective']}" if t.get("objective") else ""))
 
 
@@ -346,7 +349,7 @@ def draw(uid: str, tid: str, text: str) -> dict:
     from app.services.animation import library
     t, r = _run(uid, tid)
     style = explain_style.for_subject(r["lang"], t["subject_slug"])
-    return {"animation": library.visual(uid, text, subject=t["subject_slug"], style=style, today=now_utc().date(), shared=_ours(_view(t, r), text.strip()))}
+    return {"animation": library.visual(uid, text, subject=t["subject_slug"], style=style, today=now_utc().date(), shared=_ours(_view(t, r), text.strip()), extra="teaching")}
 
 
 def _ours(view: dict, text: str) -> bool:

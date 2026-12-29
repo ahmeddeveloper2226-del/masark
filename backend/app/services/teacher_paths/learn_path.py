@@ -16,8 +16,7 @@ import json
 import re
 
 from app.core.exceptions import AIServiceError, MasarkError
-from app.data import arabic_facts
-from app.services import curriculum, groq_service, lesson_library
+from app.services import books, curriculum, groq_service, lesson_library
 
 from . import BUSY, PASS, TRY_PASS, ask, clean, kept, lines, mark, material, mean, prove, rows, rubric, rule, said
 
@@ -72,8 +71,10 @@ def begin() -> dict:
 
 
 def _here(t: dict, i: int, about: str) -> str:
-    sheet = arabic_facts.facts(topics(t)[i]) if len(topics(t)) > 1 else ""
-    return f"{about} THE LESSON: {name(t, i, 'en')}." + (f" THE RULES, checked by an expert, nothing may go against them:\n{sheet}\n" if sheet else "")
+    several = len(topics(t)) > 1
+    sheet = curriculum.about("", topics(t)[i]) if several and t["subject_slug"] == "arabic" else ""
+    book = books.context(topics(t)[i], 2800, rules=False) if several else ""  # with one lesson it stands in `about`
+    return f"{about} THE LESSON: {name(t, i, 'en')}." + (f" THE RULES, checked by an expert, nothing may go against them:\n{sheet}\n" if sheet else "") + (f"\n{book}\n" if book else "")
 
 
 def _me(r: dict) -> dict:
@@ -82,7 +83,11 @@ def _me(r: dict) -> dict:
 
 def _path(t: dict, i: int, style: str) -> str:
     tid = topics(t)[i]
-    return lesson_library.shared_path(tid, style, "secondary year_3") if tid else lesson_library.task_path(t["id"], style)
+    return lesson_library.shared_path(tid, style, _level(tid)) if tid else lesson_library.task_path(t["id"], style)
+
+
+def _level(tid: str) -> str:
+    return books.grade_of(tid) or "secondary year_3"
 
 
 def _style(lang: str, slug: str) -> str:
@@ -129,8 +134,8 @@ def _write_lesson(t: dict, i: int, lang: str) -> None:
         return
     unit = curriculum.get(tid) if tid else None
     lesson_library.later(lesson_library.ensure, path, {
-        "subject": t["subject_slug"].replace("_", " "), "slug": t["subject_slug"], "level": "secondary year_3", "topic": name(t, i, "en"),
-        "unit": unit["unit_en"] if unit else "", "lang": style, "about": arabic_facts.facts(tid), "objective": "" if tid else t.get("objective") or "", "page": ""}, None if tid else {"task": t["id"]})
+        "subject": t["subject_slug"].replace("_", " "), "slug": t["subject_slug"], "level": _level(tid), "topic_id": tid, "topic": name(t, i, "en"),
+        "unit": unit["unit_en"] if unit else "", "lang": style, "about": curriculum.about("", tid) if tid and t["subject_slug"] == "arabic" else "", "objective": "" if tid else t.get("objective") or "", "page": ""}, None if tid else {"task": t["id"]})
 
 
 def _map(t: dict, about: str, lang: str) -> dict:

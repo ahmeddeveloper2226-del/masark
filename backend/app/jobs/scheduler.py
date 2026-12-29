@@ -138,7 +138,18 @@ def family_tick() -> None:
     school_requests.tick()
 
 
+def books_tick() -> None:
+    """At night a few more lessons of the school books are read, while no student needs the AI."""
+    if 1 <= datetime.now(scheduler.timezone).hour <= 6:
+        from app.services import books
+        books.read_some()
+
+
 def start_scheduler() -> None:
+    scheduler.add_job(
+        books_tick, IntervalTrigger(minutes=40),
+        id="books_tick", replace_existing=True, max_instances=1, coalesce=True, misfire_grace_time=600,
+    )
     scheduler.add_job(
         classroom_tick, IntervalTrigger(minutes=CLASS_TICK_MINUTES),
         id="classroom_tick", replace_existing=True, max_instances=1, coalesce=True, misfire_grace_time=120,

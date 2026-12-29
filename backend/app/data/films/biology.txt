@@ -1,0 +1,267 @@
+# photosynthesis : تمثيل ضوئي; بناء ضوئي; كلوروفيل; photosynthesis; chlorophyll
+@field s=☀️ 1.4,1; t=🌳 big 5,5; g=👦 8.6,5
+> s flow t; t grow; t give g =dot blue *3
+= الشجرة مبتاكلش زينا. بتعمل أكلها بنفسها من الشمس! || A tree does not eat like us. It makes its own food from the sun!
+@zoom t; l=leaf huge 5,3; s=☀️ 5,0.5; c=molecule:CO2 1.4,2; w=molecule:H2O *2 1.6,4.6
+> s flow l; c join l; w join l; l glow green
+= الورقة بتاخد {ثاني أكسيد الكربون|carbon dioxide} من الهوا وماية من الجذر، والنور بيشغّلها. || The leaf takes carbon dioxide from the air and water from the root, and light drives it.
+@
+> l give s =🍬 *2; l shake; l arrow 9,1.4 blue; l arrow 9,3 blue
+= فيطلع سكر، ده أكلها، {وأكسجين|وoxygen} بنتنفسه إحنا. || Out come sugar, its food, and oxygen, which we breathe.
+
+# respiration : تنفس خلوي; ميتوكوندريا; طاقه غذاء خليه; cellular respiration; mitochondria; energy from food
+@street b=👦 1.5,5; f=🍌 big 1.5,2
+> f join b; b go 5,5; b go 8.8,5; b glow
+= بتاكل موزة وتجري. إزاي الموزة بقت جري؟ || You eat a banana and run. How did the banana become running?
+@zoom b; c=cell huge 5,3; g=🍬 1.4,1.6 "سكر|glucose"; o=molecule:O2 1.4,4.4
+> g join c; o join c; c heat; c glow
+= جوه كل خلية السكر بيتحرق بالراحة مع {الأكسجين|oxygen}... || Inside every cell sugar is slowly burned with oxygen...
+@
+> c give g =dot blue *3; c arrow 9.4,3 yellow; c arrow 5,0.2 blue
+= ...فتطلع طاقة تتحرك بيها، ومعاها ماية {وثاني أكسيد كربون|وcarbon dioxide} بتطلعه في نفَسك. || ...giving energy to move, with water and the carbon dioxide you breathe out.
+
+# osmosis : اسموزي; خاصيه اسموزيه; انتشار غشاء; osmosis; diffusion; permeability; membrane water
+@kitchen r=🥒 3,5; w=tank .8 big 7,5
+> r go in:w; r grow; r show
+= حط زبيب أو خيار دبلان في ماية: ينفش. الماية دخلت إزاي؟ || Put a raisin or limp cucumber in water: it swells. How did water get in?
+@plain m=membrane big 5,3 "الغشاء|membrane"; a=dot blue big *12 1.8,3; b=dot blue big *3 8.2,2; s=dot red big *6 8.2,4
+> a give b =dot blue *6; a shake; s hit m; s go 8.2,4
+= الماية بتعدي من الفتحات للناحية اللي الماية فيها أقل. السكر كبير ومبيعديش. || Water passes the gaps to the side with less water. Sugar is too big to pass.
+@sea f=🐟 3,4.4; c=cell 7.4,2
+> f show; c arrow 9.4,0.8 blue; c shrink; c shake
+= في ماية مالحة بيحصل العكس: الخلية تفقد مايتها وتكش. || In salty water the opposite happens: the cell loses its water and shrinks.
+
+# celldivision : انقسام خليه; انقسام ميتوزي; انقسام ميوزي; cell division; mitosis; meiosis; chromosome
+@home h=✋ big 3,3; w=🩹 big 7,3
+> w go on:h; w leave; h glow
+= جرحت صباعك، وبعد أسبوع رجع سليم. مين بنى الجلد ده؟ || You cut your finger and a week later it is whole. Who built that skin?
+@zoom h; c=cell big 5,3
+> c grow; c split *2; c1 glow; c2 glow &
+= خلية نسخت {الكروموسومات|chromosomes} بتاعتها وانقسمت لاتنين زيها بالظبط... || A cell copied its chromosomes and split into two exactly like it...
+@plain a=cell 2,3; b=cell small *2 4.8,3; d=cell small *3 8,1.6; e=cell small *3 8,4.4
+> a show; b show; d show; e show &; d glow; e glow &
+= ...والاتنين بقوا 4، و8، و16، لحد ما الجرح اتقفل. || ...and two became 4, 8, 16, until the wound was closed.
+
+# heredity : وراث صفات; مندل; صفه سائده; جين سائد متنح; heredity; mendel; dominant; recessive; inherit; genetic traits
+@home m=👩 3,5; f=👨 7,5; k=👶 5,5
+> m give k =dot red; f give k =dot blue; k glow
+= ابنك بياخد من كل واحد فيكم نسخة من كل صفة. || A child takes one copy of every trait from each parent.
+@plain a=ball purple big 1.8,1.4 "قوية|strong"; a2=ball grey big 3.4,1.4 "ضعيفة|weak"; b2=ball purple big 6.8,1.4; b=ball grey big 8.4,1.4; c=ball purple big 5,4.4; d=ball grey 5.8,4.4
+> a give c =dot purple; b give d =dot grey; c grow; c glow purple
+= لو نسخة قوية قابلت نسخة ضعيفة، القوية بس هي اللي تبان. || When a strong copy meets a weak one, only the strong one shows.
+@plain k=person *3 purple 3.4,3; q=person grey 8,3
+> k glow purple; q glow; q show
+= عشان كده صفة ممكن تختفي في الأب والأم وتظهر في واحد من كل 4 أطفال. || So a trait can be hidden in both parents and appear in one child out of 4.
+
+# dna : ماده وراثيه; دنا; تضاعف; تركيب دنا; شريط مزدوج; dna; replication; double helix; genetic material
+@home b=📚 big 5,3
+> b show; b glow; b shake
+= كتاب مكتوب فيه إزاي يتبني جسمك كله. نسخة منه جوه كل خلية. || A book that says how to build your whole body. A copy is in every cell.
+@inside d=🧬 huge 5,3
+> d spin; d show; d glow
+= الكتاب ده {DNA|DNA}: سلم ملفوف، كل درجة فيه حرفين لازم يليقوا على بعض. || The book is DNA: a twisted ladder, and each step is two letters that must fit.
+@plain a=wall blue 4.4,3; b=wall red 5.6,3; c=dot red *6 1.2,3; e=dot blue *6 8.8,3
+> a go 3,3; b go 7,3 &; c join a =wall purple; e join b =wall purple; a glow; b glow &
+= عشان يتنسخ السلم يتفتح من النص، وكل نص يجيب اللي يليق عليه: سلمين زي بعض. || To copy it the ladder opens in the middle and each half finds its match: two equal ladders.
+
+# protein : تخليق بروتين; شفره وراثيه; ريبوسوم; رنا رسول; protein synthesis; genetic code; ribosome; messenger rna; mrna
+@kitchen b=📕 big 1.6,3; c=👩‍🍳 5,5; k=🎂 8.6,5
+> b give c =📄; c go 7,5; k glow
+= الطباخ مياخدش كتاب المطعم كله، بياخد ورقة فيها وصفة واحدة. || A cook does not take the whole cookbook, only a paper with one recipe.
+@inside d=🧬 big 1.6,1.6 "DNA|DNA"; r=ball *2 big purple 7.4,3.4 "ريبوسوم|ribosome"
+> d give r =📄; r glow; r shake
+= كده {DNA|DNA} يفضل في النواة، وتطلع منه نسخة صغيرة {mRNA|mRNA} تروح {للريبوسوم|للـ ribosome}. || So DNA stays in the nucleus and a small copy, mRNA, goes to the ribosome.
+@inside r=ball *2 big purple 1.6,3; a=ball red 3.6,3; b=ball yellow 5.2,3; c=ball green 6.8,3; d=ball blue 8.4,3
+> r glow; a link b; b link c; c link d; d glow
+= كل 3 حروف بيجيبوا {حمض أميني|amino acid} واحد، ويتلضموا زي الخرز: ده البروتين. || Every 3 letters bring one amino acid, threaded like beads: that is a protein.
+
+# mutation : طفره; طفرات; mutation
+@class a=📄 big 3,3; b=📄 big 7,3
+> a give b =dot; b shake; b glow red
+= بتنقل من السبورة وغلطت في حرف: المعنى كله ممكن يتغير. || You copy from the board and get one letter wrong: the whole meaning may change.
+@inside d=🧬 huge 4,3; r=⚡ big 8.4,1
+> r hit d; d shake; d show
+= كده {الطفرة|mutation}: حرف اتغير في {DNA|DNA}، من إشعاع أو غلطة في النسخ. || A mutation is like that: a letter changed in DNA, by radiation or a copying mistake.
+@field a=🐇 *4 3.6,5; b=🐇 8.4,5
+> b glow; a show; b jump
+= مرة تضر، ومرة متعملش حاجة، ومرة نادرة تفيد. || Sometimes it harms, sometimes nothing happens, and rarely it helps.
+
+# selection : انتخاب طبيعي; انتخاب صناعي; تكيف; natural selection; artificial selection; adaptation
+@field a=🐞 *4 3,5; b=🐛 *4 7,5; e=🦅 5,0.8
+> a show; b show; e show
+= حشرات حمرا وحشرات خضرا على شجر أخضر، وفي طير جعان. || Red insects and green insects on green plants, and a hungry bird.
+@
+> e go by:a; a leave; e go 9,0.8; b glow green
+= الحمرا باينة فتتاكل. الخضرا مستخبية فتعيش. || The red ones stand out and are eaten. The green ones are hidden and live.
+@field b=🐛 *4 3,5; c=🐛 *7 7,4.6
+> b give c =dot green *4; c grow; c glow green
+= اللي عاش هو اللي خلّف، فبعد أجيال الكل بقى أخضر. ده {الانتخاب الطبيعي|natural selection}. || Those who lived had young, so after generations all are green. That is natural selection.
+
+# foodchain : سلسله غذائيه; علاقات غذائيه; شبكه غذائيه; توازن بيئي; نظام بيئي; food chain; nutritional relationship; ecosystem; ecological balance; food web
+@field s=☀️ 0.9,0.9; g=🌿 2.4,5; r=🐇 4.8,5; f=🦊 7,5; e=🦅 9,2.4
+> s flow g; r go by:g; f go by:r; e go 6.6,3.6
+= الشمس تكبّر الزرع، الأرنب ياكله، والتعلب ياكل الأرنب، والنسر فوق. || The sun grows plants, the rabbit eats them, the fox eats the rabbit, and the eagle is above.
+@plain a=bar 1 green 1.6,3; b=bar .5 yellow 4,3; c=bar .2 red 6.4,3; d=bar .07 purple 8.8,3
+> a give b =dot *3; b give c =dot *2; c give d =dot
+= كل خطوة بتوصل طاقة أقل، لأن أغلبها بيضيع حرارة وحركة. || Every step gets less energy, for most is lost as heat and movement.
+@field g=🌿 *6 2.6,5; r=🐇 *4 6.4,4.6; f=🦊 9,5
+> f leave; r split *7; r1 glow; g shrink; g leave
+= شيل التعلب: الأرانب تزيد وتاكل كل الزرع، والكل يجوع. ده معنى التوازن. || Remove the fox: rabbits multiply, eat all the plants, and everyone starves. That is balance.
+
+# immunity : جهاز مناعي; اجسام مضاده; مناعه; لقاح; خلايا تائيه بائيه; immune; antibod; vaccine; immunity
+@home b=👦 5,5; v=🦠 *3 1,2 <left
+> v go by:b; b heat; b shake
+= فيروس دخل جسمك، فسخنت. جوه في معركة شغالة. || A virus got into your body and you have a fever. A battle is going on inside.
+@zoom b; v=🦠 *2 big 7.6,3; w=cell blue 2,3 "خلية دم بيضا|white blood cell"; a=antibody *4 4,1
+> w give a =dot; a go by:v; v shake; w hit v; v leave
+= الخلايا البيضا بتعمل {أجسام مضادة|antibodies} على مقاس الفيروس بالظبط، زي قفل ومفتاح. || White cells make antibodies that fit this very virus, like a lock and key.
+@inside w=cell blue *2 3,3; s=💉 8.4,1.2; v=🦠 8,4
+> s give w =dot red *2; w glow; w hit v; v leave
+= والجسم بيفتكر! التطعيم بيوريه عدو ضعيف، فلو جه الحقيقي يخلص عليه فورًا. || And the body remembers! A vaccine shows it a weak enemy, so the real one is beaten at once.
+
+# hormones : هرمون; غده; غدد صماء; انسولين; hormone; gland; insulin; endocrine; pancreas; thyroid
+@home a=📮 big 2,5; b=🏠 5,5; c=🏠 8,5
+> a give b =📩; b glow; a show
+= الهرمون زي جواب: ماشي في الشارع كله، بس بيفتحه البيت اللي عليه العنوان. || A hormone is like a letter: it travels every street, but only the right address opens it.
+@body v=tube red big 5,3; s=🍬 *5 2.6,3 "سكر|sugar"; p=block yellow 5,0.8 "بنكرياس|pancreas"
+> s shake; p show; p give s =dot blue *4; p glow
+= أكلت حلويات: السكر علي في الدم. البنكرياس يحس ويبعت {إنسولين|insulin}. || You ate sweets: blood sugar went up. The pancreas notices and sends insulin.
+@body c=cell big 7.6,3; s=🍬 *4 2.4,3; k=🔑 5,1 "إنسولين|insulin"
+> k join c; c glow; s join c; c show
+= {الإنسولين|insulin} مفتاح: يفتح باب الخلية، فالسكر يدخل، ونسبته في الدم تنزل. || Insulin is a key: it opens the cell, sugar goes in, and the blood level falls.
+
+# muscle : عضله انقباض; عضلات; جهاز عضلي; muscle; contraction; skeletal; هيكل عظمي; مفصل
+@home a=💪 huge 5,3
+> a shake; a grow; a show
+= اتني دراعك: العضلة بقت قصيرة وتخينة. إزاي قصرت؟ || Bend your arm: the muscle became short and thick. How did it get shorter?
+@inside a=plank red 3.6,2 "أكتين|actin"; b=plank red 6.4,4; m=plank purple 5,3 "ميوسين|myosin"
+> m glow; a go 4.6,2; b go 5.4,4 &; m shake
+= خيوط جوه بعض: خيط يشد التاني فيتزحلقوا. الخيط نفسه مقصرش، المسافة هي اللي قلت. || Threads inside each other: one pulls the other and they slide. The threads stay as long, the distance shrinks.
+@body b=🦴 huge 5,4; m=block red big 5,1.4
+> m shrink; m link b; b turn *-25; m glow
+= العضلة بتشد العضمة، فالدراع يتحرك. العضلات بتشد بس، عمرها ما بتزق. || The muscle pulls the bone and the arm moves. Muscles only pull, they never push.
+
+# nerve : جهاز عصبي; خليه عصبيه; احساس واستجابه; فعل منعكس; nervous system; neuron; reflex; sensation; response; impulse nerve
+@kitchen p=🍳 big 6,5; h=✋ big 2,3
+> p heat; h go by:p; h shake; h go 1.6,1.6
+= لمست حاجة سخنة: إيدك بعدت قبل ما تحس بالوجع! || You touched something hot: your hand was gone before you felt pain!
+@body h=✋ 1.2,4; s=wall yellow 5,3 "النخاع الشوكي|spinal cord"; b=🧠 big 5,0.7; m=💪 9,4
+> h give s =⚡; s give m =⚡; m shake; s give b =⚡
+= الإشارة راحت للنخاع الشوكي ورد فورًا على العضلة، وبعدها بلّغ المخ. || The signal went to the spinal cord, which answered the muscle at once and told the brain later.
+
+# heartflow : دوره دمويه; قلب; دم شريان وريد; اخراج واتزان; circulation; heart; blood vessel; excretion; homeostasis; kidney
+@body h=❤️ huge 5,3; l=🫁 5,0.8; b=👦 9,4
+> h shake; h flow l blue; l flow h red; h flow b red
+= القلب مضخة: يبعت الدم للرئة ياخد {أكسجين|oxygen}، يرجع، ويوزعه على الجسم. || The heart is a pump: it sends blood to the lungs for oxygen, gets it back and shares it out.
+@inside t=tube red big 5,2; r=ball red *4 2,2; c=cell 7,4.6
+> r go 7,2; r give c =dot blue *3; c glow; c give r =dot grey *2
+= كرات الدم توصّل {الأكسجين|oxygen} للخلية وترجع بالمخلفات. || Red cells deliver oxygen to the cell and carry its waste away.
+@body k=ball *2 huge red 5,2.4 "الكلى|kidneys"; w=dot yellow *8 1.4,1.6; d=💧 5,4.8
+> w go 4.4,2; k shake; k give d =dot yellow *4; k glow
+= والكلى مصفاة: تشيل المخلفات وترمّيها، وترجع النافع للدم. || And kidneys are a filter: they throw the waste out and give the useful back.
+
+# plantreproduction : تكاثر نبات; زهره تلقيح اخصاب; ازهار; floral reproduction; pollination; flowering plants; pollen
+@field a=🌻 big 2.4,5; b=🌻 big 7.6,5; e=🐝 1,1
+> e go by:a; a give e =dot yellow *2; e go by:b; b glow
+= النحلة جاية تاكل، ومن غير ما تقصد نقلت حبوب اللقاح. || The bee comes to eat and carries pollen without meaning to.
+@zoom b; p=dot yellow big 5,0.5 "حبة لقاح|pollen"; t=tube green small 5,2.4; o=ball green big 5,4.6 "بويضة|ovule"
+> p show; p go 5,2.4; p join o; o glow
+= حبة اللقاح تمد أنبوبة لحد البويضة، ويحصل {الإخصاب|fertilisation}. || The pollen grain grows a tube down to the ovule and fertilises it.
+@field o=🌸 big 3,5; f=🍎 6,5; s=🌱 8.6,5
+> o become =🍎 big; f give s =dot; s grow; s become =🌳 big
+= المبيض يبقى ثمرة، والبويضة بذرة، والبذرة شجرة جديدة. || The ovary becomes the fruit, the ovule a seed, and the seed a new tree.
+
+# asexual : تكاثر لاجنسي; تكاثر جنسي; asexual; sexual reproduction; budding
+@field a=🥔 big 2.4,5; m=👨‍🌾 6,5
+> a split *4 =🥔; a1 become =🌱; a2 become =🌱; a3 become =🌱
+= بطاطسة واحدة قطعتها وزرعتها: كل حتة بقت نبات زي الأم بالظبط. || Cut one potato and plant it: each piece becomes a plant exactly like its mother.
+@field a=🐕 2,5; b=🐩 8,5; p=🐶 *3 5,5
+> a go 3.6,5; b go 6.6,5 &; p jump; p glow
+= أما من أبوين فكل واحد بيطلع مختلف. والتنوع ده بيحمي النوع. || From two parents every child is different. This variety protects the species.
+
+# microbes : ميكروب; بكتيريا; فيروس; كائنات دقيقه; microbe; bacteria; virus; germs
+@kitchen m=🥛 big 3,5; y=🥣 big 7,5
+> m show; m give y =dot white *4; y glow
+= اللبن بات برّه وبقى زبادي. مين اللي اشتغل بالليل؟ || Milk stayed out and became yoghurt. Who worked at night?
+@inside b=🦠 4.6,3
+> b grow; b split *2; b1 split *4; b1 glow
+= {بكتيريا|bacteria}: خلية واحدة، كل 20 دقيقة تبقى اتنين. || Bacteria: one cell that becomes two every 20 minutes.
+@home h=✋ big 5,4; g=🦠 *4 5,1.6; s=🧼 big 9,2
+> s hit g; g leave; h glow; h show
+= منها النافع ومنها اللي يمرّض. الصابون بيكسرها قبل ما تدخل جسمك. || Some help and some make you ill. Soap breaks them before they enter you.
+
+# tissuecell : خليه تركيب; عضيات; خليه حيوانيه نباتيه; cells and life; cell structure; organelle; nucleus of the cell
+@street w=🏭 big 3,5; m=👨‍💼 6,5; t=🚚 9,5
+> m show; w glow; t go 6.8,5
+= مصنع: مدير، محطة كهربا، عمال، وبوابة. || A factory: a manager, a power station, workers and a gate.
+@inside c=cell huge 5,3; n=ball purple 4.7,3.2 "النواة|nucleus"
+> n glow; c shake; c show
+= الخلية زيه: النواة هي المدير، وفيها كل الأوامر. || A cell is the same: the nucleus is the manager and holds all the orders.
+@inside c=ring huge 5,3; m=dot yellow big *3 6.4,2 "ميتوكوندريا|mitochondria"; g=dot blue *4 0.8,3
+> g go in:c; m glow; c glow green
+= {الميتوكوندريا|mitochondria} محطة الطاقة، والغشاء بوابة بتختار مين يدخل. || Mitochondria are the power station, and the membrane is a gate that chooses who enters.
+
+# smoking : تدخين; smoking; tobacco
+@body l=🫁 huge 5,3; s=🚬 1,1
+> s flow l grey; l shake; l show
+= كل نفَس دخان فيه مواد بتلزق جوه الرئة. || Every puff leaves substances that stick inside the lungs.
+@inside a=ring huge 5,3; o=dot blue *6 1,2; t=ball grey *6 5,3
+> o hit a; o go 1,4.6; t glow red; a shrink
+= الأكياس الهوائية تتسد، {فالأكسجين|فالـ oxygen} ميوصلش كفاية. || The air sacs get blocked, so not enough oxygen gets through.
+@street a=👨 2,5; b=👦 1,5; c=🚬 on:a
+> a go 4,5; a shake; b go 9,5; b glow
+= عشان كده المدخن بينهج من السلم. || That is why a smoker is out of breath on the stairs.
+
+# plantmovement : حركه نبات; شد; انتحاء; حركه كائنات; plant movement; tropism; movement in plants
+@home p=🪴 big 5,5; s=☀️ 9,1
+> s flow p; p turn *20; p glow
+= حط الزرعة جنب الشباك: بعد أيام تلاقيها مالت على النور. النبات بيتحرك، بس بالراحة. || Put a plant by the window: after days it leans to the light. Plants do move, only slowly.
+@inside a=cell *2 4,1.8; b=cell *2 4,4.4; h=dot yellow *6 8,1.6; 
+> h go 7.4,4.4; b grow; b glow; a show
+= الهرمون بيهرب للناحية الضلمة، فخلاياها تطول أكتر، فالساق تنحني ناحية النور. || The hormone moves to the dark side, whose cells grow longer, so the stem bends to the light.
+
+# pregnancy : حمل; اخصاب انسان; تكاثر انسان; جهاز تناسلي; جنين; توائم; pregnancy; fertilisation; fertilization; embryo; twins; human reproduc
+@inside a=ball yellow big 7,3 "بويضة|egg"; s=dot blue *8 1.6,3
+> s go 5.6,3; a show; a glow; s leave
+= ملايين في السباق، وواحد بس بيدخل البويضة. || Millions in the race, and only one enters the egg.
+@inside a=ball yellow big 2,3; b=cell *2 small 4.4,3; c=cell *3 small 7.8,2; d=cell *3 small 7.8,4
+> a glow; a arrow b; b show; c show; d show &; c glow
+= خلية واحدة تنقسم: 2، 4، 8... وتتزرع في جدار الرحم. || One cell divides: 2, 4, 8... and settles in the wall of the womb.
+@body m=👶 big 5,3.4; p=ring huge red 5,3.4; l=block red 8.6,1.4 "المشيمة|placenta"
+> l flow m; m glow; m grow
+= {المشيمة|placenta} توصّل للجنين أكل {وأكسجين|وoxygen} من أمه 9 شهور. || The placenta brings the baby food and oxygen from the mother for 9 months.
+
+# genome : تكنولوجيا جزيئي; جينوم; هندسه وراثي; dna معاد; genome; biotechnology; genetic engineering; recombinant
+@inside h=🧬 big 2.4,3; s=✂️ 5,1.4; b=🦠 big 8,3
+> s hit h; h give b =block red small; b glow
+= إنزيم زي المقص يقص جين الإنسولين من الإنسان، ويتلزق في بكتيريا. || An enzyme like scissors cuts out the human insulin gene, and it is glued into a bacterium.
+@lab b=🦠 *8 3,3; m=💉 8,3
+> b shake; b glow; b give m =dot blue *4; m glow
+= البكتيريا تتكاثر وتعمل إنسولين بشري لملايين المرضى. || The bacteria multiply and make human insulin for millions of patients.
+
+# nutrition : تغذيه; هضم; جهاز هضمي; غذاء صحي; nutrition; digestion; digestive; healthy food; enzymes
+@body f=🍞 big 2,1; t=tube red 5,1.4; s=ball red huge 5,3.6
+> f go 5,1.4; f go 5,3.4; s shake; f split *4 =dot yellow
+= اللقمة كبيرة ومتعديش لدمك، فلازم تتفتت. || A bite is too big to enter your blood, so it has to be broken up.
+@inside a=block *3 yellow 2.6,3; e=✂️ 4.6,1; b=dot yellow *10 7.4,3
+> e hit a; a become =dot yellow *10; b glow
+= {الإنزيمات|enzymes} زي مقصات، كل مقص بيقص نوع أكل واحد بس. || Enzymes are like scissors, each cuts one kind of food only.
+@inside m=membrane red 5,3; b=dot yellow *8 2,3; v=tube red small 8.4,3
+> b go 4,3; b go 8,3; v glow; m glow
+= وبعد ما بقى صغير يعدي من جدار الأمعاء للدم. || Now small enough, it passes through the gut wall into the blood.
+
+# biosphere : غلاف حيوي; استقرار غلاف; خصائص كائنات حيه; كائنات حيه; biosphere; living organisms; living things; characteristics of living
+@space e=🌍 huge 5,3; a=ring huge blue 5,3
+> e show; a glow blue; e glow green
+= من كل الكواكب اللي نعرفها، دي الوحيدة اللي عليها حياة. || Of all the planets we know, this is the only one with life.
+@field t=🌳 big 2,5; r=🐇 5,5; w=💧 *3 7.6,2; s=☀️ 1,0.8
+> s flow t; t give r =dot blue *2; r give t =dot grey *2; w fall 7.6,4.6; r jump
+= هوا وماية وتربة وكائنات بيتبادلوا طول الوقت، ولو واحد وقف الباقي يقع. || Air, water, soil and living things keep exchanging, and if one stops the rest falls.
+
+# nano : نانو; نانوتكنولوجي; nanotechnology; nano
+@plain a=block huge yellow 2.4,3; b=dot yellow *12 7.4,3
+> a show; a split *6 =block small yellow; b glow
+= نفس كتلة الدهب، بس لما تتقطع لحتت أصغر من الشعرة ألف مرة، خواصها تتغير: لونها حتى بيبقى أحمر! || The same gold, cut into pieces thousands of times thinner than a hair, changes: even its colour turns red!
+@body c=cell red 7.6,3; n=dot yellow *6 1.4,3; h=cell 4.6,1.4
+> n go 4,3.6; h show; n go 7,3; c glow red; c shrink
+= وحبيبات نانو توصّل الدوا للخلية المريضة بس، وتسيب السليمة. || Nano particles carry the drug to the sick cell only and leave the healthy one alone.

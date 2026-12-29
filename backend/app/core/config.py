@@ -103,6 +103,8 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = "./uploads"  # community photos / PDFs (a Docker volume in production)
     # Subjects (slugs, comma separated, or "all") whose sessions teach a lesson from zero, part by part (services/lesson.py).
     # A subject is added after real lessons of it were read and found right.
+    BOOKS_DIR: str = "/app/books"               # what scripts/read_books.py prepared (books.py); not there = only the contents pages are known
+    BOOKS_SHARE: float = 0.55                  # pages of books are read until this much of the photo model is spent; at night until half of it
     LESSONS_FROM_ZERO: str = ""
     # Partners that may send results (services/partners.py). Empty = the connection does not exist. At least 32 characters,
     # made with `python scripts/sahahly.py key`. _OLD keeps the previous one valid while the partner changes to the new one.

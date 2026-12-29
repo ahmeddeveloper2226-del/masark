@@ -61,7 +61,7 @@ def weak_in(cls: dict, topic_id: str) -> list[str]:
 def create(m: dict, data: dict) -> dict:
     subject, topic = data["subject_slug"], data["topic_id"]
     _scope(m, subject)
-    if not curriculum.get(topic) or topic not in {t["id"] for t in curriculum.all_for(subject)}:
+    if not curriculum.has(subject, topic):
         raise MasarkError("Choose a topic of this subject.", status_code=422)
     if data["type"] not in TYPES:
         raise MasarkError("Choose the kind of session.", status_code=422)
@@ -219,9 +219,11 @@ def draft(m: dict, text: str, lang: str) -> dict:
         raise MasarkError("The AI could not read this now. Try again, or fill in the form yourself.", status_code=503) from exc
     subject = got.get("subject") if got.get("subject") in subjects else (subjects[0] if len(subjects) == 1 else None)
     topic_text = str(got.get("topic") or "")
-    topic = curriculum.recognise(subject, topic_text) if subject else None
+    named = [c.get("grade") for c in classes if c["id"] in (got.get("classes") or [])] or [c.get("grade") for c in classes if c["subject_slug"] == subject]
+    grade = next(iter(named), None)  # the lessons of the book of that year
+    topic = curriculum.recognise(subject, topic_text, grade) if subject else None
     if subject and not topic:
-        topic = next(iter(curriculum.suggest(subject, topic_text + " " + text, 1)), None)
+        topic = next(iter(curriculum.suggest(subject, topic_text + " " + text, 1, grade)), None)
     days = lambda v, lo, hi, d: max(lo, min(hi, int(v))) if isinstance(v, (int, float)) else d  # noqa: E731
     starts = now_utc() + timedelta(days=days(got.get("starts_in_days"), 0, 60, 0))
     mine = {c["id"] for c in classes if c["subject_slug"] == subject}

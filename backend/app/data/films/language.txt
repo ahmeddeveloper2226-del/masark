@@ -1,0 +1,116 @@
+# presentsimple : present simple; مضارع بسيط; daily habit; routine
+@home s=☀️ 1,0.8; b=👦 3,5; c=⏰ 5.4,3; k=🏫 8.8,5
+> s show; c shake; b go 7.4,5; b go 3,5; c shake; b go 7.4,5
+= كل يوم نفس الحاجة: المنبه، والمدرسة. ده present simple. || Every day the same: the alarm, the school. That is the present simple.
+@home a=card:He_ blue 3,3; b=card:goes red 5.4,3; s=card:s yellow 5.4,0.8
+> s fall 6.3,2.2; b glow; a glow
+= ومع he و she و it الفعل بياخد s. || With he, she and it the verb takes an s.
+
+# continuous : present continuous; past continuous; مضارع مستمر; ماضي مستمر; happening now; while
+@home b=👧 2,5; t=📺 big 6,5; c=🕗 8.8,1.4
+> t glow; b go 4,5; c glow; b show
+= دلوقتي حالًا، والحاجة لسه شغالة: She is watching TV. || Right now, and it is still going on: She is watching TV.
+@home b=👧 4,5; t=📺 big 6,5; p=📞 1.4,2.6
+> t glow; b show; p shake; b shake; b go 2,5
+= كانت بتتفرج، وفجأة التليفون رن: She was watching TV when the phone rang. || She was watching TV when the phone rang.
+@plain l=plank huge blue 5,3 "was watching|was watching"; p=dot red big 5,0.5 "rang|rang"
+> l show; p fall 5,2; p glow red
+= الحدث الطويل خط، والحدث القصير نقطة نزلت في نصه. || The long action is a line, the short one a dot that falls into it.
+
+# perfect : present perfect; past perfect; مضارع تام; ماضي تام; have finished; already just yet
+@home b=👦 3,5; k=🔑 6,5; h=🚪 big 8.8,5
+> k leave; b go 7.4,5; h shake; b shake
+= ضيع المفتاح إمبارح، ولسه واقف برّه دلوقتي: He has lost his key. || He lost the key before, and he is still outside now: He has lost his key.
+@plain a=dot red big 2,3 "past|past"; n=dot green big 8,3 "now|now"; l=plank big 5,3
+> a show; l show; a give n =dot red; n glow
+= {المضارع التام|present perfect} كوبري: حدث من زمان وأثره واصل لدلوقتي. || The present perfect is a bridge: it happened before and it still matters now.
+@plain a=dot blue big 2,3 "had left|had left"; b=dot red big 5,3 "arrived|arrived"; n=dot green big 8.4,3 "now|now"
+> n show; b glow red; a glow blue
+= ولو في حدثين في الماضي، اللي حصل الأول ياخد had: The train had left when I arrived. || Of two things in the past, the earlier takes had: The train had left when I arrived.
+
+# pastsimple : past simple; ماضي بسيط; yesterday; ago
+@street b=👦 1.6,5; k=⚽ 3,5; g=🥅 big 9,5; c=📅 5,1.2
+> b go by:k; k go 8.6,5; g glow; c show
+= حصل وخلص، ووقته معروف: He scored yesterday. || It happened, it is over, and we know when: He scored yesterday.
+@plain a=dot red big 2.6,3 "yesterday|yesterday"; w=wall 5.4,3; n=dot green big 8.4,3 "now|now"
+> a glow red; w show; n glow green
+= بينه وبين دلوقتي حيطة: مفيش أي صلة. || Between it and now stands a wall: no link.
+
+# future : future; will; going to; مستقبل; plans prediction
+@street a=☁️ *3 5,0.9; b=👧 5,5; r=💧 *5 5,1.6
+> a go 5,1.2; b show; r fall 5,4; b shake
+= شايف السحاب بعينك؟ في دليل: It is going to rain. || You can see the clouds? There is evidence: It is going to rain.
+@home a=👵 2,5; p=📦 *2 4,5; b=👦 8.6,5
+> a shake; b go 5,5; b carry p 8,5; a go 7,5 &
+= قررت في نفس اللحظة؟ I'll help you! || You decided this very second? I'll help you!
+@street b=👨 2,5; t=🎫 4,3; p=✈️ 7,2
+> b go by:t; t glow; p go 9.4,0.5
+= حاجز من الأول ومعاك تذكرة؟ دي خطة: I'm going to travel. || Booked before and holding the ticket? That is a plan: I'm going to travel.
+
+# conditionals : conditional; if clause; if sentences; حاله شرطيه; قاعده if; unless
+@kitchen i=🧊 big 3,3; f=🔥 3,5
+> f show; i heat; i become =💧 big
+= حقيقة دايمًا بتحصل: If you heat ice, it melts. || Always true: If you heat ice, it melts.
+@street b=👦 1.6,5; s=🚌 5,5; k=🏫 big 9,5; c=⏰ 1.6,2
+> c shake; b go 4.6,5; s go 7.4,5; b go 7.4,5 &; k glow
+= ممكن تحصل: If you hurry, you will catch the bus. || It can happen: If you hurry, you will catch the bus.
+@field b=👦 3,5; w=🕊 6.4,1.4; h=🏠 9,5
+> w go 9,0.8; b jump; b jump; b show
+= خيال: If I had wings, I would fly. مع إنه دلوقتي، بنستعمل الماضي. || Imagination: If I had wings, I would fly. It is about now, yet we use the past.
+
+# passive : passive; مبني للمجهول; active and passive
+@street m=👷 3,5; h=🏠 big 7,5
+> m glow; m go 5.4,5; h shake; h grow
+= في active العين على اللي بيعمل: The man built the house. || In the active the eye is on the doer: The man built the house.
+@street m=👷 3,5; h=🏠 big 7,5
+> h go 5,5; m go 1,5 &; m leave; h glow
+= في passive النور على الحاجة نفسها، واللي عمل ممكن نشيله: The house was built. || In the passive the light is on the thing, and the doer may go: The house was built.
+@plain a=card:The_man blue 1.8,3; v=card:built red 5,3; o=card:the_house green 8.4,3
+> a go 8.4,5; o go 1.4,3; v become =card:was_built red; v glow; o glow
+= المفعول يجي الأول، والفعل ياخد be وبعده {التصريف التالت|past participle}. || The object comes first, and the verb takes be and the past participle.
+
+# relative : relative clause; who which that; relative pronoun; ضمير وصل
+@street a=👨 2.4,5; b=👨 5,5; c=👨 7.6,5; s=🎸 5,2.6
+> a show; b show; c show; s fall by:b; b glow
+= مين فيهم؟ الراجل اللي معاه الجيتار: The man who has a guitar. || Which one? The man who has a guitar.
+@plain a=card:the_man blue 2,3; b=card:who yellow 5,3; c=card:has_a_guitar green 8,3
+> a link b; b link c; b glow
+= كلمة who بتلزق جملتين في بعض من غير ما نكرر الاسم. للحاجات نقول which. || Who joins two sentences without repeating the noun. For things we say which.
+
+# reported : reported speech; indirect speech; كلام غير مباشر; said that
+@home a=👧 2,5; b=👦 8,5; c=💬 3,2.6
+> c show; c go 6.8,2.6; b glow
+= سارة قالت: "I am tired." || Sara said: "I am tired."
+@home b=👦 2,5; d=👩 8,5; c=💬 blue 3,2.6; t=🕰 5,0.9
+> t shake; c go 6.8,2.6; d glow
+= بعد يوم بتنقل كلامها: She said she was tired. الوقت رجع لورا خطوة. || A day later you pass it on: She said she was tired. The time went back one step.
+@plain a=card:am red 2,1.6; b=card:was blue 7.4,1.6; c=card:I red 2,4; d=card:she blue 7.4,4
+> a arrow b; b glow; c arrow d; d glow
+= فالفعل يرجع زمن، والضمير يتغير على حسب مين بيحكي. || So the verb goes back one tense, and the pronoun follows who is telling.
+
+# modals : modal; must; should; have to; can could; افعال ناقصه
+@street l=🚦 big 5,3; c=🚗 1.6,5; p=👮 8.6,5
+> l glow red; c go 3.6,5; c shake; p show
+= قانون ومفيش هزار: You must stop. || A law, no joking: You must stop.
+@home b=👦 3,5; d=👩‍⚕️ 7,5; w=🥦 5,2
+> b heat; d give b =🥦; b glow green
+= نصيحة، والقرار ليك: You should eat vegetables. || Advice, you decide: You should eat vegetables.
+@home b=👶 3,5; c=🧒 7,5; s=🚲 8.8,5
+> b shake; c go by:s; c go 5,5; s go 5.4,5 &; c glow
+= قدرة: She can ride a bike. || Ability: She can ride a bike.
+
+# comparatives : comparative; superlative; مقارنه صفات; bigger; as as
+@field a=🐈 1.8,5; b=🐕 big 4.6,5; c=🐘 huge 8,4.6
+> a show; b show; c show; a glow; b glow; c glow
+= قطة، وكلب أكبر منها، وفيل أكبر من الكل: big, bigger, the biggest. || A cat, a bigger dog, and the biggest: an elephant.
+@plain a=card:big 1.8,3; b=card:er yellow 4.4,3; c=card:the 5.8,5; d=card:est red 8.4,5
+> b join a =card:bigger; a glow; c show; d show; d glow
+= بين اتنين نزود er، ولما واحد يغلب الكل the و est. || Between two we add er, and for the one that beats all: the and est.
+
+# quantity : countable; uncountable; some any; much many; معدود; a few a little
+@kitchen a=🍎 *4 2.6,4; b=🍚 big 7.4,4
+> a show; a jump; b show; b shake
+= التفاح بتعده: many apples. الرز مبتعدوش حباية حباية: much rice. || Apples you count: many apples. Rice you do not count grain by grain: much rice.
+@kitchen a=🍎 *2 2.6,4; b=tank .15 7.4,4
+> a glow; b glow; b shake
+= شوية من المعدود: a few. وشوية من غير المعدود: a little. || A small number: a few. A small amount: a little.

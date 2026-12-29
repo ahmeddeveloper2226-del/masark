@@ -81,14 +81,17 @@ export function Days({ value, onChange, label, lang }: { value: number[]; onChan
 }
 
 /** Choose topics of the subject: search, units, chosen ones first. What is not on the list is typed, and the AI finds out what is meant. */
-export function Topics({ ctx, cls, value, onChange, single }: { ctx: Ctx; cls: { id: string; subject_slug: string }; value: string[]; onChange: (v: string[]) => void; single?: boolean }) {
+export function Topics({ ctx, cls, value, onChange, single }: { ctx: Ctx; cls: { id: string; subject_slug: string; grade: string }; value: string[]; onChange: (v: string[]) => void; single?: boolean }) {
   const { t, api } = ctx;
-  const units = useTopics(api, cls.subject_slug);
+  const units = useTopics(api, cls);
   const [find, setFind] = useState("");
   const [own, setOwn] = useState<(FoundTopic & { text: string }) | null>(null);
   const [named, setNamed] = useState<Record<string, string>>({}); // topics found just now
   const words = find.trim();
-  const all = units.flatMap((u) => u.topics);
+  const listed = units.flatMap((u) => u.topics);
+  const older = units.length > 0 && value.some((id) => !named[id] && !listed.some((x) => x.id === id)); // chosen before the books were there
+  const every = useTopics(api, older ? { ...cls, grade: "all" } : cls);
+  const all = older ? every.flatMap((u) => u.topics) : listed;
   const shown = units.map((u) => ({ ...u, topics: u.topics.filter((x) => !words || x.name.toLowerCase().includes(words.toLowerCase())) })).filter((u) => u.topics.length);
   const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : single ? [id] : [...value, id]);
   const look = (text: string, asItIs: boolean) => async () => {
@@ -106,7 +109,7 @@ export function Topics({ ctx, cls, value, onChange, single }: { ctx: Ctx; cls: {
     <fieldset className="topics">
       <legend>{t("topics")}</legend>
       {value.length > 0 && (
-        <div className="chips">{value.map((id) => <button key={id} type="button" className="chip" aria-pressed onClick={() => { toggle(id); setOwn(null); }}>{all.find((x) => x.id === id)?.name ?? named[id] ?? id} ✕</button>)}</div>
+        <div className="chips">{value.map((id) => <button key={id} type="button" className="chip" aria-pressed onClick={() => { toggle(id); setOwn(null); }}>{all.find((x) => x.id === id)?.name ?? named[id] ?? "…"} ✕</button>)}</div>
       )}
       <input type="search" maxLength={200} aria-label={t("search_topic")} placeholder={t("search_topic")} value={find} onChange={(e) => { setFind(e.target.value); setOwn(null); }}
         onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} />
@@ -141,15 +144,16 @@ export function Topics({ ctx, cls, value, onChange, single }: { ctx: Ctx; cls: {
 }
 
 const cache = new Map<string, Promise<TopicUnit[]>>();
-export function useTopics(api: TeacherApi, subject: string): TopicUnit[] {
+/** The lessons of the class: those of the school book of its year. */
+export function useTopics(api: TeacherApi, { subject_slug: subject, grade }: { subject_slug: string; grade: string }): TopicUnit[] {
   const [units, setUnits] = useState<TopicUnit[]>([]);
   useEffect(() => {
-    const key = `${subject}:${document.documentElement.lang}`;
-    if (!cache.has(key)) cache.set(key, api.topics(subject).catch(() => { cache.delete(key); return []; }));
+    const key = `${subject}:${grade}:${document.documentElement.lang}`;
+    if (!cache.has(key)) cache.set(key, api.topics(subject, grade).catch(() => { cache.delete(key); return []; }));
     let on = true;
     cache.get(key)!.then((u) => { if (on) setUnits(u); });
     return () => { on = false; };
-  }, [api, subject]);
+  }, [api, subject, grade]);
   return units;
 }
 

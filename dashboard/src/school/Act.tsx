@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { type Key } from "../i18n";
 import { ErrorBox, Loading } from "../ui";
 import { Act as Button, Empty, pct, toIso, toLocal, useLoad, when, why } from "../teacher/parts";
+import { GradeSelect } from "../teacher/Home";
 import type { Draft, SessionType, Staff } from "./api";
 import { sgo, type SCtx } from "./School";
 import { Dimensions, Rubric } from "./Training";
@@ -17,8 +18,16 @@ function useChoices(ctx: SCtx) {
   return { staff: staff as Staff | null, classes, subjects, name };
 }
 
-function TopicSelect({ ctx, subject, value, onChange, optional }: { ctx: SCtx; subject: string; value: string; onChange: (v: string) => void; optional?: boolean }) {
-  const { value: units } = useLoad(() => (subject ? ctx.api.topics(subject) : Promise.resolve([])), [ctx.api, subject]);
+/** The year whose book the lessons come from: that of the chosen lesson, else that of the classes, until somebody picks another one. */
+function useYear(topic: string, classes: { subject_slug: string; grade: string }[], subject: string): [string, (v: string) => void] {
+  const [own, setOwn] = useState("");
+  const m = /^\w+\.([ps])([123])[0-9a-f]{5}\./.exec(topic);
+  const ofTopic = m ? `${m[1] === "p" ? "prep" : "secondary"}:year_${m[2]}` : "";
+  return [own || ofTopic || classes.find((c) => c.subject_slug === subject)?.grade || "secondary:year_3", setOwn];
+}
+
+function TopicSelect({ ctx, subject, grade, value, onChange, optional }: { ctx: SCtx; subject: string; grade: string; value: string; onChange: (v: string) => void; optional?: boolean }) {
+  const { value: units } = useLoad(() => (subject ? ctx.api.topics(subject, grade) : Promise.resolve([])), [ctx.api, subject, grade]);
   return (
     <label>{ctx.t("sc_topic")}
       <select value={value} onChange={(e) => onChange(e.target.value)} disabled={!subject}>
@@ -74,6 +83,7 @@ function NewAction({ ctx, start }: { ctx: SCtx; start?: string }) {
   const [f, set] = useState({ title: "", subject_slug: first ?? "", topic_id: firstTopic ?? "", type: "practice" as SessionType, objective: "",
     mode: "classes" as "classes" | "weak", classes: [] as string[], starts: "", due: "", from_text: "" });
   const [teachers, setTeachers] = useState<string[] | null>(null); // the AI understood: a training for teachers
+  const [grade, setGrade] = useYear(f.topic_id, classes, f.subject_slug);
   const mine = classes.filter((c) => c.subject_slug === f.subject_slug);
   useEffect(() => { if (staff && !f.classes.length && f.subject_slug) set((x) => ({ ...x, classes: classes.filter((c) => c.subject_slug === x.subject_slug).map((c) => c.id) })); },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -94,7 +104,8 @@ function NewAction({ ctx, start }: { ctx: SCtx; start?: string }) {
         <div className="fields">
           <label>{t("sc_subject")}<select value={f.subject_slug} onChange={(e) => set({ ...f, subject_slug: e.target.value, topic_id: "", classes: [] })}>
             <option value="">{t("sc_choose")}</option>{subjects.map((s) => <option key={s.subject_slug} value={s.subject_slug}>{name(s.subject_slug)}</option>)}</select></label>
-          <TopicSelect ctx={ctx} subject={f.subject_slug} value={f.topic_id} onChange={(v) => set({ ...f, topic_id: v })} />
+          <label>{t("grade")}<GradeSelect value={grade} onChange={(g) => { setGrade(g); set({ ...f, topic_id: "" }); }} lang={ctx.lang} t={t} /></label>
+          <TopicSelect ctx={ctx} subject={f.subject_slug} grade={grade} value={f.topic_id} onChange={(v) => set({ ...f, topic_id: v })} />
         </div>
         <div className="choices three">{(["explain", "practice", "test"] as const).map((k) => (
           <label key={k} className="choice"><input type="radio" name="type" checked={f.type === k} onChange={() => set({ ...f, type: k })} /><span><b>{t(`ty_${k}`)}</b><small>{t(`ty_${k}_n`)}</small></span></label>
@@ -199,10 +210,10 @@ export function Trainings({ ctx, id, extra }: { ctx: SCtx; id?: string; extra?: 
 }
 
 const MOST_LESSONS = 12;
-/** Several lessons of the curriculum, or whole units of it. */
-function LessonPicker({ ctx, subject, value, onChange }: { ctx: SCtx; subject: string; value: string[]; onChange: (v: string[]) => void }) {
+/** Several lessons of the book, or whole units of it. */
+function LessonPicker({ ctx, subject, grade, value, onChange }: { ctx: SCtx; subject: string; grade: string; value: string[]; onChange: (v: string[]) => void }) {
   const { api, t } = ctx;
-  const { value: units, error, reload } = useLoad(() => api.topics(subject), [api, subject]);
+  const { value: units, error, reload } = useLoad(() => api.topics(subject, grade), [api, subject, grade]);
   if (error) return <ErrorBox t={t} error={error} retry={reload} />;
   if (!units) return <Loading t={t} />;
   const order = units.flatMap((u) => u.topics.map((x) => x.id));
@@ -227,11 +238,12 @@ function LessonPicker({ ctx, subject, value, onChange }: { ctx: SCtx; subject: s
 
 function NewTraining({ ctx, draft }: { ctx: SCtx; draft: { subject: string; topic: string; teachers: string[]; objective?: string; title?: string; from_text?: string; starts?: string; due?: string } }) {
   const { api, t } = ctx;
-  const { staff, subjects, name } = useChoices(ctx);
+  const { staff, classes, subjects, name } = useChoices(ctx);
   const [f, set] = useState({ path: "skill" as "skill" | "learn", topics: draft.topic ? [draft.topic] : [], title: draft.title ?? "", subject_slug: draft.subject, topic_id: draft.topic, focus: "", objective: draft.objective ?? "",
     teachers: draft.teachers, starts: draft.starts ?? "", due: draft.due ?? "", from_text: draft.from_text ?? "" });
   const [note, setNote] = useState<string | null>(null);
   const people = (staff?.staff ?? []);
+  const [grade, setGrade] = useYear(f.topics[0] ?? f.topic_id, classes, f.subject_slug);
   return (
     <>
       <a className="link tight" href="#/school/train">{t("sc_back")}</a>
@@ -244,9 +256,10 @@ function NewTraining({ ctx, draft }: { ctx: SCtx; draft: { subject: string; topi
         <div className="fields">
           <label>{t("sc_subject")}<select value={f.subject_slug} onChange={(e) => set({ ...f, subject_slug: e.target.value, topic_id: "", topics: [] })}>
             <option value="">{t("sc_choose")}</option>{subjects.map((s) => <option key={s.subject_slug} value={s.subject_slug}>{name(s.subject_slug)}</option>)}</select></label>
-          {f.path === "skill" && <TopicSelect ctx={ctx} subject={f.subject_slug} value={f.topic_id} onChange={(v) => set({ ...f, topic_id: v })} optional />}
+          <label>{t("grade")}<GradeSelect value={grade} onChange={(g) => { setGrade(g); set({ ...f, topic_id: "", topics: [] }); }} lang={ctx.lang} t={t} /></label>
+          {f.path === "skill" && <TopicSelect ctx={ctx} subject={f.subject_slug} grade={grade} value={f.topic_id} onChange={(v) => set({ ...f, topic_id: v })} optional />}
         </div>
-        {f.path === "learn" && f.subject_slug && <LessonPicker ctx={ctx} subject={f.subject_slug} value={f.topics} onChange={(v) => set({ ...f, topics: v })} />}
+        {f.path === "learn" && f.subject_slug && <LessonPicker ctx={ctx} subject={f.subject_slug} grade={grade} value={f.topics} onChange={(v) => set({ ...f, topics: v })} />}
         {f.path === "skill" && !f.topic_id && <label>{t("sc_focus")}<input dir="auto" maxLength={200} placeholder={t("sc_focus_ph")} value={f.focus} onChange={(e) => set({ ...f, focus: e.target.value })} /></label>}
         <label>{t("objective")}<input dir="auto" maxLength={300} value={f.objective} onChange={(e) => set({ ...f, objective: e.target.value })} /></label>
         <fieldset><legend>{t("sc_who_teachers")}</legend>

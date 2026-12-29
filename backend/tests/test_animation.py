@@ -6,7 +6,7 @@ import pytest
 from app.core.exceptions import AIServiceError
 from app.data import arabic_facts
 from app.services import groq_service
-from app.services.animation import build, captions, choose, library, stage
+from app.services.animation import build, captions, choose, library, ready, stage
 from app.services.docstore import store
 from tests.test_api_v2 import api  # noqa: F401
 
@@ -26,8 +26,7 @@ OK = [
  ("timeline", {"events":[["1882","الاحتلال البريطاني"],["1919","ثورة سعد زغلول"],["1952","ثورة يوليو"],["1956","تأميم القناة"]]}),
  ("compare", {"left":{"icon":"🍃","name":"البناء الضوئي","points":["بياخد CO₂","بيطلع O₂","بيخزن طاقة"]},"right":{"icon":"🫁","name":"التنفس","points":["بياخد O₂","بيطلع CO₂","بيطلع طاقة"]}}),
  ("tree", {"root":"🔤 أقسام الكلمة","branches":["🏠 اسم","🏃 فعل","🔗 حرف"]}), ("sentence", {"words":[["كان","فعل ناسخ"],["الجوُّ","اسم كان مرفوع"],["جميلًا","خبر كان منصوب"]]}),
- ("sentence", {"words":[["She","subject"],["has","helper"],["finished","past participle"],["her",""],["homework","object"]]}),
- *[("skill", {"name":n}) for n in ("hook","simplify","analogy","story","question","scaffold")]]
+ ("sentence", {"words":[["She","subject"],["has","helper"],["finished","past participle"],["her",""],["homework","object"]]})]
 
 
 @pytest.mark.parametrize("kind,params", OK)
@@ -77,14 +76,6 @@ def test_the_board_becomes_an_animation_when_nobody_can_choose():
     assert choose.from_board("كلام من غير خطوات") is None
 
 
-def test_numbered_steps_become_an_animation():
-    got = choose.from_steps("إزاي نحل؟\n1. **نكتب المعطيات**: كل رقم ومعاه وحدته.\n2. **نختار القانون**: اللي فيه المطلوب.\n3. نعوض ونحسب الناتج بالوحدة. وبعدين نراجع.")
-    assert got["params"]["steps"] == ["نكتب المعطيات", "نختار القانون", "نعوض ونحسب الناتج بالوحدة"] and got["say"][0] == "كل رقم ومعاه وحدته."
-    assert choose.from_steps("1. واحد\n2. اتنين") is None
-    with pytest.raises(ValueError, match="no chain"):
-        choose.check({"kind": "chain", "params": {"steps": ["نكتب", "نحل"]}}, "نكتب وبعدين نحل", "ar", "math")
-
-
 def test_arabic_sentences_are_parsed_by_hand(monkeypatch):
     monkeypatch.setattr(groq_service, "complete", lambda *a, **k: pytest.fail("no AI is needed"))
     got = choose.choose("بص على «قرأتُ الكتابَ قراءةً»: كلمة قراءةً جاية من الفعل نفسه.", subject="arabic", style="ar_pure")
@@ -96,22 +87,79 @@ def test_arabic_sentences_are_parsed_by_hand(monkeypatch):
         build(choose.from_sheet(f"مثال: {text}."))
 
 
+STYLES = ("ar", "ar_pure", "en")
+
+
+@pytest.mark.parametrize("name", list(ready.shelf()))
+def test_every_film_made_by_hand_plays_as_it_was_written(name):
+    """Every order can be carried out, every shot has its sentence, in every language."""
+    for style in STYLES:
+        spec = ready.spec(name, style)
+        made = stage("film", spec["params"], spec["say"])
+        assert not made.facts["missed"], made.facts["missed"]
+        assert len(made.steps) == len(spec["say"]) >= 2 and all(x["say"] and not set("{}|") & set(x["say"]) for x in made.steps)
+        p = build({"kind": "ready", "params": {"name": name, "style": style}})
+        assert 8 < p["d"] < 32 and "NaN" not in json.dumps(p)
+        if style == "en":
+            assert not any("\u0600" <= c <= "\u06ff" for x in p["items"] for c in str(x.get("t", "")) + str(x.get("s", "")))
+            assert not any("\u0600" <= c <= "\u06ff" for x in p["steps"] for c in x["say"])
+
+
+def test_a_film_that_is_ready_is_found_by_the_words_of_the_text():
+    text = "في البناء الضوئي الكلوروفيل بيمسك طاقة الشمس."
+    assert ready.candidates(text, "biology", choose._bare)[0] == ("photosynthesis", 2)
+    assert ready.candidates(text, "history", choose._bare) == [] and ready.candidates(text, "arabic", choose._bare) == []
+    assert "newton2" in ready.others("physics") and "newton2" not in ready.others("physics", ["newton2"]) and "campaign" not in ready.others("physics")
+    with pytest.raises(ValueError, match="no such film"):
+        build({"kind": "ready", "params": {"name": "nope"}})
+
+
+def test_the_ready_film_is_taken_and_not_twice_on_one_day(api, monkeypatch):  # noqa: F811
+    prompts = []
+
+    def fake(prompt, **k):
+        prompts.append(prompt)
+        return json.dumps({"idea": "x", "take": "photosynthesis" if "- [photosynthesis]" in prompt else "none"}), "m"
+    monkeypatch.setattr(groq_service, "complete", fake)
+    ask = lambda text: api.post("/api/v1/visuals", json={"text": text, "subject": "biology"}).json()["animation"]  # noqa: E731
+    text = "في البناء الضوئي الكلوروفيل بيمسك طاقة الشمس ويعمل منها غذاء للنبات."
+    assert len(ask(text)["steps"]) == 3 and len(prompts) == 1                # one small question, nothing directed
+    assert ask(text + " وده بيحصل في الورقة.") is None and "- [photosynthesis]" not in prompts[-1]
+
+    def down(*a, **k):
+        raise AIServiceError("busy")
+    monkeypatch.setattr(groq_service, "complete", down)
+    full = "في البناء الضوئي (photosynthesis) الكلوروفيل بيمسك طاقة الشمس."
+    assert choose.choose(full, subject="biology", style="ar")["params"]["name"] == "photosynthesis"    # nobody can be asked: the words are clear
+
+
+def test_a_film_directed_by_the_ai_goes_on_without_what_cannot_be_drawn():
+    shot = {"place": "street", "put": {"a": {"is": "money", "at": [2, 5]}, "b": {"is": "a big idea", "at": [5, 5]}, "c": {"is": "🏠", "at": [8, 5]}},
+            "do": [{"who": "a", "does": "go", "to": ["by", "c"]}, {"who": "c", "does": "glow"}, {"who": "b", "does": "jump"}]}
+    made = stage("film", {"shots": [shot, {**shot, "place": "home"}]})
+    assert any("a big idea" in x for x in made.facts["missed"]) and any(i.v.get("t") == "💰" if hasattr(i, "v") else True for i in made.items)
+    with pytest.raises(ValueError):
+        stage("film", {"shots": [{"put": {"a": {"is": "words"}}, "do": [{"who": "a", "does": "go"}]}] * 2})
+
+
 def test_an_animation_is_chosen_once_and_kept(api, monkeypatch):  # noqa: F811
     asked = []
 
     def fake(prompt, **k):
         asked.append(prompt)
+        if '"take": ' in prompt and "[name]" in prompt:
+            return json.dumps({"idea": "x", "take": "exact"}), "m"
         return json.dumps({"idea": "x", "kind": "motion", "params": {"v0": 0, "a": 2, "t": 5}, "sentences": []}), "m"
     monkeypatch.setattr(groq_service, "complete", fake)
     ask = lambda text=MOTION: api.post("/api/v1/visuals", json={"text": text, "subject": "physics"})  # noqa: E731
     a = ask()
     assert a.status_code == 200 and a.json()["animation"]["steps"][0]["say"]
-    assert ask().json() == a.json() and len(asked) == 1
+    assert ask().json() == a.json() and len(asked) == 2
     kept = store.list("users/u1/visuals")
     assert len(kept) == 1 and MOTION[:20] not in json.dumps(kept, ensure_ascii=False, default=str)      # the text itself is not stored
-    assert ask("أهلا").json()["animation"] is None and len(asked) == 1
+    assert ask("أهلا").json()["animation"] is None and len(asked) == 2
     monkeypatch.setattr(library, "PER_DAY", 1)
-    assert ask(MOTION + " تاني").json()["animation"] is None and len(asked) == 1                         # enough for today
+    assert ask(MOTION + " تاني").json()["animation"] is None and len(asked) == 2                         # enough for today
 
 
 def test_nobody_free_to_choose_is_not_remembered(api, monkeypatch):  # noqa: F811

@@ -21,7 +21,7 @@ from app.models.ai import (
     LectureExplainRequest, LectureExplainResponse, LectureExplainState,
     LectureExplainSummaryResponse, LectureNotesResponse, LectureNotesUpdate, QuizResult, QuizState,
 )
-from app.services import firestore_service as db
+from app.services import books, firestore_service as db
 from app.services import academic, explain_style, plan_sync, points, weak_spots
 from app.services.schedule_service import display_title
 from app.services.groq_service import (
@@ -207,6 +207,7 @@ def explain_turn(
         lecture_title=display_title(lecture, lang),
         history=history,
         message=payload.message,
+        book=books.for_topics(lecture.get("topic_ids"), 3000),
         lang_hint=explain_style.choice(db.get_user(user.uid)),
     )
     # Save only after the AI answered, so a failed call never leaves a lone

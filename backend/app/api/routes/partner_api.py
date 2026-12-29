@@ -112,7 +112,8 @@ def ping(request: Request, name: str = Depends(partner)):
 @limiter.limit("30/minute")
 def subjects(request: Request, name: str = Depends(partner)):
     return [{"subject": c["slug"], "name": c["en"],
-             "topics": [{"id": t["id"], "name": t["en"], "unit": t["unit_en"], "syllabus": t["codes"]} for t in curriculum.all_for(c["slug"])]}
+             "topics": [{"id": t["id"], "name": t["en"], "unit": t["unit_en"], "syllabus": t["codes"], "school_year": t.get("year")}
+                        for t in curriculum.all_for(c["slug"], "all")]}
             for c in subject_catalog.CATALOG]
 
 

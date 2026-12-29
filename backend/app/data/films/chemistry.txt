@@ -1,0 +1,275 @@
+# atom : تركيب ذره; نواه الكترون بروتون; structure of the atom; nucleus electrons protons; atomic structure
+@home a=🍉 huge 5,4; k=🔪 8.4,2
+> k hit a; a split *2; a1 split *2
+= قطّع أي حاجة، وقطّع تاني وتاني... توصل لحاجة صغيرة جدًا: الذرة. || Cut anything again and again and you reach something tiny: the atom.
+@zoom a; n=charge+ *4 5,3 "النواة|nucleus"; o=ring huge 5,3; e=charge- 2.7,3; f=charge- 7.3,3; g=charge- 5,0.9; h=charge- 5,5.1
+> n glow; e go 5,0.9; g go 7.3,3 &; f go 5,5.1 &; h go 2.7,3 &
+= في النص نواة موجبة، وحواليها {إلكترونات|electrons} سالبة بتلف. || In the middle a positive nucleus, round it negative electrons.
+@field s=🏟 huge 5,4; b=dot red 5,3.4
+> s show; b show; b glow
+= لو الذرة قد استاد القاهرة، النواة قد حبة حمص في النص. الباقي فاضي! || If the atom were Cairo Stadium, the nucleus would be a chickpea in the middle. The rest is empty!
+
+# bonds : رابطه ايوني; رابطه تساهمي; روابط كيميائي; ionic bond; covalent bond; chemical bond
+@class a=👦 2.5,5; b=👧 7.5,5; p=✏️ on:a
+> a go 5.8,5; p go on:b &; b glow; p show
+= واحد عنده قلم زيادة، والتاني ناقصه قلم: يديهوله، والاتنين مرتاحين. || One has a pencil too many, the other lacks one: he gives it and both are happy.
+@plain n=atom:Na big 2.6,3; c=atom:Cl big 7.4,3; e=charge- 3.8,2
+> e go by:c; n glow red; c glow blue &; n attract c
+= {الصوديوم|sodium} يدي {إلكترون|electron} {للكلور|للـ chlorine}: واحد يبقى موجب والتاني سالب، فيشدوا بعض. دي {رابطة أيونية|ionic bond}. || Sodium gives an electron to chlorine: one becomes positive, one negative, and they pull together. An ionic bond.
+@plain a=atom:H big 2.6,3; b=atom:H big 7.4,3; e=charge- 3.7,2.4; f=charge- 6.3,3.6
+> a attract b; e go 5,1.6; f go 5,4.4 &; a glow; b glow &
+= أما هنا فمحدش بيدي: الاتنين بيشاركوا {إلكتروناتهم|electrons}. دي {رابطة تساهمية|covalent bond}. || Here nobody gives: both share their electrons. A covalent bond.
+
+# reaction : تفاعل كيميائي; معادله كيميائي; كسر روابط; chemical reaction; chemical equation; reactants products
+@home h=🏠 big 3,5; c=🧱 *4 7.4,5
+> h show; h split *4 =🧱; c become =🚗 big
+= مكعبات: تفك بيت وتبني بنفسها عربية. المكعبات هي هي، الترتيب اتغير. || Blocks: take a house apart and build a car. The same blocks, a new order.
+@plain a=molecule:H2 *2 2.4,1.8; b=molecule:O2 2.4,4.2
+> a hit b; a split *4 =atom:H; b split *2 =atom:O
+= في التفاعل الروابط القديمة بتتكسر... || In a reaction the old bonds break...
+@plain w=molecule:H2O *2 big 5,3
+> w show; w glow blue; w shake
+= ...والذرات نفسها تتمسك ببعض بشكل جديد. مفيش ذرة ضاعت ولا ذرة زادت. || ...and the same atoms join in a new way. No atom is lost and none is added.
+
+# rate : سرعه تفاعل; معدل تفاعل; عامل حفاز; rate of reaction; rate of chemical reaction; catalyst; collision
+@kitchen a=🍖 big 3,5; f=❄️ 3,2; b=🍖 big 7.4,5; s=☀️ 7.4,1.6
+> f cool; b heat; b become =🤢; a glow blue
+= الأكل برّه التلاجة بيفسد بسرعة، وجوه التلاجة ببطء. ليه؟ || Food spoils quickly outside the fridge and slowly inside. Why?
+@inside a=dot red big *4 2.6,3; b=dot blue big *4 7.4,3
+> a heat; a hit b; b hit a; a glow
+= التفاعل بيحصل لما الجزيئات تخبط في بعض. سخونة أكتر: خبطات أكتر وأقوى. || Molecules react when they collide. Hotter means more and harder collisions.
+@field m=mountain huge 5,4; p=🧍 1,5; q=🧍 1,5.2; t=🚇 5,5
+> p go 5,1.4; p go 9,5; q go 9,5.2; t glow
+= {العامل الحفاز|catalyst} زي نفق في الجبل: نفس البداية والنهاية، بس طريق أسهل. || A catalyst is a tunnel through the mountain: the same start and end, an easier way.
+
+# equilibrium : اتزان كيميائي; لوشاتيليه; تفاعل عكسي; تفاعل انعكاسي; chemical equilibrium; le chatelier; reversible reaction
+@street a=person *3 small teal 2,5; b=person *3 small red 8,5; s=🏪 big 5,5
+> a go 4.6,5; b go 5.4,5 &; a go 8,5; b go 2,5 &
+= محل زحمة: 5 يدخلوا و5 يطلعوا كل دقيقة. العدد ثابت بس الحركة مبتقفش. || A busy shop: 5 go in and 5 come out each minute. The number stays, the movement never stops.
+@plain a=tank .5 red 3,3; b=tank .5 blue 7,3
+> a flow b red; b flow a blue; a show; b show &
+= ده {الاتزان|equilibrium}: التفاعلين شغالين بنفس السرعة، فالكميات ثابتة. || That is equilibrium: both reactions run at the same speed, so the amounts stay.
+@
+> a fill 1; a give b =dot *5; a fill .7; b fill .7 &
+= زوّد ناحية، والتفاعل يمشي للناحية التانية عشان يقلل الزيادة. || Add to one side and the reaction moves to the other side to undo the change.
+
+# acids : احماض قلوي; حمض قاعده; رقم هيدروجيني; ادله كيميائي; acid; alkali; ph value; ph; indicator
+@kitchen l=🍋 big 2,5; s=🧼 big 5,5; w=💧 big 8,5
+> l glow red; s glow blue; w show
+= ليمون طعمه لاذع: {حمض|acid}. صابون بيزحلق: {قلوي|alkali}. الماية بينهم. || Lemon tastes sour: an acid. Soap feels slippery: an alkali. Water is between them.
+@lab a=tank .7 red 3,5; b=tank .7 blue 7.4,5; h=dot red *6 on:a; o=dot blue *6 on:b
+> h join a; a glow red; o join b; b glow blue
+= {الحمض|acid} في الماية يطلّع {أيونات H⁺|H⁺ ions}، {والقلوي|والـ alkali} يطلّع {أيونات OH⁻|OH⁻ ions}. || An acid in water gives H⁺ ions, an alkali gives OH⁻ ions.
+@plain h=charge+ *4 2.4,3; o=charge- *4 7.6,3
+> h attract o; h join o =molecule:H2O; o glow green
+= لما يتقابلوا بنفس العدد يعملوا ماية: {تعادل|neutralisation}. عشان كده دوا الحموضة بيريّح المعدة. || When equal numbers meet they make water: neutralisation. That is how antacid calms the stomach.
+
+# rust : صدا حديد; تاكل معادن; اكسده; corrosion; rust; oxidation
+@field b=🚲 big 5,5; r=🌧 5,1
+> r flow b blue; b shake; r leave; b glow
+= سيب العجلة في المطر كام شهر، تلاقي عليها طبقة حمرا. || Leave a bike in the rain for months and it gets a red layer.
+@zoom b; f=atom:Fe *3 big 5,4; o=molecule:O2 2,1.4; w=molecule:H2O 8,1.4
+> o go by:f; w go by:f; f shake; f become =block red big
+= الحديد بيدي {إلكترونات|electrons} للأكسجين في وجود الماية، ويتحول {لصدأ|rust}. || Iron gives electrons to oxygen when water is there, and turns into rust.
+@plain b=🔩 big 7,3; p=wall blue 4,3; r=💧 *4 0.8,3
+> r hit p; r go 1,5; b glow
+= دهان أو طبقة زنك تقف قدام الماية والهوا، فالحديد يسلم. || Paint or a layer of zinc stops water and air, and the iron is safe.
+
+# cellgalvanic : خلايا جلفاني; خليه جلفاني; بطاريه انود كاثود; galvanic; electrochemical cell; anode cathode; primary and secondary cells
+@home l=🍋 big 5,4.6; z=block grey small 3.6,2.8; c=block yellow small 6.4,2.8
+> z join l; c join l; l glow; l shake
+= مسمار زنك وسلك نحاس في ليمونة: يطلع منهم كهربا! || A zinc nail and copper wire in a lemon give electricity!
+@lab a=tank .7 3,5; b=tank .7 7.4,5; z=block grey 3,2.6 "زنك|zinc"; c=block yellow 7.4,2.6 "نحاس|copper"
+> z link c; z give c =charge- *5; z shrink; c grow
+= الزنك بيسيب {إلكتروناته|electrons} بسهولة، فتمشي في السلك للنحاس. الزنك يدوب والنحاس يكبر. || Zinc lets its electrons go easily and they run through the wire to copper. Zinc dissolves, copper grows.
+@home b=🔋 big 3,4.6; p=📱 big 7.6,4.6
+> b flow p; p glow; b shrink; p show
+= لما الزنك يخلص البطارية تموت. دي كل بطارية في إيدك. || When the zinc is used up the battery dies. That is every battery you hold.
+
+# electrolysis : تحليل كهرب; طلاء كهرب; فاراداي ترسيب; خلايا الكتروليتي; electrolysis; electroplating; electrolytic
+@home r=ring yellow 7,3; s=🥄 big 3,3
+> s glow; s become =🥄 yellow; r glow
+= معلقة رخيصة وعليها طبقة دهب رفيعة. إزاي بتتلزق؟ || A cheap spoon with a thin gold layer. How does it stick?
+@lab t=tank huge .8 5,5; g=block yellow 3.6,3 "ذهب|gold"; k=🥄 6.6,3
+> g glow; g give k =charge+ *5; k glow; g shrink
+= الكهربا بتاخد {أيونات|ions} الدهب من القطعة وترصّها على المعلقة السالبة. || Electricity takes gold ions from the piece and lays them on the negative spoon.
+@plain b=🔋 *2 2,3; c=bar .2 7,3 yellow
+> b flow c; c fill .5; b grow; c fill 1
+= تيار أكبر أو وقت أطول: معدن أكتر يترسب. || More current or more time: more metal is laid down.
+
+# titration : معايره; تحليل حجمي; titration; volumetric analysis
+@lab d=🧪 big 5,1.4; f=tank .5 5,5
+> d give f =dot blue *3; f shake; d give f =dot blue *3
+= عندنا حمض مش عارفين تركيزه. ننقّط عليه قلوي معروف، نقطة نقطة. || We have an acid of unknown strength. We drip a known alkali into it, drop by drop.
+@inside h=charge+ *5 2.6,3; o=charge- *5 7.4,3
+> h join o =molecule:H2O; o show
+= كل نقطة بتلغي جزء من الحمض، لحد ما العددين يتساووا. || Every drop cancels some acid until the numbers are equal.
+@lab f=tank .6 4,5; m=📏 8,3
+> f become =tank red; f glow; m show
+= اللون اتغير؟ قف! من حجم القلوي نحسب الحمض. || The colour changed? Stop! From the volume of alkali we calculate the acid.
+
+# polymer : بلمره; بوليمر; الكين; polymer; alkene; monomer
+@home p=📎 *6 5,3
+> p shake; p show; p glow
+= مشابك ورق متفرقة: كل واحد لوحده صغير. || Loose paper clips: each one is small.
+@plain a=ball red 1.4,3; b=ball red 3.2,3; c=ball red 5,3; d=ball red 6.8,3; e=ball red 8.6,3
+> a link b; b link c; c link d; d link e; c glow
+= في {البلمرة|polymerization} الرابطة المزدوجة تتفتح، وكل جزيء يمسك اللي بعده: سلسلة طويلة. || In polymerization double bonds open and each molecule holds the next: a long chain.
+@kitchen b=🛍 big 3,5; c=🧴 big 7,5
+> b glow; c glow; b show
+= السلاسل الطويلة دي هي الكيس البلاستيك والإزازة. || Those long chains are the plastic bag and the bottle.
+
+# solution : مذيب; ذوبان; قطبي; محلول مذيب مذاب; ذوبان; محاليل; ايونات ماء; dissolve; solution solvent; aqueous solution; solubility
+@kitchen t=tank .8 big 5,5; s=🧂 5,1
+> s give t =dot white *5; t shake; s show
+= الملح اختفى في الماية، بس الطعم مالح. راح فين؟ || The salt vanished in water but it tastes salty. Where did it go?
+@inside c=charge+ *4 5,3; d=charge- *4 5,3.6; w=molecule:H2O *3 1.6,3; v=molecule:H2O *3 8.4,3
+> w go by:c; v go by:d; c go 2.6,1.4; d go 7.6,4.6 &
+= جزيئات الماية شدت {أيونات|ions} الملح واحد واحد وفرّقتهم. || Water molecules pull the salt ions off one by one and spread them.
+@kitchen t=tank .8 big 5,5; s=🧂 *4 5,1
+> s give t =dot white *6; t shake; s fall on:t; t show
+= حط ملح أكتر وأكتر: الماية تتملي ومتاخدش تاني، فيترسب. || Add more and more: the water is full and takes no more, so the salt settles.
+
+# periodic : جدول دوري; ترتيب عناصر; دوره ومجموعه; فلزات لافلزات; periodic table; metals and nonmetals; elements arranged
+@kitchen a=🥫 *4 2.4,5; b=🍎 *4 7.4,5
+> a glow; b glow; a show
+= في السوبر ماركت كل حاجة جنب اللي شبهها، فتلاقيها بسرعة. || In a supermarket things stand beside what is like them, so you find them fast.
+@plain a=atom:Li 2,1; b=atom:Na 2,3; c=atom:K 2,5; d=charge- 3.6,1; e=charge- 3.6,3; f=charge- 3.6,5
+> d glow; e glow &; f glow &; a show; b show; c show
+= في الجدول كل عمود عيلة: نفس عدد {الإلكترونات|electrons} برّه، فنفس السلوك. || In the table each column is a family: the same number of outer electrons, the same behaviour.
+@plain m=atom:Na big 2.4,3; n=atom:Cl big 7.6,3; e=charge- 3.8,2
+> m give n =charge-; e leave &; m glow red; n glow blue
+= على الشمال {فلزات|metals} بتدي {إلكترونات|electrons}، وعلى اليمين {لافلزات|nonmetals} بتاخد. || On the left metals give electrons away, on the right nonmetals take them.
+
+# combustion : احتراق; غازات احتراق; تلوث; combustion; burning; environmental pollution
+@home c=🕯 4,5; g=frame big 4,2
+> c heat; g go 4,4.3; c shrink; c become =💨; c show
+= غطي الشمعة بكوباية: تنطفي بعد ثواني. إيه اللي خلص؟ || Cover a candle with a glass: it goes out in seconds. What ran out?
+@inside f=⛽ 2,3 "وقود|fuel"; o=molecule:O2 *2 8,3
+> o join f; f heat; f become =molecule:CO2; f glow
+= الاحتراق محتاج وقود {وأكسجين|وoxygen} وحرارة. الأكسجين خلص، فالنار انطفت. || Burning needs fuel, oxygen and heat. The oxygen ran out, so the fire died.
+@street c=🚗 *3 3,5; s=☁️ *3 5,1.4; p=👧 8.6,5
+> c give s =dot grey *6; s grow; s flow p grey; p shake
+= احتراق العربيات بيطلع غازات بنتنفسها كلنا: ده التلوث. || Burning in cars gives gases that we all breathe: pollution.
+
+# iron : استخلاص حديد; خامات حديد; سبائك; فرن عالي; blast furnace; extraction of iron; iron ore; alloy
+@desert r=🪨 *4 red 3,5; t=🚚 8,5
+> r go by:t; r shake; t go 9.6,5
+= الحديد في الأرض صخور حمرا: حديد ماسك في أكسجين. || In the ground iron is red rock: iron holding on to oxygen.
+@inside f=block red big 3,3 "أكسيد|oxide"; c=molecule:CO *2 8,3
+> c join f; f split *2 =atom:Fe; f1 heat; f2 heat &
+= في الفرن {أول أكسيد الكربون|carbon monoxide} يخطف الأكسجين، ويفضل حديد سايل. || In the furnace carbon monoxide snatches the oxygen and liquid iron is left.
+@plain a=ball *9 grey 2.6,3; b=ball *8 grey 7.4,3; k=dot big *3 7.4,3
+> a shake; k glow; b show
+= حط شوية {كربون|carbon} بين ذراته، فالطبقات متتزحلقش: صلب أقوى من الحديد. || Put a little carbon between its atoms and the layers cannot slide: steel, stronger than iron.
+
+# transition : عناصر انتقالي; transition element; transition series; oxidation states
+@home h=🧲 2,3; n=🔩 *3 6,3
+> n join h; h glow; h show
+= حديد، نحاس، كروم: معادن حواليك في كل حتة. || Iron, copper, chromium: metals all around you.
+@inside n=ball big red 5,3; o=ring big 5,3; q=ring huge 5,3; a=charge- 5,1.9; b=charge- 7.4,3; c=charge- 2.6,3
+> b leave; c leave; a glow; a leave
+= فيها {إلكترونات|electrons} في مستويين قريبين في الطاقة، فممكن تسيب 2 أو 3 أو أكتر. || They have electrons in two levels close in energy, so they can lose 2, 3 or more.
+@lab a=tank .7 blue 2,5; b=tank .7 green 5,5; c=tank .7 purple 8,5
+> a glow blue; b glow green; c glow purple
+= وعشان كده محاليلها ملونة وليها أكتر من {عدد تأكسد|oxidation state}. || That is why their solutions are coloured and they have more than one oxidation state.
+
+# flametest : كشف عن شقوق; تحليل كيفي; كشف لهب; شقوق حامضي; شقوق قاعدي; qualitative analysis; flame test; cations; anions
+@lab a=🔥 yellow 2,5; b=🔥 5,5; c=🔥 8,5; x=dot yellow big 2,2 "Na|Na"; y=dot purple big 5,2 "K|K"; z=dot red big 8,2 "Ca|Ca"
+> x fall 2,4; a glow yellow; y fall 5,4; b glow purple; z fall 8,4; c glow red
+= كل فلز بيلوّن اللهب بلونه: أصفر، بنفسجي، أحمر. زي بطاقة شخصية. || Each metal colours the flame its own way: yellow, violet, red. Like an identity card.
+@lab t=tank .6 big 5,4.4; d=💧 5,0.8; p=dot white *8 5,4
+> d fall 5,3.4; t shake; p show; p glow
+= ولو حطينا كاشف والمحلول عكر، يبقى نزل راسب: عرفنا مين مستخبي. || Add a reagent, and if a precipitate falls we know who is hiding.
+
+# gravimetric : تحليل كمي وزني; طريقه ترسيب; تطاير; gravimetric; precipitation method
+@lab t=tank .7 3,4.4; p=dot white *8 3,3.6; f=⏳ 6,4; s=⚖️ big 8.6,4.6
+> p fall 3,4.8; p go 6,3; f shake; p go 8.6,3.2; s glow
+= رسّب المادة، رشّحها، نشّفها، وبعدين اوزنها. || Precipitate it, filter it, dry it, then weigh it.
+@kitchen a=🍚 big 2.6,4.6; w=💧 *4 2.6,2.6; f=🔥 2.6,5.2; b=🍚 8,4.6
+> f heat; w shake; w leave; a arrow b; b glow
+= زي الرز المبلول: طيّر الماية ووزن الفرق، تعرف الماية كانت قد إيه. || Like wet rice: drive the water off and weigh the difference, and you know how much water there was.
+
+# weakacid : اتزان ايوني; استفالد; حمض ضعيف; حمض قوي; ثابت تاين; ostwald; ionic equilibrium; weak acid; ionisation
+@inside a=dot red *10 2.4,1.8; b=dot blue *10 2.4,4.2
+> a go 4,1.6; b go 4,4.6; a show; b show; a glow; b glow
+= {الحمض القوي|strong acid}: كل جزيئاته اتفكت لأيونات. || A strong acid: all its molecules split into ions.
+@inside a=ball *5 purple 3,3; r=dot red 7.4,2; b=dot blue 7.4,4
+> a show; a shake; a give r =dot red; a give b =dot blue; r join a; b join a
+= {الحمض الضعيف|weak acid}: شوية صغيرين بس اتفكوا، ورايحين جايين. || A weak acid: only a few split, and they keep going back and forth.
+@inside a=ball *4 purple 3,3; w=💧 *4 3,0.8; r=dot red *4 7.4,2; b=dot blue *4 7.4,4
+> w fall 3,2.4; a shake; a give r =dot red *3; a give b =dot blue *3; r glow; b glow
+= خففه بالماية، فنسبة اللي يتفك تزيد. ده {قانون أستفالد|Ostwald's law}. || Dilute it and a larger share splits. That is Ostwald's law.
+
+# electrodeseries : سلسله جهود; جهد قطب; جهود اقطاب; احلال فلز; electrode potential; electrochemical series; reactivity series
+@lab t=tank .7 big 5,4.4; z=plank grey 5,3; c=dot blue *8 5,4.4 "Cu²⁺|Cu²⁺"
+> z go 5,4; c hit z; c become =dot red *8; z glow red
+= حط زنك في محلول نحاس: يتغطى نحاس أحمر، والمحلول يبهت. الزنك طرد النحاس. || Put zinc in copper solution: red copper covers it and the blue fades. Zinc drove copper out.
+@plain s=stairs huge 5,3.4; a=ball red 2.6,2.8 "Cu|Cu"; b=ball grey 5,1.8 "Zn|Zn"; c=ball yellow 7.6,0.6 "Na|Na"
+> a glow; b glow; c glow; c give a =charge- *3
+= الفلزات مترتبة سلم: اللي فوق يدي إلكتروناته بسهولة أكتر للي تحته. || Metals stand on a ladder: the higher gives its electrons more easily to the lower.
+
+# isomers : مشابهه جزيئي; متشكلات; مقدمه كيمياء عضوي; isomer; organic chemistry; isomerism
+@home a=block *4 red 2.6,4.6; b=🏠 7,5
+> a show; a become =🏰; b glow; b show
+= نفس المكعبات ممكن تبني بيها بيت أو قلعة. || With the same bricks you can build a house or a castle.
+@plain a=ball grey 1.4,3; b=ball grey 2.6,3; c=ball grey 3.8,3; d=ball grey 5,3; e=ball grey 7.2,4; f=ball grey 8.2,4; g=ball grey 9.2,4; h=ball grey 8.2,2.8
+> a link b; b link c; c link d; e link f; f link g; f link h; h glow
+= نفس الذرات: مرة سلسلة مستقيمة ومرة متفرعة. مادتين مختلفتين! دي {المشابهة الجزيئية|isomerism}. || The same atoms, once a straight chain and once branched. Two different substances! That is isomerism.
+
+# alkanes : الكانات; ميثان; هيدروكربون; غاز طبيعي; بترول; alkane; methane; hydrocarbon; petroleum
+@kitchen f=🔥 3,5; p=🍲 big 3,3.8; g=molecule:CH4 big 8,2.4
+> g show; g flow f; f heat; p shake
+= غاز البوتاجاز {ميثان|methane}: ذرة كربون ماسكة 4 هيدروجين. || The gas in your cooker is methane: one carbon holding 4 hydrogens.
+@plain a=atom:C 3.4,3; b=atom:H 1.6,3; c=atom:H 5.2,3; d=atom:H 3.4,1.2; e=atom:H 3.4,4.8; x=atom:C 7.6,3
+> a link b; a link c; a link d; a link e; a glow; x shake
+= الكربون ليه 4 إيدين، وفي {الألكانات|alkanes} كلها مشغولة بروابط أحادية قوية، فمبتتفاعلش بسهولة. || Carbon has 4 hands, and in alkanes all are busy with strong single bonds, so they hardly react.
+
+# alkenes : الكينات; الكاينات; ايثيلين; استيلين; رابطه مزدوج; رابطه ثلاثي; تفاعل اضافه; alkene; alkyne; ethylene; acetylene; double bond; addition reaction
+@street a=person blue 4.2,5; b=person blue 5.8,5; c=person red 0.9,5; d=person red 9.2,5
+> a show; b show; a glow; b glow
+= اتنين ماسكين بعض بالإيدين الاتنين: {رابطة مزدوجة|double bond}. || Two holding each other with both hands: a double bond.
+@
+> c go 3,5; d go 7,5 &; c link a; d link b; a link b
+= ساب كل واحد إيد، ومسك بيها ضيف جديد: ده {تفاعل الإضافة|addition reaction}. || Each lets one hand go and takes a new guest: an addition reaction.
+@lab t=tank .7 red big 4,4.4 "بروم|bromine"; g=molecule:C2H4 big 8.4,2
+> g go 4,2.4; t shake; t become =tank white; t show
+= عشان كده لون البروم الأحمر يختفي، وبكده نعرف إن في رابطة مزدوجة. || That is why the red colour of bromine vanishes, and we know a double bond was there.
+
+# benzene : بنزين عطري; هيدروكربونات حلقي; benzene; aromatic; cyclic hydrocarbon
+@plain a=ball grey 5,1.2; b=ball grey 6.7,2.1; c=ball grey 6.7,3.9; d=ball grey 5,4.8; e=ball grey 3.3,3.9; f=ball grey 3.3,2.1
+> a link b; b link c; c link d; d link e; e link f; f link a
+= 6 كربونات ماسكين إيدين بعض في حلقة: {البنزين العطري|benzene}. || 6 carbons hand in hand in a ring: benzene.
+@plain r=ring huge grey 5,3; s=ring big blue 5,3; e=charge- *6 5,3
+> s glow blue; e spin; e shake; r show
+= والإلكترونات مش واقفة بين اتنين، بتلف على الكل، فالحلقة ثابتة جدًا. || The electrons do not stay between two, they belong to all, so the ring is very stable.
+
+# alcohols : كحولات; كحول; مجموعات وظيفي; ايثانول; alcohol; functional group; ethanol; phenol; carboxylic
+@home m=🧍 *3 3,5; a=👨‍🚒 5.6,5; b=👨‍⚕️ 7.4,5; c=👮 9.2,5
+> m show; a show; b show; c show
+= نفس الإنسان، بس اللي على راسه بيقولك شغلته إيه. || The same human, but what they wear tells you their job.
+@plain a=ball *2 grey big 3,3; o=ball red big 5.2,3 "OH|OH"
+> a link o; o glow red; a show; o show
+= كده السلسلة الكربونية: {المجموعة الوظيفية|functional group} هي اللي بتحدد شغلها. OH يعني {كحول|alcohol}. || So is a carbon chain: the functional group decides what it does. OH means an alcohol.
+@kitchen s=🍇 *3 2.4,4.4; y=dot yellow *6 5,3; t=tank .5 big 7.8,4.4
+> s give y =🍬 *2; y shake; y give t =dot blue *4; t fill .8
+= والخميرة بتحول سكر العنب {لإيثانول|to ethanol}. || And yeast turns the sugar of grapes into ethanol.
+
+# esters : استرات; استر; احماض كربوكسيلي; صابون; ester; esterification; perfume; soap
+@field a=🍌 2,4.6; b=🍍 5,4.6; c=🍓 8,4.6
+> a shake; b shake; c shake; a glow; b glow; c glow
+= ريحة الموز والأناناس والفراولة: {إسترات|esters}. || The smell of banana, pineapple and strawberry: esters.
+@lab a=ball red big 2,3 "حمض|acid"; b=ball blue big 5,3 "كحول|alcohol"; w=💧 8,3
+> a go 3.4,3; a join b; b become =ball purple big; b glow; w show; w fall 8,4.8
+= {حمض|acid} مع {كحول|alcohol} يمسكوا في بعض، وتطلع جزيء ماية، ويفضل إستر له ريحة. || An acid and an alcohol join, a water molecule leaves, and an ester with a smell remains.
+
+# heatreaction : تغيرات حراري; تفاعل طارد; تفاعل ماص; محتوي حراري; exothermic; endothermic; enthalpy; thermochem
+@home h=✋ big 3,3; p=block red 7,3; c=block blue 7,5
+> p go 4.6,3; p heat; h glow red
+= كيس التدفئة: التفاعل اللي جواه بيطلع حرارة، {طارد|exothermic}. || A hand warmer: the reaction inside gives out heat, exothermic.
+@home k=🦵 big 3,3; c=block blue 7,3
+> c go 4.6,3; c cool; k glow blue
+= وكيس التلج الفوري بياخد حرارة من رجلك: {ماص|endothermic}. || An instant ice pack takes heat from your leg: endothermic.
+@plain a=bar .8 red 3,3 "قبل|before"; b=bar .4 blue 7,3 "بعد|after"
+> a show; a give b =🔥 *2; a fill .4; b glow
+= الطاقة مضاعتش: الفرق بين قبل وبعد هو اللي حسيت بيه. || Energy was not lost: the difference between before and after is what you felt.

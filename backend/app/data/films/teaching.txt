@@ -1,0 +1,65 @@
+# hook : opening a lesson so that the class wants to know
+@class t=👨‍🏫 1.6,5; a=🧒 5,5; b=👧 7,5; c=👦 9,5; d=card:?_____ grey 4,1.6
+> t show; d show; a shrink; b shrink; c shrink; a cool; c cool &
+= أول دقيقة: لو بدأت بالعنوان والتعريف، الفصل بينام. || The first minute: start with the title and the definition, and the class falls asleep.
+@class t=👨‍🏫 1.6,5; e=🥚 3,2.4; w=🥤 3,4.4; a=🧒 5.4,5; b=👧 7.2,5; c=👦 9,5
+> t show; e fall on:w; e shake; a jump; b jump &; c jump &
+= ابدأ بسؤال أو موقف غريب إجابته جوه الدرس. || Start with a question or a surprise whose answer is inside the lesson.
+@
+> a glow; b glow &; c glow &; a go 4.4,5; b go 6,5 &; c go 7.6,5 &; e glow
+= دلوقتي هم اللي عايزين يعرفوا، والدرس بقى إجابة لسؤالهم. || Now they want to know, and the lesson answers their own question.
+
+# simplify : cutting a hard idea into small steps
+@class t=👩‍🏫 1.4,5; r=🪨 huge 4.4,2.4; a=👦 8,5
+> r go 7.8,1.8; a shake; a shrink; r shake
+= الفكرة كلها مرة واحدة بتبقى كركبة في دماغ الطالب. || The whole idea at once is a tangle in the student's head.
+@class t=👩‍🏫 1.4,5; r=🪨 huge 4.6,2.4; a=👦 8.4,5
+> t show; r split *4 =🧱; r1 go 7.2,5; r1 glow; a show
+= فكها لخطوات صغيرة، كل خطوة فيها فكرة واحدة. || Undo it into small steps with one idea in each.
+@class s=stairs huge 6,3.8; a=👦 1.6,5; f=⭐ 9.2,0.8
+> a go 4,3.6; a go 5.6,2.6; a go 7,1.6; a go 8.4,0.9; f glow
+= كلام بسيط الأول، وبعده المصطلح. كده يمشي معاك للآخر. || Simple words first, the term after. Now they can follow to the end.
+
+# analogy : explaining with a comparison from daily life
+@street a=🚗 *3 2.6,5; l=🚦 6,4.6; b=👦 8.8,5
+> a go 4.6,5; l shake; b glow
+= ابدأ بحاجة الطالب عارفها كويس من حياته. || Start with something the student knows well.
+@plain a=🚗 *3 3,1.4; t=tube grey 5,1.4; b=charge- *3 3,4.4; w=tube blue 5,4.4
+> t show; a go 7.6,1.4; w show; b go 7.6,4.4
+= حط جنبها الحاجة الجديدة اللي بتشتغل بنفس الطريقة. || Put the new thing next to it, the one that works the same way.
+@plain a=🚗 big 3,2.2; b=charge- big 3,4.6; d=👨 on:a; x=❌ 7.6,1.4
+> a link b; a glow; b glow; d show; x show
+= قول مين هنا قصاد مين هناك، وقول كمان التشبيه بيقف فين. || Say what stands for what, and also where the comparison stops.
+
+# story : teaching with a story: a goal, a problem, the idea solves it
+@desert h=🧔 1.4,5; g=🏝 big 9,5
+> g glow; h go 4,5; g show
+= واحد عنده هدف، وده يخلينا نمشي معاه. || Somebody wants something, so we walk along.
+@desert h=🧔 2.4,5; r=🌊 *4 5.4,5; g=🏝 big 9,5
+> h go 3.4,5; r shake; h shake; h go 2,5
+= بتقابله مشكلة، واللي يعرفه مش كفاية يحلها. || A problem comes, and what they know is not enough.
+@desert h=🧔 2,5; r=🌊 *4 5.4,5; g=🏝 big 9,5; i=💡 2,2.4; w=plank yellow 5.4,0.8
+> i glow; w fall 5.4,4.4; h go 5.4,3.4; h go 8,5; g glow
+= فكرة الدرس هي اللي بتحلها، فبتفضل في الدماغ. || The idea of the lesson solves it, and that is why it stays.
+
+# question : asking the class and waiting for the answers
+@class t=👨‍🏫 1.6,5; q=❓ big 3.4,2.4; a=🧒 5.6,5; b=👧 7.4,5; c=👦 9.2,5
+> t show; q go 7.4,2; a show; b show &; c show &
+= اسأل سؤال يخليهم يفكروا، مش "فاهمين؟". || Ask something that makes them think, not "do you understand?".
+@ x=💭 5.6,2.5; y=💭 7.4,2.5; z=💭 9.2,2.5
+> q go 3.4,1; t show; x grow; y grow &; z grow &
+= استنى شوية. السكوت ده وقت التفكير. || Wait a little. This silence is the time to think.
+@
+> a jump; a glow green; b jump; b glow green; c glow red; t go 4,5
+= الإجابات بتوريك مين فهم ومين محتاج طريقة تانية. || The answers show who understood and who needs another way.
+
+# scaffold : helping at first, then less and less
+@class s=stairs huge 5.4,3.8; f=⭐ 8.8,0.6
+> s show; f glow
+= الدرس سلم: كل درجة قايمة على اللي قبلها. || A lesson is a staircase: every step stands on the one before.
+@class s=stairs huge 5.4,3.8; f=⭐ 8.8,0.6; t=👩‍🏫 1,5; a=👦 2.2,5
+> a go 3.8,3.7; t go 2.6,4.4 &; a go 5,2.7; t go 3.8,3.7 &; t glow
+= في الأول اطلع معاهم وساعدهم في كل درجة. || At first climb with them and help on every step.
+@class s=stairs huge 5.4,3.8; f=⭐ 8.8,0.6; t=👩‍🏫 3.8,3.7; a=👦 5,2.7
+> t go 1,5; a go 6.2,1.7; a go 7.4,0.9; f glow; a jump .2
+= بعدها قلل المساعدة لحد ما يوصلوا لوحدهم. || Then help less and less, until they get there alone.

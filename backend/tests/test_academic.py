@@ -165,7 +165,8 @@ def test_topics_are_checked_and_own_topics_work(world):
     lec = new_lecture(world, eid, topic_ids=[OHM, own["id"]])
     assert [t["name"] for t in lec["topics"]] == ["Ohm's law and resistance", "Space weather"]
     tree = world.get("/api/v1/curriculum/physics?text=ohm's law").json()
-    assert tree["suggested"][0] == OHM and tree["units"][-1]["topics"][0]["name"] == "Space weather"
+    assert curriculum.get(tree["suggested"][0])["en"] == "Ohm's law for a closed circuit"  # a lesson of the book of their year
+    assert tree["units"][-1]["topics"][0]["name"] == "Space weather"
     as_user(world, "u2")
     e2 = add_physics(world)
     r = world.post(f"/api/v1/subjects/{e2}/lectures", json={"type": "online", "topic_ids": [own["id"]]})

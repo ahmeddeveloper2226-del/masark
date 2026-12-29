@@ -404,7 +404,7 @@ def test_admin_trigger_needs_the_header_key(api, monkeypatch):
 def test_catalog_is_served_and_complete(api):
     cat = api.get("/api/v1/subjects/catalog").json()
     by = {c["subject_slug"]: c for c in cat}
-    assert len(cat) == 14 and by["biology"]["tool"] == "skeleton" and by["geography"]["tool"] == "geomap"
+    assert len(cat) == 19 and by["biology"]["tool"] == "skeleton" and by["geography"]["tool"] == "geomap"
     assert by["math"]["tool"] == "calculator" and by["physics"]["name_ar"] == "فيزياء"
     assert all(c["color_accent"].startswith("#") and len(c["color_accent"]) == 7 for c in cat)
 

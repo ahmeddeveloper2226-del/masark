@@ -13,7 +13,7 @@ import json
 from datetime import date, timedelta
 
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
-from app.services import academic, checker, curriculum, egyptian_books, explain_style, groq_service, mathtext, subject_catalog, training, weak_spots
+from app.services import academic, books, checker, curriculum, egyptian_books, explain_style, groq_service, mathtext, subject_catalog, training, weak_spots
 from app.services import firestore_service as db
 from app.services.docstore import new_id, now_utc, store
 from app.services.schedule_service import to_date
@@ -107,6 +107,7 @@ def _write(uid: str, subject: str, slug: str, topics: list[dict], asked: list[st
     missed = [m for t in topics[:4] for m in academic.missed_items(uid, t["id"], 2)][:6]
     ids, want = {t["id"] for t in topics}, QUESTIONS // 2
     names = "\n".join(f"{t['id']}: {t['name']}{' (weak: more questions)' if t['weak'] else ''}" for t in topics)
+    book = books.for_topics([t["id"] for t in topics], 4800)
     out: list[dict] = []
     for half in ("This is the first half of the exam.", "This is the second half: other topics and other ideas than the first half."):
         prompt = f"""
@@ -120,6 +121,8 @@ WHAT THEY GOT WRONG LATELY (data): test the same ideas with other numbers, never
 {chr(10).join('- ' + m['question'][:260] for m in missed) or '- (nothing saved)'}
 
 {egyptian_books.guide(slug)}
+
+{book}
 
 RULES
 - {half}
@@ -137,7 +140,7 @@ Return ONE JSON object: {{"questions": [{{"topic": "id", "solution": "...", "q":
             text, _m = groq_service.complete(prompt, models=groq_service.planner_models(), json_mode=True, max_tokens=7000,
                                              reasoning_effort="medium")
             new = _read(text, ids, topics[0]["id"], lang, slug, {q["q"] for q in out})
-            new = checker.check(new, subject=subject, slug=slug, lang=lang)[0] if new else new
+            new = checker.check(new, subject=subject, slug=slug, lang=lang, book=book[:3000])[0] if new else new
             if new:
                 out += new[:want]
                 break

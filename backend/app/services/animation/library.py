@@ -19,10 +19,10 @@ from . import build, choose
 
 log = structlog.get_logger(__name__)
 PER_DAY = 80     # new ones for one student; what is kept does not count
-CHOICE = 1       # raise it when choices get better
+CHOICE = 3       # raise it when choices get better
 
 
-def visual(uid: str, text: str, *, subject: str, style: str, today: date, shared: bool = False, patience: float = 25) -> dict | None:
+def visual(uid: str, text: str, *, subject: str, style: str, today: date, shared: bool = False, patience: float = 25, extra: str = "") -> dict | None:
     """-> the finished animation of this text, or None when there is nothing to draw (or nobody to choose it right now)."""
     text = text.strip()
     if len(text) < 40:
@@ -33,13 +33,16 @@ def visual(uid: str, text: str, *, subject: str, style: str, today: date, shared
     if kept:
         return _draw(kept.get("spec"))
     day = f"users/{uid}/visual_days/{today.isoformat()}"
-    if int((store.get(day) or {}).get("n") or 0) >= PER_DAY:
+    today_ = store.get(day) or {}
+    if int(today_.get("n") or 0) >= PER_DAY:
         return _draw(choose.from_board(text))
     store.increment(day, {"n": 1})
     try:
-        spec = choose.choose(text, subject=subject, style=style, patience=patience)
+        spec = choose.choose(text, subject=subject, style=style, patience=patience, careful=shared, seen=tuple(today_.get("films") or ()), extra=extra)
     except AIServiceError:
         return _draw(choose.from_board(text))  # not kept: next time somebody can choose
+    if spec and spec["kind"] == "ready":     # the next part of the lesson gets another one
+        store.set(day, {"films": [*(today_.get("films") or []), spec["params"]["name"]][-40:]}, merge=True)
     store.set(path, {"spec": _plain(spec), "at": now_utc()})
     return _draw(spec)
 

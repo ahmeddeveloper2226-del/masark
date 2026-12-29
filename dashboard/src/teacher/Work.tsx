@@ -231,7 +231,7 @@ function AskAi({ ctx, cls, w, add }: { ctx: Ctx; cls: ClassData; w: Work; add: (
 function QuestionCard({ ctx, cls, q, n, set, remove, up }: { ctx: Ctx; cls: ClassData; q: Question; n: number; set: (p: Partial<Question>) => void; remove: () => void; up?: () => void }) {
   const { t, api } = ctx;
   const [open, setOpen] = useState(!q.q);
-  const units = useTopics(api, cls.subject_slug);
+  const units = useTopics(api, cls);
   const topic = units.flatMap((u) => u.topics).find((x) => x.id === q.topic_id);
   if (!open) return (
     <>

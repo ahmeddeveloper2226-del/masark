@@ -220,9 +220,10 @@ def says(monkeypatch, reply):
 def test_a_topic_in_the_teachers_words(school, monkeypatch):  # noqa: F811
     url = f"{P}/teacher/classes/{school.cls}/topics"
     as_user(school, "t1")
-    prompts = says(monkeypatch, {"found": "list", "id": OHM})
+    ohm = curriculum.suggest("physics", "قانون أوم", 1, "secondary:year_3")[0]
+    prompts = says(monkeypatch, {"found": "list", "id": ohm})
     got = ok(school.post(url, json={"text": "قانون اوم"}))
-    assert got["found"] == "list" and got["topic"]["id"] == OHM and got["topic"]["name"] and "قانون اوم" in prompts[0]
+    assert got["found"] == "list" and got["topic"]["id"] == ohm and got["topic"]["name"] and "قانون اوم" in prompts[0]
     says(monkeypatch, {"found": "new", "name": "قانون كيرشوف الثاني", "about": "دايرة فيها بطاريتين"})
     got = ok(school.post(url, json={"text": "كرشوف التاني ببطاريتين"}))
     tid = got["topic"]["id"]

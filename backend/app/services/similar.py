@@ -11,7 +11,7 @@ import hashlib
 from datetime import date
 
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
-from app.services import academic, checker, curriculum, egyptian_books, explain_style, groq_service, mathtext, teaching, training, weak_spots
+from app.services import academic, books, checker, curriculum, egyptian_books, explain_style, groq_service, mathtext, teaching, training, weak_spots
 from app.services import firestore_service as db
 from app.services.docstore import now_utc, store
 
@@ -46,11 +46,14 @@ def make(uid: str, source: str, paper: dict, key: str, today: date) -> dict:
 
 
 def _write(item: dict, subject: str, slug: str, lang: str, profile: dict, asked: list[str]) -> dict:
+    book = books.for_topics(item.get("topic_ids"), 3000)
     prompt = f"""
 A school student ({subject}, {profile.get('academic_level') or 'secondary'} {profile.get('academic_year') or ''}) lost marks on QUESTION and has just read
 how it is solved. Write ONE new question that shows whether they really understood it.
 
 {egyptian_books.guide(slug)}
+
+{book}
 
 RULES
 - The same idea and the same steps as QUESTION, the same difficulty or a little easier, with OTHER numbers or another situation. Somebody who
@@ -80,7 +83,7 @@ Their answer: {item.get('answer') or '-'}
                             for k, n in (("q", 800), ("answer", 1800), ("hint", 300)))
         if q and answer_ and q not in asked:
             made = {"q": q, "answer": checker.with_steps(answer_, str(raw.get("solution") or ""), lang, slug), "hint": hint}
-            if checker.check([made], subject=subject, slug=slug, lang=lang)[0]:
+            if checker.check([made], subject=subject, slug=slug, lang=lang, book=book)[0]:
                 return made
     raise AIServiceError("The question could not be written. Try again shortly.")
 
@@ -100,7 +103,7 @@ def answer(uid: str, sid: str, text: str, spoken: bool) -> dict:
     topic = curriculum.label((s["topic_ids"] or [""])[0], "en", None, s["subject_name"])
     verdict, feedback, mistake = training._grade(
         {"subject_name": s["subject_name"], "subject_slug": s["subject_slug"], "topic_name": topic},
-        {"q": s["q"], "answer": s["answer"]}, text, explain_style.choice(db.get_user(uid), s["subject_slug"]))
+        {"q": s["q"], "answer": s["answer"], "topic_id": (s["topic_ids"] or [None])[0]}, text, explain_style.choice(db.get_user(uid), s["subject_slug"]))
     tries = s["tries"] + 1
     done = verdict == "correct" or tries >= 2
     store.set(_p(uid, sid), {"tries": tries, "done": done, "verdict": verdict, "feedback": feedback}, merge=True)

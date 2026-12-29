@@ -1,0 +1,352 @@
+# campaign : حمله فرنسي; نابليون; بونابرت; french campaign; napoleon; french expedition
+@map e=land yellow big 5,3.6 "مصر|Egypt"; u=🇬🇧 1.2,1.2; i=🇮🇳 9,4.6; s=⛵ 2.4,1.6
+> s go by:e; s go 8,4.4; i give s =💰 *3; s glow
+= بريطانيا بتكسب من تجارة الهند، وأقصر طريق بيعدي من عند مصر. || Britain grows rich from trade with India, and the shortest way passes Egypt.
+@map e=land yellow big 5,3.8 "مصر|Egypt"; f=🇫🇷 1.4,1; n=🚢 *3 2.8,1.4; u=🇬🇧 8.8,1
+> f arrow e; n go 4.4,2.4; e shake; u shake
+= فرنسا فكرت: لو مسكنا مصر نقطع الطريق ده على بريطانيا. فجت الحملة سنة 1798. || France thought: hold Egypt and we cut that road for Britain. So the campaign came in 1798.
+@hall b=🗿 big 2.4,5; p=🧑‍🔬 5,5; m=📖 7.6,3
+> p go by:b; b glow; p give m =📜; m glow
+= جت بمدافع، وجابت معاها علماء. لقوا حجر رشيد، ومنه اتقرت لغة الفراعنة. || It came with cannons and with scholars. They found the Rosetta Stone, and with it the Pharaohs' language was read.
+
+# diwan : ديوان قاهره; ديوان مشايخ; diwan; council of sheikhs
+@hall n=💂 8.4,5 "نابليون|Napoleon"; a=👳 2.4,5; b=👳 4,5; c=👳 5.6,5
+> n go 7,5; n show; a glow; b glow &; c glow &
+= نابليون جمع المشايخ في الديوان، عشان المصريين يحسوا إنهم بيحكموا نفسهم. || Napoleon gathered the sheikhs in a council, so that Egyptians would feel they ruled themselves.
+@
+> a give n =📜; b give n =📜; c give n =📜; n shake; n glow
+= المشايخ يقولوا رأيهم... || The sheikhs give their opinion...
+@hall n=💂 big 7,4.6; d=📜 big 4,3; p=person *4 small grey 1.6,5
+> d show; n give d =✅; d go by:p; p shake; n glow
+= ...لكن القرار الأخير دايمًا في إيد القائد الفرنسي. || ...but the last word is always the French commander's.
+
+# muhammadali : محمد علي; دوله حديث; احتكار; muhammad ali; modern state
+@hall m=👳 big 5,4.6 "محمد علي|Muhammad Ali"; p=person *4 teal small 1.8,5
+> p go 3.4,5; m glow; m show
+= المصريين اختاروه والي سنة 1805، ومصر ساعتها ضعيفة. || Egyptians chose him as ruler in 1805, when Egypt was weak.
+@field f=🌾 *4 1.8,5; w=🏭 big 5,5; s=🚢 8.8,5; d=🎖 5,1.4
+> f give w =💰 *3; w glow; w give s =dot *3; w give d =🔫 *2
+= فكرته: الزراعة تجيب فلوس، والفلوس تبني مصانع ومدارس وأسطول، وكل ده يخدم جيش قوي. || His idea: farming brings money, money builds factories, schools and a fleet, and all of it serves a strong army.
+@map e=land yellow big 5,3.4 "مصر|Egypt"; a=🇬🇧 1.2,1; b=🇫🇷 8.8,1; c=🇷🇺 8.8,5
+> e grow; a arrow e red; b arrow e red &; c arrow e red &; e shrink
+= لما كبرت زيادة الدول الكبرى خافت واتفقت عليه في لندن سنة 1840. || When it grew too big, the great powers took fright and agreed against him in London in 1840.
+
+# canal : قناه سويس; suez canal; تاميم; nationali
+@map a=land yellow big 3.4,3.4; b=land green 7.4,3.4; s=🚢 8.6,0.9
+> s go 5,0.9; s go 1,0.9; s go 0.8,5; s show
+= زمان المركب كانت تلف حوالين إفريقيا كلها عشان توصل للهند. || Ships once sailed all round Africa to reach India.
+@map a=land yellow big 2.8,3; b=land green big 7.2,3; c=person *4 small teal 5,2.4; w=🌊 *2 5,5.2 
+> c shake; w go 5,2.6; c leave; w glow blue
+= مصريين حفروا القناة بإيديهم، وآلاف منهم ماتوا. واتفتحت سنة 1869. || Egyptians dug the canal by hand and thousands died. It opened in 1869.
+@map a=land yellow big 2.6,3 "مصر|Egypt"; b=land green big 7.6,3; s=🚢 5,0.6; n=person teal 2.6,3
+> s go 5,5; s give a =💰 *4; n glow; a glow
+= وفي 1956 جمال عبد الناصر أممها، فدخلها رجع لمصر. || In 1956 Gamal Abdel Nasser nationalised it, and its income returned to Egypt.
+
+# occupation : احتلال بريطاني; ثوره عرابي; تدخل اجنبي; ديون; british occupation; urabi; foreign intervention; debts
+@hall k=🤴 3,5; b=👨‍💼 8.6,5
+> b give k =💰 *5; k glow; b show
+= الخديوي استلف كتير من بنوك أوروبا. || The Khedive borrowed heavily from European banks.
+@hall k=🤴 3,5; b=👨‍💼 *3 8.4,5; e=land yellow 5.4,2 "مصر|Egypt"
+> b go 6.4,5; e give b =💰 *5; k shrink; e shake
+= مقدرش يسدد، فالأجانب دخلوا يتحكموا في فلوس البلد. || He could not repay, so foreigners came in to control the country's money.
+@street u=💂 3,5 "عرابي|Urabi"; p=person *5 teal small 1,5; s=🚢 *2 8.6,2; g=🇬🇧 9,4.6
+> p go 1.8,5; u go 5,5; s give u =💥 *3; g go 6.4,4.6; u shrink
+= عرابي وقف مع الجيش والناس، فبريطانيا ضربت الإسكندرية بالمدافع واحتلت مصر سنة 1882. || Urabi stood up with the army and the people, so Britain shelled Alexandria and occupied Egypt in 1882.
+
+# revolution1919 : ثوره 1919; سعد زغلول; وفد; 1919 revolution; saad zaghloul
+@hall s=👴 big 2.6,5 "سعد زغلول|Saad Zaghloul"; b=💂 8.4,5; m=🇬🇧 8.6,2
+> s go 6,5; s give b =📜; b shake; s go 2.6,5
+= بعد الحرب سعد زغلول طلب الاستقلال من الإنجليز. رفضوا ونفوه. || After the war Saad Zaghloul asked the British for independence. They refused and exiled him.
+@street a=person *6 teal small 1.6,5; b=person *6 rose small 4.4,4; c=person *6 yellow small 7.2,5; f=🇪🇬 big 5,1
+> a jump; b jump; c jump; f glow; f shake
+= فالبلد كلها نزلت: طلبة، فلاحين، ستات، مسلمين ومسيحيين مع بعض. || So the whole country came out: students, farmers, women, Muslims and Christians together.
+@map e=land yellow big 5,3 "مصر|Egypt"; g=🇬🇧 5,1; f=🇪🇬 1,5
+> g shake; g go 9,0.8; f go 5,1; e glow
+= والنتيجة: تصريح 28 فبراير 1922، ودستور 1923. || The result: the declaration of 28 February 1922 and the constitution of 1923.
+
+# july1952 : ثوره 23 يوليو; ضباط احرار; اصلاح زراعي; july revolution; 1952; free officers; agrarian reform
+@field k=🤴 2,5; l=land green big 3,2.4; p=person *6 grey small 7.6,5
+> k glow; l show; p shrink
+= قبل 1952: شوية ناس مالكين أغلب الأرض، وملايين الفلاحين من غير أرض. || Before 1952 a few people owned most of the land and millions of farmers had none.
+@street o=💂 *4 3,5; t=🚚 6,5; k=👑 8.6,3
+> o go 5,5; k shake; k leave; o glow
+= ليلة 23 يوليو الضباط الأحرار اتحركوا، والملك مشي بعدها بأيام. || On the night of 23 July the Free Officers moved, and the king left within days.
+@field l=land green big 5,1.8; p=person *4 teal 5,5
+> l split *4 =block green; p jump; p glow green
+= {الإصلاح الزراعي|agrarian reform}: الأرض اتقسمت على الفلاحين. || Agrarian reform: the land was divided among the farmers.
+
+# october : حرب اكتوبر; خط بارليف; عبور قناه; october war; bar lev; crossing
+@desert w=🌊 *5 3.4,5; b=wall yellow big 6.4,4; b2=wall yellow big 7.4,4; s=💂 *3 0.9,5
+> s show; b show; s shake
+= قناة، ووراها ساتر رملي عالي {وخط بارليف|والـ Bar Lev Line}. قالوا: مستحيل يتعدى. || A canal, then a high sand wall and the Bar Lev Line. They said: impossible to cross.
+@desert w=🌊 *5 3.4,5; b=wall yellow big 6.4,4; b2=wall yellow big 7.4,4; h=🚿 3.4,2.2
+> h flow b blue; b shake; b leave; b2 leave
+= مهندس مصري فكر في مدافع ماية: الماية جرفت الرمل وفتحت الطريق. || An Egyptian engineer thought of water cannons: water washed the sand away and opened the road.
+@desert w=🌊 *4 3.4,5; s=💂 *3 1,3.4; f=🇪🇬 0.8,1; a=✈️ *3 1.4,0.6
+> a go 8.6,0.8; s go 7.6,4.6; f go 7.6,1.4; f glow
+= يوم 6 أكتوبر 1973 الطيران ضرب، والجنود عبروا ورفعوا العلم. || On 6 October 1973 the air force struck, the soldiers crossed and raised the flag.
+
+# triple : عدوان ثلاثي; tripartite; 1956 aggression
+@map e=land yellow big 5,3.4 "مصر|Egypt"; a=🇬🇧 1.4,0.9; b=🇫🇷 5,0.7; c=🇮🇱 8.8,1.6
+> a arrow e red; b arrow e red &; c arrow e red &; e shake
+= بعد تأميم القناة تلات دول هاجمت مصر سوا سنة 1956. || After the canal was nationalised three countries attacked Egypt together in 1956.
+@street p=person *5 teal small 3,5; t=🚚 8.4,5; w=wall 5.6,5
+> t hit w; p go 4.4,5; p jump; w glow; t go 9.4,5
+= بورسعيد قاومت من بيت لبيت. || Port Said fought from house to house.
+@map e=land yellow big 5,3.4 "مصر|Egypt"; a=🇬🇧 2.4,1.4; b=🇫🇷 5,0.9; u=🌐 big 8.6,3
+> u arrow a; u arrow b; a leave; b leave; e glow
+= العالم ضغط عليهم فانسحبوا، والقناة فضلت مصرية. || The world put pressure on them, they withdrew, and the canal stayed Egyptian.
+
+# nationalmovement : حركه وطنيه; مصطفي كامل; محمد فريد; مقاومه احتلال; وعي وطني; national movement; mustafa kamil; resistance
+@hall m=👨 3,5 "مصطفى كامل|Mustafa Kamil"; n=📰 5,3; p=person *6 grey small 7.8,5
+> m give n =✏️; n give p =📄 *4; p glow; p jump
+= من غير سلاح: كلمة وجريدة وخطبة يصحّوا شعب كامل. || Without weapons: words, a newspaper and speeches woke a whole people.
+@map e=land yellow big 3,3.4 "مصر|Egypt"; f=🇫🇷 8.4,1; g=🇬🇧 8.4,4.6; m=person teal 3.4,3
+> m go 7,1.4; m give f =📜; f shake; g shake
+= وسافر أوروبا يفضح الاحتلال قدام العالم. || He travelled through Europe and exposed the occupation to the world.
+@class s=person *5 teal small 3,5; b=🏫 big 8,5
+> s go 5.4,5; b glow; s grow
+= وطلب التعليم للكل، لأن الشعب المتعلم محدش يعرف يحتله. || And he asked for education for all, for nobody can occupy an educated people.
+
+# palestine : قضيه فلسطين; حرب 1948; وعد بلفور; palestin; balfour; 1948 war
+@map p=land green big 5,3 "فلسطين|Palestine"; f=🇵🇸 5,1; b=🇬🇧 1.2,1; l=📜 1.6,3
+> b give l =✏️; l go by:p; p shake
+= سنة 1917 بريطانيا وعدت بأرض مش بتاعتها: {وعد بلفور|Balfour Declaration}. || In 1917 Britain promised a land that was not its own: the Balfour Declaration.
+@map p=land green big 5,3.2; s=🚢 *3 1.4,1.2; h=🏠 *4 5,3; q=person *4 small teal 6.4,5
+> s go 3.4,2; q show; h shake; q go 9,5
+= هجرة كبيرة من برّه، وبعد 1948 مئات الآلاف من أهلها اتهجّروا من بيوتهم. || Large immigration came from abroad, and after 1948 hundreds of thousands of its people were driven from their homes.
+@map p=land green big 7,3; e=land yellow big 3,3.8 "مصر|Egypt"; m=person *4 small teal 3,2.4
+> m go 6,2.4; e arrow p; p glow
+= ومصر دخلت حرب 1948 مع العرب، والقضية فضلت قضية كل العرب. || Egypt entered the 1948 war with the Arabs, and the cause stayed the cause of all Arabs.
+
+# colonial : استعمار; توسع استعماري; تحرر وطني; استقلال; colonial; imperial; liberation movement; independence
+@map a=land yellow huge 5,3 "الأرض|the land"; e=🏭 1,0.9; s=🚢 2.4,1.4
+> e show; s go 4,2; a give e =💎 *4; e grow; a shrink
+= مصانع أوروبا جعانة: عايزة مواد خام رخيصة وسوق تبيع فيه. ده سبب {الاستعمار|colonialism}. || Europe's factories were hungry for cheap raw materials and markets. That is the reason for colonialism.
+@map a=land yellow huge 5,3; b=🇫🇷 3,0.9; c=🇬🇧 5,0.7; d=🇮🇹 7,0.9
+> a split *4 =block yellow; b go 2.4,1.4; c show; d show
+= قسموا البلاد على الورق بالمسطرة، من غير ما يسألوا أهلها. || They divided countries on paper with a ruler, without asking the people.
+@field p=person *6 teal small 3,5; g=💂 7.4,5; f=🚩 big 9,4
+> p go 5.4,5; g shake; g leave; f glow; p jump
+= والشعوب قاومت، بلد ورا بلد، لحد ما اتحررت. || And the peoples resisted, country after country, until they were free.
+
+# pyramids : بناه اهرام; دوله قديمه; حضاره مصريه; فرعون; عصر دوله; ancient egypt; old kingdom; pharaoh; pyramid
+@desert n=🌊 *3 1.8,5; w=🌾 *4 5,5; h=👷 *3 8.6,5
+> n give w =dot blue *3; w grow; h show
+= النيل بيفيض شهور، والفلاح ساعتها فاضي: عندنا أكل وأيادي. || The Nile floods for months and the farmer is free: there is food and there are hands.
+@desert p=plank grey 6,3.8; b=block big yellow 2,5; m=👷 0.8,5
+> p turn *-20; b glow; m push b 4.4,5; b go 7.6,2.4; m go 6.4,3.2 &
+= الحجر على زلاجة، والرمل مبلول، وطريق مايل: كده اترفع. || The stone on a sledge, wet sand and a sloping road: that is how it was lifted.
+@desert k=🤴 big 3,5; o=✍️ 5.4,2.4; w=👷 *4 8,5
+> k give o =📜; o give w =dot *4; w jump; k glow
+= الهرم مش حجر بس: ده دولة منظمة بتعرف تعد وتوزع وتدير. || A pyramid is not only stone: it is an organised state that can count, share and manage.
+
+# newkingdom : دوله حديثه مجد حربي; تحتمس; رمسيس; هكسوس; احمس; new kingdom; hyksos; ahmose; ramses; thutmose
+@desert h=🐎 *3 8,5 "الهكسوس|the Hyksos"; e=person *4 small teal 2,5
+> h go 5,5; e shake; e go 1,5
+= {الهكسوس|the Hyksos} دخلوا بسلاح جديد مكنش عند المصريين: الخيل والعجلات الحربية. || The Hyksos came with a weapon Egyptians did not have: horses and chariots.
+@desert a=🤴 2,5 "أحمس|Ahmose"; h=🐎 *3 5,5; e=person *4 small red 9,5
+> a glow; h glow; h go 7.4,5; a go 5,5 &; e leave
+= أحمس اتعلم سلاحهم، وطردهم بيه. || Ahmose learned their weapon and drove them out with it.
+@map e=land yellow big 4,3.8 "مصر|Egypt"; r=ring huge 4.6,3.2; g=💰 *3 8.6,1.4
+> e grow; r glow; g go by:e; e glow
+= ومن ساعتها مصر بقت بتحمي حدودها من برّه: عصر الإمبراطورية. || From then on Egypt protected its borders from outside: the age of empire.
+
+# civilisation : قيام حضارات; حضاره عراق; عوامل قيام; حضاره يونان; حضاره رومان; فينيقيا; civilization; civilisation; mesopotamia; greek; roman; phoenicia
+@field r=🌊 *4 2.6,5; s=🌱 *4 6.4,5; p=person *3 teal small 9,5
+> r give s =dot blue *4; s become =🌾 *4; p go 8.4,5; p glow
+= نهر وأرض خصبة: الناس بطلت تلف ورا الأكل واستقرت. || A river and fertile land: people stopped chasing food and settled.
+@field w=🌾 *6 2.6,5; h=🏠 *3 7.4,5; c=🏺 5,3
+> w give c =dot *4; c grow; h grow; h glow
+= بقى في أكل زيادة، فمش كل الناس لازم تزرع: بقى في صانع وكاتب وجندي. || There was food to spare, so not everyone had to farm: craftsmen, scribes and soldiers appeared.
+@map a=land yellow 2,4 ; b=land green 5,1.4; c=land red 8,3.6; s=⛵ 2.6,3
+> s go by:b; s give b =📜; s go by:c; s give c =📜; c glow
+= والتجارة نقلت الأفكار: الحروف، والحساب، والقوانين من شعب لشعب. || Trade carried ideas: letters, numbers and laws from people to people.
+
+# islamicspread : انتشار اسلام; حضاره اسلامي; فتح اسلامي; spread of islam; islamic civilization; islamic conquest
+@map m=🕌 7,3; a=🐪 6,3.6; e=land yellow 3,2.6 "مصر|Egypt"; w=land green 1,4.6
+> a go by:e; m flow e; a go by:w; e glow
+= الإسلام وصل بلاد كتير مع تجار وعلما، الناس شافت أمانتهم فقربت. || Islam reached many lands with merchants and scholars, whose honesty drew people near.
+@hall b=📚 big 2,5; s=👳 5,5; o=🔭 8.4,5
+> b give s =📖 *2; s give o =💡; o glow
+= جمعوا كتب اليونان والهند والفرس، وترجموها وزودوا عليها: الجبر، والطب، والفلك. || They gathered Greek, Indian and Persian books, translated them and added algebra, medicine and astronomy.
+
+# democracy : انتخاب; نظام سياسي; دستور; حياه نيابيه; برلمان; احزاب; democracy; election; parliament; constitution; political system
+@class p=person *6 teal small 2,5; b=🗳 big 5.4,5
+> p give b =📄 *6; b shake; b glow
+= مينفعش ملايين تقعد في أوضة واحدة وتقرر، فالناس بتختار اللي يتكلم باسمها. || Millions cannot sit in one room and decide, so people choose who speaks for them.
+@hall a=👨‍⚖️ 1.8,5 "قضاء|courts"; b=person *3 teal 5,5 "برلمان|parliament"; c=👨‍💼 8.4,5 "حكومة|government"
+> b give c =📜; c glow; a arrow c; b show
+= البرلمان يعمل القانون، والحكومة تنفذه، والقضاء يحاسب اللي يكسره. || Parliament makes the law, the government carries it out, the courts judge who breaks it.
+@plain a=bar .5 red 2.4,3; b=bar .5 yellow 5,3; c=bar .5 blue 7.6,3
+> a fill 1; b arrow a; c arrow a; a fill .5; a glow
+= كل واحدة بتوقف التانية عند حدها، عشان محدش ياخد السلطة كلها. || Each stops the others at the limit, so that nobody takes all the power.
+
+# borders : حدود سياسي; دوله تعريف; جغرافيا سياسي; مقومات دوله; political border; the state; political geography; sovereignty
+@map a=land yellow big 2.8,3; b=land green big 7.4,3; m=mountain small 5,3
+> a show; b show; m glow
+= في حدود رسمتها الطبيعة: جبل أو نهر أو بحر. || Some borders were drawn by nature: a mountain, a river or a sea.
+@map a=land yellow big 2.8,3; b=land green big 7.4,3; r=📏 5,3; p=person *4 small teal 5,4.6
+> r go 5,2; p split *2 =person; p1 go 2,5; p2 go 8.4,5 &
+= وحدود رسمتها مسطرة، فقسمت ناس من عيلة واحدة بين بلدين: من هنا بتيجي مشاكل. || Others were drawn with a ruler and split one family between two countries: that is where trouble starts.
+@map l=land yellow huge 5,3 "أرض|land"; p=person *4 small teal 5,3; f=🏛 small 5,0.9 "سلطة|authority"
+> l glow; p glow; f glow; f show
+= الدولة = أرض + شعب + سلطة. شيل واحدة ومفيش دولة. || A state = land + people + authority. Remove one and there is no state.
+
+# alliances : احلاف عسكري; تكتلات اقتصادي; منظمات اقليمي; جامعه دول عربيه; امم متحده; organisation; alliance; league; united nations; bloc
+@street a=person small red 2,5; b=person big purple 8,5
+> b go 4,5; a shake; a show
+= واحد لوحده قدام واحد كبير: ضعيف. || One alone before a big one is weak.
+@street a=person *5 small red 2.4,5; b=person big purple 8,5
+> a grow; a go 3.4,5; b shake; b go 9.4,5
+= خمسة مع بعض: محدش يقرب. ده {الحلف العسكري|military alliance}. || Five together: nobody dares. That is a military alliance.
+@map a=🏭 2,2; b=🌾 *2 8,2; c=⛽ 5,5
+> a flow b; b flow c; c flow a; a glow; b glow &; c glow &
+= ولو كل بلد باعت للتانية اللي ناقصها من غير جمارك، الكل يكسب: ده {التكتل الاقتصادي|economic bloc}. || If each country sells the others what they lack without customs duties, all gain: an economic bloc.
+
+# population : نمو سكان; توزيع سكان; كثافه سكان; خصائص سكان; population; density
+@field h=🏠 2,5; p=person *2 teal small 4.4,5
+> p split *4 =person; p1 split *3; p2 glow
+= لو كل اتنين خلفوا 4، العدد بيتضاعف كل جيل. || If every two people have 4 children, the number doubles each generation.
+@map r=dot blue big *8 3,3; a=person *6 small teal 3,1.4; b=person small yellow 8.6,3
+> a glow; r show; b show
+= الناس بتتجمع عند الماية والشغل، وتسيب الصحرا والجبال. || People gather near water and work and leave deserts and mountains.
+@class b=🍞 *3 3,3; p=person *6 small teal 7.4,5
+> p shake; b give p =🍞 *3; p show
+= لو السكان زادوا أسرع من الأكل والمدارس، نصيب كل واحد يقل. || If people grow faster than food and schools, everyone's share shrinks.
+
+# supply : عرض طلب; سعر توازن; قانون طلب; demand; supply; price
+@street s=🥭 *5 3,5; p=person *3 teal small 7.6,5; t=bar .8 yellow 5,2 "السعر|price"
+> t show; p go 8.8,5; s show
+= المانجة غالية: ناس قليلة بتشتري والباقي بيمشي. || Mangoes are dear: few buy, the rest walk away.
+@street s=🥭 *5 3,5; p=person *6 teal small 9,5; t=bar .8 yellow 5,2 "السعر|price"
+> t fill .2; p go 6,5; s give p =🥭 *4; p jump
+= السعر نزل: الكل جه يشتري. السعر والطلب ماشيين عكس بعض. || The price fell: everybody came. Price and demand move opposite ways.
+@street s=🥭 *2 3,5; p=person *6 teal small 6.6,5; t=bar .2 yellow 5,2 "السعر|price"
+> p shake; s shrink; t fill .9; t glow
+= ولو المانجة قلّت والناس كتير، السعر يعلى لوحده. || If mangoes get scarce and people are many, the price climbs by itself.
+
+# development : تنميه; موارد طاقه; مصادر طاقه متجدد; تعدين; صناعه; development; renewable; energy resources; industry; mining
+@desert o=🛢 *3 2.4,5; c=🏭 big 7,5
+> o give c =dot grey *4; c glow; o shrink; o leave
+= بترول وفحم: طاقة قوية، بس بتخلص ومبترجعش. || Oil and coal: strong energy, but it ends and does not return.
+@desert s=☀️ big 1.6,0.9; p=block blue 4,5; h=🏠 *3 8,5
+> s flow p; p flow h; h glow
+= الشمس والريح كل يوم موجودين: {طاقة متجددة|renewable energy}. مصر عملت منها محطة بنبان في أسوان. || Sun and wind are there every day: renewable energy. Egypt built the Benban station in Aswan with it.
+@field k=🧒 *3 2,5; s=🏫 5,5; f=🏭 8.6,5
+> k go by:s; s glow; k go 7,5; f glow; k grow
+= وأهم مورد هو الإنسان: علّمه، والباقي ييجي. || The most important resource is people: teach them and the rest follows.
+
+# trade : نقل تجاره; نشاط تجاري; سياحه; trade; transport; tourism; export
+@map a=land yellow 2,3; b=land green 8,3; c=🍊 *3 2,1.4; d=💻 *2 8,1.4
+> c go 8,4.6; d go 2,4.6; a glow; b glow &
+= كل بلد تبيع اللي عندها كتير وتشتري اللي ناقصها. || Every country sells what it has plenty of and buys what it lacks.
+@sea s=🚢 big 2,4; p=✈️ 2,1; q=📦 *3 on:s
+> s go 8,4; p go 9,0.8; s glow
+= المركب بطيئة بس رخيصة وتشيل آلاف الأطنان. الطيارة سريعة وغالية. || A ship is slow but cheap and carries thousands of tons. A plane is fast and dear.
+
+# sources : مصادر دراسه; اثار; حضاره تاريخ; علم تاريخ; sources of history; archaeolog; civilization and history; history as
+@desert m=👷 2,5; v=🏺 5,5; p=📜 7.4,5; c=🪙 9.2,5
+> m go 3.6,5; v glow; p glow; c glow
+= الماضي راح، بس ساب أدلة: إناء، وبردية، وعملة. || The past is gone but it left evidence: a pot, a papyrus, a coin.
+@hall m=🕵️ 2,5; a=📜 5,2.4; b=📜 7.6,2.4; q=❓ 6.2,4.4
+> m go 3.6,5; a shake; b shake; q become =✅; b glow
+= المؤرخ زي المحقق: يقارن الأدلة ببعض، وميصدقش شاهد واحد. || A historian is like a detective: compares the evidence and never trusts one witness only.
+
+# afterlife : حياه دينيه; عقيده بعث; تحنيط; ديانه مصريه; religious life; mummif; afterlife; osiris
+@desert s=☀️ 1.4,3.6; r=🌊 *4 5,5
+> s go 5,0.8; s go 8.8,3.6; s leave; r show
+= الشمس بتغيب وترجع كل يوم، فالمصري القديم قال: يبقى الموت كمان وراه رجوع. || The sun sets and returns each day, so the ancient Egyptian said: death too must have a return.
+@hall h=❤️ 2.6,2.2; f=🪶 7.4,2.2; p=plank big 5,2.9; b=block small grey 5,3.6
+> h show; f show; p turn *4; p turn *-4; h glow
+= وعند الحساب قلبه يتوزن قصاد ريشة العدل. فعاش يحاسب نفسه. || At the judgement his heart is weighed against the feather of truth. So he lived watching his deeds.
+
+# ptolemies : بطالمه; رومان; اسكندر; اسكندريه مكتبه; ptolem; alexander; roman rule; romans
+@map e=land yellow big 5,3.6 "مصر|Egypt"; a=🏇 1.4,1; c=🏛 4.6,1.6
+> a go 4,1.6; c show; c glow; a shake
+= الإسكندر دخل مصر وبنى الإسكندرية، وبعده حكمها {البطالمة|the Ptolemies}. || Alexander entered Egypt and built Alexandria, and after him the Ptolemies ruled.
+@hall b=📚 big 3,5; s=🧑‍🔬 5.6,5; l=🗼 8.8,5
+> b give s =📜; s glow; l glow
+= المكتبة جمعت علم الدنيا، والفنارة كانت من عجايبها. || The library gathered the world's knowledge, and the lighthouse was one of its wonders.
+@sea w=🌾 *5 2,3; s=🚢 4,4; r=🏛 big 9,3
+> w go 4,3.4; s go 7,4; w go 8,3.4 &; r glow; r grow
+= وبعدهم الرومان خلوا مصر مخزن قمح لروما: خيرها يروح برّه. || Then the Romans made Egypt the granary of Rome: its wealth went abroad.
+
+# ottomans : حكم عثماني; دوله عثماني; عثمانيين; مماليك; ottoman; mamluk
+@map o=land red big 7.4,1.6 "العثمانيين|Ottomans"; e=land yellow big 3,3.8 "مصر|Egypt"; g=🔥 5,2.4
+> o arrow e red; g hit e; e shake
+= سنة 1517 العثمانيين دخلوا مصر بالمدافع، سلاح جديد وقتها. || In 1517 the Ottomans entered Egypt with cannons, a new weapon then.
+@map o=land red big 7.4,1.6; e=land yellow big 3,3.8 "مصر|Egypt"; m=💰 *4 3,3; a=👳 1.4,1
+> e give o =💰 *3; m leave; e shrink; o glow
+= مصر بقت ولاية تبعت ضرايب كل سنة، والصناع المهرة اتاخدوا لإسطنبول. || Egypt became a province that sent taxes every year, and skilled craftsmen were taken to Istanbul.
+@hall p=👳 2,5 "الوالي|governor"; s=💂 5,5 "الجيش|army"; m=🧔 8,5 "المماليك|Mamluks"
+> p arrow s; s arrow m; m arrow s; p shake; s shake; m shake
+= وقسموا السلطة على تلاتة عشان محدش يستقل، ففضلوا يتخانقوا والناس تدفع التمن. || They split power among three so that nobody could break away. The three kept fighting and people paid.
+
+# arabrevolt : ثوره عربيه; سايكس بيكو; مصير دوله عثماني; حرب عالمي; arab revolt; sykes; world war
+@map a=land yellow big 5,3.2 "العرب|Arab lands"; b=🇬🇧 1.4,1; o=🇹🇷 8.6,1
+> b give a =📜; a arrow o red; o shake; o leave
+= بريطانيا وعدت العرب بالاستقلال لو ثاروا على العثمانيين. || Britain promised the Arabs independence if they rose against the Ottomans.
+@map a=land yellow big 5,3.2; b=🇬🇧 2,1; f=🇫🇷 8,1; r=📏 5,1.2
+> r go 5,2.4; a split *2 =land yellow; a1 glow red; a2 glow blue
+= وفي السر قسمتهم مع فرنسا على الخريطة: {سايكس بيكو|Sykes-Picot}. || And in secret it divided them with France on a map: Sykes-Picot.
+
+# peace : معاهده سلام; كامب ديفيد; سيناء; صراع عربي اسرائيلي; طابا; peace treaty; camp david; sinai; arab israeli
+@map e=land yellow big 2.6,3.2 "مصر|Egypt"; s=land red 6.4,3 "سيناء|Sinai"; m=✈️ 2.6,1.2
+> s shake; m go 8,0.8; e glow
+= بعد نصر أكتوبر، السادات راح يكمل بالسياسة اللي بدأ بالسلاح. || After the October victory Sadat went on to finish by politics what had begun with arms.
+@hall a=👨‍💼 2.4,5; b=👨‍💼 7.6,5; t=📜 5,3
+> a go 4,5; b go 6,5 &; t glow; t show
+= معاهدة سنة 1979: انسحاب قصاد سلام. || The treaty of 1979: withdrawal in return for peace.
+@map e=land yellow big 2.6,3.2 "مصر|Egypt"; s=land yellow 6,3 "سيناء|Sinai"; f=🇪🇬 6,1
+> f show; f shake; s go 5.2,3; s glow; e glow
+= وسيناء رجعت، وآخر حتة طابا سنة 1989، بالمحكمة. || And Sinai came back, the last piece, Taba, in 1989, through a court.
+
+# january : ثوره 25; ثوره 30; 25 يناير; 30 يونيو; january 25; june 30; 25 january
+@street a=person *6 teal small 2,5; b=person *6 rose small 5.4,5; f=🇪🇬 big 8.4,3
+> a go 3,5; a jump; b jump; f glow
+= 25 يناير 2011: شباب نزلوا الميادين يطلبوا عيش وحرية وعدالة اجتماعية. || 25 January 2011: young people filled the squares asking for bread, freedom and social justice.
+@street a=person *6 teal small 2,5; b=person *6 yellow small 5.4,5; f=🇪🇬 big 8.4,3
+> b jump; a jump; f shake; f glow
+= 30 يونيو 2013: ملايين نزلوا تاني عشان يغيروا المسار. || 30 June 2013: millions came out again to change the course.
+
+# dailylife : حياه اقتصادي; حياه اجتماعي; حياه ثقافي; زراعه مصري قديم; economic life; social life; cultural life
+@field f=👨‍🌾 2,5; w=🌾 *4 4.4,5; s=🏺 *3 7.6,5
+> f go 3,5; w grow; w give s =dot yellow *4; s glow
+= الفلاح يزرع، والدولة تخزن للسنين الصعبة. || The farmer grows, and the state stores for hard years.
+@street a=🐟 3,3; b=🍞 7,3; m=🧔 1.4,5; n=👩 8.6,5
+> m show; a go 7.4,3; b go 2.6,3 &; m glow; n glow
+= مكنش في فلوس: سمك قصاد عيش. دي {المقايضة|barter}. || There was no money: fish for bread. That is barter.
+@home w=👩 5,5; k=🧒 *2 7.4,5; h=🏠 big 1.8,5; l=📜 5,2.4
+> w glow; l show; k jump; h glow
+= والست المصرية كان ليها حق تملك وتورث وتتعاقد من آلاف السنين. || And the Egyptian woman could own, inherit and sign contracts thousands of years ago.
+
+# worldorder : نظام عالمي; علاقات دولي; خريطه عالم سياسي; مشكلات سياسي; world order; international relation; political map; cold war
+@map a=land blue 2,2.4 "أمريكا|USA"; b=land red 8,2.4 "السوفييت|USSR"; w=wall small 5,2.8
+> a arrow w red; b arrow w red; w shake; w show
+= بعد الحرب العالمية التانية: قوتين كبار، وكل واحدة بتشد الدول ناحيتها. {حرب باردة|Cold War}. || After the Second World War: two great powers, each pulling countries to its side. The Cold War.
+@map a=land blue 5,2.2 "أمريكا|USA"; b=land red small 8.8,4 "السوفييت|USSR"; c=🇨🇳 1.4,4.2
+> b shrink; a grow; a glow; c show
+= سنة 1991 واحدة وقعت، ففضلت قوة واحدة. || In 1991 one fell, and one power remained.
+@map a=land blue small 1.6,1.6 "أمريكا|USA"; c=🇨🇳 8,1.6; e=🇷🇺 5,4.4; g=🌐 big 5,2.4
+> c grow; a flow g; c flow g; e flow g; g glow
+= والنهاردة قوى جديدة بتطلع، والعلاقات خيوط: تجارة وسلاح ومصالح. || Today new powers rise, and relations are threads: trade, arms and interests.
+
+# expedition : مقاومه مصريين للحمله; جلاء حمله; ثوره قاهره; cairo revolt; resistance to the french; evacuation of the french
+@street p=person *6 teal small 2.4,5; n=💂 *3 8.4,5; m=🕌 5.6,4.4
+> p go 3.6,5; m glow; p hit n; n shake
+= القاهرة ثارت مرتين، والأزهر في القلب. || Cairo rose twice, with Al-Azhar at its heart.
+@sea f=🚢 *3 4.4,4.4; b=🚢 *3 red 8.8,4; u=🇬🇧 8.8,1.6
+> b give f =💥 *3; f shake; f leave; u glow
+= وأسطولهم اتحرق في أبو قير، فبقوا محبوسين في مصر. || Their fleet burned at Abu Qir, so they were trapped in Egypt.
+@map e=land yellow big 4,3.4 "مصر|Egypt"; s=⛵ *2 3.4,1.4; t=🇫🇷 9,0.8
+> s go 8,1; e glow; e shake
+= فمشيوا سنة 1801، وسابوا شعب عرف قوته. || So they left in 1801, leaving a people who now knew their strength.
+
+# surface : مظاهر سطح; موقع قاره; قاره افريقيا; قارات عالم; كشوف جغرافي; surface features; continents; location of africa; geographical explor
+@map a=land yellow huge 5,3; s=🚢 1,1.4; m=🧭 9,0.9
+> m spin; s go 1.4,4.6; s go 8.6,4.8; s go 9,2.4
+= المستكشفين لفوا حوالين القارة وهم بيرسموا شواطئها حتة حتة. || Explorers sailed round the continent, drawing its coast piece by piece.
+@plain m=mountain huge 2.4,3.6 "جبال|mountains"; h=block huge green 5.4,4.4 "هضبة|plateau"; p=plank yellow 8.2,5 "سهل|plain"; w=💧 *3 2.6,0.8
+> m show; h show; w go 5.4,2.6; w go 8.4,4.2; p glow green
+= جبل عالي، هضبة مسطحة من فوق، وسهل واطي: الماية تنزل من ده لده، والناس تسكن السهل. || A high mountain, a plateau flat on top, a low plain: water runs from one to the next, and people settle on the plain.

@@ -129,10 +129,10 @@ def take_out(cid: str, request: Request, m: dict = Depends(admin)):
 
 @router.get("/school/subjects/{slug}/topics")
 @limiter.limit("60/minute")
-def topics(slug: str, request: Request, m: dict = Depends(leader)):
+def topics(slug: str, request: Request, grade: str = Query(default="all", max_length=30), m: dict = Depends(leader)):
     if not subject_catalog.get(slug):
         raise schools.NotFoundError("Not found")
-    return curriculum.tree_for(m["uid"], slug, _lang(m["uid"]))
+    return curriculum.tree_for(m["uid"], slug, _lang(m["uid"]), grade)
 
 
 # ----------------------------------------------------------------------------- people
@@ -143,7 +143,7 @@ def staff(request: Request, m: dict = Depends(leader)):
     people = schools.staff(m["school"])
     mine = {}
     for c in schools.classes(m["school"]):
-        mine.setdefault(c["teacher"], []).append({"id": c["id"], "name": c["name"], "subject_slug": c["subject_slug"], "students": len(classroom.members(c["id"]))})
+        mine.setdefault(c["teacher"], []).append({"id": c["id"], "name": c["name"], "subject_slug": c["subject_slug"], "grade": c.get("grade") or "", "students": len(classroom.members(c["id"]))})
     return {"departments": m["school_doc"].get("departments") or [], "codes": schools.codes(m["school"]) if m["role"] == "admin" else [],
             "staff": [{**{k: p.get(k) for k in ("uid", "name", "role", "departments", "subjects", "joined_at")},
                        "classes": [c for c in mine.get(p["uid"], []) if only is None or c["subject_slug"] in only]} for p in people]}

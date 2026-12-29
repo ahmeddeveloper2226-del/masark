@@ -24,6 +24,11 @@ CATALOG: list[dict] = [
     {"slug": "philosophy", "ar": "فلسفة ومنطق",     "en": "Philosophy & Logic",     "color": "#D946EF", "icon": "philosophy", "tool": None},
     {"slug": "psychology", "ar": "علم نفس واجتماع", "en": "Psychology & Sociology", "color": "#8B5CF6", "icon": "psychology", "tool": None},
     {"slug": "economics",  "ar": "اقتصاد وإحصاء",   "en": "Economics & Statistics", "color": "#0D9488", "icon": "economics",  "tool": None},
+    {"slug": "science",    "ar": "علوم",            "en": "Science",                "color": "#22C55E", "icon": "chemistry",  "tool": None},
+    {"slug": "integrated_science", "ar": "علوم متكاملة", "en": "Integrated Science", "color": "#0EA5E9", "icon": "physics",  "tool": None},
+    {"slug": "social_studies", "ar": "دراسات اجتماعية", "en": "Social Studies",       "color": "#CA8A04", "icon": "geography",  "tool": "geomap"},
+    {"slug": "statistics", "ar": "إحصاء",           "en": "Statistics",             "color": "#7C3AED", "icon": "economics",  "tool": "calculator"},
+    {"slug": "english_plus", "ar": "إنجليزي مستوى رفيع", "en": "Advanced English",     "color": "#4F46E5", "icon": "english",    "tool": None},
     {"slug": "religion",   "ar": "تربية دينية",     "en": "Religion",               "color": "#06B6D4", "icon": "religion",   "tool": None},
 ]
 _BY_SLUG = {c["slug"]: c for c in CATALOG}

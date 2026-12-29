@@ -98,7 +98,7 @@ class _VoiceButtonState extends ConsumerState<VoiceButton> {
       if (path == null) return _say('voice.failed');
       if (_seconds < 1) return _say('voice.empty');
       // a language lesson may be answered in either language: let the server hear which one
-      final lang = const ['english', 'french'].contains(widget.subjectSlug) ? '' : s.lang;
+      final lang = const ['english', 'french', 'english_plus'].contains(widget.subjectSlug) ? '' : s.lang;
       final text = await ref.read(studyHelpProvider).transcribe(path, language: lang, hint: widget.subjectName);
       if (!mounted) return;
       if (text.isEmpty) return _say('voice.empty');

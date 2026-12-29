@@ -19,7 +19,7 @@ from app.models.ai import (
     ChatHistoryResponse, ProcrastinationSessionRequest, ProcrastinationSessionResponse,
     SubjectQARequest, SubjectQAResponse,
 )
-from app.services import coach_context, explain_style, papers, photo_question, teaching
+from app.services import books, coach_context, curriculum, explain_style, papers, photo_question, points, teaching
 from app.services import firestore_service as db
 from app.services.groq_service import procrastination_chat, subject_qa
 from app.services.schedule_service import today_in_tz
@@ -111,13 +111,24 @@ async def ask_with_photo(request: Request, photo: UploadFile = File(...), subjec
     return await run_in_threadpool(work)
 
 
+def _book(uid: str, slug: str, question: str, history: list[dict]) -> str:
+    """What their school book says about the lesson they are asking about; if that is not clear, what the book of their year has."""
+    grade = points.grade_key(db.get_user(uid) or {})
+    before = " ".join(str(m.get("content") or "")[:300] for m in history[-4:] if m.get("role") == "user")
+    found = curriculum.suggest(slug, question, 1, grade) or curriculum.suggest(slug, before, 1, grade)
+    if found and books.get(found[0]):
+        return books.context(found[0], 3000)
+    has = books.scope(slug, grade)
+    return f"THE LESSONS OF THEIR SCHOOL BOOK this year (data): stay inside them, with the terms of the book.\n{has}" if has else ""
+
+
 def _ask(uid: str, slug: str, question: str) -> str:
     enrollments = {e["subject_slug"]: e for e in db.list_enrollments(uid)}
     subject_name = enrollments.get(slug, {}).get("subject_name", slug)
 
     history = db.get_subject_qa_history(uid, slug)
     style = explain_style.choice(db.get_user(uid))
-    answer = subject_qa(subject_name=subject_name, history=history, question=question, style=style)
+    answer = subject_qa(subject_name=subject_name, history=history, question=question, style=style, book=_book(uid, slug, question, history))
     if re.search(r"[\u0621-\u064A]{3}", answer):  # an English answer stays English
         answer = teaching.retell(answer, subject=subject_name, lang=style)
 

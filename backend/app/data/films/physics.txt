@@ -1,0 +1,398 @@
+# static : كهرب ساكن; دلك شحن; شحن كهرب; شحنه سالب; قوي كهرب; static electric; electric force; electric charge; rubbing
+@home boy=🧒 1.5,5; door=🚪 8.5,5 big
+> boy go by:door; boy hit door
+= بتمشي على السجادة، تلمس مقبض الباب، وتحس بلسعة. || You walk on the carpet, touch the door handle and feel a shock.
+@zoom boy; rug=block purple big "السجادة|carpet" 7,4.5; e=charge- *6 on:rug; shoe=👟 big 2.5,4
+> shoe go by:rug; e go on:shoe; shoe glow blue
+= من الحك، {الإلكترونات|electrons} نطت من السجادة لجزمتك، فبقى عليك شحنة سالبة. || Rubbing moved electrons from the carpet to your shoe, so you are now negatively charged.
+@plain hand=✋ big 2,3; e=charge- *5 on:hand; knob=ball big grey 8,3
+> hand give knob =charge- *5; e leave &; knob glow
+= لما إيدك تقرب من المعدن، {الإلكترونات|electrons} تنط مرة واحدة: دي اللسعة. || When your hand comes near the metal, the electrons jump all at once: that is the shock.
+
+# charges : تجاذب تنافر شحن; شحنتان مختلف; شحنات متشابه; like charges; unlike charges; repel attract; opposite charges
+@plain a=charge+ big 2,2.5; b=charge- big 8,2.5
+> a attract b; a glow
+= شحنتين مختلفتين، موجبة وسالبة: بيشدوا بعض. || Two different charges, positive and negative, pull each other.
+@plain a=charge+ big 4.2,1.5; b=charge+ big 5.8,1.5; c=charge- big 4.2,4; d=charge- big 5.8,4
+> a repel b; c repel d
+= شحنتين زي بعض: بيزقوا بعض، موجبين كانوا أو سالبين. || Two charges of the same kind push each other away, both positive or both negative.
+
+# friction : احتكاك; friction
+@home boy=👦 1.5,5; box=📦 big 4,5
+> boy push box 7,5; box arrow 3,5 red; box name "الاحتكاك|friction"
+= بتزق صندوق على الأرض، وفي قوة مستخبية بتشده لورا: دي {الاحتكاك|friction}. || You push a box and a hidden force holds it back: friction.
+@zoom box; top=wall purple 3.4,1.8; t2=wall purple 6.6,1.8; low=wall 3.4,4.2; l2=wall 5,4.2; l3=wall 6.6,4.2
+> top go 3.9,2.3; t2 go 7.1,2.3 &; top shake; l2 shake &; l2 heat
+= قرّب جدًا: السطحين خشنين، سنان دي بتخبط في سنان دي، وبتطلع حرارة. || Look very close: both surfaces are rough, their teeth catch each other and heat appears.
+@street car=🚗 1,5; ice=🧊 5,5; kid=👧 8.8,5
+> car go 3.6,5; ice go 7.2,5 
+= على سطح ناعم زي التلج السنان أقل، فالحاجة بتتزحلق بسهولة. || On something smooth like ice there are fewer teeth, so things slide easily.
+
+# inertia : قصور ذات; قانون نيوتن اول; جسم ساكن يبقي; inertia; newton first law; body at rest
+@street bus=🚌 big 2,5; man=🧍 in:bus
+> bus go 7,5; man glow
+= الأتوبيس ماشي وإنت جواه، يعني إنت كمان ماشي بنفس سرعته. || The bus moves with you inside, so you are moving at its speed too.
+@street bus=🚌 big 2,5; man=🧍 in:bus; dog=🐕 9,5 <right
+> bus go 5,5; bus shake; man go 7.2,4.2; man shake
+= السواق داس فرامل: الأتوبيس وقف، وجسمك كمّل لقدام. || The driver brakes: the bus stops, and your body keeps going forward.
+@space ball=ball big 1,3
+> ball go 9,3; ball glow
+= كل جسم بيفضل على حاله، واقف أو ماشي، لحد ما قوة تغيّره. ده {القصور الذاتي|inertia}. || Every body keeps its state, at rest or moving, until a force changes it. That is inertia.
+
+# newton2 : قانون نيوتن ثاني; قوه كتله عجله; عجله قوه; newton second; force mass acceleration
+@street a=👦 1,5; cart=🛒 3,5
+> a push cart 9,5; cart glow
+= عربية فاضية: زقة واحدة وتجري بسرعة. || An empty trolley: one push and it speeds away.
+@street a=👦 1,5; cart=🛒 3,5; load=📦 *3 on:cart
+> a push cart 5,5; a shake
+= نفس الزقة والعربية مليانة: الكتلة أكبر، {فالعجلة|فالـ acceleration} أقل. || The same push on a full trolley: more mass, less acceleration.
+@street a=👦 1,5; b=👨 0.2,5; cart=🛒 4,5; load=📦 *3 on:cart
+> b go 2,5; a push cart 9,5; b go 6.6,5 &
+= اتنين بيزقوا، يعني قوة أكبر: ترجع تتسارع. قوة أكبر يبقى {عجلة|acceleration} أكبر. || Two people push, a bigger force: it speeds up again. More force, more acceleration.
+
+# newton3 : قانون نيوتن ثالث; فعل ورد فعل; رد فعل; action reaction; newton third
+@home boy=👦 6.8,5; wall=wall big 8.8,5
+> boy arrow wall yellow; boy arrow 4.4,4.2 blue; boy go 3,5
+= زق الحيطة وإنت لابس باتيناج: الحيطة زقتك إنت لورا بنفس القوة. || Push a wall while on skates: the wall pushes you back just as hard.
+@space r=🚀 big 5,2.2; g=dot *10 red under:r
+> g go 5,5.4; r go 5,0.8 &; g leave
+= الصاروخ بيزق الغاز لتحت، والغاز بيزقه لفوق. || The rocket pushes gas down, and the gas pushes the rocket up.
+@plain a=ball big red 4.4,3; b=ball big blue 5.6,3
+> a shake; a arrow 1.6,3 blue; b arrow 8.4,3 red &; a go 3.4,3; b go 6.6,3 &
+= قوتين متساويتين وعكس بعض، كل واحدة على جسم مختلف. || Two forces, equal and opposite, each on a different body.
+
+# gravity : جاذبيه; وزن كتله; قوي جاذب; gravit; weight mass
+@field t=🌳 huge 3,5; a=🍎 3.6,1.4; b=👧 7,5
+> a fall 4.6,5; b jump
+= التفاحة بتقع، وإنت كل ما تنط بترجع: الأرض بتشدنا لتحت. || The apple falls and you always come back down: the Earth pulls us.
+@space e=🌍 huge 2.5,3; m=🌕 7.5,2
+> e arrow m; m arrow e &; m shake
+= الأرض بتشد القمر، والقمر بيشد الأرض. كل ما الكتلة تكبر الشد يكبر. || The Earth pulls the Moon and the Moon pulls the Earth. More mass, more pull.
+@space e=🌍 huge 2.5,5; m=🌕 huge 7.5,5; a=🧑‍🚀 2.5,2.6; b=🧑‍🚀 7.5,2.6
+> a jump .05; b jump 1; a jump .05; b jump 1
+= على القمر الشد أقل، فتنط أعلى. كتلتك زي ما هي، {وزنك|والـ weight} هو اللي قل. || On the Moon the pull is weaker, so you jump higher. Your mass is the same, only your weight is less.
+
+# magnet : مغناطيس قطب; قوي مغناطيس; تنافر الاقطاب; magnet pole; magnetic force; magnets
+@home f=🧲 big 2.5,3; k=🔑 7,3; w=🪵 7,1
+> f go 5,3; k join f; f glow blue
+= المغناطيس شد المفتاح من غير ما يلمسه، لأن المفتاح حديد. || The magnet pulls the key without touching it, because the key is iron.
+@plain a=magnet big 2.4,3; b=magnet big 7.6,3
+> a attract b; b glow
+= شمالي قدام جنوبي: بيشدوا بعض. || North facing south: they pull each other.
+@plain a=magnet big 3.4,3; b=magnet big 6.6,3
+> b turn *180; a repel b
+= لف واحد فيهم: قطبين زي بعض، فيزقوا بعض. || Turn one round: the same poles face each other, and they push apart.
+
+# current : تيار كهرب; الكترونات سلك; شده تيار; electric current; current intensity; electrons wire
+@home b=🔋 big 2,3; l=lamp big 8,3
+> b link l; b flow l; l glow
+= توصل البطارية باللمبة فتنور. إيه اللي بيمشي جوه السلك؟ || Connect a battery to a lamp and it lights. What moves inside the wire?
+@zoom b; w=tube big 5,3; a=atom:Cu 3,3; c=atom:Cu 7,3; e=charge- *4 1,1.4; f=charge- *4 1,4.6
+> e go 9,2.6; f go 9,3.6 &; a shake
+= جوه السلك {إلكترونات|electrons} كتير بتتحرك كلها في اتجاه واحد: ده {التيار|current}. || Inside the wire many electrons move the same way: that is the current.
+@plain s=person *3 teal 2,2; t=person *6 yellow 2,4.6; g=🚪 big 5.4,3.2
+> s go 9,2; t go 9,4.6; t glow
+= زي ناس بتعدي من باب: كل ما يعدي أكتر في الثانية، {التيار|الـ current} أكبر. || Like people through a gate: the more that pass each second, the bigger the current.
+
+# resistance : مقاوم كهرب; قانون اوم; مقاومه سلك; ohm; resistance; resistor
+@field t=tank .9 1.2,2.6; h=tube big 6,3; d=dot blue big *8 3.4,3; f=🌱 9.4,5
+> d go 8.6,3; f grow; t fill .3
+= خرطوم واسع: الماية تمشي بسهولة. || A wide hose: water runs easily.
+@plain w=tube big 5,3; e=charge- *5 0.8,3; a=ball grey 4,2.4; b=ball grey 5.4,3.6; c=ball grey 6.6,2.5
+> e go 3,3; e hit a; b shake; e go 9,3.2; w heat
+= {الإلكترونات|electrons} بتخبط في ذرات السلك وهي ماشية: دي {المقاومة|resistance}، وبتسخّن السلك. || Electrons bump into the atoms of the wire: that is resistance, and it heats the wire.
+@plain b=🔋 1.6,1.2; l=lamp 8.4,1.2; q=🔋 *3 1.6,4.4; r=lamp 8.4,4.4
+> b flow l; q flow r; l glow; r glow &; r grow
+= بطاريات أكتر يعني جهد أكبر، فالتيار يزيد. مقاومة أكبر، التيار يقل. || More batteries, more voltage, more current. More resistance, less current.
+
+# induction : حث كهرومغناطيسي; فاراداي; قاعده لنز; مولد كهرب; دينامو; induced emf; faraday; lenz; dynamo; generator; electromagnetic induction
+@plain c=coil big 6.5,3; m=magnet 1.6,3; l=lamp 9,1
+> c link l; m go 3.6,3; c show
+= ملف سلك ولمبة ومن غير بطارية. المغناطيس واقف: مفيش كهربا. || A coil, a lamp and no battery. The magnet stands still: no electricity.
+@
+> m go in:c; l glow; m go 3,3; c glow; m go in:c
+= حرّك المغناطيس جوه وبره: اللمبة تنور. الحركة هي اللي ولّدت {التيار|الـ current}. || Move the magnet in and out: the lamp lights. The movement made the current.
+@field d=🌊 *4 1.6,4.4; w=🎡 big 4.6,5; g=coil 7,4; h=🏠 9,5
+> d go by:w; w spin; g glow; g flow h; h glow
+= في السد العالي الماية بتلف التوربينة، والتوربينة بتلف المغناطيس، والبيوت تنور. || At the High Dam water turns the turbine, the turbine turns the magnet, and homes light up.
+
+# transformer : محول كهرب; ملف ابتدائي ثانوي; transformer; primary secondary coil
+@field p=🏭 big 1.4,5; h=🏠 9,5
+> p flow h; p show; h glow
+= الكهربا لازم تسافر من المحطة لبيتك مئات الكيلومترات. || Electricity has to travel hundreds of kilometres from the station to your home.
+@plain a=coil 2.4,3; b=coil big 7,3; i=block grey 4.7,3 "القلب|core"
+> a glow; a flow i blue; i flow b blue; b glow
+= ملفين مش لامسين بعض: الأول يعمل مجال بيتغير، والمجال يعمل كهربا في التاني. || Two coils that do not touch: the first makes a changing field, and the field makes electricity in the second.
+@plain a=bar .3 2,3 "داخل|in"; b=bar .9 5,3; c=bar .3 8,3
+> a glow; b glow; c glow
+= لفات أكتر في التاني: الجهد يعلى. لفات أقل: ينزل. كده الجهد يعلى للسفر وينزل قبل بيتك. || More turns in the second: the voltage goes up. Fewer: it goes down. High for the journey, low before your home.
+
+# motorforce : قوه مغناطيس سلك; عزم ازدواج ملف; موتور; محرك كهرب; motor; force on a wire; torque coil
+@home f=🌀 big 5,2.2; b=🔋 1.6,4.6
+> b link f; b flow f; f spin; f spin
+= المروحة بتلف لما الكهربا توصلها. مين اللي بيزقها؟ || A fan turns when it gets electricity. What pushes it?
+@zoom f; m=magnet big 2,3; n=magnet big 8,3; w=dot big yellow 5,3 "السلك|wire"
+> m flow n blue; w glow; w arrow 5,1; w go 5,1.2
+= سلك فيه تيار جوه مجال مغناطيسي: المجال بيزقه. || A wire with a current inside a magnetic field: the field pushes it.
+@plain c=plank 5,3; a=dot big yellow 3.4,3; d=dot big yellow 6.6,3
+> a arrow 3.4,1 red; d arrow 6.6,5 red &; c spin
+= ناحية من الملف تتزق لفوق والناحية التانية لتحت، فالملف يلف. || One side of the coil is pushed up, the other down, so the coil turns.
+
+# photoelectric : كهروضوئي; فوتون; انبعاث الكترونات; photoelectric; photon; work function
+@field s=☀️ 1.4,1; p=block blue big 7,5 "خلية شمسية|solar cell"; l=lamp 9.2,2
+> s flow p; p link l; l glow
+= نور الشمس وقع على الخلية فطلعت كهربا. إزاي النور يعمل كده؟ || Sunlight falls on the cell and electricity comes out. How can light do that?
+@plain m=block grey huge 7.6,3.4 "معدن|metal"; e=charge- *4 6.6,3; r=dot *6 red 1,1
+> r go 6,3; r go 1.4,5; e shake
+= ضوء أحمر، حتى لو كتير: كل {فوتون|photon} طاقته قليلة، {والإلكترون|والـ electron} ميطلعش. || Red light, even a lot of it: each photon has too little energy and no electron leaves.
+@plain m=block grey huge 7.6,3.4; e=charge- *3 6.4,3; r=dot *2 purple big 1,1
+> r hit m; r leave; e go 2.4,4.6; e glow
+= ضوء بنفسجي، حتى لو قليل: الفوتون طاقته كفاية، فيطلّع {الإلكترون|الـ electron} فورًا. || Violet light, even a little: one photon has enough energy and throws the electron out at once.
+
+# bohr : نموذج بور; طيف هيدروجين; مستويات الطاقه; bohr; energy level; hydrogen spectrum; spectrum of hydrogen
+@home s=stairs huge 5,3.4; b=ball red 2.6,2.6
+> b jump 4.4,1.6; b jump 6,0.8; s show
+= على السلم تقف على درجة أو اللي بعدها، مفيش وقوف بينهم. || On stairs you stand on one step or the next, never between them.
+@plain n=charge+ big 5,3; o=ring big 5,3; q=ring huge 5,3; e=charge- 5,2
+> n show; e glow; e go 5,1.3; e shake
+= {الإلكترون|الـ electron} كده في الذرة: ياخد طاقة فينط لمستوى أعلى. || The electron in an atom is the same: it takes energy and jumps to a higher level.
+@
+> e go 5,2; e give n =dot; e arrow 9,0.6 yellow; e glow
+= ولما ينزل تاني يرمي الطاقة دي ضوء بلون محدد. || When it falls back it throws that energy out as light of one exact colour.
+
+# laser : ليزر; انبعاث مستحث; اسكان معكوس; laser; stimulated emission; population inversion
+@street l=lamp big 2,3; t=🔦 2,4.6
+> l glow; l arrow 5,1; l arrow 5,3 &; l arrow 4,5.4 &
+= لمبة عادية: النور بيطلع في كل ناحية ويضعف. || An ordinary lamp: light goes every way and gets weak.
+@plain a=ball *3 yellow big 5,3; p=dot red big 0.6,3
+> a glow; p hit a; p go 9.4,3; a cool
+= في الليزر الذرات متحمّلة طاقة. {فوتون|photon} واحد يخبط ذرة، فترمي واحد زيه بالظبط، في نفس الاتجاه. || In a laser the atoms are loaded with energy. One photon hits an atom and it sends out an identical one, the same way.
+@plain m=wall blue 1,3; n=wall blue 9,3; p=dot red 2,3; q=dot red *6 5,3
+> p go 8,3; p go 2,3; q glow red; q go 9,3; q grow
+= بين مرايتين العدد بيتضاعف رايح جاي، لحد ما يطلع شعاع واحد قوي ورفيع. || Between two mirrors the number doubles again and again, until one strong thin beam comes out.
+
+# diode : شبه موصل; وصله ثنائي; دايود; pn junction; diode; semiconductor
+@street g=🚪 big 5,5; a=👦 1.5,5; b=👧 8.5,5
+> a go 4,5; a go 7,5; b go 6.2,5; b shake
+= باب بيفتح ناحية واحدة بس: ده بالظبط {الدايود|الـ diode}. || A door that opens one way only: that is a diode.
+@plain p=block red huge 3.4,3 "p"; n=block blue huge 6.6,3 "n"; h=charge+ *4 3,3; e=charge- *4 7,3
+> h go 4.6,3; e go 5.4,3 &; p flow n; n glow
+= توصيل أمامي: الشحنات تتزق ناحية بعض وتعدي، والتيار يمشي. || Forward connection: the charges are pushed together and cross, and current flows.
+@plain p=block red huge 3.4,3; n=block blue huge 6.6,3; h=charge+ *4 3.6,3; e=charge- *4 6.4,3
+> h go 1.4,3; e go 8.6,3 &; p shake
+= توصيل عكسي: الشحنات تبعد عن بعض، ومفيش حاجة تعدي. || Reverse connection: the charges are pulled apart and nothing crosses.
+
+# logicgates : بوابات منطق; جبري بولي; logic gate; digital electronic; and gate
+@home k=🔑 2,2; c=💳 2,4.6; d=🚪 big 8,5
+> k give d; d shake; c give d; d glow
+= خزنة عايزة مفتاح وكارت مع بعض: دي بوابة {و|AND}. || A safe that needs a key and a card together: an AND gate.
+@home a=👆 2,2; b=👆 2,4.6; l=🔔 big 8,3
+> a give l; l shake; b give l; l shake
+= جرس بيرن من زرار الشقة أو زرار العمارة: دي بوابة {أو|OR}. || A bell that rings from either of two buttons: an OR gate.
+@home s=☀️ 2,2; l=lamp big 8,3
+> s flow l; l show; s leave; l glow
+= عمود النور بينور لما الشمس تغيب: عكس الداخل، بوابة {لا|NOT}. || A street lamp that lights when the sun is gone: the opposite of the input, a NOT gate.
+
+# heat : انتقال حراره; توصيل حمل اشعاع; درجه حراره طاقه داخل; heat transfer; conduction convection radiation; internal energy
+@kitchen t=🍵 big 4,5; s=🥄 5.6,3.4; h=✋ 8.4,2.4
+> t heat; s heat; h go by:s; h shake
+= المعلقة في الشاي سخنت لحد إيدك، مع إنها برّه: ده {التوصيل|conduction}. || The spoon in the tea gets hot up to your hand: conduction.
+@zoom s; a=ball red 1.6,3; b=ball 3.3,3; c=ball 5,3; d=ball 6.7,3; e=ball 8.4,3
+> a shake; a hit b; b hit c; c hit d; d hit e; e heat
+= الجزيئات السخنة بتتهز وتخبط اللي جنبها، واللي جنبها يخبط اللي بعده. || Hot particles shake and hit their neighbours, who hit the next ones.
+@field s=☀️ 1.4,1; p=👩 5,5; f=🔥 8.4,5
+> s flow p; p heat; f arrow 8.4,1.6 red
+= الشمس بتدفيك من غير حاجة بينكم: {إشعاع|radiation}. والهوا السخن يطلع لفوق: {حمل|convection}. || The sun warms you with nothing between: radiation. Hot air rises: convection.
+
+# matterstates : حالات ماده; انصهار تبخر; تغير حاله; صلب سائل غاز; states of matter; melting; evaporation; changes in the states; physical changes
+@kitchen p=🍳 big 5,5; i=🧊 on:p
+> p heat; i become =💧; i become =☁️; i go 5,0.8
+= تلج على النار: يبقى ماية، وبعدين بخار. الماية هي هي، إيه اللي اتغير؟ || Ice on the fire becomes water, then steam. It is still water: what changed?
+@plain a=dot *8 blue big 1.7,3; b=dot *7 blue big 5,3.2; c=dot *3 blue big 8.6,2.4
+> a shake; b shake; c go 8.4,5; c go 9.4,1; c go 7.4,3
+= صلب: الجزيئات ماسكة في بعض. سائل: بتتزحلق. غاز: كل واحد طاير لوحده. || Solid: particles hold each other. Liquid: they slide. Gas: each flies alone.
+@plain f=🔥 2,5; a=dot *10 blue big 5,3
+> f give a =🔥 *4; a shake; a split *6
+= الحرارة بتديهم طاقة، فيتهزوا أكتر لحد ما يسيبوا بعض. || Heat gives them energy: they shake more and more until they let go.
+
+# lever : روافع; رافعه; محور ارتكاز; lever; fulcrum; moment of a force; عزم قوه
+@field p=plank big 5,4.2; f=block small grey 5,4.9; b=🐘 7.8,3.3; k=🧒 2.2,2.9
+> b shake; p turn *8; b show
+= عايز ترفع حاجة تقيلة وإنت صغير؟ اسند خشبة على حجر. || You are small and want to lift something heavy? Rest a plank on a stone.
+@plain p=plank huge 5,4; f=block small grey 5.6,4.8 "المحور|pivot"; b=block big red 8.2,2.8; k=👦 1.6,2.7
+> k jump 1.6,3.6; p turn *-8; b go 8.2,2 &; b glow
+= كل ما تبعد عن نقطة الارتكاز، قوتك الصغيرة ترفع أكتر. || The further you are from the pivot, the more your small force lifts.
+@home d=🚪 big 7,5; h=👧 2,5
+> h go by:d; h push d 7.6,5; d glow
+= عشان كده مقبض الباب بعيد عن المفصلات. || That is why a door handle is far from the hinges.
+
+# energyke : طاقه وضع حركه; طاقه حركه; طاقه وضع; حفظ طاقه; potential energy; kinetic energy; conservation of energy; mechanical energy
+@field s=stairs huge 7,5; k=👦 2,5
+> k go 4.6,4; k go 8.6,1; k glow
+= لما تطلع السلم بتتعب: تعبك اتخزن فيك {طاقة وضع|potential energy}. || Climbing makes you tired: your work is stored in you as potential energy.
+@plain b=ball big red 5,0.8; p=bar 1 1.6,3 purple "وضع|potential"; q=bar 0 8.6,3 yellow "حركة|kinetic"
+> b go 5,3; p fill .5; q fill .5 &; b go 5,5; p fill 0; q fill 1 &
+= وهي نازلة، كل ما الوضع يقل الحركة تزيد، والمجموع ثابت. || On the way down potential energy falls, kinetic energy rises and the total stays the same.
+@street c=🚗 1,5; w=wall 9,5
+> c hit w; w shake; c shake
+= سرعة العربية لو اتضاعفت، {طاقة حركتها|الـ kinetic energy} تبقى أربع مرات. عشان كده السرعة خطر. || Double a car's speed and its kinetic energy is four times as big. That is why speed is dangerous.
+
+# impulse : دفع; كميه تحرك; تصادم; impulse; momentum; collision
+@field e=🥚 2.4,1; r=🪨 big 2.4,5; f=🥚 7.6,1; p=🛏 big 7.6,5
+> e fall on:r; e become =💥; f fall on:p; f glow
+= بيضة على حجر تتكسر، ونفس البيضة على مخدة تسلم. نفس السقوط! || An egg on a stone breaks, the same egg on a pillow survives. The same fall!
+@plain a=bar .1 2.4,3 red "القوة|force"; b=bar .1 7.6,3 "القوة|force"
+> a fill 1; a shake; b fill .3
+= الحجر وقفها في لحظة، فالقوة كبيرة. المخدة خدت وقت أطول، فالقوة أصغر. || The stone stops it in an instant: a huge force. The pillow takes longer: a small force.
+@street c=🚗 2,5; w=wall 9,5; b=🎈 7,5
+> c go 5.4,5; b grow; c shake; c glow
+= دي فكرة الوسادة الهوائية: نفس {الدفع|impulse} في وقت أطول. || That is the idea of an airbag: the same impulse over a longer time.
+
+# radioactivity : نشاط اشعاعي; اشعاع نووي; نواه غير مستقر; انشطار نووي; radioactiv; nuclear energy; fission; nuclei
+@plain n=ball *7 red 5,3; p=ball *4 blue 5,3.3
+> n shake; p shake; n show
+= نواة كبيرة زحمة ومش مستقرة: بتتهز. || A big crowded nucleus is not stable: it trembles.
+@
+> n give p =dot *2; n arrow 9,1 yellow; n arrow 1,5 &; n glow
+= فترمي جزء منها وطاقة لوحدها: ده {النشاط الإشعاعي|radioactivity}. || So it throws out a piece and energy by itself: that is radioactivity.
+@plain k=dot green big 0.8,3; u=ball huge red 4,3
+> k hit u; u split *2; u1 give u2 =dot *3; u1 glow; u2 glow &
+= ولو {نيوترون|neutron} خبط نواة ثقيلة تنقسم، وتطلع طاقة ضخمة وتطلّع نيوترونات تقسم غيرها. || If a neutron hits a heavy nucleus it splits, gives huge energy and more neutrons that split others.
+
+# kirchhoff : كيرشوف; كيرتشوف; توصيل توازي; توصيل توالي; kirchhoff; connected in parallel; connected in series; parallel circuit; series circuit
+@street a=🚗 1,5; b=🚗 1,3.4; c=🚗 1,1.8; x=🚦 5,3.4
+> a go 4,5; b go 4,3.4 &; c go 4,1.8 &; a go 9,5; b go 9,3.4 &; c go 9,3 &
+= ميدان: كل العربيات اللي دخلت لازم تطلع، حتى لو اتفرقت. {والتيار|والـ current} كده. || At a junction every car that enters must leave. Current is the same.
+@plain b=🔋 1,3; l=lamp 4.4,3; m=lamp 8.4,3
+> b link l; l link m; b flow l; l flow m; l glow; m glow &; m leave; l stop
+= توالي: طريق واحد. لو لمبة اتحرقت، الكل يطفي. || Series: one road only. If one lamp dies, all go out.
+@plain b=🔋 1,3; l=lamp 7,1.4; m=lamp 7,4.6
+> b flow l; b flow m; l glow; m glow &; m leave; l show
+= توازي: لكل لمبة طريقها. واحدة تتحرق والتانية تفضل منورة، زي بيتك. || Parallel: each lamp has its own road. One dies, the other stays lit, as in your home.
+
+# wirefield : مجال مغناطيسي لتيار; مجال سلك; ملف لولبي; solenoid; magnetic field current; magnetic field straight wire
+@lab w=plank big yellow 5,2.6; c=🧭 3,4.4; d=🧭 7,4.4; e=charge- *3 1.6,2.6
+> c show; d show; e go 8.4,2.6; c spin; d spin &
+= بوصلة جنب سلك: أول ما التيار يعدي، الإبرة تلف. يبقى التيار عمل مجال مغناطيسي. || A compass beside a wire: when current flows, the needle turns. So current makes a magnetic field.
+@plain w=ball yellow 5,3; a=ring small blue 5,3; b=ring blue 5,3; c=ring big blue 5,3
+> a glow blue; a show; b show; c show
+= المجال دواير حوالين السلك، قوية جنبه وبتضعف كل ما تبعد. || The field is circles round the wire, strong near it and weaker further away.
+@plain k=coil big 5,3; n=📎 *3 9,4.6; b=🔋 1.2,3
+> b flow k; k glow; k attract n; n shake
+= لف السلك ملف: كل لفة تزود اللي جنبها، فيبقى مغناطيس قوي. || Wind the wire into a coil: each turn adds to the next, and it becomes a strong magnet.
+
+# galvanometer : جلفانومتر; اميتر; فولتميتر; اوميتر; galvanometer; ammeter; voltmeter
+@plain m=magnet 2,3; n=magnet 8,3; k=coil small 5,3; p=plank small red 5,1.6
+> k glow; k turn *25; p turn *25 &; p glow
+= ملف صغير بين مغناطيسين: التيار يخليه يلف، والمؤشر يلف معاه. || A small coil between magnets: current makes it turn, and the pointer turns with it.
+@plain m=magnet 2,3; n=magnet 8,3; k=coil small 5,3; p=plank small red 5,1.6; s=spring small 5,4.6
+> k glow; p turn *55; s shake; p glow
+= تيار أكبر، لفة أكبر. والزنبرك يوقفه عند القراءة ويرجعه للصفر. || More current, a bigger turn. The spring stops it at the reading and brings it back to zero.
+
+# selfinduction : حث متبادل; حث ذاتي; تيارات دوامي; mutual induction; self induction; eddy
+@plain a=coil 3,3; b=coil 7,3; e=🔋 0.8,3; l=lamp small 9.4,3
+> e flow a; a glow; b glow; l glow
+= ملفين مش لامسين بعض: التيار في الأول اتغير، فاللمبة على التاني نورت لحظة. || Two coils not touching: the current in the first changed and the lamp on the second lit for a moment.
+@street b=🚌 3,5; m=🧍 in:b
+> b go 6,5; b shake; m shake; b go 8,5
+= والملف عنيد زي الأتوبيس: ميحبش التيار يبدأ فجأة ولا يقف فجأة. ده {الحث الذاتي|self induction}. || A coil is stubborn like a bus: it does not like current to start or stop suddenly. That is self induction.
+
+# accurrent : تيار متردد; تيار مستمر; دينامو; alternating current; ac generator; dynamo
+@plain t=tube yellow big 5,3; e=charge- *4 5,3
+> e go 6.4,3; e go 3.6,3; e go 6.4,3; e go 3.6,3
+= في {التيار المتردد|alternating current} الإلكترونات مبتسافرش: رايحة جاية في مكانها 50 مرة في الثانية. || In alternating current electrons do not travel: they go back and forth 50 times a second.
+@home s=🪚 5,3.6; w=plank big yellow 5,4.6
+> s go 6.4,3.6; s go 3.6,3.6; s go 6.4,3.6; w glow
+= زي المنشار: رايح جاي، ومع ذلك بيشتغل في الاتجاهين. || Like a saw: back and forth, and it still works both ways.
+@sea t=🏭 1.4,3; h=🏠 *3 8.4,3; g=⚡ 3,1.4
+> t flow h; g go 7,1.4; h glow
+= وميزته إنه يوصل بعيد وبفقد قليل، لأننا نقدر نرفع جهده بالمحول. || Its advantage: it goes far with little loss, for a transformer can raise its voltage.
+
+# capacitor : مكثف; مفاعله سعوي; capacitor; capacitance
+@plain a=plate+ 4.2,3; b=plate- 5.8,3; e=🔋 1.4,3; q=charge- *6 8.4,3
+> e show; q go 6.6,3; b glow blue; a glow red
+= المكثف زي خزان: لوحين قصاد بعض، والشحنات بتتجمع عليهم. || A capacitor is like a tank: two plates facing each other where charges gather.
+@
+> q shake; q go 8.8,1; b stop; a stop
+= وبعدين يفضيهم مرة واحدة، زي فلاش الكاميرا. || Then it lets them all go at once, like a camera flash.
+
+# resonance : دائره رنين; رنين; دائره مهتز; resonance; oscillating circuit; tuned
+@field t=👨 2.6,5; s=👧 5.4,3.6; r=🎪 huge 5.6,2.4
+> s go 6.4,3.4; s go 4.4,3.4; t push s 6.8,3.2; s go 4,3
+= زق المرجيحة في وقتها بالظبط: زقة صغيرة كل مرة وتعلى جدًا. ده {الرنين|resonance}. || Push a swing exactly in time: a small push each time and it goes very high. That is resonance.
+@home a=📡 1.6,3; w=🌊 *3 4.4,3; r=📻 big 8,4.4
+> a flow r; w go 6,3; r shake; r glow
+= والراديو كده: من بين كل المحطات، دايرته بتتهز مع تردد واحد بس، فتسمعه لوحده. || A radio is the same: among all stations its circuit swings with one frequency only, and you hear that one.
+
+# blackbody : اشعاع جسم اسود; بلانك; كوانتا; black body; planck; quanta; quantum
+@lab b=block grey big 5,4.6; f=🔥 *3 5,5.2
+> f heat; b heat; b glow red; b glow yellow
+= سخن حتة حديد: تحمر الأول، وبعدين تصفر، وبعدين تبيض. اللون بيقول الحرارة. || Heat a piece of iron: first it is red, then yellow, then white. The colour tells the temperature.
+@plain s=stairs big 3,3; r=📐 big 8,3; b=ball red small 1.6,3
+> b jump 2.4,2.6; b jump 3.4,2; b jump 4.4,1.4; s glow; r show
+= بلانك قال: الطاقة بتطلع درجات زي السلم، مش منحدر ناعم. كل درجة اسمها {كوانتم|quantum}. || Planck said: energy comes in steps like a staircase, not a smooth slope. Each step is a quantum.
+
+# matterwave : طبيعه موجي; ديبرولي; ميكروسكوب الكتروني; de broglie; wave nature; electron microscope; matter wave
+@sea b=⚽ 2,1.6; w=🌊 *3 6.6,4.2
+> b show; w shake; w go 8,4.2; b go 4,1.6
+= كنا فاكرين إن الجسيم حاجة، والموجة حاجة تانية خالص. || We thought a particle was one thing and a wave quite another.
+@plain e=charge- *4 1.4,3; m=membrane 4.4,3; a=dot blue *5 8.4,1.2; b=dot blue *5 8.4,3; c=dot blue *5 8.4,4.8
+> e go 3.6,3; e go 6,3; a show; b show; c show; m glow
+= بس الإلكترونات لما عدت من فتحات صغيرة عملت شرايط، زي الموج بالظبط. || But electrons passing through tiny gaps made stripes, exactly as waves do.
+@lab m=🔬 big 3,5; v=🦠 7,3
+> m flow v blue; v grow; v grow; v glow
+= وموجتهم قصيرة جدًا، فالميكروسكوب الإلكتروني يشوف اللي الضوء مبيشوفوش. || Their wave is very short, so an electron microscope sees what light cannot.
+
+# spectrum : طيف; اطياف; مطياف; طيف خطي; spectrum; spectra; spectrometer
+@field s=☀️ 1.2,1; r=🌧 5,1; b=🌈 huge 6.4,3
+> s flow r; b show; b glow
+= النقط بتفرد نور الشمس لألوانه: ده {طيف|spectrum}. || Drops spread sunlight into its colours: that is a spectrum.
+@lab a=🔥 2,5; p=📐 5,3; r=plank small red 8.4,1.4; y=plank small yellow 8.4,3; b=plank small blue 8.4,4.4
+> a flow p; r show; y show; b show; r glow
+= وكل عنصر لما يسخن بيطلع خطوط معينة، زي بصمة الصباع. كده عرفنا الشمس معمولة من إيه! || Every heated element gives its own lines, like a fingerprint. That is how we know what the Sun is made of!
+
+# xrays : اشعه سيني; اشعه اكس; x ray; xray; x-ray
+@plain e=charge- *4 1.4,3; t=block grey big 7,3; 
+> e go 5.8,3; e hit t; t glow; t arrow 9.4,0.6 yellow; t arrow 9.4,5 yellow
+= إلكترونات سريعة جدًا تخبط في معدن وتقف فجأة، فطاقتها تطلع {أشعة سينية|X-rays}. || Very fast electrons hit a metal and stop suddenly, and their energy comes out as X-rays.
+@lab s=⚡ *3 1.4,3; h=✋ big 5,3; b=🦴 big 8.4,3
+> s go 3.4,3; h glow blue; s go 7,3; b show; b glow
+= بتعدي من اللحم وتقف عند العضم، فنشوف الكسر. || They pass through flesh and stop at bone, so we see the break.
+
+# transistor : ترانزستور; transistor; amplifier
+@street w=tube blue big 5,3; g=wall small red 5,3; h=✋ 5,0.8; d=dot blue *8 2,3
+> g show; d shake; h go 5,1.4; g go 5,5; d go 8.4,3; d glow blue
+= حنفية: لفة صغيرة بإيدك تتحكم في ماية كتير. || A tap: a small turn of your hand controls a lot of water.
+@plain e=charge- *8 1.6,3 "باعث|emitter"; b=block red small 5,3 "قاعدة|base"; c=block blue 8.6,3 "مجمع|collector"; i=charge- 5,0.8
+> i go 5,2; b glow; e go 7.2,3; c glow
+= {الترانزستور|transistor} كده: تيار صغير في القاعدة يفتح لتيار كبير. || A transistor does that: a small current in the base lets a big one through.
+
+# moment : عزم قوه; عزم; ازدواج; ازدواجات; قوي متوازي; moment of a force; couple; torque
+@home d=🚪 big 7,5; b=👦 2,5
+> b go by:d; b hit d; d shake; d glow
+= زق الباب من جنب المفصلة: مش هيتحرك. زقه من الطرف: يتفتح بصباع. || Push a door near its hinge: it will not move. Push at the edge: one finger opens it.
+@plain p=plank big 5,3; o=dot grey big 5,3 "المحور|pivot"; a=dot 6,3; b=dot 8,3
+> a arrow 6,4.8 red; b arrow 8,4.8 red; p turn *20; o glow
+= {العزم|moment} = القوة × بُعدها عن المحور. نفس القوة أبعد، تلف أكتر. || Moment = the force × its distance from the pivot. The same force further away turns more.
+@street w=☸️ huge 5,3; a=✋ 2.6,3; b=✋ 7.4,3
+> a arrow 2.6,0.8 blue; b arrow 7.4,5 blue; w spin; w glow
+= والدركسيون: قوتين متساويتين عكس بعض، فيلف من غير ما يتنقل. ده {الازدواج|couple}. || And a steering wheel: two equal opposite forces turn it without moving it away. That is a couple.
+
+# forcebalance : اتزان قوي; اتزان جسم; محصله قوي; equilibrium of forces; coplanar; resultant force; lami
+@field a=person *3 red 2,5; b=person *3 blue 8,5; r=plank yellow 5,4.2; f=🚩 5,3.2
+> a shake; b shake; r glow; f show
+= شد حبل والفريقين قد بعض: الحبل مشدود بس مبيتحركش. ده {اتزان|equilibrium}. || Tug of war with equal teams: the rope is tight but does not move. That is equilibrium.
+@plain l=lamp big 5,3.6; a=dot 1.6,0.6; b=dot 8.4,0.6
+> l link a; l link b; l arrow 5,5.2 red; a glow; b glow; l glow
+= لمبة متعلقة بحبلين: شدة الاتنين لفوق تساوي الوزن لتحت بالظبط. || A lamp hung by two ropes: together they pull up exactly as much as its weight pulls down.
+
+# workenergy : شغل; قدره; شغل طاقه; work energy; work done; power of an engine
+@street b=👦 1.6,5; c=📦 big 3.4,5
+> b push c 8,5; c glow; b shake
+= زقيت الصندوق واتحرك: عملت شغل. || You pushed the box and it moved: you did work.
+@street b=👦 5.4,5; w=wall big 7,5
+> b hit w; b shake; b heat; w show
+= زقيت حيطة لحد ما عرقت ومتحركتش: الشغل صفر! لازم مسافة. || You pushed a wall until you sweated and it did not move: zero work! There must be a distance.
+@street a=👦 1,5; b=🚜 1.8,2.6; c=📦 2.6,5; d=📦 4,2.6
+> b push d 8.8,2.6; b glow; a push c 8.8,5
+= والاتنين لو عملوا نفس الشغل، اللي خلص أسرع قدرته أكبر. || If both do the same work, the one that finishes sooner has more power.

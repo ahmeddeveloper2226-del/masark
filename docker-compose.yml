@@ -25,6 +25,7 @@ services:
       - ./backend/secrets:/app/secrets:ro
       - uploads:/app/uploads          # community photos / PDFs, kept across rebuilds
       - ./backups:/app/backups        # a daily copy of the uploads, on this disk (jobs/backup.py)
+      - ../masark-books/_ready:/app/books:ro # what backend/scripts/read_books.py prepared from the school books (never in git)
       - ./downloads:/app/downloads:ro # the Android app for the QR install link (/get)
     environment:
       TZ: Africa/Cairo

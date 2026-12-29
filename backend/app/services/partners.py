@@ -38,7 +38,7 @@ import structlog
 from app.core.config import get_settings
 from app.core.exceptions import AIServiceError, MasarkError, NotFoundError
 from app.services import (
-    academic, classroom, curriculum, groq_service, mathtext, moderation, notification_service, papers, subject_catalog, weak_spots,
+    academic, classroom, curriculum, groq_service, mathtext, moderation, notification_service, papers, points, subject_catalog, weak_spots,
 )
 from app.services import firestore_service as db
 from app.services.docstore import now_utc, store
@@ -390,7 +390,7 @@ def _label_id(partner: str, subject: str, label: str) -> str:
     return hashlib.sha1(f"{partner}|{subject}|{' '.join(moderation._normalise(label).split())}".encode()).hexdigest()[:24]
 
 
-def topics_for(partner: str, subject: str, label: str, question: str = "") -> list[str]:
+def topics_for(partner: str, subject: str, label: str, question: str = "", grade: str | None = None) -> list[str]:
     """The partner's word for a topic -> ours: our own id, an exam syllabus reference ("0625:4.2"), what was learned
     before, or a name that surely means one topic. [] = not known yet. A syllabus section can cover several of our topics:
     then the question's words decide, and without them at most two are taken."""
@@ -401,6 +401,9 @@ def topics_for(partner: str, subject: str, label: str, question: str = "") -> li
     if re.fullmatch(r"\d{4}\s*:\s*\d+(\.\d+)*", label):
         found = [x for x in curriculum.find_by_code(label.replace(" ", "")) if x.startswith(f"{subject}.")]
         return [x for x in curriculum.suggest(subject, question, 8) if x in found][:1] or found[:2]
+    mine = curriculum.recognise(subject, label, grade) if grade else None  # a lesson of the student's own book
+    if mine:
+        return [mine]
     saved = store.get(f"partner_labels/{_label_id(partner, subject, label)}")
     if saved and saved.get("topic"):
         return [saved["topic"]]
@@ -463,19 +466,19 @@ def set_label(partner: str, subject: str, label: str, topic: str, by: str) -> in
     for x in doc.get("papers") or []:
         paper = store.get(f"users/{x['uid']}/papers/{x['id']}")
         if paper and not paper.get("replaced_by"):
-            items = _with_topics(partner, subject, paper["items"])
+            items = _with_topics(partner, subject, paper["items"], x["uid"])
             store.set(f"users/{x['uid']}/papers/{x['id']}", {"items": items}, merge=True)
             papers.publish(x["uid"], {**paper, "items": items})
             n += 1
     return n
 
 
-def _with_topics(partner: str, subject: str, items: list[dict]) -> list[dict]:
-    out = []
+def _with_topics(partner: str, subject: str, items: list[dict], uid: str) -> list[dict]:
+    out, grade = [], points.grade_key(db.get_user(uid) or {})
     for i in items:
-        ids = list(dict.fromkeys(t for label in i.get("labels") or [] for t in topics_for(partner, subject, label, i.get("question") or "")))[:3]
+        ids = list(dict.fromkeys(t for label in i.get("labels") or [] for t in topics_for(partner, subject, label, i.get("question") or "", grade)))[:3]
         if not ids and i.get("question"):
-            guess = curriculum.recognise(subject, i["question"])
+            guess = curriculum.recognise(subject, i["question"], grade)
             ids = [guess] if guess else []
         out.append({**i, "topic_ids": ids})
     papers._share_topic(out)
@@ -526,7 +529,7 @@ def put_result(partner: str, rid: str, body: dict, *, dry_run: bool = False) -> 
     got, most = sum(i["marks"] for i in items), sum(i["max_marks"] for i in items)
     if body.get("total") is not None and abs(body["total"] - got) > 0.01:
         warnings.append(f"total is {body['total']:g} but the questions add up to {got:g}; the questions count")
-    items = _with_topics(partner, subject, items)
+    items = _with_topics(partner, subject, items, uid)
     unknown = list(dict.fromkeys(x for i in items for x in i["labels"] if not topics_for(partner, subject, x)))
     if dry_run:
         return {"result": rid, "state": "valid", "unknown_topics": unknown, "warnings": warnings}
